@@ -72,7 +72,7 @@ class ExerciseLibraryChangeHistoryTest extends TestCase
         $this->standard('pull_up', 'Pull-Up', 'bodyweight');
 
         $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([
-            ['op' => 'add', 'id' => 'goblet_squat', 'set' => ['name' => 'Goblet Squat', 'logType' => 'dumbbell'], 'reason' => 'a new squat'],
+            ['op' => 'add', 'id' => 'goblet_squat', 'set' => ['name' => 'Goblet Squat', 'logType' => 'single-dumbbell'], 'reason' => 'a new squat'],
             ['op' => 'update', 'id' => 'back_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat'],
             ['op' => 'merge', 'id' => 'pull_up', 'into' => 'strict_pull_up', 'reason' => 'one pull-up'],
         ])])->assertExitCode(0);
@@ -89,7 +89,7 @@ class ExerciseLibraryChangeHistoryTest extends TestCase
         $this->assertNull($add->before);
         $this->assertSame('goblet_squat', $add->after['id']);
         $this->assertSame('Goblet Squat', $add->after['name']);
-        $this->assertSame('dumbbell', $add->after['logType']);
+        $this->assertSame('single-dumbbell', $add->after['logType']);
         $this->assertNull($add->into);
         $this->assertSame('a new squat', $add->reason);
         $this->assertNotNull($add->created_at);

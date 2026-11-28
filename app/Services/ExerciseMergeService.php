@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\ExerciseLibrary\ExerciseLibraryChangeSource;
+use App\ExerciseLibrary\ExerciseLibraryHistoryService;
 use App\Models\Exercise;
 use App\Models\ExerciseAlias;
 use App\Models\ExerciseMatchingAlias;
@@ -20,9 +22,12 @@ class ExerciseMergeService
 {
     protected ExerciseAliasService $aliasService;
 
-    public function __construct(ExerciseAliasService $aliasService)
+    protected ExerciseLibraryHistoryService $history;
+
+    public function __construct(ExerciseAliasService $aliasService, ?ExerciseLibraryHistoryService $history = null)
     {
         $this->aliasService = $aliasService;
+        $this->history = $history ?? app(ExerciseLibraryHistoryService::class);
     }
 
     /**
@@ -90,7 +95,8 @@ class ExerciseMergeService
     }
 
     /**
-     * Perform the exercise merge operation
+     * Perform the exercise merge operation. The standard target's change is written to the library's
+     * change history (#53) as a `merge` row on the target itself, since no standard record goes away.
      */
     public function mergeExercises(Exercise $source, Exercise $target, User $admin, bool $createAlias = true): bool
     {
@@ -105,6 +111,8 @@ class ExerciseMergeService
 
         try {
             DB::beginTransaction();
+
+            $targetBefore = $target->isGlobal() ? $this->history->record($target) : null;
 
             // Transfer lift logs
             $this->transferLiftLogs($source, $target);
@@ -130,6 +138,19 @@ class ExerciseMergeService
                 'lift_log_count' => count($liftLogIds),
                 'alias_created' => $aliasCreated,
             ]);
+
+            if ($targetBefore !== null) {
+                $this->history->write(
+                    'merge',
+                    $target->canonical_name,
+                    $targetBefore,
+                    $this->history->record($target),
+                    $target->canonical_name,
+                    "Merged the user exercise \"{$source->name}\" (#{$source->id}) into it with the merge tool.",
+                    ExerciseLibraryChangeSource::Admin,
+                    $admin,
+                );
+            }
 
             // Also log to Laravel log for immediate visibility
             Log::info('Exercise merge completed', [

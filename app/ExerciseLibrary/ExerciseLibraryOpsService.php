@@ -4,6 +4,7 @@ namespace App\ExerciseLibrary;
 
 use App\Models\Exercise;
 use App\Models\ExerciseAlias;
+use App\Models\User;
 use App\Services\ExerciseMergeService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,9 @@ use Throwable;
  * Logger's standard exercises (`user_id` null, not soft-deleted). Every op is checked before anything
  * is written, and a refused file writes nothing. Every `add` and `update` applies in file order, then
  * every `merge`. A second run of the same file changes nothing. Each change is logged with the op's
- * `reason` as its activity description, next to the old values.
+ * `reason` as its activity description, next to the old values, and every op that changes a record
+ * writes one row to the change history (#53) in the same transaction. An op that changes nothing writes
+ * no row, so a second run leaves the library version where it was.
  */
 class ExerciseLibraryOpsService
 {
@@ -24,6 +27,7 @@ class ExerciseLibraryOpsService
         private LogTypeRegistry $logTypes,
         private CategoryRegistry $categories,
         private ExerciseMergeService $mergeService,
+        private ExerciseLibraryHistoryService $history,
     ) {}
 
     /**
@@ -46,13 +50,19 @@ class ExerciseLibraryOpsService
     }
 
     /**
-     * Apply the ops, or with `$check` prove they would apply and roll every write back.
+     * Apply the ops, or with `$check` prove they would apply and roll every write back. The history
+     * rows carry `$source` and `$user`. The source defaults to `migration` because the #42 data
+     * migration, which has run and can't change, calls this without one; every other caller passes its own.
      *
      * @param  array<mixed>  $document
      * @return array{added: int, updated: int, merged: int, already_merged: int, unchanged: int}
      */
-    public function apply(array $document, bool $check = false): array
-    {
+    public function apply(
+        array $document,
+        bool $check = false,
+        ExerciseLibraryChangeSource $source = ExerciseLibraryChangeSource::Migration,
+        ?User $user = null,
+    ): array {
         $ops = $this->opsFrom($document);
 
         $refusals = $this->refusals($ops);
@@ -63,7 +73,7 @@ class ExerciseLibraryOpsService
         DB::beginTransaction();
 
         try {
-            $report = $this->applyOps($ops);
+            $report = $this->applyOps($ops, $source, $user);
         } catch (Throwable $exception) {
             DB::rollBack();
 
@@ -302,7 +312,7 @@ class ExerciseLibraryOpsService
      * @param  list<array<mixed>>  $ops
      * @return array{added: int, updated: int, merged: int, already_merged: int, unchanged: int}
      */
-    private function applyOps(array $ops): array
+    private function applyOps(array $ops, ExerciseLibraryChangeSource $changeSource, ?User $user): array
     {
         $report = ['added' => 0, 'updated' => 0, 'merged' => 0, 'already_merged' => 0, 'unchanged' => 0];
 
@@ -320,6 +330,7 @@ class ExerciseLibraryOpsService
 
             $exercise = $this->standardRow($op['id']);
             $isNew = $exercise === null;
+            $before = $isNew ? null : $this->history->record($exercise);
             $exercise ??= new Exercise(['canonical_name' => $op['id'], 'user_id' => null]);
 
             $set = $op['set'] ?? [];
@@ -329,6 +340,19 @@ class ExerciseLibraryOpsService
 
             $changed = $this->applySet($exercise, $set, $op['reason']);
             $report[$isNew ? 'added' : ($changed ? 'updated' : 'unchanged')]++;
+
+            if ($changed) {
+                $this->history->write(
+                    $isNew ? 'add' : 'update',
+                    $exercise->canonical_name,
+                    $before,
+                    $this->history->record($exercise),
+                    null,
+                    $op['reason'],
+                    $changeSource,
+                    $user,
+                );
+            }
         }
 
         $setsAliases = [];
@@ -351,6 +375,7 @@ class ExerciseLibraryOpsService
                 continue;
             }
 
+            $before = $this->history->record($source);
             $mergeLog = $this->mergeService->mergeStandardExercise($source, $target, $op['reason'], isset($setsAliases[$op['into']]));
 
             $formerIds = $target->former_ids ?? [];
@@ -364,6 +389,8 @@ class ExerciseLibraryOpsService
                 ->event('merged')
                 ->withProperties(['merged' => $source->canonical_name, 'exercise_merge_log_id' => $mergeLog->id])
                 ->log($op['reason']);
+
+            $this->history->write('merge', $source->canonical_name, $before, $this->history->record($target), $target->canonical_name, $op['reason'], $changeSource, $user);
 
             $report['merged']++;
         }

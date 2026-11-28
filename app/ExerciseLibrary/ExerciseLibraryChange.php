@@ -1,0 +1,65 @@
+<?php
+
+namespace App\ExerciseLibrary;
+
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use LogicException;
+
+/**
+ * One row of the standard library's append-only change history (#53): one applied op, its record
+ * before and after (the shared camelCase shape), its reason, source and user. The row's `id` is the
+ * library version. A row is only ever created; updating or deleting one throws.
+ *
+ * @property int $id
+ * @property string $canonical_name
+ * @property string $op
+ * @property array<string, mixed>|null $before
+ * @property array<string, mixed> $after
+ * @property string|null $into
+ * @property string $reason
+ * @property string $source
+ * @property int|null $user_id
+ */
+class ExerciseLibraryChange extends Model
+{
+    public const UPDATED_AT = null;
+
+    protected $fillable = ['canonical_name', 'op', 'before', 'after', 'into', 'reason', 'source', 'user_id'];
+
+    protected static function booted(): void
+    {
+        static::updating(function (): never {
+            throw new LogicException('The exercise library change history is append-only; a row cannot be updated.');
+        });
+
+        static::deleting(function (): never {
+            throw new LogicException('The exercise library change history is append-only; a row cannot be deleted.');
+        });
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'before' => 'array',
+            'after' => 'array',
+        ];
+    }
+
+    /**
+     * The library version: the latest row's id, 0 while the history is empty.
+     */
+    public static function currentVersion(): int
+    {
+        return (int) static::query()->max('id');
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}
