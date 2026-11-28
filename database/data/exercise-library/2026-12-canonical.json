@@ -76,10 +76,9 @@
           "20-25",
           "40",
           "65"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -116,10 +115,9 @@
         "historicReps": [
           "5-8",
           "6-8"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "add",
@@ -196,10 +194,9 @@
         "generatorEligible": true,
         "historicReps": [
           "10-15"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -248,10 +245,9 @@
           "6-8",
           "10"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -307,10 +303,9 @@
           "8",
           "8-10",
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -362,10 +357,9 @@
           "10-12",
           "10-15",
           "15"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -433,10 +427,9 @@
           "10",
           "10-12"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -510,10 +503,9 @@
         "historicReps": [
           "10-15"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -522,7 +514,8 @@
         "aliases": [
           "Banded Cable Tricep Extension",
           "Banded or Cable Tricep Extension",
-          "Banded/Cable Tricep Extension"
+          "Banded/Cable Tricep Extension",
+          "Banded Tricep Extension"
         ],
         "formerIds": [
           "banded_cable_tricep_extension",
@@ -556,10 +549,9 @@
           "6-8",
           "8-10",
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -573,7 +565,6 @@
           "Cable Tricep Pushdown",
           "Banded Tricep Pushdown",
           "Tricep Extension Banded",
-          "Banded Tricep Extension",
           "Banded/Cable Tricep Pressdown",
           "Tricep Pushdown (Banded)",
           "Banded or Cable Tricep Pressdown",
@@ -620,10 +611,9 @@
           "10-12",
           "12-15",
           "25"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "add",
@@ -798,10 +788,9 @@
           "10",
           "50"
         ],
-        "modifier": "/leg",
-        "createdAt": null
+        "modifier": "/leg"
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -863,10 +852,9 @@
           "10-15",
           "10-12",
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -979,10 +967,9 @@
         "generatorEligible": true,
         "historicReps": [
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, coreMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, coreMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -1029,10 +1016,9 @@
           "8",
           "10",
           "10-12"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "merge",
@@ -1143,10 +1129,9 @@
       "op": "update",
       "id": "bottom_up_front_squat",
       "set": {
-        "generatorEligible": false,
-        "createdAt": null
+        "generatorEligible": false
       },
-      "reason": "plan §5.2: the canonical record's generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's generatorEligible"
     },
     {
       "op": "update",
@@ -1195,10 +1180,9 @@
           "50",
           "60",
           "100"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, logType, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, logType, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -1237,10 +1221,9 @@
           "8",
           "10-15",
           "50"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -1342,10 +1325,9 @@
           "8",
           "10"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -1377,59 +1359,15 @@
         "category": "Compound · Strength",
         "maxPerWeek": 3,
         "repeatCooldown": 0,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible"
     },
     {
       "op": "merge",
       "id": "box_squat_safety_bar",
       "into": "safety_bar_box_squat",
       "reason": "plan §5.5: box_squat_safety_bar is a formerId of safety_bar_box_squat"
-    },
-    {
-      "op": "add",
-      "id": "broad_jump",
-      "set": {
-        "name": "Broad Jump",
-        "aliases": [
-          "Broad Jumps",
-          "Standing Broad Jump",
-          "Burpee Broad Jump"
-        ],
-        "formerIds": [
-          "broad_jumps",
-          "burpee_broad_jump",
-          "standing_broad_jump"
-        ],
-        "logType": "bodyweight",
-        "primaryMuscles": [
-          "quads",
-          "glutes",
-          "hamstrings"
-        ],
-        "regionsLoaded": {
-          "hands": null
-        },
-        "primaryMovements": [
-          "squat",
-          "hinge"
-        ],
-        "motion": "plyometric",
-        "modalities": [
-          "strength",
-          "conditioning"
-        ],
-        "category": "Conditioning · Plyometric",
-        "maxPerWeek": 3,
-        "generatorEligible": true,
-        "historicReps": [
-          "3-5",
-          "5"
-        ]
-      },
-      "reason": "plan §5.2: broad_jump is a record Logger lacks; burpee_broad_jump merge into it"
     },
     {
       "op": "update",
@@ -1497,16 +1435,39 @@
         "category": "Unilateral · Lower Body",
         "maxPerWeek": 3,
         "repeatCooldown": 0,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, repeatCooldown, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, repeatCooldown, generatorEligible"
     },
     {
-      "op": "merge",
+      "op": "update",
       "id": "burpee_broad_jump",
-      "into": "broad_jump",
-      "reason": "plan §5.5: burpee_broad_jump is a formerId of broad_jump"
+      "set": {
+        "logType": "bodyweight",
+        "primaryMuscles": [
+          "quads",
+          "glutes",
+          "hamstrings"
+        ],
+        "regionsLoaded": {
+          "hands": null
+        },
+        "primaryMovements": [
+          "squat",
+          "hinge"
+        ],
+        "motion": "plyometric",
+        "modalities": [
+          "conditioning"
+        ],
+        "families": [
+          "burpees"
+        ],
+        "category": "Conditioning · Plyometric",
+        "maxPerWeek": 3,
+        "generatorEligible": false
+      },
+      "reason": "plan §5.2: the canonical record's logType, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
@@ -1533,10 +1494,9 @@
         "generatorEligible": false,
         "historicReps": [
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -1582,10 +1542,9 @@
           "30",
           "50",
           "75"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, video, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, video, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -1618,10 +1577,9 @@
         "generatorEligible": false,
         "historicReps": [
           "4"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -1754,10 +1712,9 @@
         ],
         "category": "Compound · Back",
         "maxPerWeek": 3,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
@@ -1796,10 +1753,9 @@
           "8",
           "10",
           "60"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -1830,10 +1786,9 @@
           "10-12",
           "60",
           "60-80"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -1924,10 +1879,9 @@
           "100",
           "120",
           "300"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "merge",
@@ -2015,10 +1969,9 @@
           "8-10",
           "10-12",
           "12-15"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, video, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, video, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -2143,10 +2096,9 @@
         "category": "Gymnastics · Strength",
         "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=AyPTCEXTjOo",
-        "generatorEligible": false,
-        "createdAt": null
+        "generatorEligible": false
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible"
     },
     {
       "op": "merge",
@@ -2189,10 +2141,9 @@
         ],
         "category": "Gymnastics · Strength",
         "maxPerWeek": 3,
-        "generatorEligible": false,
-        "createdAt": null
+        "generatorEligible": false
       },
-      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
@@ -2264,10 +2215,9 @@
         "historicReps": [
           "10-15"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -2279,7 +2229,8 @@
           "c_j",
           "Clean And Jerks",
           "Clean and Jerk",
-          "Clean and Jerks"
+          "Clean and Jerks",
+          "C&J"
         ],
         "formerIds": [
           "clean_and_jerks"
@@ -2313,10 +2264,9 @@
         "generatorEligible": true,
         "historicReps": [
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -2344,10 +2294,9 @@
         ],
         "category": "Olympic · Full Body",
         "maxPerWeek": 1,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's logType, equipment, primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's logType, equipment, primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
@@ -2461,10 +2410,9 @@
           "6",
           "8",
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -2498,19 +2446,17 @@
         "generatorEligible": true,
         "historicReps": [
           "10-15"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
       "id": "cluster_barbell",
       "set": {
-        "generatorEligible": false,
-        "createdAt": null
+        "generatorEligible": false
       },
-      "reason": "plan §5.2: the canonical record's generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's generatorEligible"
     },
     {
       "op": "merge",
@@ -2561,10 +2507,9 @@
         "category": "Core · Stability",
         "maxPerWeek": 3,
         "generatorEligible": true,
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible, modifier"
     },
     {
       "op": "update",
@@ -2606,10 +2551,9 @@
           "8-10",
           "10"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -2656,10 +2600,9 @@
           "10-12",
           "12",
           "20"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "merge",
@@ -2729,10 +2672,9 @@
           "8",
           "10-12",
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "merge",
@@ -2789,10 +2731,9 @@
           "10-12",
           "10"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -2835,10 +2776,9 @@
           "6-8",
           "8-10"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -2895,10 +2835,9 @@
           "10-12",
           "10",
           "12-15"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -2943,10 +2882,9 @@
           "8-10",
           "10-15"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -3011,10 +2949,9 @@
           "10-12",
           "10"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "add",
@@ -3100,10 +3037,9 @@
           "10",
           "10-12"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "add",
@@ -3181,10 +3117,9 @@
           "10-15",
           "12-15",
           "15-25"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "add",
@@ -3289,10 +3224,9 @@
         "historicReps": [
           "3"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -3354,10 +3288,9 @@
           "10-12",
           "16"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, coreMovements, motion, modalities, laterality, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, coreMovements, motion, modalities, laterality, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -3425,10 +3358,9 @@
           "10",
           "20",
           "30"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -3474,10 +3406,9 @@
         "historicReps": [
           "20"
         ],
-        "modifier": "10/side",
-        "createdAt": null
+        "modifier": "10/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, laterality, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, laterality, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -3519,10 +3450,9 @@
         "historicReps": [
           "8-10"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -3579,10 +3509,9 @@
           "8",
           "10"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "add",
@@ -3687,10 +3616,9 @@
           "8",
           "10",
           "10-12"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -3735,10 +3663,9 @@
         "generatorEligible": true,
         "historicReps": [
           "3"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -3794,10 +3721,9 @@
           "10",
           "20"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -3865,10 +3791,9 @@
           "12",
           "16",
           "50"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "merge",
@@ -4003,7 +3928,8 @@
           "Dumbbell Shoulder Press",
           "Dumbbell Strict Press",
           "2-DB Press",
-          "DB Press"
+          "DB Press",
+          "DB Strict Press"
         ],
         "formerIds": [
           "2_db_press",
@@ -4044,10 +3970,9 @@
           "8",
           "10-12",
           "12-15"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -4086,10 +4011,9 @@
           "8",
           "10",
           "12"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -4164,10 +4088,9 @@
           "10-15",
           "10-12"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, logType, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, logType, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier"
     },
     {
       "op": "add",
@@ -4336,10 +4259,9 @@
           "10",
           "20",
           "50"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, video, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, video, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -4386,10 +4308,9 @@
           "8-10",
           "10"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -4439,10 +4360,9 @@
           "8",
           "10",
           "50"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -4517,10 +4437,9 @@
         "category": "Gymnastics · Strength",
         "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=qbRbM6d5ddM",
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible"
     },
     {
       "op": "update",
@@ -4653,10 +4572,9 @@
           "5-8",
           "6-8",
           "8-12"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, equipment, primaryMuscles, primaryMovements, motion, modalities, kinds, category, maxPerWeek, repeatCooldown, video, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, equipment, primaryMuscles, primaryMovements, motion, modalities, kinds, category, maxPerWeek, repeatCooldown, video, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -4707,10 +4625,9 @@
           "60",
           "100",
           "200"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, historicReps"
     },
     {
       "op": "add",
@@ -4813,10 +4730,9 @@
           "8-10",
           "10",
           "15"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -4866,10 +4782,9 @@
           "10-12",
           "10-15",
           "12-15"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -4920,10 +4835,9 @@
           "20",
           "40",
           "50"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "merge",
@@ -5011,10 +4925,9 @@
           "15-20",
           "20-25",
           "25"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -5062,10 +4975,9 @@
         "category": "Functional · Grip",
         "maxPerWeek": 3,
         "repeatCooldown": 0,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, coreMuscles, coreMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, coreMuscles, coreMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible"
     },
     {
       "op": "update",
@@ -5105,10 +5017,9 @@
         "historicReps": [
           "6-8",
           "10-12"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "merge",
@@ -5158,10 +5069,9 @@
         "generatorEligible": false,
         "historicReps": [
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -5169,7 +5079,8 @@
       "set": {
         "aliases": [
           "Db Floor Flys",
-          "DB Floor Flys"
+          "DB Floor Flys",
+          "Floor Chest Fly"
         ],
         "formerIds": [
           "chest_flyes_2_db_floor",
@@ -5258,10 +5169,9 @@
           "20",
           "30",
           "75"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -5327,10 +5237,9 @@
         ],
         "category": "Core · Strength",
         "maxPerWeek": 3,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
@@ -5545,10 +5454,9 @@
           "15",
           "20",
           "75"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -5588,10 +5496,9 @@
         "generatorEligible": true,
         "historicReps": [
           "6"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -5642,10 +5549,9 @@
           "10-12",
           "10"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, video, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, video, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -5681,10 +5587,9 @@
         ],
         "category": "Compound · Shoulders",
         "maxPerWeek": 3,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "merge",
@@ -5698,7 +5603,8 @@
       "set": {
         "aliases": [
           "Half Kneeling Cable Or Plate Chop",
-          "Half-Kneeling Cable or Plate Chop"
+          "Half-Kneeling Cable or Plate Chop",
+          "Half Kneeling Banded/Cable Chop"
         ],
         "formerIds": [
           "half_kneeling_cable_or_plate_chop",
@@ -5732,10 +5638,9 @@
         "historicReps": [
           "10-12"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "merge",
@@ -5891,10 +5796,9 @@
         ],
         "category": "Gymnastics · Strength",
         "maxPerWeek": 3,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "merge",
@@ -5951,19 +5855,16 @@
           "10",
           "30",
           "50"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
       "id": "hang_power_snatch",
       "set": {
         "aliases": [
-          "Hang Power Snatch",
-          "Snatch",
-          "snatch"
+          "Hang Power Snatch"
         ],
         "formerIds": [
           "hang_power_snatch_1",
@@ -5994,10 +5895,9 @@
         ],
         "category": "Olympic · Full Body",
         "maxPerWeek": 1,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
@@ -6049,10 +5949,9 @@
         "historicReps": [
           "5-8",
           "10-15"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, logType, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, logType, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -6088,10 +5987,9 @@
           "4-6",
           "6-8"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, video, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, video, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -6174,10 +6072,9 @@
           "8",
           "8-10",
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -6222,10 +6119,9 @@
         "historicReps": [
           "8-10",
           "8"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -6263,10 +6159,9 @@
         "generatorEligible": true,
         "historicReps": [
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -6301,10 +6196,9 @@
         "historicReps": [
           "10",
           "15-20"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -6349,10 +6243,9 @@
         "historicReps": [
           "10-12",
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "merge",
@@ -6396,10 +6289,9 @@
         "category": "Gymnastics · Skill",
         "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=FdgJ9jZIT-Q",
-        "generatorEligible": false,
-        "createdAt": null
+        "generatorEligible": false
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible"
     },
     {
       "op": "update",
@@ -6457,10 +6349,9 @@
           "6",
           "9",
           "20"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, repeatCooldown, video, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, repeatCooldown, video, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -6502,10 +6393,9 @@
         "generatorEligible": true,
         "historicReps": [
           "8-10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -6542,10 +6432,9 @@
           "6-8",
           "8"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -6797,10 +6686,9 @@
         "historicReps": [
           "8"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "merge",
@@ -6839,10 +6727,9 @@
         "category": "Compound · Posterior Chain",
         "maxPerWeek": 3,
         "repeatCooldown": 0,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible"
     },
     {
       "op": "merge",
@@ -6906,10 +6793,9 @@
           "50",
           "60",
           "100"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -6950,10 +6836,9 @@
       "op": "update",
       "id": "kipping_knee_to_opposite_elbow",
       "set": {
-        "generatorEligible": false,
-        "createdAt": null
+        "generatorEligible": false
       },
-      "reason": "plan §5.2: the canonical record's generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's generatorEligible"
     },
     {
       "op": "update",
@@ -7084,10 +6969,9 @@
         ],
         "category": "Core · Power",
         "maxPerWeek": 3,
-        "generatorEligible": false,
-        "createdAt": null
+        "generatorEligible": false
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, families, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "add",
@@ -7312,10 +7196,9 @@
           "6-8",
           "8-10",
           "10-12"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -7357,10 +7240,9 @@
           "8-10",
           "8"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier"
     },
     {
       "op": "merge",
@@ -7462,10 +7344,9 @@
           "15-20",
           "15",
           "20-25"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, video, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, video, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -7498,10 +7379,9 @@
         "historicReps": [
           "20"
         ],
-        "modifier": "10/side",
-        "createdAt": null
+        "modifier": "10/side"
       },
-      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -7552,10 +7432,9 @@
           "8",
           "10"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -7598,10 +7477,9 @@
           "8-10",
           "10"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -7670,10 +7548,9 @@
         "historicReps": [
           "10-12"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -7925,10 +7802,9 @@
         "historicReps": [
           "5"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -7973,10 +7849,9 @@
           "10",
           "10-12"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -8046,10 +7921,9 @@
         "historicReps": [
           "10"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -8078,10 +7952,9 @@
         "category": "Compound · Back",
         "maxPerWeek": 3,
         "repeatCooldown": 0,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible"
     },
     {
       "op": "update",
@@ -8127,10 +8000,9 @@
           "8",
           "10",
           "15-20"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -8166,10 +8038,9 @@
         "generatorEligible": true,
         "historicReps": [
           "5"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, video, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, video, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -8212,10 +8083,9 @@
           "6",
           "6-10",
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, coreMuscles, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, coreMuscles, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -8266,10 +8136,9 @@
           "20",
           "20-30"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, primaryMuscles, coreMuscles, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, video, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, primaryMuscles, coreMuscles, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, video, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -8300,10 +8169,9 @@
         ],
         "category": "Core · Stability",
         "maxPerWeek": 3,
-        "generatorEligible": false,
-        "createdAt": null
+        "generatorEligible": false
       },
-      "reason": "plan §5.2: the canonical record's aliases, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
@@ -8345,10 +8213,9 @@
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
         "maxPerWeek": 3,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, laterality, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, laterality, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
@@ -8403,10 +8270,9 @@
           "5",
           "10-15",
           "15-20"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -8444,10 +8310,9 @@
           "10-12",
           "15",
           "80"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -8502,10 +8367,9 @@
           "5",
           "10",
           "50"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, video, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, video, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -8542,10 +8406,9 @@
         ],
         "category": "Olympic · Full Body",
         "maxPerWeek": 3,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
@@ -8649,10 +8512,9 @@
         "generatorEligible": false,
         "historicReps": [
           "10-15"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "merge",
@@ -8704,10 +8566,9 @@
         "historicReps": [
           "1",
           "6"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -8761,10 +8622,9 @@
           "8-10",
           "8",
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -8830,10 +8690,9 @@
           "50",
           "75",
           "90"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "merge",
@@ -8939,10 +8798,9 @@
           "5-8",
           "8-10",
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -8954,10 +8812,9 @@
         "generatorEligible": false,
         "historicReps": [
           "1"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's logType, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's logType, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -9036,10 +8893,9 @@
         ],
         "category": "Core · Stability",
         "maxPerWeek": 3,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "add",
@@ -9137,10 +8993,9 @@
         "historicReps": [
           "8-10",
           "10-15"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -9196,10 +9051,9 @@
           "10-12",
           "20",
           "75"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, historicReps"
     },
     {
       "op": "merge",
@@ -9251,10 +9105,9 @@
           "10",
           "10-12"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -9348,10 +9201,9 @@
           "12-15",
           "15-20",
           "15-25"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "add",
@@ -9416,7 +9268,6 @@
       "set": {
         "aliases": [
           "Single Arm Db Strict Press",
-          "DB Strict Press",
           "SA DB Press",
           "SA DB Strict Press",
           "Single Arm DB Strict Press"
@@ -9453,10 +9304,9 @@
           "10",
           "10-12"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -9496,10 +9346,9 @@
         "category": "Functional · Core",
         "maxPerWeek": 3,
         "generatorEligible": true,
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, coreMuscles, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, coreMuscles, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, modifier"
     },
     {
       "op": "add",
@@ -9566,7 +9415,8 @@
           "Seated Strict Press",
           "2-DB Seated Strict Press",
           "DB Seated Press",
-          "Seated Alternating DB Press"
+          "Seated Alternating DB Press",
+          "Seated DB Strict Press"
         ],
         "formerIds": [
           "2_db_seated_strict_press",
@@ -9599,10 +9449,9 @@
           "6-8",
           "8-10",
           "8"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -9701,10 +9550,9 @@
           "30",
           "50",
           "100"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -9751,10 +9599,9 @@
         "historicReps": [
           "10",
           "30"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -9795,10 +9642,9 @@
         "historicReps": [
           "15"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -9843,10 +9689,9 @@
           "12",
           "20"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -9883,10 +9728,9 @@
           "10",
           "12"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -10068,10 +9912,9 @@
         "generatorEligible": false,
         "historicReps": [
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -10117,10 +9960,9 @@
           "8-10",
           "10-12"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -10151,10 +9993,9 @@
           "30",
           "30-50",
           "50"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, historicReps"
     },
     {
       "op": "merge",
@@ -10304,10 +10145,9 @@
           "8-10",
           "10-12",
           "10-15"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -10343,10 +10183,9 @@
           "10-12",
           "10"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -10388,10 +10227,9 @@
           "10",
           "10-12"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -10416,10 +10254,9 @@
         ],
         "category": "Conditioning · Power",
         "maxPerWeek": 3,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
@@ -10444,15 +10281,17 @@
         ],
         "category": "Conditioning · Power",
         "maxPerWeek": 3,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
       "id": "snatch",
       "set": {
+        "aliases": [
+          "Snatch"
+        ],
         "formerIds": [
           "snatches_barbell"
         ],
@@ -10486,10 +10325,9 @@
           "2-3",
           "3-4",
           "5-6"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -10524,10 +10362,9 @@
         ],
         "category": "Olympic · Full Body",
         "maxPerWeek": 1,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
@@ -10650,10 +10487,9 @@
         "category": "Olympic · Full Body",
         "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=Ty14ogq_Vok",
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, video, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, video, generatorEligible"
     },
     {
       "op": "merge",
@@ -10719,10 +10555,9 @@
           "6",
           "6-8",
           "8-10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -10782,10 +10617,9 @@
           "10",
           "12",
           "20"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "merge",
@@ -10869,10 +10703,9 @@
           "20",
           "50",
           "75"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -10965,10 +10798,9 @@
         "category": "Compound · Posterior Chain",
         "maxPerWeek": 3,
         "repeatCooldown": 0,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible"
     },
     {
       "op": "update",
@@ -10996,10 +10828,9 @@
         "category": "Compound · Lower Body",
         "maxPerWeek": 3,
         "repeatCooldown": 0,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible"
     },
     {
       "op": "update",
@@ -11051,10 +10882,9 @@
           "6-8",
           "8-10",
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "add",
@@ -11132,10 +10962,9 @@
         ],
         "category": "Compound · Back",
         "maxPerWeek": 3,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
@@ -11230,10 +11059,9 @@
           "6-8",
           "10",
           "15"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -11298,10 +11126,9 @@
           "70",
           "100",
           "110"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, historicReps"
     },
     {
       "op": "merge",
@@ -11346,10 +11173,9 @@
           "10-12",
           "10"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -11465,7 +11291,8 @@
       "set": {
         "aliases": [
           "turkish sit-up",
-          "Turkish Sit-Up"
+          "Turkish Sit-Up",
+          "Turkish Situp"
         ],
         "formerIds": [
           "turkish_sit_up",
@@ -11502,10 +11329,9 @@
           "8-10",
           "10-12"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "update",
@@ -11562,10 +11388,9 @@
           "10",
           "10-12",
           "12"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "add",
@@ -11668,10 +11493,9 @@
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
         "maxPerWeek": 3,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
@@ -11713,10 +11537,9 @@
         ],
         "category": "Functional · Core",
         "maxPerWeek": 3,
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, motion, modalities, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, motion, modalities, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
@@ -11756,10 +11579,9 @@
         "historicReps": [
           "10-12",
           "10-15"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -11808,10 +11630,9 @@
           "15-25",
           "50",
           "100"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -11894,10 +11715,9 @@
           "30",
           "120",
           "200"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -11929,10 +11749,9 @@
         ],
         "category": "Gymnastics · Skill",
         "maxPerWeek": 3,
-        "generatorEligible": false,
-        "createdAt": null
+        "generatorEligible": false
       },
-      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
@@ -11966,10 +11785,9 @@
         "generatorEligible": true,
         "historicReps": [
           "10"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -12025,10 +11843,9 @@
           "3",
           "10-20",
           "20"
-        ],
-        "createdAt": null
+        ]
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, coreMovements, motion, modalities, kinds, category, maxPerWeek, repeatCooldown, video, generatorEligible, historicReps, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, coreMovements, motion, modalities, kinds, category, maxPerWeek, repeatCooldown, video, generatorEligible, historicReps"
     },
     {
       "op": "update",
@@ -12070,10 +11887,9 @@
         ],
         "category": "Core · Strength",
         "maxPerWeek": 3,
-        "generatorEligible": false,
-        "createdAt": null
+        "generatorEligible": false
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible"
     },
     {
       "op": "update",
@@ -12110,10 +11926,9 @@
         "category": "Compound · Back",
         "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=OwCO9UTVyXE",
-        "generatorEligible": true,
-        "createdAt": null
+        "generatorEligible": true
       },
-      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, video, generatorEligible"
     },
     {
       "op": "merge",
@@ -12155,10 +11970,9 @@
           "8",
           "10"
         ],
-        "modifier": "/side",
-        "createdAt": null
+        "modifier": "/side"
       },
-      "reason": "plan §5.2: the canonical record's aliases, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier, createdAt"
+      "reason": "plan §5.2: the canonical record's aliases, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible, historicReps, modifier"
     },
     {
       "op": "merge",
