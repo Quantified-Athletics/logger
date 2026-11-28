@@ -29,6 +29,30 @@ class ExerciseLibraryExportService
     }
 
     /**
+     * Standard exercises as shared records (see `record()`), ordered by id: every one, or only those
+     * whose `canonical_name` is in `$canonicalNames`. Aliases load in one query, not one per record.
+     *
+     * @param  list<string>|null  $canonicalNames
+     * @return list<array<string, mixed>>
+     */
+    public function standardRecords(?array $canonicalNames = null): array
+    {
+        if ($canonicalNames === []) {
+            return [];
+        }
+
+        return Exercise::query()
+            ->global()
+            ->when($canonicalNames !== null, fn ($query) => $query->whereIn('canonical_name', $canonicalNames))
+            ->with(['aliases' => fn ($query) => $query->whereNull('user_id')->orderBy('alias_name')])
+            ->orderBy('canonical_name')
+            ->get()
+            ->map(fn (Exercise $exercise): array => $this->recordFromLoadedAliases($exercise))
+            ->values()
+            ->all();
+    }
+
+    /**
      * One standard exercise as the shared record: `id` (its `canonical_name`), then every record field
      * under its camelCase name, in the record's order, with the same values the export prints. Its
      * standard aliases are read fresh, so the record is right straight after a write.
@@ -44,6 +68,21 @@ class ExerciseLibraryExportService
             ->pluck('alias_name')
             ->all();
 
+        $record = ['id' => $exercise->canonical_name];
+
+        foreach (RecordFields::SETTABLE as $field => $definition) {
+            $record[$field] = $this->value($exercise, $definition, $aliasNames);
+        }
+
+        return $record;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function recordFromLoadedAliases(Exercise $exercise): array
+    {
+        $aliasNames = $exercise->aliases->map(fn (ExerciseAlias $alias): string => $alias->alias_name)->values()->all();
         $record = ['id' => $exercise->canonical_name];
 
         foreach (RecordFields::SETTABLE as $field => $definition) {

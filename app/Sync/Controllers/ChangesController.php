@@ -2,6 +2,7 @@
 
 namespace App\Sync\Controllers;
 
+use App\ExerciseLibrary\ExerciseLibraryChange;
 use App\Models\LiftLog;
 use App\Sync\Services\SetFieldMapper;
 use Illuminate\Http\JsonResponse;
@@ -133,6 +134,7 @@ class ChangesController
             'logs' => $logsData,
             'deleted_ids' => $deletedLogs,
             'userExercises' => $this->getUserExercises($user),
+            'libraryVersion' => ExerciseLibraryChange::currentVersion(),
         ];
 
         $token = $this->rehydrationService->latestToken($user);
