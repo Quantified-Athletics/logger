@@ -6,6 +6,7 @@ use App\Models\Exercise;
 use App\Services\ExerciseTypes\LogTypeTable;
 use App\Models\ExerciseAlias;
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class ExerciseResolverService
@@ -34,6 +35,17 @@ class ExerciseResolverService
             }
             if (!empty($updates)) {
                 $exercise->update($updates);
+            }
+
+            return $exercise;
+        }
+
+        // 1b. A standard exercise that carries the pushed canonical name as a former id
+        $exercise = $this->findStandardExerciseByFormerId($canonical);
+
+        if ($exercise) {
+            if ($logType && !$exercise->log_type) {
+                $exercise->update(['log_type' => $logType]);
             }
 
             return $exercise;
@@ -110,5 +122,27 @@ class ExerciseResolverService
             'user_id' => null,
             'show_in_feed' => true,
         ]);
+    }
+
+    /**
+     * Find the standard exercise whose former_ids contains the given canonical name.
+     * The library forbids two rows sharing a former id; if it happens anyway, the lowest id wins.
+     */
+    private function findStandardExerciseByFormerId(string $canonical): ?Exercise
+    {
+        $matches = Exercise::query()
+            ->whereNull('user_id')
+            ->whereJsonContains('former_ids', $canonical)
+            ->orderBy('id')
+            ->get();
+
+        if ($matches->count() > 1) {
+            Log::warning('Several standard exercises claim the same former id; using the lowest id.', [
+                'former_id' => $canonical,
+                'exercise_ids' => $matches->pluck('id')->all(),
+            ]);
+        }
+
+        return $matches->first();
     }
 }
