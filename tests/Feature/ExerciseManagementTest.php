@@ -211,11 +211,13 @@ class ExerciseManagementTest extends TestCase
             'name' => 'Original Title',
             'user_id' => null,
         ]);
+        config(['exercise_library.editors' => [$admin->email]]);
 
         $updatedData = [
             'name' => 'Updated Global Title',
             'description' => 'Updated description',
             'log_type' => 'barbell',
+            'reason' => 'clearer name',
         ];
 
         $response = $this->put(route('exercises.update', $globalExercise), $updatedData);

@@ -172,10 +172,12 @@ class BandedExerciseCreationTest extends TestCase
             'name' => 'Old Global Banded Exercise',
         ]);
 
+        config(['exercise_library.editors' => [$this->admin->email]]);
         $response = $this->put(route('exercises.update', $exercise->id), [
             'name' => 'Updated Global Banded Exercise',
             'description' => 'Updated global description',
             'log_type' => 'banded',
+            'reason' => 'clearer name',
         ]);
 
         $response->assertRedirect(route('exercises.edit', $exercise));

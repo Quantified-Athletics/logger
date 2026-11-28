@@ -52,10 +52,20 @@ class ExercisePolicyTest extends TestCase
     public function test_admin_can_update_global_exercises(): void
     {
         $globalExercise = Exercise::factory()->create(['user_id' => null]);
-        
+        config(['exercise_library.editors' => [$this->adminUser->email]]);
+
         $result = $this->policy->update($this->adminUser, $globalExercise);
-        
+
         $this->assertTrue($result);
+    }
+
+    public function test_admin_who_is_not_an_editor_cannot_update_global_exercises(): void
+    {
+        $globalExercise = Exercise::factory()->create(['user_id' => null]);
+        config(['exercise_library.editors' => []]);
+
+        $this->assertFalse($this->policy->update($this->adminUser, $globalExercise));
+        $this->assertTrue($this->policy->edit($this->adminUser, $globalExercise));
     }
 
     public function test_regular_user_cannot_update_global_exercises(): void

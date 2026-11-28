@@ -67,8 +67,10 @@
             @include('mobile-entry.components.form-field', ['field' => $field, 'data' => $data])
         @endforeach
         
+        @if(empty($data['hideSubmitButton']))
         <div class="form-actions">
             <button type="submit" class="btn {{ $data['submitButtonClass'] ?? 'btn-primary' }}">{{ $data['buttons']['submit'] }}</button>
         </div>
+        @endif
     </form>
 </section>

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Actions\Exercises\CreateExerciseAction;
 use App\Actions\Exercises\UpdateExerciseAction;
+use App\Actions\Exercises\UpdateStandardExerciseAction;
+use App\Http\Requests\UpdateStandardExerciseRequest;
 use App\Actions\Exercises\MergeExerciseAction;
 use App\Models\Exercise;
 use App\Models\User;
@@ -172,7 +174,7 @@ class ExerciseController extends Controller
      */
     public function edit(Exercise $exercise)
     {
-        $this->authorize('update', $exercise);
+        $this->authorize('edit', $exercise);
         $user = Auth::user();
         
         $components = [
@@ -357,11 +359,16 @@ class ExerciseController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Exercise $exercise)
+    public function update(Request $request, Exercise $exercise, UpdateStandardExerciseAction $updateStandardExerciseAction)
     {
         $this->authorize('update', $exercise);
-        
-        $this->updateExerciseAction->execute($request, $exercise, Auth::user());
+
+        if ($exercise->isGlobal()) {
+            $validated = app(UpdateStandardExerciseRequest::class)->validated();
+            $updateStandardExerciseAction->execute($exercise, $validated, Auth::user());
+        } else {
+            $this->updateExerciseAction->execute($request, $exercise, Auth::user());
+        }
 
         return redirect()->route('exercises.edit', $exercise)->with('success', 'Exercise updated successfully.');
     }
