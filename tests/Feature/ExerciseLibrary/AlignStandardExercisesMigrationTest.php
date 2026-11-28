@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\ExerciseLibrary;
 
+use App\ExerciseLibrary\ExerciseLibraryChange;
 use App\ExerciseLibrary\ExerciseLibraryOpsRefusedException;
 use App\Models\Exercise;
 use App\Models\ExerciseAlias;
@@ -13,6 +14,7 @@ use App\Sync\Services\RehydrationService;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Spatie\Activitylog\Models\Activity;
@@ -139,6 +141,25 @@ class AlignStandardExercisesMigrationTest extends TestCase
         }
 
         $this->assertSame(count($this->idsOf('merge')), ExerciseMergeLog::query()->count());
+    }
+
+    #[Test]
+    public function the_migration_runs_in_deploy_order_with_the_change_history(): void
+    {
+        $this->seedStandardRows();
+        $files = [
+            ...glob(database_path('migrations/*_create_exercise_library_changes_table.php')),
+            database_path(self::MIGRATION),
+        ];
+        usort($files, fn (string $a, string $b): int => basename($a) <=> basename($b));
+        Schema::drop('exercise_library_changes');
+
+        foreach ($files as $file) {
+            (require $file)->up();
+        }
+
+        $this->assertSame(['migration'], ExerciseLibraryChange::query()->distinct()->pluck('source')->all());
+        $this->assertSame(count($this->idsOf('merge')), ExerciseLibraryChange::query()->where('op', 'merge')->count());
     }
 
     #[Test]

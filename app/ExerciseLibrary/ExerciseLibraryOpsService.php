@@ -52,7 +52,7 @@ class ExerciseLibraryOpsService
     /**
      * Apply the ops, or with `$check` prove they would apply and roll every write back. The history
      * rows carry `$source` and `$user`. The source defaults to `migration` because the #42 data
-     * migration, which has run and can't change, calls this without one; every other caller passes its own.
+     * migration calls this without one; every other caller passes its own.
      *
      * @param  array<mixed>  $document
      * @return array{added: int, updated: int, merged: int, already_merged: int, unchanged: int}

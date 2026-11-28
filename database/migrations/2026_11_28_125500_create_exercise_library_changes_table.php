@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Schema;
  * The standard exercise library's append-only change history (#53). Each row is one applied op; its
  * `id` is the library version. `before` and `after` hold the shared record (camelCase, with `id`). A new
  * table, so additive: nothing existing reads it.
+ *
+ * It is dated before the #42 alignment migration on purpose: that one applies its ops through
+ * `ExerciseLibraryOpsService`, which writes this table, so the table has to exist when it runs.
  */
 return new class extends Migration
 {
