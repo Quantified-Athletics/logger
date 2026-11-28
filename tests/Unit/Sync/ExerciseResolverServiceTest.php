@@ -7,6 +7,7 @@ use App\Models\ExerciseAlias;
 use App\Models\User;
 use App\Sync\Services\ExerciseResolverService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
 class ExerciseResolverServiceTest extends TestCase
@@ -179,5 +180,120 @@ class ExerciseResolverServiceTest extends TestCase
         // timed-reps should derive timed_output exercise type
         $timedReps = $this->resolver->resolve('Glute Bridge March', $this->user, 'timed-reps');
         $this->assertEquals('timed_output', $timedReps->strategyTypeName());
+    }
+
+    public function test_former_id_resolves_to_its_standard_exercise_without_creating_one(): void
+    {
+        $exercise = Exercise::create([
+            'name' => 'Pull-up',
+            'canonical_name' => 'pull_up_bodyweight',
+            'log_type' => 'bodyweight',
+            'former_ids' => ['pull_up', 'pullup'],
+        ]);
+        $countBefore = Exercise::withTrashed()->count();
+
+        $resolved = $this->resolver->resolve('Pull Up', $this->user, 'bodyweight', 'pull_up');
+
+        $this->assertEquals($exercise->id, $resolved->id);
+        $this->assertSame($countBefore, Exercise::withTrashed()->count());
+        $this->assertSame('pull_up_bodyweight', $resolved->fresh()->canonical_name);
+        $this->assertSame('Pull-up', $resolved->fresh()->name);
+    }
+
+    public function test_former_id_derived_from_exercise_name_resolves(): void
+    {
+        $exercise = Exercise::create([
+            'name' => 'Pull-up',
+            'canonical_name' => 'pull_up_bodyweight',
+            'log_type' => 'bodyweight',
+            'former_ids' => ['pullup'],
+        ]);
+
+        $resolved = $this->resolver->resolve('Pullup', $this->user);
+
+        $this->assertEquals($exercise->id, $resolved->id);
+        $this->assertSame(1, Exercise::withTrashed()->count());
+    }
+
+    public function test_exact_canonical_name_wins_over_former_id(): void
+    {
+        $holder = Exercise::create([
+            'name' => 'Front Squat',
+            'canonical_name' => 'front_squat_barbell',
+            'log_type' => 'barbell',
+            'former_ids' => ['front_squat'],
+        ]);
+        $exact = Exercise::create([
+            'name' => 'Front Squat',
+            'canonical_name' => 'front_squat',
+            'log_type' => 'barbell',
+        ]);
+
+        $resolved = $this->resolver->resolve('Front Squat', $this->user, 'barbell', 'front_squat');
+
+        $this->assertEquals($exact->id, $resolved->id);
+        $this->assertNotEquals($holder->id, $resolved->id);
+    }
+
+    public function test_former_id_ignores_user_owned_and_soft_deleted_rows(): void
+    {
+        $userOwned = Exercise::create([
+            'name' => 'Ring Row',
+            'canonical_name' => 'ring_row_custom',
+            'log_type' => 'bodyweight',
+            'user_id' => $this->user->id,
+            'former_ids' => ['ring_row'],
+        ]);
+        $trashed = Exercise::create([
+            'name' => 'Ring Row',
+            'canonical_name' => 'ring_row_old',
+            'log_type' => 'bodyweight',
+            'former_ids' => ['ring_row'],
+        ]);
+        $trashed->delete();
+
+        $resolved = $this->resolver->resolve('Ring Rows', $this->user, 'bodyweight', 'ring_row');
+
+        $this->assertNotEquals($userOwned->id, $resolved->id);
+        $this->assertNotEquals($trashed->id, $resolved->id);
+        $this->assertSame('ring_row', $resolved->canonical_name);
+    }
+
+    public function test_two_rows_claiming_a_former_id_take_the_lowest_id_and_warn(): void
+    {
+        Log::spy();
+        $first = Exercise::create([
+            'name' => 'Dip',
+            'canonical_name' => 'dip_bodyweight',
+            'log_type' => 'bodyweight',
+            'former_ids' => ['dip'],
+        ]);
+        Exercise::create([
+            'name' => 'Dip Bars',
+            'canonical_name' => 'dip_bars',
+            'log_type' => 'bodyweight',
+            'former_ids' => ['dip'],
+        ]);
+
+        $resolved = $this->resolver->resolve('Dips', $this->user, 'bodyweight', 'dip');
+
+        $this->assertEquals($first->id, $resolved->id);
+        Log::shouldHaveReceived('warning')->once();
+    }
+
+    public function test_unknown_name_still_creates_a_new_exercise(): void
+    {
+        Exercise::create([
+            'name' => 'Pull-up',
+            'canonical_name' => 'pull_up_bodyweight',
+            'log_type' => 'bodyweight',
+            'former_ids' => ['pull_up'],
+        ]);
+
+        $resolved = $this->resolver->resolve('Totally New Move', $this->user, 'bodyweight');
+
+        $this->assertTrue($resolved->wasRecentlyCreated);
+        $this->assertSame('totally_new_move', $resolved->canonical_name);
+        $this->assertSame(2, Exercise::count());
     }
 }
