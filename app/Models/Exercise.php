@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
+use App\ExerciseLibrary\UtcMillisecondDateTime;
 use App\Services\ExerciseTypes\ExerciseTypeFactory;
 use App\Services\ExerciseTypes\ExerciseTypeInterface;
 use App\Services\ExerciseTypes\LogTypeTable;
@@ -54,6 +55,7 @@ class Exercise extends Model
         'members',
         'bucket',
         'tags',
+        'record_created_at',
     ];
 
     protected $fillable = [
@@ -87,6 +89,7 @@ class Exercise extends Model
         'repeat_cooldown' => 'integer',
         'suggestion_count' => 'integer',
         'generator_eligible' => 'boolean',
+        'record_created_at' => UtcMillisecondDateTime::class,
     ];
 
     protected static function boot()

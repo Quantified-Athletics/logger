@@ -5,7 +5,8 @@ namespace App\ExerciseLibrary;
 /**
  * The shared exercise record's fields, each with the column that carries it on `exercises` and the
  * kind of value it holds. The record's `id` is `canonical_name`; `aliases` live in
- * `exercise_aliases`, so it has no column; `createdAt` is the existing `created_at` timestamp.
+ * `exercise_aliases`, so it has no column; `createdAt` is `record_created_at`, the one exception to the
+ * snake_case rule, because `created_at` is Logger's own row timestamp and never the record's.
  */
 class RecordFields
 {
@@ -53,7 +54,7 @@ class RecordFields
         'generatorEligible' => ['column' => 'generator_eligible', 'kind' => self::KIND_BOOLEAN],
         'historicReps' => ['column' => 'historic_reps', 'kind' => self::KIND_LIST],
         'modifier' => ['column' => 'modifier', 'kind' => self::KIND_STRING],
-        'createdAt' => ['column' => 'created_at', 'kind' => self::KIND_TIMESTAMP],
+        'createdAt' => ['column' => 'record_created_at', 'kind' => self::KIND_TIMESTAMP],
         'members' => ['column' => 'members', 'kind' => self::KIND_LIST],
         'bucket' => ['column' => 'bucket', 'kind' => self::KIND_STRING],
         'tags' => ['column' => 'tags', 'kind' => self::KIND_LIST],
