@@ -69,7 +69,8 @@ class UpdateStandardExerciseAction
 
         foreach (RecordFields::SETTABLE as $field => $definition) {
             $input = $definition['column'] ?? 'aliases';
-            if (! array_key_exists($input, $validated)) {
+            if (! array_key_exists($input, $validated)
+                || RecordFieldText::unchanged($definition['kind'], $record[$field], $validated[$input])) {
                 continue;
             }
 

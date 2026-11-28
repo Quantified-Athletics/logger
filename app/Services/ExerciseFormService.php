@@ -19,7 +19,7 @@ class ExerciseFormService
      */
     private const STANDARD_FIELD_PLACEHOLDERS = [
         RecordFields::KIND_LIST => 'Comma-separated; a|b for either-or',
-        RecordFields::KIND_ALIASES => 'Comma-separated',
+        RecordFields::KIND_ALIASES => 'Comma-separated; "quote one that has a comma"',
         RecordFields::KIND_BOOLEAN => 'true or false',
         RecordFields::KIND_INTEGER => 'A whole number',
         RecordFields::KIND_TIMESTAMP => 'YYYY-MM-DDTHH:MM:SS.sssZ',

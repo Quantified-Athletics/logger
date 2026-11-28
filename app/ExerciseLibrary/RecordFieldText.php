@@ -4,7 +4,8 @@ namespace App\ExerciseLibrary;
 
 /**
  * A record field's value as the edit form's plain text, and back. A list is comma-separated, with an
- * either-or group written `band|cable-machine`; a map is one `key=value` line per entry, `key=` for a
+ * either-or group written `band|cable-machine`; aliases are comma-separated too, and an alias holding a
+ * comma or a double quote is written in double quotes (`"Lunge, Walking"`, a quote inside doubled); a map is one `key=value` line per entry, `key=` for a
  * null value; a boolean is `true` or `false`. Blank text means the field is absent (`null`), and aliases
  * read blank as no aliases. Text that doesn't parse is passed on as it is, so the ops service refuses it
  * with its own message.
@@ -19,7 +20,8 @@ class RecordFieldText
 
         return match ($kind) {
             RecordFields::KIND_BOOLEAN => $value ? 'true' : 'false',
-            RecordFields::KIND_ALIASES, RecordFields::KIND_LIST => implode(', ', array_map(
+            RecordFields::KIND_ALIASES => implode(', ', array_map(self::quoteAlias(...), (array) $value)),
+            RecordFields::KIND_LIST => implode(', ', array_map(
                 fn (mixed $item): string => is_array($item) ? implode('|', $item) : (string) $item,
                 (array) $value,
             )),
@@ -37,7 +39,7 @@ class RecordFieldText
         $text = trim((string) $text);
 
         if ($kind === RecordFields::KIND_ALIASES) {
-            return self::items($text);
+            return self::trimmed(str_getcsv($text, ',', '"', ''));
         }
 
         if ($text === '') {
@@ -61,6 +63,17 @@ class RecordFieldText
     }
 
     /**
+     * Whether submitted text is the value's own text, untouched on the form. Such a field is left alone,
+     * even when its value doesn't survive a round trip through plain text.
+     */
+    public static function unchanged(string $kind, mixed $current, ?string $text): bool
+    {
+        $normalize = fn (string $value): string => trim(preg_replace('/\R/', "\n", $value));
+
+        return $normalize((string) $text) === $normalize(self::format($kind, $current));
+    }
+
+    /**
      * Whether two values of a field are the same; a map's entries are compared in any order.
      */
     public static function same(string $kind, mixed $current, mixed $wanted): bool
@@ -73,13 +86,27 @@ class RecordFieldText
         return $current === $wanted;
     }
 
+    private static function quoteAlias(string $alias): string
+    {
+        return strpbrk($alias, ',"') === false ? $alias : '"'.str_replace('"', '""', $alias).'"';
+    }
+
     /**
      * @return list<string>
      */
     private static function items(string $text, string $separator = ','): array
     {
+        return self::trimmed(explode($separator, $text));
+    }
+
+    /**
+     * @param  array<int, string|null>  $items
+     * @return list<string>
+     */
+    private static function trimmed(array $items): array
+    {
         return array_values(array_filter(
-            array_map('trim', explode($separator, $text)),
+            array_map(fn (?string $item): string => trim((string) $item), $items),
             fn (string $item): bool => $item !== '',
         ));
     }

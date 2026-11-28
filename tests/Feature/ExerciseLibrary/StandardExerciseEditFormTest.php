@@ -212,6 +212,64 @@ class StandardExerciseEditFormTest extends TestCase
         $page->assertDontSee('Update Exercise');
     }
 
+    /**
+     * @return array<string, string> the text the edit page puts in each field
+     */
+    private function formValues(User $user, Exercise $exercise): array
+    {
+        $components = $this->actingAs($user)->get(route('exercises.edit', $exercise))->viewData('data')['components'];
+        $form = collect($components)->firstWhere('type', 'form');
+
+        return collect($form['data']['numericFields'])
+            ->mapWithKeys(fn (array $field): array => [$field['name'] => (string) $field['defaultValue']])
+            ->all();
+    }
+
+    #[Test]
+    public function an_alias_holding_a_comma_survives_a_save_of_another_field(): void
+    {
+        $exercise = $this->standard();
+        ExerciseAlias::create(['user_id' => null, 'exercise_id' => $exercise->id, 'alias_name' => 'Squat, Back (2" Heels)']);
+        $editor = $this->editor();
+        $values = $this->formValues($editor, $exercise);
+
+        $this->put(route('exercises.update', $exercise), [...$values, 'motion' => 'squat', 'reason' => 'add a motion'])
+            ->assertSessionHasNoErrors();
+
+        $row = ExerciseLibraryChange::query()->sole();
+        $this->assertSame(['Squat', 'Squat, Back (2" Heels)'], $row->after['aliases']);
+
+        $values = $this->formValues($editor, $exercise);
+        $this->put(route('exercises.update', $exercise), [...$values, 'aliases' => $values['aliases'].', BB Squat', 'reason' => 'add an alias'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(
+            ['BB Squat', 'Squat', 'Squat, Back (2" Heels)'],
+            ExerciseLibraryChange::query()->latest('id')->first()->after['aliases'],
+        );
+    }
+
+    #[Test]
+    public function saving_the_form_as_shown_changes_no_record_field(): void
+    {
+        $exercise = $this->standard();
+        $exercise->update([
+            'equipment' => [['band'], 'wall'],
+            'tags' => ['push, pull'],
+            'regions_loaded' => ['upper' => null, 'lower' => 'heavy'],
+            'generator_eligible' => false,
+            'record_created_at' => '2026-01-02T03:04:05.678Z',
+        ]);
+        $editor = $this->editor();
+        $values = $this->formValues($editor, $exercise);
+        $values['regions_loaded'] = str_replace("\n", "\r\n", $values['regions_loaded']);
+
+        $this->put(route('exercises.update', $exercise), [...$values, 'reason' => 'nothing'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(0, ExerciseLibraryChange::query()->count());
+    }
+
     #[Test]
     public function a_user_exercise_still_saves_as_before_without_a_reason_or_history(): void
     {
