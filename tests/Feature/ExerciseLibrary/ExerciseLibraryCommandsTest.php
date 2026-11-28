@@ -542,7 +542,7 @@ class ExerciseLibraryCommandsTest extends TestCase
             'canonical_name', 'name', 'aliases', 'former_ids', 'log_type', 'equipment', 'primary_muscles',
             'core_muscles', 'regions_loaded', 'primary_movements', 'core_movements', 'motion', 'modalities',
             'kinds', 'laterality', 'families', 'category', 'max_per_week', 'repeat_cooldown', 'suggestion_count',
-            'suggestion_period', 'video', 'generator_eligible', 'historic_reps', 'modifier', 'created_at',
+            'suggestion_period', 'video', 'generator_eligible', 'historic_reps', 'modifier', 'record_created_at',
             'members', 'bucket', 'tags',
         ];
         $this->assertEqualsCanonicalizing($expectedKeys, array_keys($rows[1]));

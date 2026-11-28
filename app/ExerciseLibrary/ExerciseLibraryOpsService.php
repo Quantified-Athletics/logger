@@ -22,6 +22,7 @@ class ExerciseLibraryOpsService
 
     public function __construct(
         private LogTypeRegistry $logTypes,
+        private CategoryRegistry $categories,
         private ExerciseMergeService $mergeService,
     ) {}
 
@@ -243,6 +244,14 @@ class ExerciseLibraryOpsService
                 continue;
             }
 
+            if ($field === 'category' && $value !== null) {
+                if (! is_string($value) || ! $this->categories->contains($value)) {
+                    $refusals[] = "{$label}: category ".json_encode($value).' is not in '.CategoryRegistry::REGISTRY_PATH.'.';
+                }
+
+                continue;
+            }
+
             if ($value === null) {
                 if ($field === 'name') {
                     $refusals[] = "{$label}: name cannot be removed.";
@@ -390,7 +399,7 @@ class ExerciseLibraryOpsService
 
             match ($definition['kind']) {
                 RecordFields::KIND_ALIASES => null,
-                RecordFields::KIND_TIMESTAMP => $value === null ? null : $exercise->setAttribute($definition['column'], Carbon::parse($value)),
+                RecordFields::KIND_TIMESTAMP => $exercise->setAttribute($definition['column'], $value === null ? null : Carbon::parse($value)),
                 RecordFields::KIND_LIST => $exercise->setAttribute($definition['column'], $value === [] ? null : $value),
                 RecordFields::KIND_MAP => $this->setMap($exercise, $definition['column'], $value),
                 default => $exercise->setAttribute($definition['column'], $value),
