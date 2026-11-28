@@ -2,18 +2,40 @@
 
 namespace App\Services;
 
+use App\ExerciseLibrary\ExerciseLibraryEditors;
+use App\ExerciseLibrary\ExerciseLibraryHistoryService;
+use App\ExerciseLibrary\RecordFields;
+use App\ExerciseLibrary\RecordFieldText;
 use App\Models\Exercise;
 use App\Models\User;
 use App\Services\ComponentBuilder as C;
 use App\Services\ExerciseTypes\LogTypeTable;
+use Illuminate\Support\Str;
 
 class ExerciseFormService
 {
+    /**
+     * @var array<string, string>
+     */
+    private const STANDARD_FIELD_PLACEHOLDERS = [
+        RecordFields::KIND_LIST => 'Comma-separated; a|b for either-or',
+        RecordFields::KIND_ALIASES => 'Comma-separated',
+        RecordFields::KIND_BOOLEAN => 'true or false',
+        RecordFields::KIND_INTEGER => 'A whole number',
+        RecordFields::KIND_TIMESTAMP => 'YYYY-MM-DDTHH:MM:SS.sssZ',
+    ];
+
+    public function __construct(private ExerciseLibraryHistoryService $history) {}
+
     /**
      * Generate exercise form component for create/edit
      */
     public function generateExerciseForm(Exercise $exercise, User $user, string $action, string $method = 'POST'): array
     {
+        if ($exercise->exists && $exercise->isGlobal()) {
+            return $this->generateStandardExerciseForm($exercise, $user, $action, $method);
+        }
+
         $isEdit = $exercise->exists;
         $canCreateGlobal = $user->hasRole('Admin');
         
@@ -65,6 +87,50 @@ class ExerciseFormService
         return $form->build();
     }
     
+    /**
+     * The edit form for a standard exercise: every record field as plain text, Logger's own description
+     * and feed flag, and a required reason. Read-only, with no submit button, for anyone who isn't an
+     * exercise-library editor.
+     */
+    private function generateStandardExerciseForm(Exercise $exercise, User $user, string $action, string $method): array
+    {
+        $form = C::form('exercise-form', 'Edit Exercise')->formAction($action);
+        $form->hiddenField('_method', $method);
+
+        if (! ExerciseLibraryEditors::includes($user)) {
+            $form->message('info', 'Only exercise library editors can change a standard exercise.');
+            $form->hideSubmitButton();
+        }
+
+        $record = $this->history->record($exercise);
+
+        foreach (RecordFields::SETTABLE as $field => $definition) {
+            $input = $definition['column'] ?? 'aliases';
+            $label = Str::headline($field);
+            $value = old($input, RecordFieldText::format($definition['kind'], $record[$field]));
+
+            match (true) {
+                $field === 'logType' => $form->selectField($input, $label, $this->getLogTypeOptions(), $value),
+                $definition['kind'] === RecordFields::KIND_MAP => $form->textareaField($input, $label, (string) $value, 'One region=value per line'),
+                default => $form->textField($input, $label, (string) $value, self::STANDARD_FIELD_PLACEHOLDERS[$definition['kind']] ?? ''),
+            };
+        }
+
+        $form->textareaField('description', 'Description', old('description', $exercise->description ?? ''), 'Optional description of the exercise');
+        $form->checkboxField('show_in_feed', 'Show in PR Feed', (bool) old('show_in_feed', $exercise->show_in_feed ?? false), 'When enabled, PRs for this exercise will appear in the social feed');
+        $form->textField('reason', 'Reason', old('reason', ''), 'Why this change? (required)');
+
+        $form->submitButton('Update Exercise');
+
+        if ($errors = session('errors')) {
+            foreach ($errors->all() as $error) {
+                $form->message('error', $error);
+            }
+        }
+
+        return $form->build();
+    }
+
     /**
      * The log type options for the select field, in the table's order.
      *

@@ -133,11 +133,11 @@ class StandardExerciseEditFormTest extends TestCase
             'primary_muscles' => 'quads',
             'max_per_week' => '2',
             'motion' => 'squat',
+            'description' => $exercise->description,
             'reason' => 'add a motion',
         ])->assertSessionHasNoErrors();
 
-        $activity = $exercise->fresh()->activities()->latest('id')->first();
-        $this->assertSame('add a motion', $activity->description);
+        $activity = $exercise->fresh()->activities()->where('description', 'add a motion')->sole();
         $this->assertSame(['motion'], array_keys($activity->properties['attributes']));
         $this->assertSame(1, ExerciseLibraryChange::query()->count());
     }

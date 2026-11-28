@@ -80,11 +80,13 @@ class ExerciseManagementWorkflowTest extends TestCase
         $editResponse->assertDontSee('Global Exercise');
         $editResponse->assertDontSee('Make this exercise available to all users');
 
-        // 6. Admin updates global exercise
+        // 6. Admin who is an exercise-library editor updates global exercise (#58)
+        config(['exercise_library.editors' => [$admin->email]]);
         $updatedData = [
             'name' => 'Updated Global Bench Press',
             'description' => 'Updated description for global exercise',
             'log_type' => 'barbell',
+            'reason' => 'clearer name',
         ];
 
         $updateResponse = $this->put(route('exercises.update', $exercise), $updatedData);

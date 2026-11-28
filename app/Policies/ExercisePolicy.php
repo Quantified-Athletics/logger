@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\ExerciseLibrary\ExerciseLibraryEditors;
 use App\Models\Exercise;
 use App\Models\User;
 
@@ -24,10 +25,28 @@ class ExercisePolicy
     }
 
     /**
-     * Determine if the user can update the exercise.
+     * Determine if the user can open the exercise's edit page. An admin who isn't an exercise-library
+     * editor sees a standard exercise's page read-only.
+     */
+    public function edit(User $user, Exercise $exercise): bool
+    {
+        if ($exercise->isGlobal() && ExerciseLibraryEditors::includes($user)) {
+            return true;
+        }
+
+        return $exercise->canBeEditedBy($user);
+    }
+
+    /**
+     * Determine if the user can update the exercise. Only an exercise-library editor may change a
+     * standard exercise; the Admin role alone is not enough.
      */
     public function update(User $user, Exercise $exercise): bool
     {
+        if ($exercise->isGlobal()) {
+            return ExerciseLibraryEditors::includes($user);
+        }
+
         return $exercise->canBeEditedBy($user);
     }
 

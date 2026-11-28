@@ -3,6 +3,7 @@
 namespace App\Sync\Requests;
 
 use App\ExerciseLibrary\ExerciseLibraryChangeSource;
+use App\ExerciseLibrary\ExerciseLibraryEditors;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,14 +15,7 @@ class ApplyExerciseLibraryOpsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $email = $this->user()?->email;
-        if (! is_string($email) || $email === '') {
-            return false;
-        }
-
-        $editors = array_map('strtolower', (array) config('exercise_library.editors', []));
-
-        return in_array(strtolower($email), $editors, true);
+        return ExerciseLibraryEditors::includes($this->user());
     }
 
     /**
