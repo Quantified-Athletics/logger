@@ -67,7 +67,10 @@ class ExerciseLibraryOpsService
 
         $refusals = $this->refusals($ops);
         if ($refusals !== []) {
-            throw new ExerciseLibraryOpsRefusedException($refusals);
+            throw new ExerciseLibraryOpsRefusedException(
+                array_column($refusals, 'reason'),
+                array_column($refusals, 'index'),
+            );
         }
 
         DB::beginTransaction();
@@ -98,7 +101,7 @@ class ExerciseLibraryOpsService
 
         foreach ($ops as $index => $op) {
             if (! is_array($op) || ($op !== [] && array_is_list($op))) {
-                throw new ExerciseLibraryOpsRefusedException(["Op #{$index} is not an object."]);
+                throw new ExerciseLibraryOpsRefusedException(["Op #{$index} is not an object."], [$index]);
             }
         }
 
@@ -106,14 +109,14 @@ class ExerciseLibraryOpsService
     }
 
     /**
-     * Every reason the ops can't apply, checked against the database as it stands.
+     * Every reason the ops can't apply, checked against the database as it stands, each with the
+     * index of the op it refuses.
      *
      * @param  list<array<mixed>>  $ops
-     * @return list<string>
+     * @return list<array{index: int, reason: string}>
      */
     private function refusals(array $ops): array
     {
-        $refusals = [];
         $addedIds = [];
         $mergedIds = [];
 
@@ -126,56 +129,65 @@ class ExerciseLibraryOpsService
             }
         }
 
+        $refusals = [];
         foreach ($ops as $index => $op) {
-            $id = $op['id'] ?? null;
-            $label = is_string($id) ? "Op #{$index} ({$id})" : "Op #{$index}";
-            $kind = $op['op'] ?? null;
-
-            if (! in_array($kind, self::OPS, true)) {
-                $refusals[] = "{$label}: unknown op ".json_encode($kind).'; an op is add, update or merge.';
-
-                continue;
+            foreach ($this->opRefusals($index, $op, $addedIds, $mergedIds) as $reason) {
+                $refusals[] = ['index' => $index, 'reason' => $reason];
             }
+        }
 
-            if (! is_string($id) || trim($id) === '') {
-                $refusals[] = "{$label}: has no id.";
+        return $refusals;
+    }
 
-                continue;
-            }
+    /**
+     * @param  array<mixed>  $op
+     * @param  array<string, true>  $addedIds
+     * @param  array<string, true>  $mergedIds
+     * @return list<string>
+     */
+    private function opRefusals(int $index, array $op, array $addedIds, array $mergedIds): array
+    {
+        $refusals = [];
+        $id = $op['id'] ?? null;
+        $label = is_string($id) ? "Op #{$index} ({$id})" : "Op #{$index}";
+        $kind = $op['op'] ?? null;
 
-            if (! is_string($op['reason'] ?? null) || trim($op['reason']) === '') {
-                $refusals[] = "{$label}: has no reason; every op needs one.";
-            }
+        if (! in_array($kind, self::OPS, true)) {
+            return ["{$label}: unknown op ".json_encode($kind).'; an op is add, update or merge.'];
+        }
 
-            if ($kind === 'merge') {
-                array_push($refusals, ...$this->mergeRefusals($op, $label, $addedIds, $mergedIds));
+        if (! is_string($id) || trim($id) === '') {
+            return ["{$label}: has no id."];
+        }
 
-                continue;
-            }
+        if (! is_string($op['reason'] ?? null) || trim($op['reason']) === '') {
+            $refusals[] = "{$label}: has no reason; every op needs one.";
+        }
 
-            $set = $op['set'] ?? [];
-            if (! is_array($set) || ($set !== [] && array_is_list($set))) {
-                $refusals[] = "{$label}: set is not an object.";
+        if ($kind === 'merge') {
+            return [...$refusals, ...$this->mergeRefusals($op, $label, $addedIds, $mergedIds)];
+        }
 
-                continue;
-            }
+        $set = $op['set'] ?? [];
+        if (! is_array($set) || ($set !== [] && array_is_list($set))) {
+            return [...$refusals, "{$label}: set is not an object."];
+        }
 
-            array_push($refusals, ...$this->setRefusals($set, $label));
+        array_push($refusals, ...$this->setRefusals($set, $label));
 
-            $rows = $this->standardRows($id);
-            if ($rows > 1) {
-                $refusals[] = "{$label}: more than one standard exercise has canonical_name {$id}.";
-            }
+        $rows = $this->standardRows($id);
+        if ($rows > 1) {
+            $refusals[] = "{$label}: more than one standard exercise has canonical_name {$id}.";
+        }
 
-            if ($kind === 'update' && $rows === 0 && ! isset($addedIds[$id])) {
-                $refusals[] = "{$label}: no standard exercise has canonical_name {$id}.";
-            }
+        if ($kind === 'update' && $rows === 0 && ! isset($addedIds[$id])) {
+            $refusals[] = "{$label}: no standard exercise has canonical_name {$id}.";
+        }
 
-            if ($kind === 'add' && $rows === 0) {
-                foreach (['name', 'logType'] as $required) {
-                    if (! isset($set[$required])) {
-                        $refusals[] = "{$label}: an add needs {$required}.";
-                    }
+        if ($kind === 'add' && $rows === 0) {
+            foreach (['name', 'logType'] as $required) {
+                if (! isset($set[$required])) {
+                    $refusals[] = "{$label}: an add needs {$required}.";
                 }
             }
         }

@@ -47,6 +47,7 @@ Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, 'throttle:sync-
     Route::get('/restore', [RestoreController::class, 'index']);
     Route::get('/changes', [ChangesController::class, 'index']);
     Route::get('/library', [ExerciseLibraryController::class, 'index']);
+    Route::post('/library/ops', [ExerciseLibraryController::class, 'store']);
     Route::get('/me', [WhoAmIController::class, 'show']);
     Route::get('/coach-programs', [CoachProgramController::class, 'index']);
     Route::post('/exercises', [\App\Sync\Controllers\ExerciseController::class, 'store']);
