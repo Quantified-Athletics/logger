@@ -4,15 +4,19 @@ namespace App\Sync\Controllers;
 
 use App\Models\Exercise;
 use App\Services\ExerciseTypes\LogTypeTable;
+use App\Sync\Services\ExerciseResolverService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class ExerciseController
 {
+    public function __construct(private ExerciseResolverService $exerciseResolver) {}
+
     /**
      * Create a user-scoped exercise from the Athlete app. The client sends the exercise's name as
-     * `title` (required); a `name`, when sent, wins over it.
+     * `title` (required); a `name`, when sent, wins over it. A canonical name that a standard
+     * exercise carries as a former id answers with that standard exercise and creates nothing.
      *
      * POST /api/sync/exercises
      */
@@ -54,6 +58,16 @@ class ExerciseController
                 'status' => 'ok',
                 'exercise_id' => $existing->id,
                 'canonical_name' => $existing->canonical_name,
+            ]);
+        }
+
+        $standard = $this->exerciseResolver->findStandardExerciseByFormerId($canonicalName);
+
+        if ($standard) {
+            return response()->json([
+                'status' => 'ok',
+                'exercise_id' => $standard->id,
+                'canonical_name' => $standard->canonical_name,
             ]);
         }
 

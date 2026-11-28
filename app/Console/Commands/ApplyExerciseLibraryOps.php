@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\ExerciseLibrary\ExerciseLibraryChangeSource;
 use App\ExerciseLibrary\ExerciseLibraryOpsRefusedException;
 use App\ExerciseLibrary\ExerciseLibraryOpsService;
 use Illuminate\Console\Command;
@@ -36,7 +37,7 @@ class ApplyExerciseLibraryOps extends Command
         $check = (bool) $this->option('check');
 
         try {
-            $report = $opsService->apply($opsService->readOpsFile($path), $check);
+            $report = $opsService->apply($opsService->readOpsFile($path), $check, ExerciseLibraryChangeSource::Command);
         } catch (ExerciseLibraryOpsRefusedException $refused) {
             foreach ($refused->refusals as $refusal) {
                 $this->error($refusal);

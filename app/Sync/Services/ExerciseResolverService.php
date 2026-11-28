@@ -128,7 +128,7 @@ class ExerciseResolverService
      * Find the standard exercise whose former_ids contains the given canonical name.
      * The library forbids two rows sharing a former id; if it happens anyway, the lowest id wins.
      */
-    private function findStandardExerciseByFormerId(string $canonical): ?Exercise
+    public function findStandardExerciseByFormerId(string $canonical): ?Exercise
     {
         $matches = Exercise::query()
             ->whereNull('user_id')
