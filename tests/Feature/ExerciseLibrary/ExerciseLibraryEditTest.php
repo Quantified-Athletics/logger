@@ -205,6 +205,35 @@ class ExerciseLibraryEditTest extends TestCase
     }
 
     #[Test]
+    public function an_empty_string_is_refused_as_the_command_refuses_it_and_removes_nothing(): void
+    {
+        $this->standard('back_squat', 'Back Squat')->update(['video' => 'squat.mp4']);
+        $this->actingAsEditor();
+
+        $this->postJson('/api/sync/library/ops', [
+            'source' => 'prism',
+            'ops' => [['op' => 'update', 'id' => 'back_squat', 'set' => ['video' => ''], 'reason' => 'blank field']],
+        ])->assertUnprocessable()->assertJsonPath('refused.0.index', 0);
+
+        $this->assertSame('squat.mp4', Exercise::query()->global()->where('canonical_name', 'back_squat')->value('video'));
+        $this->assertSame(0, ExerciseLibraryChange::query()->count());
+    }
+
+    #[Test]
+    public function a_null_in_set_removes_the_field(): void
+    {
+        $this->standard('back_squat', 'Back Squat')->update(['video' => 'squat.mp4']);
+        $this->actingAsEditor();
+
+        $this->postJson('/api/sync/library/ops', [
+            'source' => 'prism',
+            'ops' => [['op' => 'update', 'id' => 'back_squat', 'set' => ['video' => null], 'reason' => 'no video']],
+        ])->assertOk();
+
+        $this->assertNull(Exercise::query()->global()->where('canonical_name', 'back_squat')->value('video'));
+    }
+
+    #[Test]
     public function a_source_other_than_prism_or_athlete_gets_422_and_nothing_changes(): void
     {
         $this->standard('back_squat', 'Back Squat');

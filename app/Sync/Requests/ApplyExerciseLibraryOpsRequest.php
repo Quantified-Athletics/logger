@@ -25,6 +25,20 @@ class ApplyExerciseLibraryOpsRequest extends FormRequest
     }
 
     /**
+     * The JSON body exactly as sent. The global middleware turns `""` into `null` in the request's
+     * input, and a `null` in `set` removes a field, so a blank value would erase one instead of being
+     * refused. A body that isn't a JSON object validates as empty, and so is refused.
+     *
+     * @return array<mixed>
+     */
+    public function validationData(): array
+    {
+        $body = json_decode($this->getContent(), true);
+
+        return is_array($body) ? $body : [];
+    }
+
+    /**
      * @return array<string, array<int, mixed>>
      */
     public function rules(): array
@@ -61,6 +75,6 @@ class ApplyExerciseLibraryOpsRequest extends FormRequest
      */
     public function opsDocument(): array
     {
-        return ['ops' => $this->input('ops')];
+        return ['ops' => $this->validated('ops')];
     }
 }
