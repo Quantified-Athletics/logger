@@ -11,6 +11,9 @@ use App\Models\Exercise;
  */
 class ExerciseLibraryPullService
 {
+    /** The only ability of the token Relay reads the library with (#60). */
+    public const READ_ABILITY = 'exercise-library:read';
+
     public function __construct(private ExerciseLibraryExportService $exportService) {}
 
     /**
