@@ -100,12 +100,12 @@ class ExerciseManagementWorkflowTest extends TestCase
             'user_id' => null,
         ]);
 
-        // 7. Admin can delete global exercise (when no lift logs exist)
+        // 7. Admin cannot delete global exercise, even with no lift logs: it is changed through the library (#62)
         $deleteResponse = $this->delete(route('exercises.destroy', $exercise));
-        $deleteResponse->assertRedirect(route('exercises.index'));
-        $deleteResponse->assertSessionHas('success', 'Exercise deleted successfully.');
-        
-        $this->assertSoftDeleted($exercise);
+        $deleteResponse->assertRedirect();
+        $deleteResponse->assertSessionHasErrors('library');
+
+        $this->assertNotSoftDeleted($exercise);
     }
 
     /** @test */
@@ -360,6 +360,8 @@ class ExerciseManagementWorkflowTest extends TestCase
         $adminRole = Role::where('name', 'Admin')->first();
         $admin->roles()->attach($adminRole);
         
+        config(['exercise_library.editors' => [$admin->email]]);
+
         $user = User::factory()->create();
 
         // Create global exercise with lift logs
@@ -399,14 +401,14 @@ class ExerciseManagementWorkflowTest extends TestCase
         $this->actingAs($admin);
         $deleteGlobalWithLogsResponse = $this->delete(route('exercises.destroy', $globalExerciseWithLogs));
         $deleteGlobalWithLogsResponse->assertRedirect();
-        $deleteGlobalWithLogsResponse->assertSessionHasErrors('error');
+        $deleteGlobalWithLogsResponse->assertSessionHasErrors('library');
         $this->assertDatabaseHas('exercises', ['id' => $globalExerciseWithLogs->id, 'deleted_at' => null]);
 
-        // Test admin CAN delete global exercise without lift logs
+        // Test admin cannot delete global exercise without lift logs either: it is changed through the library (#62)
         $deleteGlobalWithoutLogsResponse = $this->delete(route('exercises.destroy', $globalExerciseWithoutLogs));
-        $deleteGlobalWithoutLogsResponse->assertRedirect(route('exercises.index'));
-        $deleteGlobalWithoutLogsResponse->assertSessionHas('success', 'Exercise deleted successfully.');
-        $this->assertSoftDeleted($globalExerciseWithoutLogs);
+        $deleteGlobalWithoutLogsResponse->assertRedirect();
+        $deleteGlobalWithoutLogsResponse->assertSessionHasErrors('library');
+        $this->assertNotSoftDeleted($globalExerciseWithoutLogs);
 
         // Test user cannot delete their exercise with lift logs
         $this->actingAs($user);
