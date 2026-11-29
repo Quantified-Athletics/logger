@@ -269,7 +269,8 @@ The `exercises.log_type` column stores the Athlete-canonical log type (one of 15
 `barbell`, `single-dumbbell`, `dual-dumbbell`, `bodyweight`, `bodyweight-reps`, `kettlebell`, `static-hold`, `weighted-carry`, `dual-kettlebell`, `cardio`, `cardio-calories`, `cardio-distance`, `added-weight`, `ball`, `banded`
 
 ### How It Gets Populated
-- On sync: `ExerciseResolverService` sets `log_type` on the exercise when it's first resolved via sync (if not already set)
+- On sync: `ExerciseResolverService` never writes to a standard exercise a log matches. A name it doesn't know becomes the athlete's own exercise, with the `log_type` sent; a later log under that canonical name updates that exercise's `log_type` and name
+- An athlete's exercise names are unique. A log under a new canonical name but a name the athlete already has uses that exercise (restored if deleted), and a rename onto another of their names is skipped
 - Migration backfill: initial migration populated obvious mappings from `exercise_type`
 - Exercises created only through Logger's UI may have `log_type = NULL` until synced
 

@@ -36,12 +36,24 @@ class ExerciseResolverService
                 $own->restore();
             }
 
+            $namesake = $this->findOwnExerciseByName($exerciseName, $user);
+
             $own->update([
-                'name' => $exerciseName,
+                'name' => $namesake && ! $namesake->is($own) ? $own->name : $exerciseName,
                 'log_type' => $logType ?: ($own->log_type ?: LogTypeTable::DEFAULT_LOG_TYPE),
             ]);
 
             return $own;
+        }
+
+        $namesake = $this->findOwnExerciseByName($exerciseName, $user);
+
+        if ($namesake) {
+            if ($namesake->trashed()) {
+                $namesake->restore();
+            }
+
+            return $namesake;
         }
 
         return Exercise::create([
@@ -51,6 +63,18 @@ class ExerciseResolverService
             'user_id' => $user->id,
             'show_in_feed' => true,
         ]);
+    }
+
+    /**
+     * The athlete's exercise, soft-deleted or not, that holds this name. An athlete's names are unique
+     * (without regard to case on MySQL), so no other exercise of theirs can be created with it or take it.
+     */
+    private function findOwnExerciseByName(string $exerciseName, User $user): ?Exercise
+    {
+        return Exercise::withTrashed()
+            ->where('user_id', $user->id)
+            ->whereRaw('LOWER(name) = ?', [strtolower($exerciseName)])
+            ->first();
     }
 
     /**

@@ -130,6 +130,49 @@ class LogSyncLeavesStandardLibraryTest extends TestCase
         );
     }
 
+    #[Test]
+    public function a_new_canonical_name_under_a_name_the_athlete_already_has_uses_that_exercise(): void
+    {
+        $athlete = User::factory()->create();
+        $own = Exercise::create([
+            'name' => 'Zercher Squat',
+            'canonical_name' => 'zercher_squat_1',
+            'log_type' => 'barbell',
+            'user_id' => $athlete->id,
+        ]);
+        $own->delete();
+
+        $response = $this->pushLog($athlete, 'Zercher Squat', 'zercher_squat', 'barbell');
+
+        $this->assertFalse($own->fresh()->trashed());
+        $this->assertSame('zercher_squat_1', $own->fresh()->canonical_name);
+        $this->assertSame($own->id, LiftLog::findOrFail($response->json('log_id'))->exercise_id);
+        $this->assertSame(1, Exercise::withTrashed()->count());
+    }
+
+    #[Test]
+    public function a_rename_to_a_name_the_athlete_already_has_keeps_the_old_name(): void
+    {
+        $athlete = User::factory()->create();
+        $matched = Exercise::create([
+            'name' => 'Zercher Squat',
+            'canonical_name' => 'zercher_squat',
+            'log_type' => 'barbell',
+            'user_id' => $athlete->id,
+        ]);
+        Exercise::create([
+            'name' => 'Front Zercher',
+            'canonical_name' => 'front_zercher',
+            'log_type' => 'barbell',
+            'user_id' => $athlete->id,
+        ]);
+
+        $response = $this->pushLog($athlete, 'Front Zercher', 'zercher_squat', 'barbell');
+
+        $this->assertSame('Zercher Squat', $matched->fresh()->name);
+        $this->assertSame($matched->id, LiftLog::findOrFail($response->json('log_id'))->exercise_id);
+    }
+
     private function pushLog(User $athlete, string $name, string $canonicalName, string $logType): TestResponse
     {
         $sets = match ($logType) {
