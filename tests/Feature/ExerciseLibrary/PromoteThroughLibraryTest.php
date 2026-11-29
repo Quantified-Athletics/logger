@@ -7,6 +7,7 @@ use App\ExerciseLibrary\ExerciseLibraryChangeSource;
 use App\ExerciseLibrary\ExerciseLibraryOpsService;
 use App\ExerciseLibrary\ExerciseLibraryExportService;
 use App\Models\Exercise;
+use App\Models\ExerciseAlias;
 use App\Models\LiftLog;
 use App\Models\Role;
 use App\Models\User;
@@ -149,6 +150,40 @@ class PromoteThroughLibraryTest extends TestCase
 
         $response->assertSessionHasErrors('library');
         $this->assertStringContainsString('not-a-category', session('errors')->first('library'));
+        $this->assertSame($exercise->user_id, $exercise->fresh()->user_id);
+        $this->assertSame(0, ExerciseLibraryChange::query()->count());
+    }
+
+    #[Test]
+    public function a_promote_onto_a_former_id_of_a_standard_record_is_refused(): void
+    {
+        Exercise::factory()->create([
+            'canonical_name' => 'machine_curl',
+            'name' => 'Machine Curl',
+            'user_id' => null,
+            'former_ids' => ['bicep_curl_machine'],
+        ]);
+
+        $this->assertPromoteRefusedNaming($this->usersExercise(), 'machine_curl');
+    }
+
+    #[Test]
+    public function a_promote_carrying_an_alias_a_standard_record_holds_is_refused(): void
+    {
+        $holder = Exercise::factory()->create(['canonical_name' => 'machine_curl', 'name' => 'Machine Curl', 'user_id' => null]);
+        ExerciseAlias::create(['user_id' => null, 'exercise_id' => $holder->id, 'alias_name' => 'Preacher Machine']);
+        $exercise = $this->usersExercise();
+        ExerciseAlias::create(['user_id' => null, 'exercise_id' => $exercise->id, 'alias_name' => 'preacher machine']);
+
+        $this->assertPromoteRefusedNaming($exercise, 'machine_curl');
+    }
+
+    private function assertPromoteRefusedNaming(Exercise $exercise, string $holder): void
+    {
+        $response = $this->actingAs($this->admin(true))->post(route('exercises.promote', $exercise), ['reason' => 'a common machine']);
+
+        $response->assertSessionHasErrors('library');
+        $this->assertStringContainsString($holder, session('errors')->first('library'));
         $this->assertSame($exercise->user_id, $exercise->fresh()->user_id);
         $this->assertSame(0, ExerciseLibraryChange::query()->count());
     }

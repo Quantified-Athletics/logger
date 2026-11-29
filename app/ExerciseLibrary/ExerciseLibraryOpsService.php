@@ -6,6 +6,7 @@ use App\Models\Exercise;
 use App\Models\ExerciseAlias;
 use App\Models\User;
 use App\Services\ExerciseMergeService;
+use App\Sync\Services\ExerciseResolverService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -28,6 +29,7 @@ class ExerciseLibraryOpsService
         private CategoryRegistry $categories,
         private ExerciseMergeService $mergeService,
         private ExerciseLibraryHistoryService $history,
+        private ExerciseResolverService $resolver,
     ) {}
 
     /**
@@ -92,15 +94,18 @@ class ExerciseLibraryOpsService
      * Make a user's exercise a standard record as one `add` op: the record's `id` is the row's
      * `canonical_name`, and its fields are every record field the row already holds. The same row
      * becomes standard (`user_id` null), so everything logged on it stays where it is. Refused when
-     * the op is, or when a standard exercise already holds the id.
+     * the op is, or when another standard exercise already holds the id or one of the aliases.
      */
     public function promote(Exercise $exercise, string $reason, ExerciseLibraryChangeSource $source, ?User $user = null): void
     {
         $op = ['op' => 'add', 'id' => $exercise->canonical_name, 'set' => $this->heldFields($exercise), 'reason' => $reason];
 
         $refusals = $this->refusals([$op]);
-        if ($refusals === [] && $this->standardRows($op['id']) > 0) {
-            $refusals[] = ['index' => 0, 'reason' => "Op #0 ({$op['id']}): a standard exercise already has canonical_name {$op['id']}."];
+        if ($refusals === []) {
+            $refusals = array_map(
+                fn (string $held): array => ['index' => 0, 'reason' => "Op #0 ({$op['id']}): {$held}"],
+                $this->heldByStandardExercises($op['id'], $op['set']['aliases'] ?? []),
+            );
         }
         if ($refusals !== []) {
             throw new ExerciseLibraryOpsRefusedException(
@@ -122,6 +127,40 @@ class ExerciseLibraryOpsService
         }
 
         DB::commit();
+    }
+
+    /**
+     * What standard exercises already hold of a record about to join them: its id, as their
+     * `canonical_name` or a former id, and its aliases, compared without case as log matching does.
+     *
+     * @param  list<string>  $aliasNames
+     * @return list<string>
+     */
+    private function heldByStandardExercises(string $id, array $aliasNames): array
+    {
+        $held = [];
+
+        if ($this->standardRows($id) > 0) {
+            $held[] = "a standard exercise already has canonical_name {$id}.";
+        }
+
+        $formerHolder = $this->resolver->findStandardExerciseByFormerId($id);
+        if ($formerHolder !== null) {
+            $held[] = "{$formerHolder->canonical_name} already holds {$id} as a former id.";
+        }
+
+        foreach ($aliasNames as $aliasName) {
+            $alias = ExerciseAlias::query()
+                ->whereNull('user_id')
+                ->whereRaw('LOWER(alias_name) = ?', [strtolower($aliasName)])
+                ->whereHas('exercise', fn ($query) => $query->whereNull('user_id'))
+                ->first();
+            if ($alias !== null) {
+                $held[] = "{$alias->exercise->canonical_name} already holds the alias {$aliasName}.";
+            }
+        }
+
+        return $held;
     }
 
     /**

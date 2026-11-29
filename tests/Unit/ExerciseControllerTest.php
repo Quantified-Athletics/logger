@@ -65,9 +65,6 @@ class ExerciseControllerTest extends TestCase
     }
 
     /**
-     * Promote through the route: authorization and the required reason live in its Form Request.
-     */
-    /**
      * #62: the library has no op that takes a record out, so unpromote refuses every standard exercise.
      */
     private function assertRefusedThroughTheLibrary(\Illuminate\Http\RedirectResponse $response, Exercise $exercise): void
@@ -77,6 +74,9 @@ class ExerciseControllerTest extends TestCase
         $this->assertNull($exercise->fresh()->user_id);
     }
 
+    /**
+     * Promote through the route: authorization and the required reason live in its Form Request.
+     */
     private function promote(Exercise $exercise): \Illuminate\Testing\TestResponse
     {
         return $this->post(route('exercises.promote', $exercise), ['reason' => 'promoted in a test']);
