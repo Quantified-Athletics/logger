@@ -32,6 +32,7 @@ class ExerciseControllerTest extends TestCase
         // Create users
         $this->adminUser = User::factory()->create();
         $this->adminUser->roles()->attach($this->adminRole);
+        config(['exercise_library.editors' => [$this->adminUser->email]]);
 
         $this->regularUser = User::factory()->create();
 
@@ -63,15 +64,31 @@ class ExerciseControllerTest extends TestCase
         );
     }
 
+    /**
+     * #62: the library has no op that takes a record out, so unpromote refuses every standard exercise.
+     */
+    private function assertRefusedThroughTheLibrary(\Illuminate\Http\RedirectResponse $response, Exercise $exercise): void
+    {
+        $this->assertEquals(302, $response->getStatusCode());
+        $this->assertStringContainsString('changed through the library', $response->getSession()->get('errors')->first('library'));
+        $this->assertNull($exercise->fresh()->user_id);
+    }
+
+    /**
+     * Promote through the route: authorization and the required reason live in its Form Request.
+     */
+    private function promote(Exercise $exercise): \Illuminate\Testing\TestResponse
+    {
+        return $this->post(route('exercises.promote', $exercise), ['reason' => 'promoted in a test']);
+    }
+
     public function test_promote_authorizes_exercise(): void
     {
         $this->actingAs($this->regularUser); // Non-admin user
 
         $userExercise = Exercise::factory()->create(['user_id' => $this->regularUser->id]);
 
-        $this->expectException(\Illuminate\Auth\Access\AuthorizationException::class);
-
-        $this->controller->promote($userExercise);
+        $this->promote($userExercise)->assertForbidden();
     }
 
     public function test_promote_rejects_already_global_exercises(): void
@@ -80,11 +97,8 @@ class ExerciseControllerTest extends TestCase
 
         $globalExercise = Exercise::factory()->create(['user_id' => null]);
 
-        // This should throw an authorization exception because the policy
-        // prevents promoting already global exercises
-        $this->expectException(\Illuminate\Auth\Access\AuthorizationException::class);
-
-        $this->controller->promote($globalExercise);
+        // The policy prevents promoting already global exercises
+        $this->promote($globalExercise)->assertForbidden();
     }
 
     public function test_promote_successfully_promotes_user_exercise(): void
@@ -96,11 +110,10 @@ class ExerciseControllerTest extends TestCase
             'name' => 'Test Exercise',
         ]);
 
-        $response = $this->controller->promote($userExercise);
+        $response = $this->promote($userExercise);
 
         // Check response
-        $this->assertEquals(302, $response->getStatusCode());
-        $this->assertStringContainsString('/exercises', $response->getTargetUrl());
+        $response->assertRedirect(route('exercises.edit', $userExercise));
 
         // Check database changes
         $this->assertDatabaseHas('exercises', [
@@ -109,7 +122,7 @@ class ExerciseControllerTest extends TestCase
         ]);
 
         // Check success message
-        $this->assertStringContainsString("Exercise 'Test Exercise' promoted to global status successfully.", $response->getSession()->get('success'));
+        $response->assertSessionHas('success', "Exercise 'Test Exercise' promoted to global status successfully.");
     }
 
     public function test_promote_preserves_exercise_data_except_user_id(): void
@@ -123,7 +136,7 @@ class ExerciseControllerTest extends TestCase
             'log_type' => 'bodyweight',
         ]);
 
-        $response = $this->controller->promote($userExercise);
+        $response = $this->promote($userExercise);
 
         // Check that all data is preserved except user_id
         $this->assertDatabaseHas('exercises', [
@@ -144,9 +157,9 @@ class ExerciseControllerTest extends TestCase
             'name' => 'My Custom Exercise',
         ]);
 
-        $response = $this->controller->promote($userExercise);
+        $response = $this->promote($userExercise);
 
-        $this->assertStringContainsString("Exercise 'My Custom Exercise' promoted to global status successfully.", $response->getSession()->get('success'));
+        $response->assertSessionHas('success', "Exercise 'My Custom Exercise' promoted to global status successfully.");
     }
 
     // Unpromote functionality tests
@@ -175,7 +188,7 @@ class ExerciseControllerTest extends TestCase
         $this->controller->unpromote($userExercise);
     }
 
-    public function test_unpromote_fails_when_no_original_owner_can_be_determined(): void
+    public function test_unpromote_refuses_a_global_exercise_with_no_lift_logs(): void
     {
         $this->actingAs($this->adminUser);
 
@@ -188,14 +201,10 @@ class ExerciseControllerTest extends TestCase
 
         $response = $this->controller->unpromote($globalExercise);
 
-        // Check response
-        $this->assertEquals(302, $response->getStatusCode());
-
-        // Check error message
-        $this->assertStringContainsString("Cannot determine original owner for exercise 'Test Exercise'", $response->getSession()->get('errors')->first());
+        $this->assertRefusedThroughTheLibrary($response, $globalExercise);
     }
 
-    public function test_unpromote_successfully_unpromotes_when_safe(): void
+    public function test_unpromote_refuses_a_global_exercise_only_one_user_logs(): void
     {
         $this->actingAs($this->adminUser);
 
@@ -213,21 +222,10 @@ class ExerciseControllerTest extends TestCase
 
         $response = $this->controller->unpromote($globalExercise);
 
-        // Check response
-        $this->assertEquals(302, $response->getStatusCode());
-        $this->assertStringContainsString('/exercises', $response->getTargetUrl());
-
-        // Check database changes
-        $this->assertDatabaseHas('exercises', [
-            'id' => $globalExercise->id,
-            'user_id' => $this->regularUser->id,
-        ]);
-
-        // Check success message
-        $this->assertStringContainsString("Exercise 'Test Exercise' unpromoted to personal exercise successfully.", $response->getSession()->get('success'));
+        $this->assertRefusedThroughTheLibrary($response, $globalExercise);
     }
 
-    public function test_unpromote_blocked_when_other_users_have_logs(): void
+    public function test_unpromote_refuses_a_global_exercise_other_users_log(): void
     {
         $this->actingAs($this->adminUser);
 
@@ -254,22 +252,10 @@ class ExerciseControllerTest extends TestCase
 
         $response = $this->controller->unpromote($globalExercise);
 
-        // Check response
-        $this->assertEquals(302, $response->getStatusCode());
-
-        // Check error message
-        $errorMessage = $response->getSession()->get('errors')->first();
-        $this->assertStringContainsString("Cannot unpromote exercise 'Test Exercise': 1 other user has workout logs", $errorMessage);
-        $this->assertStringContainsString('The exercise must remain global to preserve their data', $errorMessage);
-
-        // Check database unchanged
-        $this->assertDatabaseHas('exercises', [
-            'id' => $globalExercise->id,
-            'user_id' => null,
-        ]);
+        $this->assertRefusedThroughTheLibrary($response, $globalExercise);
     }
 
-    public function test_unpromote_blocked_when_multiple_other_users_have_logs(): void
+    public function test_unpromote_refuses_a_global_exercise_several_other_users_log(): void
     {
         $this->actingAs($this->adminUser);
 
@@ -303,16 +289,10 @@ class ExerciseControllerTest extends TestCase
 
         $response = $this->controller->unpromote($globalExercise);
 
-        // Check response
-        $this->assertEquals(302, $response->getStatusCode());
-
-        // Check error message uses plural form
-        $errorMessage = $response->getSession()->get('errors')->first();
-        $this->assertStringContainsString("Cannot unpromote exercise 'Test Exercise': 2 other users have workout logs", $errorMessage);
-        $this->assertStringContainsString('The exercise must remain global to preserve their data', $errorMessage);
+        $this->assertRefusedThroughTheLibrary($response, $globalExercise);
     }
 
-    public function test_unpromote_determines_original_owner_from_earliest_lift_log(): void
+    public function test_unpromote_refuses_a_global_exercise_whatever_the_log_order(): void
     {
         $this->actingAs($this->adminUser);
 
@@ -337,18 +317,12 @@ class ExerciseControllerTest extends TestCase
             'logged_at' => now()->subDays(10),
         ]);
 
-        // Since another user has logs, unpromote should be blocked
-        // But we can verify the original owner determination logic by checking the error message
         $response = $this->controller->unpromote($globalExercise);
 
-        // The fact that we get the "other user has logs" error confirms that
-        // the original owner was correctly identified as $this->regularUser
-        // (if it wasn't, we'd get a different error about not being able to determine the owner)
-        $errorMessage = $response->getSession()->get('errors')->first();
-        $this->assertStringContainsString('1 other user has workout logs', $errorMessage);
+        $this->assertRefusedThroughTheLibrary($response, $globalExercise);
     }
 
-    public function test_unpromote_preserves_exercise_data_except_user_id(): void
+    public function test_refused_unpromote_leaves_exercise_data_unchanged(): void
     {
         $this->actingAs($this->adminUser);
 
@@ -368,12 +342,12 @@ class ExerciseControllerTest extends TestCase
 
         $response = $this->controller->unpromote($globalExercise);
 
-        // Check that all data is preserved except user_id
+        $this->assertRefusedThroughTheLibrary($response, $globalExercise);
         $this->assertDatabaseHas('exercises', [
             'id' => $globalExercise->id,
             'name' => 'Test Exercise',
             'description' => 'Test Description',
-            'user_id' => $this->regularUser->id,
+            'user_id' => null,
             'log_type' => 'bodyweight',
         ]);
     }
@@ -526,7 +500,7 @@ class ExerciseControllerTest extends TestCase
             'show_in_feed' => true,
         ]);
 
-        $response = $this->controller->promote($userExercise);
+        $response = $this->promote($userExercise);
 
         // Check that show_in_feed is preserved
         $this->assertDatabaseHas('exercises', [
@@ -536,7 +510,7 @@ class ExerciseControllerTest extends TestCase
         ]);
     }
 
-    public function test_unpromote_preserves_show_in_feed_value(): void
+    public function test_refused_unpromote_leaves_show_in_feed_unchanged(): void
     {
         $this->actingAs($this->adminUser);
 
@@ -555,10 +529,10 @@ class ExerciseControllerTest extends TestCase
 
         $response = $this->controller->unpromote($globalExercise);
 
-        // Check that show_in_feed is preserved
+        $this->assertRefusedThroughTheLibrary($response, $globalExercise);
         $this->assertDatabaseHas('exercises', [
             'id' => $globalExercise->id,
-            'user_id' => $this->regularUser->id,
+            'user_id' => null,
             'show_in_feed' => true,
         ]);
     }

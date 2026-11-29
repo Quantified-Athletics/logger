@@ -51,20 +51,25 @@ class ExercisePolicy
     }
 
     /**
-     * Determine if the user can delete the exercise.
+     * Determine if the user can delete the exercise. A standard exercise takes an admin who is also an
+     * exercise-library editor; the controller then refuses it, as the library has no op that removes a record.
      */
     public function delete(User $user, Exercise $exercise): bool
     {
+        if ($exercise->isGlobal() && !ExerciseLibraryEditors::includes($user)) {
+            return false;
+        }
+
         return $exercise->canBeEditedBy($user);
     }
 
     /**
-     * Determine whether the user can promote the exercise to global.
+     * Determine whether the user can promote the exercise to global. Promoting adds a record to the
+     * standard library, so it takes an admin who is also an exercise-library editor.
      */
     public function promoteToGlobal(User $user, Exercise $exercise): bool
     {
-        // Only admins can promote exercises
-        if (!$user->hasRole('Admin')) {
+        if (!$user->hasRole('Admin') || !ExerciseLibraryEditors::includes($user)) {
             return false;
         }
         
@@ -73,12 +78,12 @@ class ExercisePolicy
     }
 
     /**
-     * Determine whether the user can unpromote the exercise to user exercise.
+     * Determine whether the user can unpromote the exercise to user exercise. It takes an admin who is also
+     * an exercise-library editor; the controller then refuses it, as the library has no op that removes a record.
      */
     public function unpromoteToUser(User $user, Exercise $exercise): bool
     {
-        // Only admins can unpromote exercises
-        if (!$user->hasRole('Admin')) {
+        if (!$user->hasRole('Admin') || !ExerciseLibraryEditors::includes($user)) {
             return false;
         }
         

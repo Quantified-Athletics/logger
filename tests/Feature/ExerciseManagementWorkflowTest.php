@@ -30,6 +30,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $admin = User::factory()->create();
         $adminRole = Role::where('name', 'Admin')->first();
         $admin->roles()->attach($adminRole);
+        config(['exercise_library.editors' => [$admin->email]]);
         $this->actingAs($admin);
 
         // 1. Admin can access create form (no global option shown)
@@ -59,7 +60,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $exercise = Exercise::where('name', 'Bench Press')->first();
 
         // 3. Admin promotes exercise to global
-        $promoteResponse = $this->post(route('exercises.promote', $exercise));
+        $promoteResponse = $this->post(route('exercises.promote', $exercise), ['reason' => 'promoted in a test']);
         $promoteResponse->assertRedirect(route('exercises.edit', $exercise));
         $promoteResponse->assertSessionHas('success', "Exercise 'Bench Press' promoted to global status successfully.");
         
@@ -99,12 +100,12 @@ class ExerciseManagementWorkflowTest extends TestCase
             'user_id' => null,
         ]);
 
-        // 7. Admin can delete global exercise (when no lift logs exist)
+        // 7. Admin cannot delete global exercise, even with no lift logs: it is changed through the library (#62)
         $deleteResponse = $this->delete(route('exercises.destroy', $exercise));
-        $deleteResponse->assertRedirect(route('exercises.index'));
-        $deleteResponse->assertSessionHas('success', 'Exercise deleted successfully.');
-        
-        $this->assertSoftDeleted($exercise);
+        $deleteResponse->assertRedirect();
+        $deleteResponse->assertSessionHasErrors('library');
+
+        $this->assertNotSoftDeleted($exercise);
     }
 
     /** @test */
@@ -359,6 +360,8 @@ class ExerciseManagementWorkflowTest extends TestCase
         $adminRole = Role::where('name', 'Admin')->first();
         $admin->roles()->attach($adminRole);
         
+        config(['exercise_library.editors' => [$admin->email]]);
+
         $user = User::factory()->create();
 
         // Create global exercise with lift logs
@@ -398,14 +401,14 @@ class ExerciseManagementWorkflowTest extends TestCase
         $this->actingAs($admin);
         $deleteGlobalWithLogsResponse = $this->delete(route('exercises.destroy', $globalExerciseWithLogs));
         $deleteGlobalWithLogsResponse->assertRedirect();
-        $deleteGlobalWithLogsResponse->assertSessionHasErrors('error');
+        $deleteGlobalWithLogsResponse->assertSessionHasErrors('library');
         $this->assertDatabaseHas('exercises', ['id' => $globalExerciseWithLogs->id, 'deleted_at' => null]);
 
-        // Test admin CAN delete global exercise without lift logs
+        // Test admin cannot delete global exercise without lift logs either: it is changed through the library (#62)
         $deleteGlobalWithoutLogsResponse = $this->delete(route('exercises.destroy', $globalExerciseWithoutLogs));
-        $deleteGlobalWithoutLogsResponse->assertRedirect(route('exercises.index'));
-        $deleteGlobalWithoutLogsResponse->assertSessionHas('success', 'Exercise deleted successfully.');
-        $this->assertSoftDeleted($globalExerciseWithoutLogs);
+        $deleteGlobalWithoutLogsResponse->assertRedirect();
+        $deleteGlobalWithoutLogsResponse->assertSessionHasErrors('library');
+        $this->assertNotSoftDeleted($globalExerciseWithoutLogs);
 
         // Test user cannot delete their exercise with lift logs
         $this->actingAs($user);
@@ -439,6 +442,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $admin = User::factory()->create();
         $adminRole = Role::where('name', 'Admin')->first();
         $admin->roles()->attach($adminRole);
+        config(['exercise_library.editors' => [$admin->email]]);
 
         // Admin creates global exercises using promote workflow
         $this->actingAs($admin);
@@ -462,8 +466,8 @@ class ExerciseManagementWorkflowTest extends TestCase
         $benchPress = Exercise::where('name', 'Bench Press')->first();
         $squat = Exercise::where('name', 'Squat')->first();
         
-        $this->post(route('exercises.promote', $benchPress));
-        $this->post(route('exercises.promote', $squat));
+        $this->post(route('exercises.promote', $benchPress), ['reason' => 'promoted in a test']);
+        $this->post(route('exercises.promote', $squat), ['reason' => 'promoted in a test']);
 
         // Create multiple users
         $user1 = User::factory()->create();
@@ -551,6 +555,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $admin = User::factory()->create();
         $adminRole = Role::where('name', 'Admin')->first();
         $admin->roles()->attach($adminRole);
+        config(['exercise_library.editors' => [$admin->email]]);
         $this->actingAs($admin);
 
         // Admin creates first exercise and promotes to global
@@ -561,7 +566,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         ]);
         
         $deadlift = Exercise::where('name', 'Deadlift')->first();
-        $this->post(route('exercises.promote', $deadlift));
+        $this->post(route('exercises.promote', $deadlift), ['reason' => 'promoted in a test']);
 
         // Admin attempts to create another exercise with same name and promote (should fail promotion)
         $duplicateResponse = $this->post(route('exercises.store'), [

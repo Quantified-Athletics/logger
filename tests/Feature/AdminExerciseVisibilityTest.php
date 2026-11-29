@@ -429,6 +429,7 @@ class AdminExerciseVisibilityTest extends TestCase
         $adminRole = Role::factory()->create(['name' => 'Admin']);
         $admin = User::factory()->create();
         $admin->roles()->attach($adminRole);
+        config(['exercise_library.editors' => [$admin->email]]);
         $this->actingAs($admin);
 
         // Create regular user and their exercise
@@ -439,7 +440,7 @@ class AdminExerciseVisibilityTest extends TestCase
         ]);
 
         // Admin should be able to promote other user's exercise
-        $response = $this->post(route('exercises.promote', $userExercise));
+        $response = $this->post(route('exercises.promote', $userExercise), ['reason' => 'promoted in a test']);
         $response->assertRedirect(route('exercises.edit', $userExercise));
         $response->assertSessionHas('success', "Exercise 'User Exercise' promoted to global status successfully.");
 
@@ -465,7 +466,7 @@ class AdminExerciseVisibilityTest extends TestCase
         ]);
 
         // Regular user should not be able to promote other user's exercise
-        $response = $this->post(route('exercises.promote', $otherUserExercise));
+        $response = $this->post(route('exercises.promote', $otherUserExercise), ['reason' => 'promoted in a test']);
         $response->assertStatus(403);
     }
 

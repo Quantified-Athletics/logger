@@ -6,6 +6,8 @@ use App\Actions\Exercises\CreateExerciseAction;
 use App\Actions\Exercises\UpdateExerciseAction;
 use App\Actions\Exercises\UpdateStandardExerciseAction;
 use App\Http\Requests\UpdateStandardExerciseRequest;
+use App\Http\Requests\PromoteExerciseRequest;
+use App\Actions\Exercises\PromoteExerciseToStandardAction;
 use App\Actions\Exercises\MergeExerciseAction;
 use App\Models\Exercise;
 use App\Models\User;
@@ -25,7 +27,12 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 class ExerciseController extends Controller
 {
     use AuthorizesRequests;
-    
+
+    /**
+     * Why Unpromote and Delete refuse a standard exercise: the library has no op that takes a record out.
+     */
+    private const STANDARD_EXERCISE_REFUSAL = 'A standard exercise is changed through the library: edit it, or merge it into another standard exercise.';
+
     public function __construct(
         private ExerciseService $exerciseService,
         private ExerciseMergeService $exerciseMergeService,
@@ -256,27 +263,18 @@ class ExerciseController extends Controller
         // Admin actions
         if ($currentUser->hasRole('Admin')) {
             if (!$exercise->isGlobal()) {
-                // Promote to global
-                $quickActions->formAction(
-                    'fa-globe',
-                    route('exercises.promote', $exercise),
-                    'POST',
-                    [],
-                    'Promote',
-                    'btn-success',
-                    'Are you sure you want to promote this exercise to global status?'
-                );
-            } else {
-                // Unpromote to personal
-                $quickActions->formAction(
-                    'fa-user',
-                    route('exercises.unpromote', $exercise),
-                    'POST',
-                    [],
-                    'Unpromote',
-                    'btn-warning',
-                    'Are you sure you want to unpromote this exercise back to personal status? This will only work if no other users have workout logs with this exercise.'
-                );
+                if ($currentUser->can('promoteToGlobal', $exercise)) {
+                    $quickActions->formAction(
+                        'fa-globe',
+                        route('exercises.promote', $exercise),
+                        'POST',
+                        [],
+                        'Promote',
+                        'btn-success',
+                        'Are you sure you want to add this exercise to the standard library?',
+                        textFields: ['reason' => 'Reason for adding it to the standard library'],
+                    );
+                }
             }
 
             // Merge action if eligible
@@ -291,7 +289,7 @@ class ExerciseController extends Controller
         }
 
         // Delete action - always show but disable if not allowed
-        $canDelete = $exercise->canBeDeletedBy($currentUser);
+        $canDelete = !$exercise->isGlobal() && $exercise->canBeDeletedBy($currentUser);
         $disabledReason = $canDelete ? '' : $this->getDeleteDisabledReason($exercise, $currentUser);
         
         $quickActions->formAction(
@@ -314,14 +312,13 @@ class ExerciseController extends Controller
      */
     private function getDeleteDisabledReason(Exercise $exercise, User $currentUser): string
     {
+        if ($exercise->isGlobal()) {
+            return self::STANDARD_EXERCISE_REFUSAL;
+        }
+
         // Check if user has permission to delete
         if (!$currentUser->can('delete', $exercise)) {
-            if ($exercise->isGlobal() && !$currentUser->hasRole('Admin')) {
-                return 'Only admins can delete global exercises';
-            }
-            if (!$exercise->isGlobal() && $exercise->user_id !== $currentUser->id && !$currentUser->hasRole('Admin')) {
-                return 'You can only delete your own exercises';
-            }
+            return 'You can only delete your own exercises';
         }
         
         // Check if exercise has lift logs
@@ -379,7 +376,11 @@ class ExerciseController extends Controller
     public function destroy(Exercise $exercise)
     {
         $this->authorize('delete', $exercise);
-        
+
+        if ($exercise->isGlobal()) {
+            return back()->withErrors(['library' => self::STANDARD_EXERCISE_REFUSAL]);
+        }
+
         if ($exercise->liftLogs()->exists()) {
             return back()->withErrors(['error' => 'Cannot delete exercise: it has associated lift logs.']);
         }
@@ -390,60 +391,25 @@ class ExerciseController extends Controller
     }
 
     /**
-     * Promote a user exercise to global exercise.
+     * Promote a user exercise to the standard library, through its change history.
      */
-    public function promote(Exercise $exercise)
+    public function promote(PromoteExerciseRequest $request, Exercise $exercise, PromoteExerciseToStandardAction $promoteExerciseToStandardAction)
     {
-        $this->authorize('promoteToGlobal', $exercise);
-        
-        if ($exercise->isGlobal()) {
-            return back()->withErrors(['error' => "Exercise '{$exercise->name}' is already global."]);
-        }
-
-        // Check if a global exercise with the same name already exists
-        if (Exercise::global()->where('name', $exercise->name)->exists()) {
-            return back()->withErrors(['error' => "A global exercise with the name '{$exercise->name}' already exists."]);
-        }
-
-        $exercise->update(['user_id' => null]);
+        $promoteExerciseToStandardAction->execute($exercise, $request->validated()['reason'], Auth::user());
 
         return redirect()->route('exercises.edit', $exercise)
             ->with('success', "Exercise '{$exercise->name}' promoted to global status successfully.");
     }
 
     /**
-     * Unpromote a global exercise back to user exercise.
+     * Refuse to turn a standard exercise back into a user's: the library has no op that takes a record
+     * out, so a standard exercise is changed only through it.
      */
     public function unpromote(Exercise $exercise)
     {
         $this->authorize('unpromoteToUser', $exercise);
-        
-        if (!$exercise->isGlobal()) {
-            return back()->withErrors(['error' => "Exercise '{$exercise->name}' is not a global exercise."]);
-        }
 
-        // Determine original owner from earliest lift log
-        $originalOwner = $this->determineOriginalOwner($exercise);
-        
-        if (!$originalOwner) {
-            return back()->withErrors(['error' => "Cannot determine original owner for exercise '{$exercise->name}'."]);
-        }
-
-        // Check if other users have lift logs with this exercise
-        $otherUsersCount = $exercise->liftLogs()
-            ->where('user_id', '!=', $originalOwner->id)
-            ->distinct('user_id')
-            ->count('user_id');
-
-        if ($otherUsersCount > 0) {
-            $userText = $otherUsersCount === 1 ? 'user has' : 'users have';
-            return back()->withErrors(['error' => "Cannot unpromote exercise '{$exercise->name}': {$otherUsersCount} other {$userText} workout logs with this exercise. The exercise must remain global to preserve their data."]);
-        }
-
-        $exercise->update(['user_id' => $originalOwner->id]);
-
-        return redirect()->route('exercises.edit', $exercise)
-            ->with('success', "Exercise '{$exercise->name}' unpromoted to personal exercise successfully.");
+        return back()->withErrors(['library' => self::STANDARD_EXERCISE_REFUSAL]);
     }
 
     public function showLogs(Request $request, Exercise $exercise)
@@ -517,19 +483,5 @@ class ExerciseController extends Controller
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Merge failed: ' . $e->getMessage()]);
         }
-    }
-
-    /**
-     * Determine the original owner of an exercise based on lift logs.
-     */
-    private function determineOriginalOwner(Exercise $exercise): ?User
-    {
-        // Get the user who has the earliest lift log for this exercise
-        $earliestLog = $exercise->liftLogs()
-            ->with('user')
-            ->orderBy('logged_at', 'asc')
-            ->first();
-
-        return $earliestLog ? $earliestLog->user : null;
     }
 }
