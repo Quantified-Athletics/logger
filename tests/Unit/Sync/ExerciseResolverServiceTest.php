@@ -76,17 +76,15 @@ class ExerciseResolverServiceTest extends TestCase
         $this->assertEquals($exercise->id, $resolvedCaps->id);
     }
 
-    public function test_scoping_to_user_and_global_promotion(): void
+    public function test_never_reads_or_changes_another_users_exercise(): void
     {
-        // 1. User specific exercise
-        $userExercise = Exercise::create([
+        $ownExercise = Exercise::create([
             'name' => 'User Push Up',
             'canonical_name' => 'user_push_up',
             'log_type' => 'bodyweight',
             'user_id' => $this->user->id,
         ]);
 
-        // 2. Another user specific exercise
         $otherUser = User::factory()->create();
         $otherExercise = Exercise::create([
             'name' => 'Other Push Up',
@@ -95,15 +93,15 @@ class ExerciseResolverServiceTest extends TestCase
             'user_id' => $otherUser->id,
         ]);
 
-        // Resolving user's own user-owned exercise doesn't match global, but promotes it to global
         $resolved = $this->resolver->resolve('user_push_up', $this->user);
-        $this->assertEquals($userExercise->id, $resolved->id);
-        $this->assertNull($resolved->fresh()->user_id); // Promoted to global
+        $this->assertEquals($ownExercise->id, $resolved->id);
+        $this->assertSame($this->user->id, $resolved->fresh()->user_id);
 
-        // Resolving other user's user-owned exercise doesn't match global, but promotes it to global
         $resolvedOther = $this->resolver->resolve('other_push_up', $this->user);
-        $this->assertEquals($otherExercise->id, $resolvedOther->id);
-        $this->assertNull($resolvedOther->fresh()->user_id); // Promoted to global
+        $this->assertNotEquals($otherExercise->id, $resolvedOther->id);
+        $this->assertSame($this->user->id, $resolvedOther->user_id);
+        $this->assertSame($otherUser->id, $otherExercise->fresh()->user_id);
+        $this->assertSame('Other Push Up', $otherExercise->fresh()->name);
     }
 
     public function test_resolve_with_canonical_name_param(): void
@@ -114,23 +112,49 @@ class ExerciseResolverServiceTest extends TestCase
             'log_type' => 'barbell',
         ]);
 
-        // Should resolve using exact canonical name parameter
         $resolved = $this->resolver->resolve('Mismatched Title', $this->user, 'barbell', 'bb_bench_press');
         $this->assertEquals($exercise->id, $resolved->id);
-        $this->assertEquals('Mismatched Title', $resolved->fresh()->name); // Title updated because it differed
+        $this->assertEquals('Barbell Bench Press', $resolved->fresh()->name);
     }
 
-    public function test_resolve_updates_mismatched_title(): void
+    public function test_resolve_leaves_a_standard_exercise_unchanged(): void
     {
+        $this->travelTo(now()->subDay());
         $exercise = Exercise::create([
             'name' => 'Old Title',
             'canonical_name' => 'bench_press',
             'log_type' => 'barbell',
         ]);
+        $updatedAt = $exercise->fresh()->updated_at;
+        $this->travelBack();
 
-        $resolved = $this->resolver->resolve('New Title', $this->user, null, 'bench_press');
+        $resolved = $this->resolver->resolve('New Title', $this->user, 'barbell-complex', 'bench_press');
+
         $this->assertEquals($exercise->id, $resolved->id);
-        $this->assertEquals('New Title', $resolved->fresh()->name);
+        $fresh = $exercise->fresh();
+        $this->assertSame('Old Title', $fresh->name);
+        $this->assertSame('barbell', $fresh->log_type);
+        $this->assertEquals($updatedAt, $fresh->updated_at);
+    }
+
+    public function test_athletes_own_soft_deleted_exercise_is_restored_and_used(): void
+    {
+        $own = Exercise::create([
+            'name' => 'Zercher Squat',
+            'canonical_name' => 'zercher_squat',
+            'log_type' => 'barbell',
+            'user_id' => $this->user->id,
+        ]);
+        $own->delete();
+
+        $resolved = $this->resolver->resolve('Zercher Squats', $this->user, 'barbell-complex', 'zercher_squat');
+
+        $this->assertEquals($own->id, $resolved->id);
+        $fresh = $own->fresh();
+        $this->assertNull($fresh->deleted_at);
+        $this->assertSame('Zercher Squats', $fresh->name);
+        $this->assertSame('barbell-complex', $fresh->log_type);
+        $this->assertSame(1, Exercise::withTrashed()->count());
     }
 
     public function test_soft_deleted_exclusion(): void
@@ -294,6 +318,7 @@ class ExerciseResolverServiceTest extends TestCase
 
         $this->assertTrue($resolved->wasRecentlyCreated);
         $this->assertSame('totally_new_move', $resolved->canonical_name);
+        $this->assertSame($this->user->id, $resolved->user_id);
         $this->assertSame(2, Exercise::count());
     }
 }
