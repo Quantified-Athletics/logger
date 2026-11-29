@@ -15,6 +15,9 @@
                             @foreach($action['params'] as $key => $value)
                                 <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                             @endforeach
+                            @foreach($action['textFields'] ?? [] as $name => $placeholder)
+                                <input type="text" name="{{ $name }}" placeholder="{{ $placeholder }}" aria-label="{{ $placeholder }}" required class="text-input">
+                            @endforeach
                             <button type="submit" 
                                     class="quick-action-btn {{ $action['cssClass'] }}{{ isset($action['disabled']) && $action['disabled'] ? ' btn-disabled' : '' }}"
                                     @if(isset($action['disabled']) && $action['disabled'])

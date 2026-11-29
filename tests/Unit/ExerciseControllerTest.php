@@ -32,6 +32,7 @@ class ExerciseControllerTest extends TestCase
         // Create users
         $this->adminUser = User::factory()->create();
         $this->adminUser->roles()->attach($this->adminRole);
+        config(['exercise_library.editors' => [$this->adminUser->email]]);
 
         $this->regularUser = User::factory()->create();
 
@@ -63,15 +64,21 @@ class ExerciseControllerTest extends TestCase
         );
     }
 
+    /**
+     * Promote through the route: authorization and the required reason live in its Form Request.
+     */
+    private function promote(Exercise $exercise): \Illuminate\Testing\TestResponse
+    {
+        return $this->post(route('exercises.promote', $exercise), ['reason' => 'promoted in a test']);
+    }
+
     public function test_promote_authorizes_exercise(): void
     {
         $this->actingAs($this->regularUser); // Non-admin user
 
         $userExercise = Exercise::factory()->create(['user_id' => $this->regularUser->id]);
 
-        $this->expectException(\Illuminate\Auth\Access\AuthorizationException::class);
-
-        $this->controller->promote($userExercise);
+        $this->promote($userExercise)->assertForbidden();
     }
 
     public function test_promote_rejects_already_global_exercises(): void
@@ -80,11 +87,8 @@ class ExerciseControllerTest extends TestCase
 
         $globalExercise = Exercise::factory()->create(['user_id' => null]);
 
-        // This should throw an authorization exception because the policy
-        // prevents promoting already global exercises
-        $this->expectException(\Illuminate\Auth\Access\AuthorizationException::class);
-
-        $this->controller->promote($globalExercise);
+        // The policy prevents promoting already global exercises
+        $this->promote($globalExercise)->assertForbidden();
     }
 
     public function test_promote_successfully_promotes_user_exercise(): void
@@ -96,11 +100,10 @@ class ExerciseControllerTest extends TestCase
             'name' => 'Test Exercise',
         ]);
 
-        $response = $this->controller->promote($userExercise);
+        $response = $this->promote($userExercise);
 
         // Check response
-        $this->assertEquals(302, $response->getStatusCode());
-        $this->assertStringContainsString('/exercises', $response->getTargetUrl());
+        $response->assertRedirect(route('exercises.edit', $userExercise));
 
         // Check database changes
         $this->assertDatabaseHas('exercises', [
@@ -109,7 +112,7 @@ class ExerciseControllerTest extends TestCase
         ]);
 
         // Check success message
-        $this->assertStringContainsString("Exercise 'Test Exercise' promoted to global status successfully.", $response->getSession()->get('success'));
+        $response->assertSessionHas('success', "Exercise 'Test Exercise' promoted to global status successfully.");
     }
 
     public function test_promote_preserves_exercise_data_except_user_id(): void
@@ -123,7 +126,7 @@ class ExerciseControllerTest extends TestCase
             'log_type' => 'bodyweight',
         ]);
 
-        $response = $this->controller->promote($userExercise);
+        $response = $this->promote($userExercise);
 
         // Check that all data is preserved except user_id
         $this->assertDatabaseHas('exercises', [
@@ -144,9 +147,9 @@ class ExerciseControllerTest extends TestCase
             'name' => 'My Custom Exercise',
         ]);
 
-        $response = $this->controller->promote($userExercise);
+        $response = $this->promote($userExercise);
 
-        $this->assertStringContainsString("Exercise 'My Custom Exercise' promoted to global status successfully.", $response->getSession()->get('success'));
+        $response->assertSessionHas('success', "Exercise 'My Custom Exercise' promoted to global status successfully.");
     }
 
     // Unpromote functionality tests
@@ -526,7 +529,7 @@ class ExerciseControllerTest extends TestCase
             'show_in_feed' => true,
         ]);
 
-        $response = $this->controller->promote($userExercise);
+        $response = $this->promote($userExercise);
 
         // Check that show_in_feed is preserved
         $this->assertDatabaseHas('exercises', [

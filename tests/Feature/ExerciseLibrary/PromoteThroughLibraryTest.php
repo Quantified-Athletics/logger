@@ -3,6 +3,8 @@
 namespace Tests\Feature\ExerciseLibrary;
 
 use App\ExerciseLibrary\ExerciseLibraryChange;
+use App\ExerciseLibrary\ExerciseLibraryChangeSource;
+use App\ExerciseLibrary\ExerciseLibraryOpsService;
 use App\ExerciseLibrary\ExerciseLibraryExportService;
 use App\Models\Exercise;
 use App\Models\LiftLog;
@@ -51,7 +53,14 @@ class PromoteThroughLibraryTest extends TestCase
         $exercise = $this->usersExercise();
         $log = LiftLog::factory()->create(['exercise_id' => $exercise->id, 'user_id' => $exercise->user_id]);
         $editor = $this->admin(true);
+        Exercise::factory()->create(['canonical_name' => 'back_squat', 'name' => 'Back Squat', 'user_id' => null]);
+        app(ExerciseLibraryOpsService::class)->apply(
+            ['ops' => [['op' => 'update', 'id' => 'back_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat']]],
+            false,
+            ExerciseLibraryChangeSource::Command,
+        );
         $since = ExerciseLibraryChange::currentVersion();
+        $this->assertGreaterThan(0, $since);
 
         $response = $this->actingAs($editor)->post(route('exercises.promote', $exercise), ['reason' => 'a common machine']);
 
@@ -63,7 +72,7 @@ class PromoteThroughLibraryTest extends TestCase
         $this->assertSame($exercise->id, Exercise::query()->global()->where('canonical_name', 'bicep_curl_machine')->sole()->id);
         $this->assertSame($exercise->id, $log->fresh()->exercise_id);
 
-        $row = ExerciseLibraryChange::query()->sole();
+        $row = ExerciseLibraryChange::query()->where('id', '>', $since)->sole();
         $this->assertSame('add', $row->op);
         $this->assertSame('admin', $row->source);
         $this->assertSame($editor->id, $row->user_id);

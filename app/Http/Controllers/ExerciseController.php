@@ -6,6 +6,8 @@ use App\Actions\Exercises\CreateExerciseAction;
 use App\Actions\Exercises\UpdateExerciseAction;
 use App\Actions\Exercises\UpdateStandardExerciseAction;
 use App\Http\Requests\UpdateStandardExerciseRequest;
+use App\Http\Requests\PromoteExerciseRequest;
+use App\Actions\Exercises\PromoteExerciseToStandardAction;
 use App\Actions\Exercises\MergeExerciseAction;
 use App\Models\Exercise;
 use App\Models\User;
@@ -256,16 +258,18 @@ class ExerciseController extends Controller
         // Admin actions
         if ($currentUser->hasRole('Admin')) {
             if (!$exercise->isGlobal()) {
-                // Promote to global
-                $quickActions->formAction(
-                    'fa-globe',
-                    route('exercises.promote', $exercise),
-                    'POST',
-                    [],
-                    'Promote',
-                    'btn-success',
-                    'Are you sure you want to promote this exercise to global status?'
-                );
+                if ($currentUser->can('promoteToGlobal', $exercise)) {
+                    $quickActions->formAction(
+                        'fa-globe',
+                        route('exercises.promote', $exercise),
+                        'POST',
+                        [],
+                        'Promote',
+                        'btn-success',
+                        'Are you sure you want to add this exercise to the standard library?',
+                        textFields: ['reason' => 'Reason for adding it to the standard library'],
+                    );
+                }
             } else {
                 // Unpromote to personal
                 $quickActions->formAction(
@@ -390,22 +394,11 @@ class ExerciseController extends Controller
     }
 
     /**
-     * Promote a user exercise to global exercise.
+     * Promote a user exercise to the standard library, through its change history.
      */
-    public function promote(Exercise $exercise)
+    public function promote(PromoteExerciseRequest $request, Exercise $exercise, PromoteExerciseToStandardAction $promoteExerciseToStandardAction)
     {
-        $this->authorize('promoteToGlobal', $exercise);
-        
-        if ($exercise->isGlobal()) {
-            return back()->withErrors(['error' => "Exercise '{$exercise->name}' is already global."]);
-        }
-
-        // Check if a global exercise with the same name already exists
-        if (Exercise::global()->where('name', $exercise->name)->exists()) {
-            return back()->withErrors(['error' => "A global exercise with the name '{$exercise->name}' already exists."]);
-        }
-
-        $exercise->update(['user_id' => null]);
+        $promoteExerciseToStandardAction->execute($exercise, $request->validated()['reason'], Auth::user());
 
         return redirect()->route('exercises.edit', $exercise)
             ->with('success', "Exercise '{$exercise->name}' promoted to global status successfully.");

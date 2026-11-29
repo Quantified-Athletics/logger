@@ -59,12 +59,12 @@ class ExercisePolicy
     }
 
     /**
-     * Determine whether the user can promote the exercise to global.
+     * Determine whether the user can promote the exercise to global. Promoting adds a record to the
+     * standard library, so it takes an admin who is also an exercise-library editor.
      */
     public function promoteToGlobal(User $user, Exercise $exercise): bool
     {
-        // Only admins can promote exercises
-        if (!$user->hasRole('Admin')) {
+        if (!$user->hasRole('Admin') || !ExerciseLibraryEditors::includes($user)) {
             return false;
         }
         

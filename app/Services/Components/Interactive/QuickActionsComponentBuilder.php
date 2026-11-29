@@ -24,7 +24,10 @@ class QuickActionsComponentBuilder
         return $this;
     }
     
-    public function formAction(string $icon, string $action, string $method = 'POST', array $params = [], string $text = '', string $cssClass = 'btn-primary', ?string $confirm = null, bool $disabled = false, string $disabledReason = ''): self
+    /**
+     * @param  array<string, string>  $textFields  required text inputs the form submits, by name, with their placeholder
+     */
+    public function formAction(string $icon, string $action, string $method = 'POST', array $params = [], string $text = '', string $cssClass = 'btn-primary', ?string $confirm = null, bool $disabled = false, string $disabledReason = '', array $textFields = []): self
     {
         $this->data['actions'][] = [
             'type' => 'form',
@@ -36,7 +39,8 @@ class QuickActionsComponentBuilder
             'cssClass' => $cssClass,
             'confirm' => $confirm,
             'disabled' => $disabled,
-            'disabledReason' => $disabledReason
+            'disabledReason' => $disabledReason,
+            'textFields' => $textFields,
         ];
         return $this;
     }

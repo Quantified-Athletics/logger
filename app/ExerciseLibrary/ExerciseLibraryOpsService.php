@@ -89,6 +89,55 @@ class ExerciseLibraryOpsService
     }
 
     /**
+     * Make a user's exercise a standard record as one `add` op: the record's `id` is the row's
+     * `canonical_name`, and its fields are every record field the row already holds. The same row
+     * becomes standard (`user_id` null), so everything logged on it stays where it is. Refused when
+     * the op is, or when a standard exercise already holds the id.
+     */
+    public function promote(Exercise $exercise, string $reason, ExerciseLibraryChangeSource $source, ?User $user = null): void
+    {
+        $op = ['op' => 'add', 'id' => $exercise->canonical_name, 'set' => $this->heldFields($exercise), 'reason' => $reason];
+
+        $refusals = $this->refusals([$op]);
+        if ($refusals === [] && $this->standardRows($op['id']) > 0) {
+            $refusals[] = ['index' => 0, 'reason' => "Op #0 ({$op['id']}): a standard exercise already has canonical_name {$op['id']}."];
+        }
+        if ($refusals !== []) {
+            throw new ExerciseLibraryOpsRefusedException(
+                array_column($refusals, 'reason'),
+                array_column($refusals, 'index'),
+            );
+        }
+
+        DB::beginTransaction();
+
+        try {
+            $exercise->user_id = null;
+            $this->applyOps([$op], $source, $user, $exercise);
+        } catch (Throwable $exception) {
+            DB::rollBack();
+            $exercise->refresh();
+
+            throw $exception;
+        }
+
+        DB::commit();
+    }
+
+    /**
+     * Every record field the exercise holds a value for, under its record name.
+     *
+     * @return array<string, mixed>
+     */
+    private function heldFields(Exercise $exercise): array
+    {
+        $record = $this->history->record($exercise);
+        unset($record['id']);
+
+        return array_filter($record, fn (mixed $value): bool => $value !== null && $value !== []);
+    }
+
+    /**
      * @param  array<mixed>  $document
      * @return list<array<mixed>>
      */
@@ -321,10 +370,12 @@ class ExerciseLibraryOpsService
     }
 
     /**
+     * `$promoted` is the user's row an `add` of its `canonical_name` lands on, in place of a new row.
+     *
      * @param  list<array<mixed>>  $ops
      * @return array{added: int, updated: int, merged: int, already_merged: int, unchanged: int}
      */
-    private function applyOps(array $ops, ExerciseLibraryChangeSource $changeSource, ?User $user): array
+    private function applyOps(array $ops, ExerciseLibraryChangeSource $changeSource, ?User $user, ?Exercise $promoted = null): array
     {
         $report = ['added' => 0, 'updated' => 0, 'merged' => 0, 'already_merged' => 0, 'unchanged' => 0];
 
@@ -343,7 +394,9 @@ class ExerciseLibraryOpsService
             $exercise = $this->standardRow($op['id']);
             $isNew = $exercise === null;
             $before = $isNew ? null : $this->history->record($exercise);
-            $exercise ??= new Exercise(['canonical_name' => $op['id'], 'user_id' => null]);
+            $exercise ??= $promoted?->canonical_name === $op['id']
+                ? $promoted
+                : new Exercise(['canonical_name' => $op['id'], 'user_id' => null]);
 
             $set = $op['set'] ?? [];
             if (array_key_exists('formerIds', $set)) {

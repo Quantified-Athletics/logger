@@ -258,6 +258,7 @@ class ExerciseManagementTest extends TestCase
         $admin = User::factory()->create();
         $adminRole = Role::factory()->create(['name' => 'Admin']);
         $admin->roles()->attach($adminRole);
+        config(['exercise_library.editors' => [$admin->email]]);
         $this->actingAs($admin);
 
         $userExercise = Exercise::factory()->create([
@@ -265,7 +266,7 @@ class ExerciseManagementTest extends TestCase
             'name' => 'User Exercise',
         ]);
 
-        $response = $this->post(route('exercises.promote', $userExercise));
+        $response = $this->post(route('exercises.promote', $userExercise), ['reason' => 'promoted in a test']);
 
         $response->assertRedirect(route('exercises.edit', $userExercise));
         $response->assertSessionHas('success', "Exercise 'User Exercise' promoted to global status successfully.");
@@ -369,6 +370,7 @@ class ExerciseManagementTest extends TestCase
         $admin = User::factory()->create();
         $adminRole = Role::factory()->create(['name' => 'Admin']);
         $admin->roles()->attach($adminRole);
+        config(['exercise_library.editors' => [$admin->email]]);
         $this->actingAs($admin);
 
         // Create a global exercise
@@ -384,7 +386,7 @@ class ExerciseManagementTest extends TestCase
         ]);
 
         // Try to promote the user exercise to global (should fail due to duplicate name)
-        $response = $this->post(route('exercises.promote', $userExercise));
+        $response = $this->post(route('exercises.promote', $userExercise), ['reason' => 'promoted in a test']);
 
         $response->assertRedirect();
         $response->assertSessionHasErrors('error');

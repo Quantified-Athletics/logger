@@ -25,6 +25,7 @@ class BandedExerciseCreationTest extends TestCase
         $adminRole = Role::factory()->create(['name' => 'Admin']);
         $this->admin = User::factory()->create();
         $this->admin->roles()->attach($adminRole);
+        config(['exercise_library.editors' => [$this->admin->email]]);
     }
 
     /** @test */
@@ -151,7 +152,7 @@ class BandedExerciseCreationTest extends TestCase
         
         // Promote to global
         $exercise = Exercise::where('name', 'Global Banded Exercise')->first();
-        $promoteResponse = $this->post(route('exercises.promote', $exercise));
+        $promoteResponse = $this->post(route('exercises.promote', $exercise), ['reason' => 'promoted in a test']);
         $promoteResponse->assertRedirect(route('exercises.edit', $exercise));
         
         // Verify it's now global

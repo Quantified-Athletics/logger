@@ -30,6 +30,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $admin = User::factory()->create();
         $adminRole = Role::where('name', 'Admin')->first();
         $admin->roles()->attach($adminRole);
+        config(['exercise_library.editors' => [$admin->email]]);
         $this->actingAs($admin);
 
         // 1. Admin can access create form (no global option shown)
@@ -59,7 +60,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $exercise = Exercise::where('name', 'Bench Press')->first();
 
         // 3. Admin promotes exercise to global
-        $promoteResponse = $this->post(route('exercises.promote', $exercise));
+        $promoteResponse = $this->post(route('exercises.promote', $exercise), ['reason' => 'promoted in a test']);
         $promoteResponse->assertRedirect(route('exercises.edit', $exercise));
         $promoteResponse->assertSessionHas('success', "Exercise 'Bench Press' promoted to global status successfully.");
         
@@ -439,6 +440,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $admin = User::factory()->create();
         $adminRole = Role::where('name', 'Admin')->first();
         $admin->roles()->attach($adminRole);
+        config(['exercise_library.editors' => [$admin->email]]);
 
         // Admin creates global exercises using promote workflow
         $this->actingAs($admin);
@@ -462,8 +464,8 @@ class ExerciseManagementWorkflowTest extends TestCase
         $benchPress = Exercise::where('name', 'Bench Press')->first();
         $squat = Exercise::where('name', 'Squat')->first();
         
-        $this->post(route('exercises.promote', $benchPress));
-        $this->post(route('exercises.promote', $squat));
+        $this->post(route('exercises.promote', $benchPress), ['reason' => 'promoted in a test']);
+        $this->post(route('exercises.promote', $squat), ['reason' => 'promoted in a test']);
 
         // Create multiple users
         $user1 = User::factory()->create();
@@ -551,6 +553,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $admin = User::factory()->create();
         $adminRole = Role::where('name', 'Admin')->first();
         $admin->roles()->attach($adminRole);
+        config(['exercise_library.editors' => [$admin->email]]);
         $this->actingAs($admin);
 
         // Admin creates first exercise and promotes to global
@@ -561,7 +564,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         ]);
         
         $deadlift = Exercise::where('name', 'Deadlift')->first();
-        $this->post(route('exercises.promote', $deadlift));
+        $this->post(route('exercises.promote', $deadlift), ['reason' => 'promoted in a test']);
 
         // Admin attempts to create another exercise with same name and promote (should fail promotion)
         $duplicateResponse = $this->post(route('exercises.store'), [

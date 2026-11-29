@@ -26,6 +26,7 @@ class ExerciseIndividualPromotionTest extends TestCase
         $this->adminRole = Role::factory()->create(['name' => 'Admin']);
         $this->adminUser = User::factory()->create();
         $this->adminUser->roles()->attach($this->adminRole);
+        config(['exercise_library.editors' => [$this->adminUser->email]]);
         $this->regularUser = User::factory()->create();
     }
 
@@ -40,7 +41,7 @@ class ExerciseIndividualPromotionTest extends TestCase
 
         // Admin promotes individual exercise
         $response = $this->actingAs($this->adminUser)
-            ->post(route('exercises.promote', $userExercise));
+            ->post(route('exercises.promote', $userExercise), ['reason' => 'promoted in a test']);
 
         // Assert successful response
         $response->assertRedirect(route('exercises.edit', $userExercise));
@@ -65,7 +66,7 @@ class ExerciseIndividualPromotionTest extends TestCase
 
         // Regular user attempts to promote exercise
         $response = $this->actingAs($this->regularUser)
-            ->post(route('exercises.promote', $userExercise));
+            ->post(route('exercises.promote', $userExercise), ['reason' => 'promoted in a test']);
 
         // Assert permission denied
         $response->assertStatus(403);
@@ -87,7 +88,7 @@ class ExerciseIndividualPromotionTest extends TestCase
 
         // Admin attempts to promote already global exercise
         $response = $this->actingAs($this->adminUser)
-            ->post(route('exercises.promote', $globalExercise));
+            ->post(route('exercises.promote', $globalExercise), ['reason' => 'promoted in a test']);
 
         // Assert authorization failure (403) because admin cannot promote global exercises
         $response->assertStatus(403);
@@ -131,7 +132,7 @@ class ExerciseIndividualPromotionTest extends TestCase
 
         // Admin promotes exercise
         $response = $this->actingAs($this->adminUser)
-            ->post(route('exercises.promote', $userExercise));
+            ->post(route('exercises.promote', $userExercise), ['reason' => 'promoted in a test']);
 
         // Assert successful promotion
         $response->assertRedirect(route('exercises.edit', $userExercise));
@@ -175,7 +176,7 @@ class ExerciseIndividualPromotionTest extends TestCase
 
         // Admin promotes exercise
         $response = $this->actingAs($this->adminUser)
-            ->post(route('exercises.promote', $userExercise));
+            ->post(route('exercises.promote', $userExercise), ['reason' => 'promoted in a test']);
 
         // Assert successful promotion
         $response->assertRedirect(route('exercises.edit', $userExercise));
@@ -208,7 +209,7 @@ class ExerciseIndividualPromotionTest extends TestCase
 
         // Admin promotes the exercise
         $this->actingAs($this->adminUser)
-            ->post(route('exercises.promote', $userExercise));
+            ->post(route('exercises.promote', $userExercise), ['reason' => 'promoted in a test']);
 
         // Verify the exercise is now global in the database
         $this->assertDatabaseHas('exercises', [
@@ -234,7 +235,7 @@ class ExerciseIndividualPromotionTest extends TestCase
         ]);
 
         // Unauthenticated user attempts promotion
-        $response = $this->post(route('exercises.promote', $userExercise));
+        $response = $this->post(route('exercises.promote', $userExercise), ['reason' => 'promoted in a test']);
 
         // Should redirect to login
         $response->assertRedirect(route('login'));
@@ -327,7 +328,7 @@ class ExerciseIndividualPromotionTest extends TestCase
 
         // Admin promotes exercise
         $response = $this->actingAs($this->adminUser)
-            ->post(route('exercises.promote', $userExercise));
+            ->post(route('exercises.promote', $userExercise), ['reason' => 'promoted in a test']);
 
         // Assert successful response
         $response->assertRedirect(route('exercises.edit', $userExercise));
@@ -354,7 +355,7 @@ class ExerciseIndividualPromotionTest extends TestCase
 
         // Admin attempts to promote already global exercise
         $response = $this->actingAs($this->adminUser)
-            ->post(route('exercises.promote', $globalExercise));
+            ->post(route('exercises.promote', $globalExercise), ['reason' => 'promoted in a test']);
 
         // Assert authorization error
         $response->assertStatus(403);
