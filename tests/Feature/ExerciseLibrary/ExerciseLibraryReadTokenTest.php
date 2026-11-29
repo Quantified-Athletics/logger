@@ -25,6 +25,7 @@ class ExerciseLibraryReadTokenTest extends TestCase
     {
         parent::setUp();
         $this->owner = User::factory()->create(['email' => 'relay@example.test']);
+        config(['exercise_library.editors' => ['relay@example.test']]);
         Exercise::factory()->create([
             'canonical_name' => 'back_squat',
             'name' => 'Back Squat',
@@ -112,6 +113,19 @@ class ExerciseLibraryReadTokenTest extends TestCase
     }
 
     /**
+     * An empty ops list is refused by validation (422), past the token and editor checks.
+     */
+    public function test_the_owners_full_access_token_reaches_the_ops_endpoint(): void
+    {
+        $fullToken = $this->owner->createToken('device-a')->plainTextToken;
+
+        $this->asToken($fullToken, 'POST', '/api/sync/library/ops', ['X-Device-Id' => 'dev-a'], ['ops' => []])
+            ->assertStatus(422);
+    }
+
+    /**
+     * The token's owner is an editor, so on the ops endpoint only the token itself is refused.
+     *
      * @return array<string, array{0: string, 1: string}>
      */
     public static function otherRouteProvider(): array
