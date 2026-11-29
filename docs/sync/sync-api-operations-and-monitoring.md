@@ -160,12 +160,16 @@ When a merge is performed, the system automatically creates a global alias (`use
 
 ## Exercise Library Read Token
 
-`GET /api/sync/library` accepts a full-access token or a token whose only ability is
-`exercise-library:read` (`ExerciseLibraryPullService::READ_ABILITY`). Relay reads the library with
-it from its server, sending `Authorization: Bearer <token>`; it needs no `X-Device-Id`. The answer is
-the same for both tokens. The read token gets 403 on every other route that checks a token,
-`POST /api/sync/library/ops` included. Its requests count against its user's `sync-per-user` rate
-limit, shared with that user's other tokens.
+`GET /api/sync/library` is public (#64): it needs no token, so Athlete pulls the standard library
+signed out, on first launch. It is throttled by `throttle:library` (`rate_limits.library`), keyed on
+`X-Device-Id`, falling back to the IP. It answers an `ETag` derived from `since` and the current library
+version, and a matching `If-None-Match` gets `304` with no body. A token on the request is ignored, so
+a full-access token and the read token get the same answer as no token.
+
+The read token is a token whose only ability is `exercise-library:read`
+(`ExerciseLibraryPullService::READ_ABILITY`). Relay still sends it as `Authorization: Bearer <token>`,
+but the library route no longer needs it. It gets 403 on every route that checks a token,
+`POST /api/sync/library/ops` included; that route still needs a full-access token from an editor.
 
 Mint one for an existing user; the token is printed once, so store it straight away:
 

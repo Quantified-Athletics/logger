@@ -164,9 +164,9 @@ class ExerciseLibraryPullTest extends TestCase
     }
 
     #[Test]
-    public function a_pull_needs_a_signed_in_user(): void
+    public function a_pull_needs_no_signed_in_user(): void
     {
-        $this->getJson('/api/sync/library')->assertUnauthorized();
+        $this->getJson('/api/sync/library')->assertOk()->assertJsonPath('full', true);
     }
 
     #[Test]
