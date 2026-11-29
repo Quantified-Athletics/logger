@@ -160,11 +160,12 @@ When a merge is performed, the system automatically creates a global alias (`use
 
 ## Exercise Library Read Token
 
-`GET /api/sync/library` accepts a full-access token (as every sync route does) or a token whose only
-ability is `exercise-library:read` (`ExerciseLibraryPullService::READ_ABILITY`). Relay reads the
-library with it from its server, sending `Authorization: Bearer <token>`; it needs no `X-Device-Id`.
-The answer is the same for both tokens. The read token gets 403 on every other route,
-`POST /api/sync/library/ops` included.
+`GET /api/sync/library` accepts a full-access token or a token whose only ability is
+`exercise-library:read` (`ExerciseLibraryPullService::READ_ABILITY`). Relay reads the library with
+it from its server, sending `Authorization: Bearer <token>`; it needs no `X-Device-Id`. The answer is
+the same for both tokens. The read token gets 403 on every other route that checks a token,
+`POST /api/sync/library/ops` included. Its requests count against its user's `sync-per-user` rate
+limit, shared with that user's other tokens.
 
 Mint one for an existing user; the token is printed once, so store it straight away:
 
