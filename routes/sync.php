@@ -23,7 +23,6 @@ use App\Sync\Controllers\RestoreController;
 use App\Sync\Controllers\TrackProgramController;
 use App\Sync\Controllers\WhoAmIController;
 use App\Sync\Middleware\EnsureAthletePublicationsReadToken;
-use App\Sync\Middleware\EnsureExerciseLibraryReadToken;
 use App\Sync\Middleware\EnsureFullAccessToken;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +36,9 @@ Route::post('/telemetry', [\App\Sync\Controllers\TelemetryController::class, 'st
     ->middleware(['device-id', 'throttle:telemetry', 'log-sync-request']);
 Route::get('/gyms/{gym}/track-programs', [TrackProgramController::class, 'index'])
     ->middleware(['device-id', 'throttle:track-programs']);
+// The standard library is public: Athlete pulls it signed out. A token, Relay's read token included, is ignored.
+Route::get('/library', [ExerciseLibraryController::class, 'index'])
+    ->middleware(['device-id', 'throttle:library']);
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 
@@ -54,10 +56,6 @@ Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, 'throttle:sync-
     Route::post('/queue/sync', [AthleteQueueController::class, 'sync']);
     Route::get('/queue/changes', [AthleteQueueController::class, 'changes']);
     Route::delete('/queue/{id}', [AthleteQueueController::class, 'destroy']);
-});
-
-Route::middleware(['auth:sanctum', EnsureExerciseLibraryReadToken::class, 'throttle:sync-per-user', 'throttle:sync-global', 'device-id', 'log-sync-request'])->group(function () {
-    Route::get('/library', [ExerciseLibraryController::class, 'index']);
 });
 
 Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, 'throttle:sync-batch', 'device-id', 'log-sync-request'])->group(function () {

@@ -9,6 +9,7 @@ use App\ExerciseLibrary\ExerciseLibraryPullService;
 use App\Sync\Requests\ApplyExerciseLibraryOpsRequest;
 use App\Sync\Requests\PullExerciseLibraryRequest;
 use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class ExerciseLibraryController
 {
@@ -18,13 +19,22 @@ class ExerciseLibraryController
     ) {}
 
     /**
-     * The standard library, in full or changed since a library version.
+     * The standard library, in full or changed since a library version. Public: it needs no token.
+     * The ETag hashes `since` and the current library version, so a 304 is answered from one query.
      *
      * GET /api/sync/library?since=<version>
      */
-    public function index(PullExerciseLibraryRequest $request): JsonResponse
+    public function index(PullExerciseLibraryRequest $request): Response
     {
-        return response()->json($this->pullService->pull($request->sinceVersion()));
+        $since = $request->sinceVersion();
+        $etag = hash('sha256', 'library:'.($since ?? 'none').':'.ExerciseLibraryChange::currentVersion());
+
+        $notModified = response()->noContent()->setEtag($etag);
+        if ($notModified->isNotModified($request)) {
+            return $notModified;
+        }
+
+        return response()->json($this->pullService->pull($since))->setEtag($etag);
     }
 
     /**

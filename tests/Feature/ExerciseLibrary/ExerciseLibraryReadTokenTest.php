@@ -13,7 +13,8 @@ use Tests\TestCase;
 
 /**
  * P1 Phase 3 (#60): a token with only `exercise-library:read` reads `GET /api/sync/library` and
- * nothing else, and `exercise-library:read-token` mints one.
+ * nothing else, and `exercise-library:read-token` mints one. Since #64 the library route is public,
+ * so the token is no longer needed there, but it is still answered the same.
  */
 class ExerciseLibraryReadTokenTest extends TestCase
 {
@@ -100,16 +101,9 @@ class ExerciseLibraryReadTokenTest extends TestCase
             ->assertJsonPath('full', true);
     }
 
-    public function test_guest_gets_401_on_the_library(): void
+    public function test_guest_reads_the_library_without_a_token(): void
     {
-        $this->getJson('/api/sync/library')->assertStatus(401);
-    }
-
-    public function test_a_token_with_another_narrow_ability_gets_403_on_the_library(): void
-    {
-        $publicationsToken = $this->owner->createToken('athlete-publications-read', ['athlete-publications:read'])->plainTextToken;
-
-        $this->asToken($publicationsToken, 'GET', '/api/sync/library')->assertStatus(403);
+        $this->getJson('/api/sync/library')->assertOk()->assertJsonPath('full', true);
     }
 
     /**
