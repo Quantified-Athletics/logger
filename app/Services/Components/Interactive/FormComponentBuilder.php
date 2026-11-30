@@ -122,7 +122,7 @@ class FormComponentBuilder
         return $this;
     }
     
-    public function selectField(string $name, string $label, array $options, $defaultValue): self
+    public function selectField(string $name, string $label, array $options, $defaultValue, ?string $description = null): self
     {
         $field = [
             'id' => $this->data['id'] . '-' . $name,
@@ -131,6 +131,7 @@ class FormComponentBuilder
             'type' => 'select',
             'defaultValue' => $defaultValue,
             'options' => $options,
+            'description' => $description,
             'ariaLabels' => [
                 'field' => 'Select ' . strtolower($label)
             ]
@@ -174,7 +175,7 @@ class FormComponentBuilder
         return $this;
     }
     
-    public function textField(string $name, string $label, string $defaultValue = '', string $placeholder = ''): self
+    public function textField(string $name, string $label, string $defaultValue = '', string $placeholder = '', ?string $description = null): self
     {
         $field = [
             'id' => $this->data['id'] . '-' . $name,
@@ -183,6 +184,7 @@ class FormComponentBuilder
             'type' => 'text',
             'defaultValue' => $defaultValue,
             'placeholder' => $placeholder,
+            'description' => $description,
             'ariaLabels' => [
                 'field' => $label
             ]
@@ -247,7 +249,7 @@ class FormComponentBuilder
         return $this;
     }
     
-    public function textareaField(string $name, string $label, string $defaultValue = '', string $placeholder = '', ?string $cssClass = null): self
+    public function textareaField(string $name, string $label, string $defaultValue = '', string $placeholder = '', ?string $cssClass = null, ?string $description = null): self
     {
         $field = [
             'id' => $this->data['id'] . '-' . $name,
@@ -257,6 +259,7 @@ class FormComponentBuilder
             'defaultValue' => $defaultValue,
             'placeholder' => $placeholder,
             'cssClass' => $cssClass,
+            'description' => $description,
             'ariaLabels' => [
                 'field' => $label
             ]

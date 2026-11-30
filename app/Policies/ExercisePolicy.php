@@ -26,11 +26,11 @@ class ExercisePolicy
 
     /**
      * Determine if the user can open the exercise's edit page. An admin who isn't an exercise-library
-     * editor sees a standard exercise's page read-only.
+     * editor sees a standard exercise's page, or a gym's exercise, read-only.
      */
     public function edit(User $user, Exercise $exercise): bool
     {
-        if ($exercise->isGlobal() && ExerciseLibraryEditors::includes($user)) {
+        if (($exercise->isGlobal() || $exercise->isGymOwned()) && ExerciseLibraryEditors::includes($user)) {
             return true;
         }
 
@@ -39,11 +39,11 @@ class ExercisePolicy
 
     /**
      * Determine if the user can update the exercise. Only an exercise-library editor may change a
-     * standard exercise; the Admin role alone is not enough.
+     * standard exercise or a gym's exercise; the Admin role alone is not enough.
      */
     public function update(User $user, Exercise $exercise): bool
     {
-        if ($exercise->isGlobal()) {
+        if ($exercise->isGlobal() || $exercise->isGymOwned()) {
             return ExerciseLibraryEditors::includes($user);
         }
 
@@ -53,9 +53,14 @@ class ExercisePolicy
     /**
      * Determine if the user can delete the exercise. A standard exercise takes an admin who is also an
      * exercise-library editor; the controller then refuses it, as the library has no op that removes a record.
+     * A gym's exercise is never deleted here: the gym removes it through Prism.
      */
     public function delete(User $user, Exercise $exercise): bool
     {
+        if ($exercise->isGymOwned()) {
+            return false;
+        }
+
         if ($exercise->isGlobal() && !ExerciseLibraryEditors::includes($user)) {
             return false;
         }
@@ -73,8 +78,8 @@ class ExercisePolicy
             return false;
         }
         
-        // Can only promote user-specific exercises (not already global)
-        return !$exercise->isGlobal();
+        // Can only promote user-specific exercises (not standard, not a gym's)
+        return $exercise->isUserOwned();
     }
 
     /**
@@ -92,11 +97,11 @@ class ExercisePolicy
     }
 
     /**
-     * Determine whether the user can merge the exercise.
+     * Determine whether the user can merge the exercise. A gym's exercise is never merged.
      */
     public function merge(User $user, Exercise $exercise): bool
     {
         // Only admins can merge exercises
-        return $user->hasRole('Admin');
+        return $user->hasRole('Admin') && !$exercise->isGymOwned();
     }
 }

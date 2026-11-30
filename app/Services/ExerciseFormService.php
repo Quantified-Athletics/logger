@@ -4,11 +4,13 @@ namespace App\Services;
 
 use App\ExerciseLibrary\ExerciseLibraryEditors;
 use App\ExerciseLibrary\ExerciseLibraryHistoryService;
+use App\ExerciseLibrary\GymExerciseRecordService;
 use App\ExerciseLibrary\RecordFields;
 use App\ExerciseLibrary\RecordFieldText;
 use App\Models\Exercise;
 use App\Models\User;
 use App\Services\ComponentBuilder as C;
+use App\Services\Components\Interactive\FormComponentBuilder;
 use App\Services\ExerciseTypes\LogTypeTable;
 use Illuminate\Support\Str;
 
@@ -25,7 +27,10 @@ class ExerciseFormService
         RecordFields::KIND_TIMESTAMP => 'YYYY-MM-DDTHH:MM:SS.sssZ',
     ];
 
-    public function __construct(private ExerciseLibraryHistoryService $history) {}
+    public function __construct(
+        private ExerciseLibraryHistoryService $history,
+        private GymExerciseRecordService $gymRecords,
+    ) {}
 
     /**
      * Generate exercise form component for create/edit
@@ -34,6 +39,10 @@ class ExerciseFormService
     {
         if ($exercise->exists && $exercise->isGlobal()) {
             return $this->generateStandardExerciseForm($exercise, $user, $action, $method);
+        }
+
+        if ($exercise->exists && $exercise->isGymOwned()) {
+            return $this->generateGymExerciseForm($exercise, $user, $action, $method);
         }
 
         $isEdit = $exercise->exists;
@@ -129,6 +138,100 @@ class ExerciseFormService
         }
 
         return $form->build();
+    }
+
+    /**
+     * The edit form for a gym's exercise. On a standard id, "Set by <gym>" holds each field the gym set,
+     * with the standard value as its description and a "Use the standard value" box that clears it, and
+     * "From the standard library" holds every other field filled in with the standard value. The `aliases`
+     * field holds the gym's own spellings, with the standard aliases as its description. A gym-only
+     * exercise has one section with every field. Read-only, with no submit button, for anyone who isn't
+     * an exercise-library editor. There is no reason field: gym rows have no history.
+     */
+    private function generateGymExerciseForm(Exercise $exercise, User $user, string $action, string $method): array
+    {
+        $gymName = $exercise->gym->name;
+        $form = C::form('exercise-form', 'Edit Exercise')->formAction($action);
+        $form->hiddenField('_method', $method);
+
+        if (! ExerciseLibraryEditors::includes($user)) {
+            $form->message('info', 'Only exercise library editors can change a gym exercise.');
+            $form->hideSubmitButton();
+        }
+
+        if ($errors = session('errors')) {
+            foreach ($errors->all() as $error) {
+                $form->message('error', $error);
+            }
+        }
+
+        $gymRecord = $this->gymRecords->feedRecord($exercise) ?? [];
+        $standardRecord = $this->gymRecords->standardRecordsFor([$exercise->canonical_name])[$exercise->canonical_name] ?? null;
+
+        if ($standardRecord === null) {
+            $form->section("{$gymName}'s exercise");
+            foreach (RecordFields::SETTABLE as $field => $definition) {
+                $value = $field === 'aliases' ? ($gymRecord['aliases'] ?? []) : ($gymRecord[$field] ?? null);
+                $this->recordField($form, $field, $definition, $value, null);
+            }
+        } else {
+            $isSetByGym = fn (string $field): bool => $field === 'aliases'
+                ? ($gymRecord['aliases'] ?? []) !== []
+                : array_key_exists($field, $gymRecord);
+
+            $form->section("Set by {$gymName}");
+            foreach (RecordFields::SETTABLE as $field => $definition) {
+                if (! $isSetByGym($field)) {
+                    continue;
+                }
+
+                $this->recordField($form, $field, $definition, $gymRecord[$field], $this->standardDescription($definition['kind'], $standardRecord[$field] ?? null));
+                if ($field !== 'aliases') {
+                    $form->checkboxField('use_standard_'.$definition['column'], 'Use the standard value', false);
+                }
+            }
+
+            $form->section('From the standard library');
+            foreach (RecordFields::SETTABLE as $field => $definition) {
+                if ($isSetByGym($field)) {
+                    continue;
+                }
+
+                $value = $field === 'aliases' ? [] : ($standardRecord[$field] ?? null);
+                $description = $field === 'aliases' ? $this->standardDescription($definition['kind'], $standardRecord['aliases'] ?? []) : null;
+                $this->recordField($form, $field, $definition, $value, $description);
+            }
+        }
+
+        $form->submitButton('Update Exercise');
+
+        return $form->build();
+    }
+
+    /**
+     * One record field as its plain-text input, under its column (`aliases` for the aliases). Next to a
+     * standard record, the aliases field holds only the gym's own spellings.
+     *
+     * @param  array{column: string|null, kind: string}  $definition
+     */
+    private function recordField(FormComponentBuilder $form, string $field, array $definition, mixed $value, ?string $description): void
+    {
+        $input = $definition['column'] ?? 'aliases';
+        $label = $field === 'aliases' && $description !== null ? "The gym's own spellings" : Str::headline($field);
+        $text = (string) old($input, RecordFieldText::format($definition['kind'], $value));
+
+        match (true) {
+            $field === 'logType' => $form->selectField($input, $label, $this->getLogTypeOptions(), $text, $description),
+            $definition['kind'] === RecordFields::KIND_MAP => $form->textareaField($input, $label, $text, 'One region=value per line', null, $description),
+            default => $form->textField($input, $label, $text, self::STANDARD_FIELD_PLACEHOLDERS[$definition['kind']] ?? '', $description),
+        };
+    }
+
+    private function standardDescription(string $kind, mixed $standardValue): string
+    {
+        $text = RecordFieldText::format($kind, $standardValue);
+
+        return 'Standard: '.($text === '' ? 'none' : $text);
     }
 
     /**

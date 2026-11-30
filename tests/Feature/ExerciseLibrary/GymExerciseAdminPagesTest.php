@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Sync\Models\Gym;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
@@ -225,10 +226,11 @@ class GymExerciseAdminPagesTest extends TestCase
         $admin = $this->admin();
 
         $this->actingAs($admin)->get(route('exercises.index'))->assertOk();
-        \DB::enableQueryLog();
+        DB::enableQueryLog();
+        DB::flushQueryLog();
         $items = $this->listItems($this->actingAs($admin)->get(route('exercises.index'))->assertOk());
-        $standardNameQueries = array_filter(\DB::getQueryLog(), fn (array $query): bool => str_contains($query['query'], '"canonical_name" in'));
-        \DB::disableQueryLog();
+        $standardNameQueries = array_filter(DB::getQueryLog(), fn (array $query): bool => str_contains($query['query'], '"canonical_name" in'));
+        DB::disableQueryLog();
 
         $this->assertContains(['Standard 3', 'Flagship'], $items);
         $this->assertCount(1, $standardNameQueries);
@@ -259,7 +261,7 @@ class GymExerciseAdminPagesTest extends TestCase
 
         $sections = $this->formSections($response);
         $this->assertSame(['Set by Flagship', 'From the standard library'], array_keys($sections));
-        $this->assertSame(['equipment', 'use_standard_equipment', 'aliases'], $sections['Set by Flagship']);
+        $this->assertSame(['aliases', 'equipment', 'use_standard_equipment'], $sections['Set by Flagship']);
         $this->assertContains('name', $sections['From the standard library']);
         $this->assertContains('video', $sections['From the standard library']);
         $this->assertContains('log_type', $sections['From the standard library']);

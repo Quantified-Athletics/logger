@@ -64,6 +64,11 @@
         <span class="form-mobile-label">{{ $field['label'] }}</span>
     @else
         <label for="{{ $field['id'] }}" class="form-mobile-label">{{ $field['label'] }}</label>
+        @if(in_array($field['type'] ?? null, ['text', 'select', 'textarea'], true) && !empty($field['description']))
+        <p style="color: var(--text-secondary); font-size: 0.9em; line-height: 1.5; margin: 0 0 8px 0;">
+            {{ $field['description'] }}
+        </p>
+        @endif
     @endif
 
     @if(isset($field['type']) && $field['type'] === 'segmented')
