@@ -7,9 +7,9 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * M1 S2 (#74): a gym's exercises are rows of `exercises`. `prism_exercise_overlay` stays in the
- * database until a later PR drops it, and nothing in the app reads or writes it. Only the migration that
- * moved its rows (outside `app/`) names it.
+ * M1 S2 (#74): a gym's exercises are rows of `exercises`. Nothing in the app reads or writes
+ * `prism_exercise_overlay`, which D2 dropped. Only the migrations that created, emptied and dropped it
+ * (outside `app/`) name it.
  */
 class OverlayTableUnreadGuardTest extends TestCase
 {

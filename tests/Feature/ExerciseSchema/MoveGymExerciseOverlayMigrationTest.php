@@ -31,6 +31,9 @@ class MoveGymExerciseOverlayMigrationTest extends TestCase
     {
         parent::setUp();
 
+        // D2 drops the overlay table after this migration; its rollback recreates it, empty, for these tests.
+        (require base_path('database/migrations/2026_11_30_140000_drop_prism_exercise_overlay_table.php'))->down();
+
         Gym::create(['id' => 'flagship', 'name' => 'Flagship']);
         Gym::create(['id' => 'the-cove', 'name' => 'The Cove']);
 
