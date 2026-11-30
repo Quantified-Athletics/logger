@@ -179,6 +179,7 @@ class GymRowsStayOutOfStandardReadsTest extends TestCase
         $response = $this->postJson('/api/sync/exercises', [
             'title' => 'Old Sled Drag',
             'canonical_name' => 'old_sled_drag',
+            'log_type' => 'barbell',
         ])->assertCreated();
 
         $this->assertNotContains($response->json('exercise_id'), $this->gymAndOtherUserIds());

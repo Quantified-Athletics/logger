@@ -178,6 +178,7 @@ class ExerciseNameReadersTest extends TestCase
         $this->withHeaders($this->syncHeaders)->postJson('/api/sync/exercises', [
             'name' => 'Zercher Squat',
             'canonical_name' => 'zercher_squat',
+            'log_type' => 'barbell',
         ])->assertStatus(422);
 
         $this->assertSame(0, Exercise::where('canonical_name', 'zercher_squat')->count());
@@ -190,6 +191,7 @@ class ExerciseNameReadersTest extends TestCase
             'title' => 'Old Label',
             'name' => 'Zercher Squat',
             'canonical_name' => 'zercher_squat',
+            'log_type' => 'barbell',
         ])->assertStatus(201);
 
         $this->assertSame('Zercher Squat', Exercise::where('canonical_name', 'zercher_squat')->sole()->name);
@@ -207,6 +209,7 @@ class ExerciseNameReadersTest extends TestCase
         $this->withHeaders($this->syncHeaders)->postJson('/api/sync/exercises', [
             'title' => 'Zercher Squat',
             'canonical_name' => 'zercher_squat',
+            'log_type' => 'barbell',
         ])->assertStatus(200)->assertJson(['exercise_id' => $exercise->id]);
 
         $this->assertSame('Zercher Squat', $exercise->refresh()->name);

@@ -16,7 +16,7 @@ use Tests\TestCase;
 
 /**
  * Every writer stores a log_type and nothing writes exercise_type (#33 Step 3): the web UI form, the
- * sync endpoint (old clients that send only `exercise_type` included), the model itself, and the two
+ * sync endpoint (which requires a `log_type` and ignores an `exercise_type`, #77), the model itself, and the two
  * migrations around the old column. It is dropped (D1, #71), so a write to it fails with "no such
  * column"; the tests of those older migrations put it back first.
  */
@@ -43,16 +43,15 @@ class LogTypeWritersTest extends TestCase
     }
 
     #[Test]
-    public function an_old_sync_client_that_sends_only_exercise_type_stores_the_log_type_the_reverse_table_names(): void
+    public function a_sync_create_that_sends_only_exercise_type_is_refused(): void
     {
         $this->withHeaders($this->syncHeaders)->postJson('/api/sync/exercises', [
             'title' => 'Band Pull Apart',
             'canonical_name' => 'band_pull_apart',
             'exercise_type' => 'banded_resistance',
-        ])->assertStatus(201);
+        ])->assertStatus(422);
 
-        $exercise = Exercise::where('canonical_name', 'band_pull_apart')->firstOrFail();
-        $this->assertSame('banded', $exercise->log_type);
+        $this->assertDatabaseMissing('exercises', ['canonical_name' => 'band_pull_apart']);
     }
 
     #[Test]
@@ -61,7 +60,7 @@ class LogTypeWritersTest extends TestCase
         $this->withHeaders($this->syncHeaders)->postJson('/api/sync/exercises', [
             'title' => 'Goblet Squat',
             'canonical_name' => 'goblet_squat',
-            'exercise_type' => 'regular',
+            'exercise_type' => 'banded_resistance',
             'log_type' => 'kettlebell',
         ])->assertStatus(201);
 
@@ -70,20 +69,18 @@ class LogTypeWritersTest extends TestCase
     }
 
     #[Test]
-    public function a_sync_client_that_sends_neither_stores_a_regular_log_type(): void
+    public function a_sync_create_without_log_type_is_refused(): void
     {
         $this->withHeaders($this->syncHeaders)->postJson('/api/sync/exercises', [
             'title' => 'Mystery Lift',
             'canonical_name' => 'mystery_lift',
-        ])->assertStatus(201);
+        ])->assertStatus(422);
 
-        $exercise = Exercise::where('canonical_name', 'mystery_lift')->firstOrFail();
-        $this->assertSame('barbell', $exercise->log_type);
-        $this->assertSame('regular', $exercise->strategyTypeName());
+        $this->assertDatabaseMissing('exercises', ['canonical_name' => 'mystery_lift']);
     }
 
     #[Test]
-    public function an_old_sync_clients_update_without_log_type_keeps_a_log_type(): void
+    public function a_sync_update_without_log_type_is_refused_and_changes_nothing(): void
     {
         $exercise = Exercise::factory()->create([
             'user_id' => $this->user->id,
@@ -95,7 +92,7 @@ class LogTypeWritersTest extends TestCase
             'title' => 'Plank',
             'canonical_name' => 'plank',
             'exercise_type' => 'static_hold',
-        ])->assertOk();
+        ])->assertStatus(422);
 
         $this->assertSame('static-hold', $exercise->fresh()->log_type);
     }

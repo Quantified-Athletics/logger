@@ -164,7 +164,6 @@ class ChangesController
                 'id' => $exercise->canonical_name,
                 'name' => $exercise->name,
                 'logType' => $exercise->log_type ?: 'barbell',
-                'exerciseType' => $exercise->strategyTypeName(),
             ];
         })->values()->toArray();
     }
