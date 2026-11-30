@@ -196,4 +196,26 @@ class ExerciseOwnerTest extends TestCase
 
         $this->assertSame([$standard->id, $userRow->id], $ids);
     }
+
+    #[Test]
+    public function the_migration_rolls_back_to_the_name_and_user_index_and_comes_back(): void
+    {
+        $user = User::factory()->create();
+        $standard = $this->exercise('back_squat');
+        $userRow = $this->exercise('back_squat', userId: $user->id);
+
+        $migration = require base_path('database/migrations/2026_11_30_120000_add_gym_owner_to_exercises_table.php');
+        $migration->down();
+
+        $this->assertFalse(Schema::hasColumn('exercises', 'gym_id'));
+        $this->assertFalse(Schema::hasColumn('exercises', 'owner_key'));
+        $this->assertTrue(Schema::hasIndex('exercises', 'unique_exercise_name_per_scope'));
+        $this->assertSame(2, Exercise::query()->where('canonical_name', 'back_squat')->count());
+
+        $migration->up();
+
+        $this->assertSame('standard', $standard->fresh()->owner_key);
+        $this->assertSame("user:{$user->id}", $userRow->fresh()->owner_key);
+        $this->assertFalse(Schema::hasIndex('exercises', 'unique_exercise_name_per_scope'));
+    }
 }

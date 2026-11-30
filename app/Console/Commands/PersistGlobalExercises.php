@@ -27,7 +27,7 @@ class PersistGlobalExercises extends Command
      */
     private function collectGlobalExercises()
     {
-        $globalExercises = Exercise::whereNull('user_id')
+        $globalExercises = Exercise::standard()
             ->select('name', 'description', 'canonical_name', 'log_type')
             ->get();
         

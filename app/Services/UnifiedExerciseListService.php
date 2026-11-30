@@ -117,11 +117,8 @@ class UnifiedExerciseListService
                 $q->where('user_id', $userId);
             });
         } else {
-            // All accessible exercises (global + user's own)
-            $query->where(function ($q) use ($userId) {
-                $q->whereNull('user_id')
-                  ->orWhere('user_id', $userId);
-            });
+            // All accessible exercises (standard + user's own)
+            $query->standardOrOwnedBy($userId);
         }
         
         return $query->with([

@@ -177,7 +177,7 @@ class GymRowsStayOutOfStandardReadsTest extends TestCase
         Sanctum::actingAs($athlete, ['*']);
 
         $response = $this->postJson('/api/sync/exercises', [
-            'name' => 'Old Sled Drag',
+            'title' => 'Old Sled Drag',
             'canonical_name' => 'old_sled_drag',
         ])->assertCreated();
 

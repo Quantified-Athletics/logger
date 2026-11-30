@@ -10,7 +10,8 @@ use Tests\TestCase;
  * M1 S1 (#74): a standard exercise is a row with neither `user_id` nor `gym_id`, and only
  * `Exercise::scopeStandard` says so. App code that asks for standard rows with a raw
  * `whereNull('user_id')` would take every gym's rows with them, so this test refuses it everywhere
- * outside the model. A standard alias (`exercise_aliases.user_id` null) is another table and stays.
+ * outside the model. A standard alias (`exercise_aliases.user_id` null) is another table and stays, and
+ * a file that never names an exercise class queries some other table.
  */
 class StandardExerciseScopeGuardTest extends TestCase
 {
@@ -35,7 +36,12 @@ class StandardExerciseScopeGuardTest extends TestCase
                 continue;
             }
 
-            foreach ($this->offencesIn(file_get_contents($file->getPathname())) as $lineNumber => $line) {
+            $source = file_get_contents($file->getPathname());
+            if (! str_contains($source, 'Exercise')) {
+                continue;
+            }
+
+            foreach ($this->offencesIn($source) as $lineNumber => $line) {
                 $offences[] = "{$relative}:{$lineNumber}: {$line}";
             }
         }

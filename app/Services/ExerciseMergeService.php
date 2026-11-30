@@ -35,8 +35,8 @@ class ExerciseMergeService
      */
     public function canBeMerged(Exercise $sourceExercise): bool
     {
-        // Only user exercises can be merged (not global exercises)
-        if ($sourceExercise->isGlobal()) {
+        // Only user exercises can be merged (not standard or gym exercises)
+        if (! $sourceExercise->isUserOwned()) {
             return false;
         }
 
@@ -549,7 +549,7 @@ class ExerciseMergeService
      */
     private function resolveGlobalExercise(string $identifier, string $fallbackTitle): ?Exercise
     {
-        $query = Exercise::whereNull('user_id')->whereNull('deleted_at');
+        $query = Exercise::standard()->whereNull('deleted_at');
 
         $matches = (clone $query)->where('canonical_name', $identifier)->get();
 

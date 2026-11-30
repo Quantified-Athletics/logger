@@ -153,7 +153,7 @@ class ExerciseLibraryOpsService
             $alias = ExerciseAlias::query()
                 ->whereNull('user_id')
                 ->whereRaw('LOWER(alias_name) = ?', [strtolower($aliasName)])
-                ->whereHas('exercise', fn ($query) => $query->whereNull('user_id'))
+                ->whereHas('exercise', fn ($query) => $query->standard())
                 ->first();
             if ($alias !== null) {
                 $held[] = "{$alias->exercise->canonical_name} already holds the alias {$aliasName}.";
