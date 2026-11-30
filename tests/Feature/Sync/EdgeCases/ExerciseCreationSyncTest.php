@@ -274,4 +274,117 @@ class ExerciseCreationSyncTest extends TestCase
             'deleted_at' => null,
         ]);
     }
+
+    /**
+     * A create whose name the athlete already holds under another canonical name answers that exercise
+     * instead of breaking the name-per-user index.
+     */
+    public function test_create_with_a_name_the_athlete_holds_under_another_canonical_answers_it(): void
+    {
+        $own = Exercise::create([
+            'name' => 'Goblet Squat',
+            'canonical_name' => 'goblet_squat_old',
+            'log_type' => 'kettlebell',
+            'user_id' => $this->userA->id,
+        ]);
+
+        $response = $this->withHeaders($this->headersA)->postJson('/api/sync/exercises', [
+            'title' => 'Goblet Squat',
+            'canonical_name' => 'goblet_squat',
+            'log_type' => 'dumbbell',
+            'show_in_feed' => true,
+        ]);
+
+        $response->assertStatus(200)->assertJson([
+            'status' => 'ok',
+            'exercise_id' => $own->id,
+            'canonical_name' => 'goblet_squat_old',
+        ]);
+        $this->assertSame(1, Exercise::withTrashed()->where('user_id', $this->userA->id)->count());
+        $this->assertSame('dumbbell', $own->fresh()->log_type);
+    }
+
+    /**
+     * The same with a soft-deleted exercise of the athlete's: it is restored and answered.
+     */
+    public function test_create_with_a_name_the_athlete_holds_on_a_deleted_exercise_restores_it(): void
+    {
+        $own = Exercise::create([
+            'name' => 'Goblet Squat',
+            'canonical_name' => 'goblet_squat_old',
+            'log_type' => 'kettlebell',
+            'user_id' => $this->userA->id,
+        ]);
+        $own->delete();
+
+        $response = $this->withHeaders($this->headersA)->postJson('/api/sync/exercises', [
+            'title' => 'Goblet Squat',
+            'canonical_name' => 'goblet_squat',
+            'log_type' => 'kettlebell',
+        ]);
+
+        $response->assertStatus(200)->assertJson([
+            'exercise_id' => $own->id,
+            'canonical_name' => 'goblet_squat_old',
+        ]);
+        $this->assertNotSoftDeleted('exercises', ['id' => $own->id]);
+        $this->assertSame(1, Exercise::withTrashed()->where('user_id', $this->userA->id)->count());
+    }
+
+    /**
+     * A name only another user holds makes a new exercise for this athlete and leaves the other one alone.
+     */
+    public function test_create_with_a_name_only_another_user_holds_makes_a_new_one(): void
+    {
+        $theirs = Exercise::create([
+            'name' => 'Goblet Squat',
+            'canonical_name' => 'goblet_squat_old',
+            'log_type' => 'kettlebell',
+            'user_id' => $this->userB->id,
+        ]);
+
+        $response = $this->withHeaders($this->headersA)->postJson('/api/sync/exercises', [
+            'title' => 'Goblet Squat',
+            'canonical_name' => 'goblet_squat',
+            'log_type' => 'dumbbell',
+        ]);
+
+        $response->assertStatus(201)->assertJson(['canonical_name' => 'goblet_squat']);
+        $this->assertNotSame($theirs->id, $response->json('exercise_id'));
+        $this->assertDatabaseHas('exercises', [
+            'id' => $response->json('exercise_id'),
+            'user_id' => $this->userA->id,
+            'name' => 'Goblet Squat',
+        ]);
+        $this->assertSame('kettlebell', $theirs->fresh()->log_type);
+    }
+
+    /**
+     * Renaming an exercise onto a name another of the athlete's exercises holds keeps the old name.
+     */
+    public function test_rename_onto_a_name_another_own_exercise_holds_keeps_the_old_name(): void
+    {
+        $holder = Exercise::create([
+            'name' => 'Goblet Squat',
+            'canonical_name' => 'goblet_squat_old',
+            'log_type' => 'kettlebell',
+            'user_id' => $this->userA->id,
+        ]);
+        $renamed = Exercise::create([
+            'name' => 'Cup Squat',
+            'canonical_name' => 'cup_squat',
+            'log_type' => 'kettlebell',
+            'user_id' => $this->userA->id,
+        ]);
+
+        $response = $this->withHeaders($this->headersA)->postJson('/api/sync/exercises', [
+            'title' => 'Goblet Squat',
+            'canonical_name' => 'cup_squat',
+            'log_type' => 'kettlebell',
+        ]);
+
+        $response->assertStatus(200)->assertJson(['exercise_id' => $renamed->id]);
+        $this->assertSame('Cup Squat', $renamed->fresh()->name);
+        $this->assertSame('Goblet Squat', $holder->fresh()->name);
+    }
 }
