@@ -3,6 +3,7 @@
 namespace Tests\Feature\ExerciseSchema;
 
 use App\Models\Exercise;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -13,8 +14,8 @@ use Tests\TestCase;
  * D1 (#71): one migration drops the retired exercise muscle data table and exercises.exercise_type with
  * its index. Rolling it back recreates both, empty; running it again on a database without them is clean.
  *
- * The table's name, and so the migration's file name, is built from two parts so this file passes the scan RetiredExerciseMuscleDataTest
- * runs over `tests/`.
+ * The table's name, and so the migration's file name, is built from two parts so this file
+ * passes the scan RetiredExerciseMuscleDataTest runs over `tests/`.
  */
 class DropRetiredExerciseDataMigrationTest extends TestCase
 {
@@ -37,7 +38,7 @@ class DropRetiredExerciseDataMigrationTest extends TestCase
     {
         $exercise = Exercise::factory()->create();
 
-        $this->artisan('migrate:rollback', ['--step' => 1, '--no-interaction' => true])->assertSuccessful();
+        $this->artisan('migrate:rollback', ['--path' => self::MIGRATION, '--no-interaction' => true])->assertSuccessful();
 
         $this->assertTrue(Schema::hasTable(self::RETIRED_TABLE));
         $this->assertSame(0, DB::table(self::RETIRED_TABLE)->count());
@@ -59,6 +60,18 @@ class DropRetiredExerciseDataMigrationTest extends TestCase
         (require base_path(self::MIGRATION))->up();
 
         $this->assertFalse(Schema::hasTable(self::RETIRED_TABLE));
+        $this->assertFalse(Schema::hasColumn('exercises', 'exercise_type'));
+    }
+
+    #[Test]
+    public function it_drops_the_column_when_the_index_is_already_gone(): void
+    {
+        Schema::table('exercises', function (Blueprint $table) {
+            $table->string('exercise_type', 50)->nullable();
+        });
+
+        (require base_path(self::MIGRATION))->up();
+
         $this->assertFalse(Schema::hasColumn('exercises', 'exercise_type'));
     }
 

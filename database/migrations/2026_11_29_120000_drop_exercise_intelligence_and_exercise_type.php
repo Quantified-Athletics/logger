@@ -18,9 +18,11 @@ return new class extends Migration
         Schema::dropIfExists('exercise_intelligence');
 
         if (Schema::hasColumn('exercises', 'exercise_type')) {
-            Schema::table('exercises', function (Blueprint $table) {
-                $table->dropIndex('idx_exercises_exercise_type');
-            });
+            if (Schema::hasIndex('exercises', 'idx_exercises_exercise_type')) {
+                Schema::table('exercises', function (Blueprint $table) {
+                    $table->dropIndex('idx_exercises_exercise_type');
+                });
+            }
 
             Schema::table('exercises', function (Blueprint $table) {
                 $table->dropColumn('exercise_type');

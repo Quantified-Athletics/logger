@@ -16,13 +16,15 @@ use Tests\TestCase;
 
 /**
  * Every writer stores a log_type and nothing writes exercise_type (#33 Step 3): the web UI form, the
- * sync endpoint (old clients that send only `exercise_type` included), the model itself, and the
- * migration that fills the exercises that have no log type. The old column is dropped (D1, #71), so a
- * write to it fails with "no such column".
+ * sync endpoint (old clients that send only `exercise_type` included), the model itself, and the two
+ * migrations around the old column. It is dropped (D1, #71), so a write to it fails with "no such
+ * column"; the tests of those older migrations put it back first.
  */
 class LogTypeWritersTest extends TestCase
 {
     use RefreshDatabase;
+
+    private const NULLABLE_MIGRATION = 'database/migrations/2026_11_27_230000_make_exercise_type_nullable_on_exercises_table.php';
 
     private const FILL_MIGRATION = 'database/migrations/2026_11_27_230100_fill_empty_log_types_on_exercises_table.php';
 
@@ -204,6 +206,32 @@ class LogTypeWritersTest extends TestCase
         $this->assertNotContains('exercise_type', $exercise->getFillable());
         $this->assertArrayNotHasKey('exercise_type', $exercise->getCasts());
         $this->assertNotContains('exercise_type', $exercise->getActivitylogOptions()->logAttributes);
+    }
+
+    #[Test]
+    public function the_nullable_migration_rolls_back_by_filling_the_strategy_from_the_log_type(): void
+    {
+        $this->restoreTheDroppedExerciseTypeColumn();
+
+        $id = DB::table('exercises')->insertGetId([
+            'name' => 'Rolled Back Carry',
+            'canonical_name' => 'rolled_back_carry',
+            'log_type' => 'weighted-carry-2-kb',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $noLogTypeId = DB::table('exercises')->insertGetId([
+            'name' => 'Rolled Back Unknown',
+            'canonical_name' => 'rolled_back_unknown',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $migration = require base_path(self::NULLABLE_MIGRATION);
+        $migration->down();
+
+        $this->assertSame('load_output', DB::table('exercises')->where('id', $id)->value('exercise_type'));
+        $this->assertSame('regular', DB::table('exercises')->where('id', $noLogTypeId)->value('exercise_type'));
     }
 
     #[Test]
