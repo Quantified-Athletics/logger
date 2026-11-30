@@ -61,6 +61,7 @@ class FormerIdExerciseCreateTest extends TestCase
 
         $response = $this->withHeaders($this->headersFor($user))->postJson('/api/sync/exercises', [
             'title' => 'Pull Up',
+            'log_type' => 'bodyweight',
         ]);
 
         $response->assertStatus(200)->assertJson(['exercise_id' => $standard->id]);
@@ -80,6 +81,7 @@ class FormerIdExerciseCreateTest extends TestCase
         $response = $this->withHeaders($this->headersFor($user))->postJson('/api/sync/exercises', [
             'title' => 'Chin Up',
             'canonical_name' => 'chin_up',
+            'log_type' => 'bodyweight',
         ]);
 
         $response->assertStatus(201)->assertJson(['canonical_name' => 'chin_up']);
@@ -101,6 +103,7 @@ class FormerIdExerciseCreateTest extends TestCase
         $response = $this->withHeaders($this->headersFor($user))->postJson('/api/sync/exercises', [
             'title' => 'Pull Up',
             'canonical_name' => 'pull_up',
+            'log_type' => 'bodyweight',
         ]);
 
         $response->assertStatus(201);

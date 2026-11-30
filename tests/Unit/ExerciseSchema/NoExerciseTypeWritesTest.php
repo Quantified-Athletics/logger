@@ -33,8 +33,6 @@ class NoExerciseTypeWritesTest extends TestCase
      * @var array<string, list<string>>
      */
     private const ALLOWED = [
-        // The sync endpoint still accepts an old client's exercise_type; this is its validation rule.
-        'app/Sync/Controllers/ExerciseController.php' => ["'exercise_type' => 'nullable|string|max:50'"],
         // The merge log's snapshot keeps its key; it is stored in the merge log, not on the exercise.
         'app/Services/ExerciseMergeService.php' => ["'exercise_type' => \$source->strategyTypeName()"],
     ];

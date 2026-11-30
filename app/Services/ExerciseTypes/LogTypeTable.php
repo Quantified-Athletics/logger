@@ -4,7 +4,7 @@ namespace App\Services\ExerciseTypes;
 
 /**
  * Reads the log type table in `config/log_types.php`: which exercise type strategy each log type
- * uses, and which log type an old sync client's `exercise_type` stands for.
+ * uses, and which log type an exercise type name stands for.
  */
 class LogTypeTable
 {
@@ -66,7 +66,7 @@ class LogTypeTable
     }
 
     /**
-     * The log type to store for an old client's exercise type, or null when the exercise type is unknown.
+     * The log type that stands for an exercise type name, or null when the exercise type is unknown.
      */
     public static function logTypeForExerciseType(?string $exerciseType): ?string
     {

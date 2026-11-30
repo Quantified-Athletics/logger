@@ -9,8 +9,8 @@
  *
  * `labels` names each log type in Logger's exercise form.
  *
- * `from_exercise_type` is the reverse table for old sync clients that send only an
- * `exercise_type`: it names the log type to store for each one.
+ * `from_exercise_type` is the reverse table: it names the log type that stands for each exercise
+ * type name. The JSON lift log import and a strategy's form message use it; the sync API doesn't.
  */
 
 return [

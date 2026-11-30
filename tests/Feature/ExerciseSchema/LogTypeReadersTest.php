@@ -14,8 +14,8 @@ use Tests\TestCase;
 
 /**
  * An exercise that carries only a log_type behaves exactly as today's exercise_type pairing for that
- * log type: same strategy, form fields, chart, progression, PR family, and the same `exerciseType` in
- * the sync changes and restore responses.
+ * log type: same strategy, form fields, chart, progression and PR family. The sync changes and
+ * restore responses send its log type and no `exerciseType` (#77).
  */
 class LogTypeReadersTest extends TestCase
 {
@@ -131,26 +131,25 @@ class LogTypeReadersTest extends TestCase
     }
 
     #[Test]
-    public function the_sync_changes_and_restore_responses_send_todays_exercise_type(): void
+    public function the_sync_changes_and_restore_responses_send_the_log_type_and_no_exercise_type(): void
     {
         $user = User::factory()->create();
         $expected = [];
-        foreach (self::measuredPairings() as [$logType, $exerciseType]) {
+        foreach (self::measuredPairings() as [$logType]) {
             $exercise = Exercise::factory()->create([
                 'name' => 'Mine '.$logType,
                 'user_id' => $user->id,
                 'log_type' => $logType,
             ]);
-            $expected[$exercise->canonical_name] = ['logType' => $logType, 'exerciseType' => $exerciseType];
+            $expected[$exercise->canonical_name] = $logType;
         }
         Sanctum::actingAs($user, ['*']);
 
         foreach (['/api/sync/changes', '/api/sync/restore'] as $endpoint) {
-            $sent = collect($this->getJson($endpoint)->assertOk()->json('userExercises'))
-                ->mapWithKeys(fn (array $row) => [$row['id'] => ['logType' => $row['logType'], 'exerciseType' => $row['exerciseType']]])
-                ->all();
+            $rows = collect($this->getJson($endpoint)->assertOk()->json('userExercises'));
 
-            $this->assertEquals($expected, $sent, $endpoint);
+            $this->assertEquals($expected, $rows->pluck('logType', 'id')->all(), $endpoint);
+            $rows->each(fn (array $row) => $this->assertArrayNotHasKey('exerciseType', $row, $endpoint));
         }
     }
 
