@@ -2,11 +2,16 @@
 
 namespace App\Console\Commands;
 
-use App\Sync\Models\PrismExerciseOverlayRecord;
+use App\ExerciseLibrary\GymExerciseRecordService;
+use App\ExerciseLibrary\GymRecordDiff;
+use App\Models\Exercise;
 use Illuminate\Console\Command;
+use Illuminate\Support\Carbon;
 
 /**
- * Import a resolved Prism exercise-overlay payload into prism_exercise_overlay.
+ * Import a resolved Prism exercise-overlay payload as the gym's rows of `exercises`, through the same
+ * service as Prism's push: a record on a standard id is stored as what differs from the standard record,
+ * a gym-only record whole.
  *
  * The payload is produced by the prism repo's cove-exercises-apply.mjs --emit
  * (all library/schema-dependent resolution — slug ids, ALIAS/MERGE target
@@ -23,16 +28,17 @@ use Illuminate\Console\Command;
  *   }
  *
  * Idempotent, safe to run twice:
- *  - A row that does NOT yet exist for (gym_id, exercise_id) is INSERTED with the
+ *  - A gym row that does NOT yet exist for (gym, exercise id) is INSERTED from the
  *    full incoming record.
- *  - A row that ALREADY exists has its aliases MERGED (union) with the incoming
- *    aliases; every other field (name, movements, muscles, equipment, modalities)
- *    is left untouched, and an existing deleted_at is left untouched (a
- *    deliberately-removed exercise is not resurrected). If the union adds no new
- *    alias, the row is not written.
+ *  - A row that ALREADY exists has the gym's aliases MERGED (union) with the
+ *    incoming ones (a standard spelling is never the gym's); every other field is
+ *    left untouched, and a removed row is left removed (a deliberately-removed
+ *    exercise is not resurrected). If the union adds no new alias, the row is not
+ *    written.
+ *  - A record key that is not an exercise record field refuses the whole import.
  *
- * updated_at is Eloquent-managed, so every written row bumps it — which is what
- * the client's /changes cursor needs to pick the change up on its next pull.
+ * Every written row's updated_at is bumped, which is what the client's /changes
+ * cursor needs to pick the change up on its next pull.
  *
  * Usage:
  *   php artisan prism:import-exercise-overlay database/imports/cove-overlay-resolved.json
@@ -45,7 +51,12 @@ class ImportPrismExerciseOverlay extends Command
         {--gym= : Gym id to import into (overrides the payload\'s "gym" field)}
         {--dry-run : Report what would change without writing}';
 
-    protected $description = 'Import a resolved Prism exercise-overlay JSON into prism_exercise_overlay (insert-if-missing, merge aliases on existing)';
+    protected $description = 'Import a resolved Prism exercise-overlay JSON as the gym\'s exercises (insert-if-missing, merge aliases on existing)';
+
+    public function __construct(private GymExerciseRecordService $gymExercises)
+    {
+        parent::__construct();
+    }
 
     public function handle(): int
     {
@@ -99,20 +110,36 @@ class ImportPrismExerciseOverlay extends Command
             $this->warn('DRY RUN — no rows will be written.');
         }
 
-        // Index existing rows for this gym by exercise_id.
-        $existing = PrismExerciseOverlayRecord::query()
+        $unknown = [];
+        foreach ($exercises as $i => $entry) {
+            $unknownKeys = GymRecordDiff::unknownKeys($entry['record']);
+            if ($unknownKeys !== []) {
+                $unknown[] = "exercises[{$i}] ({$entry['exercise_id']}): ".implode(', ', $unknownKeys);
+            }
+        }
+        if ($unknown !== []) {
+            $this->error("Records hold keys that are not exercise record fields:\n".implode("\n", $unknown));
+
+            return Command::FAILURE;
+        }
+
+        // Index the gym's existing rows, removed ones included, by exercise id.
+        $existing = Exercise::withTrashed()
             ->where('gym_id', $gymId)
+            ->whereIn('canonical_name', array_column($exercises, 'exercise_id'))
             ->get()
-            ->keyBy('exercise_id');
+            ->keyBy('canonical_name');
+        $standardRecords = $this->gymExercises->standardRecordsFor(array_column($exercises, 'exercise_id'));
 
         $toInsert = [];           // [exercise_id => record]
-        $toUpdate = [];           // [exercise_id => ['model' => ..., 'added' => [new aliases], 'record' => merged record]]
+        $toUpdate = [];           // [exercise_id => ['added' => [new aliases], 'record' => the gym's record with the merged aliases]]
         $unchanged = 0;
 
         foreach ($exercises as $entry) {
             $exerciseId = $entry['exercise_id'];
             $incoming = $entry['record'];
             $incomingAliases = $this->cleanAliases($incoming['aliases'] ?? []);
+            $standardRecord = $standardRecords[$exerciseId] ?? null;
 
             $row = $existing->get($exerciseId);
 
@@ -125,10 +152,19 @@ class ImportPrismExerciseOverlay extends Command
                 continue;
             }
 
-            // Existing: merge (union) aliases only; leave everything else.
-            $current = is_array($row->record) ? $row->record : [];
+            if ($row->trashed()) {
+                // A deliberately-removed exercise is not resurrected.
+                $unchanged++;
+
+                continue;
+            }
+
+            // Existing: merge (union) the gym's aliases only; leave everything else.
+            $current = $this->gymExercises->feedRecord($row) ?? [];
             $currentAliases = $this->cleanAliases($current['aliases'] ?? []);
-            [$merged, $added] = $this->unionAliases($currentAliases, $incomingAliases, $current['name'] ?? $incoming['name'] ?? '');
+            $gymAliases = GymRecordDiff::of(['aliases' => $incomingAliases], $standardRecord)['aliases'];
+            $name = $current['name'] ?? $standardRecord['name'] ?? $incoming['name'] ?? '';
+            [$merged, $added] = $this->unionAliases($currentAliases, $gymAliases, $name);
 
             if ($added === []) {
                 $unchanged++;
@@ -138,13 +174,13 @@ class ImportPrismExerciseOverlay extends Command
 
             $record = $current;
             $record['aliases'] = $merged;
-            $toUpdate[$exerciseId] = ['model' => $row, 'added' => $added, 'record' => $record];
+            $toUpdate[$exerciseId] = ['added' => $added, 'record' => $record];
         }
 
         $this->report($toInsert, $toUpdate, $unchanged);
 
         if ($toInsert === [] && $toUpdate === []) {
-            $this->info('Nothing to do — overlay already matches the payload.');
+            $this->info('Nothing to do — the gym\'s exercises already match the payload.');
 
             return Command::SUCCESS;
         }
@@ -153,22 +189,17 @@ class ImportPrismExerciseOverlay extends Command
             return Command::SUCCESS;
         }
 
+        $now = Carbon::now();
+
         $inserted = 0;
         foreach ($toInsert as $exerciseId => $record) {
-            PrismExerciseOverlayRecord::create([
-                'gym_id' => $gymId,
-                'exercise_id' => $exerciseId,
-                'record' => $record,
-                'deleted_at' => null,
-            ]);
+            $this->gymExercises->save($gymId, $exerciseId, $record, $standardRecords[$exerciseId] ?? null, $now);
             $inserted++;
         }
 
         $updated = 0;
-        foreach ($toUpdate as $data) {
-            $row = $data['model'];
-            $row->record = $data['record'];
-            $row->save(); // bumps updated_at
+        foreach ($toUpdate as $exerciseId => $data) {
+            $this->gymExercises->save($gymId, $exerciseId, $data['record'], $standardRecords[$exerciseId] ?? null, $now);
             $updated++;
         }
 
@@ -249,7 +280,7 @@ class ImportPrismExerciseOverlay extends Command
     private function report(array $toInsert, array $toUpdate, int $unchanged): void
     {
         $this->newLine();
-        $this->info('=== Prism Exercise Overlay Import Plan ===');
+        $this->info('=== Gym Exercise Import Plan ===');
         $this->line('Insert (new):        '.count($toInsert));
         $this->line('Merge aliases:       '.count($toUpdate));
         $this->line('Unchanged:           '.$unchanged);

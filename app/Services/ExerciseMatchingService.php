@@ -23,7 +23,7 @@ class ExerciseMatchingService
     public function findBestMatch(string $exerciseName, int $userId): ?Exercise
     {
         // Get all available exercises for the user
-        $exercises = Exercise::availableToUser($userId)->get();
+        $exercises = Exercise::availableToUser($userId)->notGymOwned()->get();
         
         if ($exercises->isEmpty()) {
             return null;

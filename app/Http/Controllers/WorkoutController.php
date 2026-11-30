@@ -36,6 +36,7 @@ class WorkoutController extends Controller
         $userId = Auth::id();
         
         return Exercise::availableToUser($userId)
+            ->notGymOwned()
             ->select('name')
             ->orderBy('name')
             ->get()

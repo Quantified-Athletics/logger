@@ -12,6 +12,7 @@ use App\Services\ExerciseTypes\Exceptions\InvalidExerciseDataException;
 use App\Services\PRDetectionService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class UpdateLiftLogAction
 {
@@ -60,7 +61,7 @@ class UpdateLiftLogAction
     {
         // Base validation rules
         $rules = [
-            'exercise_id' => 'required|exists:exercises,id',
+            'exercise_id' => ['required', Rule::exists('exercises', 'id')->whereNull('gym_id')],
             'comments' => 'nullable|string',
             'date' => 'required|date',
             'logged_at' => 'required|date_format:H:i',

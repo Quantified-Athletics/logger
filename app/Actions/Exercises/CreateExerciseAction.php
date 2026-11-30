@@ -61,10 +61,7 @@ class CreateExerciseAction
         // All new exercises are user exercises, so check for conflicts with user's exercises and global exercises
         $userId = $user->id;
         $conflicts = Exercise::where('name', $name)
-            ->where(function ($q) use ($userId) {
-                $q->whereNull('user_id')
-                  ->orWhere('user_id', $userId);
-            })
+            ->standardOrOwnedBy($userId)
             ->exists();
 
         if ($conflicts) {

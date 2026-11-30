@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use App\ExerciseLibrary\UtcMillisecondDateTime;
+use App\Sync\Models\Gym;
 use App\Services\ExerciseTypes\ExerciseTypeFactory;
 use App\Services\ExerciseTypes\ExerciseTypeInterface;
 use App\Services\ExerciseTypes\LogTypeTable;
@@ -21,7 +24,7 @@ class Exercise extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'description', 'canonical_name', 'user_id', 'log_type', ...self::RECORD_FIELD_COLUMNS])
+            ->logOnly(['name', 'description', 'canonical_name', 'user_id', 'gym_id', 'log_type', ...self::RECORD_FIELD_COLUMNS])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }
@@ -63,6 +66,7 @@ class Exercise extends Model
         'description',
         'canonical_name',
         'user_id',
+        'gym_id',
         'log_type',
         'show_in_feed',
         ...self::RECORD_FIELD_COLUMNS,
@@ -98,11 +102,12 @@ class Exercise extends Model
 
         static::creating(function ($exercise) {
             if (empty($exercise->canonical_name) && !empty($exercise->name)) {
-                $exercise->canonical_name = static::generateUniqueCanonicalName($exercise->name);
+                $exercise->canonical_name = static::generateUniqueCanonicalName($exercise->name, ownerId: $exercise->user_id);
             }
         });
 
         static::saving(function (Exercise $exercise) {
+            static::refuseTwoOwners($exercise);
             static::defaultLogType($exercise);
         });
 
@@ -115,11 +120,27 @@ class Exercise extends Model
     }
 
     /**
+     * A row belongs to a user, to a gym or to nobody (a standard exercise), never to both. The database
+     * refuses it too: `owner_key` is NOT NULL and comes out null for a row with both.
+     */
+    protected static function refuseTwoOwners(Exercise $exercise): void
+    {
+        if ($exercise->user_id !== null && $exercise->gym_id !== null) {
+            throw new \InvalidArgumentException('An exercise belongs to a user or to a gym, never to both.');
+        }
+    }
+
+    /**
      * Every exercise has a log type: one saved without any gets barbell (the regular strategy), as an
-     * exercise without an exercise type used to get regular.
+     * exercise without an exercise type used to get regular. A gym's row is left alone: its null log type
+     * means the standard's, or none, as the gym's record has it.
      */
     protected static function defaultLogType(Exercise $exercise): void
     {
+        if ($exercise->gym_id !== null) {
+            return;
+        }
+
         if (empty($exercise->log_type)) {
             $exercise->log_type = LogTypeTable::DEFAULT_LOG_TYPE;
         }
@@ -140,10 +161,48 @@ class Exercise extends Model
         return $this->hasMany(ExerciseAlias::class);
     }
 
-    // Scopes for querying
-    public function scopeGlobal($query)
+    public function gym(): BelongsTo
     {
-        return $query->whereNull('user_id');
+        return $this->belongsTo(Gym::class);
+    }
+
+    /**
+     * Standard exercises: the rows no user and no gym owns. The one place that says what standard
+     * means; app code never asks for a null `user_id` itself. The conditions are grouped, so an
+     * `orWhere` after the scope doesn't reach past them.
+     */
+    public function scopeStandard(Builder $query): Builder
+    {
+        return $query->where(function (Builder $standard) {
+            $standard->whereNull('user_id')->whereNull('gym_id');
+        });
+    }
+
+    /**
+     * Standard exercises and the given user's own, grouped.
+     */
+    public function scopeStandardOrOwnedBy(Builder $query, int $userId): Builder
+    {
+        return $query->where(function (Builder $visible) use ($userId) {
+            $visible->standard()->orWhere('user_id', $userId);
+        });
+    }
+
+    /**
+     * Every row a lift can be logged on: all but the gyms'. `availableToUser` gives an admin the gyms'
+     * rows too, for the admin exercise list; whatever picks, matches or logs an exercise adds this.
+     */
+    public function scopeNotGymOwned(Builder $query): Builder
+    {
+        return $query->whereNull('gym_id');
+    }
+
+    /**
+     * The old name of `scopeStandard`.
+     */
+    public function scopeGlobal(Builder $query): Builder
+    {
+        return $query->standard();
     }
 
     public function scopeUserSpecific($query, $userId)
@@ -174,28 +233,30 @@ class Exercise extends Model
             return $query->whereRaw('1 = 0'); // This will return no results
         }
         
-        // Admin users see all exercises regardless of preference
+        // Admin users see all exercises regardless of preference: standard rows, every user's rows
+        // and every gym's rows
         if ($user->hasRole('Admin')) {
-            return $query->orderByRaw('user_id IS NULL ASC');
+            return $query->where(function ($q) {
+                $q->standard()
+                  ->orWhereNotNull('user_id')
+                  ->orWhereNotNull('gym_id');
+            })->orderByRaw('user_id IS NULL ASC');
         }
         
         // Use provided showGlobal parameter or fall back to user preference
         $shouldShowGlobal = $showGlobal !== null ? $showGlobal : $user->shouldShowGlobalExercises();
         
         if ($shouldShowGlobal) {
-            // Show global + own exercises
-            return $query->where(function ($q) use ($userId) {
-                $q->whereNull('user_id')        // Global exercises
-                  ->orWhere('user_id', $userId); // User's own exercises
-            })->orderByRaw('user_id IS NULL ASC');
+            // Show standard + own exercises; a gym's rows never reach a non-admin
+            return $query->standardOrOwnedBy($userId)->orderByRaw('user_id IS NULL ASC');
         } else {
             // Show only user's own exercises + global exercises they have lift logs for
             // This ensures exercises that were promoted to global remain visible
             return $query->where(function ($q) use ($userId) {
                 $q->where('user_id', $userId) // User's own exercises
                   ->orWhere(function ($subQuery) use ($userId) {
-                      // Global exercises that user has lift logs for
-                      $subQuery->whereNull('user_id')
+                      // Standard exercises that user has lift logs for
+                      $subQuery->standard()
                                ->whereHas('liftLogs', function ($logQuery) use ($userId) {
                                    $logQuery->where('user_id', $userId);
                                });
@@ -213,11 +274,11 @@ class Exercise extends Model
     }
 
     /**
-     * Scope to force showing only global exercises
+     * The old name of `scopeStandard`.
      */
-    public function scopeOnlyGlobal($query)
+    public function scopeOnlyGlobal(Builder $query): Builder
     {
-        return $query->whereNull('user_id');
+        return $query->standard();
     }
 
     /**
@@ -286,10 +347,30 @@ class Exercise extends Model
         return $query->whereIn('log_type', LogTypeTable::logTypesFor('static_hold'));
     }
 
-    // Helper methods
+    /**
+     * A standard exercise: no user and no gym owns it.
+     */
+    public function isStandard(): bool
+    {
+        return $this->user_id === null && $this->gym_id === null;
+    }
+
+    /**
+     * The old name of `isStandard`.
+     */
     public function isGlobal(): bool
     {
-        return $this->user_id === null;
+        return $this->isStandard();
+    }
+
+    public function isGymOwned(): bool
+    {
+        return $this->gym_id !== null;
+    }
+
+    public function isUserOwned(): bool
+    {
+        return $this->user_id !== null;
     }
 
     /**
@@ -410,14 +491,14 @@ class Exercise extends Model
     /**
      * Generate a unique canonical name from an exercise name
      */
-    protected static function generateUniqueCanonicalName(string $name, ?int $excludeId = null): string
+    protected static function generateUniqueCanonicalName(string $name, ?int $excludeId = null, ?int $ownerId = null): string
     {
         $baseCanonicalName = Str::slug($name, '_');
         $canonicalName = $baseCanonicalName;
         $counter = 1;
 
         // Keep checking until we find a unique canonical name
-        while (static::canonicalNameExists($canonicalName, $excludeId)) {
+        while (static::canonicalNameExists($canonicalName, $excludeId, $ownerId)) {
             $canonicalName = $baseCanonicalName . '_' . $counter;
             $counter++;
         }
@@ -426,11 +507,18 @@ class Exercise extends Model
     }
 
     /**
-     * Check if a canonical name already exists
+     * Check if a canonical name already exists: on any live standard or user row, or on a soft-deleted
+     * row of the same owner, which still holds `(owner_key, canonical_name)`. A gym's rows never count.
      */
-    protected static function canonicalNameExists(string $canonicalName, ?int $excludeId = null): bool
+    protected static function canonicalNameExists(string $canonicalName, ?int $excludeId = null, ?int $ownerId = null): bool
     {
-        $query = static::where('canonical_name', $canonicalName);
+        $query = static::withTrashed()
+            ->notGymOwned()
+            ->where('canonical_name', $canonicalName)
+            ->where(function (Builder $holder) use ($ownerId) {
+                $holder->whereNull('deleted_at')
+                    ->orWhere(fn (Builder $own) => $ownerId === null ? $own->standard() : $own->where('user_id', $ownerId));
+            });
         
         if ($excludeId) {
             $query->where('id', '!=', $excludeId);
@@ -445,8 +533,8 @@ class Exercise extends Model
      */
     public function canBeMergedByAdmin(): bool
     {
-        // Only user exercises can be merged (not global exercises)
-        if ($this->isGlobal()) {
+        // Only user exercises can be merged (not standard or gym exercises)
+        if (! $this->isUserOwned()) {
             return false;
         }
 
@@ -477,8 +565,8 @@ class Exercise extends Model
         $source = $this->isGlobal() ? $target : $this;
         $globalTarget = $this->isGlobal() ? $this : $target;
 
-        // Source must be user exercise and target must be global
-        if ($source->isGlobal() || !$globalTarget->isGlobal()) {
+        // Source must be user exercise and target must be standard
+        if (! $source->isUserOwned() || ! $globalTarget->isStandard()) {
             return false;
         }
 

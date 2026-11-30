@@ -14,6 +14,7 @@ use App\Services\ExerciseAliasService;
 use App\Services\PRDetectionService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 
 class CreateLiftLogAction
@@ -69,7 +70,7 @@ class CreateLiftLogAction
     {
         // Base validation rules
         $rules = [
-            'exercise_id' => 'required|exists:exercises,id',
+            'exercise_id' => ['required', Rule::exists('exercises', 'id')->whereNull('gym_id')],
             'comments' => 'nullable|string',
             'date' => 'nullable|date', // Make date optional - will default to today if not provided
             'logged_at' => 'nullable|date_format:H:i',

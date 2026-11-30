@@ -3,11 +3,12 @@
 namespace App\Sync\Controllers;
 
 use App\ExerciseLibrary\ExerciseLibraryChange;
+use App\ExerciseLibrary\GymExerciseRecordService;
+use App\Models\Exercise;
 use App\Sync\Controllers\Concerns\ValidatesGym;
 use App\Sync\Models\PrismExerciseCap;
 use App\Sync\Models\PrismExerciseFamily;
 use App\Sync\Models\PrismExerciseFamilyMember;
-use App\Sync\Models\PrismExerciseOverlayRecord;
 use App\Sync\Models\PrismInterferenceDismissal;
 use App\Sync\Models\PrismPreference;
 use App\Sync\Models\PrismProgram;
@@ -21,6 +22,8 @@ use Illuminate\Support\Carbon;
 class PrismChangesController
 {
     use ValidatesGym;
+
+    public function __construct(private readonly GymExerciseRecordService $gymExercises) {}
 
     /**
      * Return gym-scoped changes and cursor for Prism sync.
@@ -72,17 +75,19 @@ class PrismChangesController
             ];
         })->values()->all();
 
-        // 3. Exercises (overlays + tombstones)
-        $exercisesQuery = PrismExerciseOverlayRecord::where('gym_id', $gym);
+        // 3. Exercises (the gym's rows of exercises + tombstones)
+        $exercisesQuery = Exercise::withTrashed()
+            ->where('gym_id', $gym)
+            ->with(['aliases' => fn ($query) => $query->orderBy('id')]);
         if ($since !== null) {
             $exercisesQuery->where('updated_at', '>=', $since);
         }
-        $exercises = $exercisesQuery->get()->map(function (PrismExerciseOverlayRecord $record) {
+        $exercises = $exercisesQuery->orderBy('id')->get()->map(function (Exercise $row) {
             return [
-                'exercise_id' => $record->exercise_id,
-                'record' => $record->record,
-                'deleted_at' => $record->deleted_at?->toIso8601String(),
-                'updated_at' => $record->updated_at->toIso8601String(),
+                'exercise_id' => $row->canonical_name,
+                'record' => $this->gymExercises->feedRecord($row),
+                'deleted_at' => $row->deleted_at?->toIso8601String(),
+                'updated_at' => $row->updated_at->toIso8601String(),
             ];
         })->values()->all();
 
@@ -204,7 +209,7 @@ class PrismChangesController
         // 11. Compute cursor high-water-mark across all gym rows
         $maxProgramUpdated = PrismProgram::where('gym_id', $gym)->max('updated_at');
         $maxCellUpdated = PrismProgramCell::where('gym_id', $gym)->max('updated_at');
-        $maxExerciseUpdated = PrismExerciseOverlayRecord::where('gym_id', $gym)->max('updated_at');
+        $maxExerciseUpdated = Exercise::withTrashed()->where('gym_id', $gym)->max('updated_at');
         $maxPreferenceUpdated = PrismPreference::where('gym_id', $gym)->max('updated_at');
         $maxDismissalUpdated = PrismInterferenceDismissal::where('gym_id', $gym)->max('updated_at');
         $maxDestinationUpdated = PrismProgramDestination::where('gym_id', $gym)->max('updated_at');
@@ -233,7 +238,7 @@ class PrismChangesController
             }
         }
 
-        $rawMaxExerciseDeleted = PrismExerciseOverlayRecord::where('gym_id', $gym)
+        $rawMaxExerciseDeleted = Exercise::onlyTrashed()->where('gym_id', $gym)
             ->whereNotNull('deleted_at')
             ->max('deleted_at');
         $rawMaxCellDeleted = PrismProgramCell::where('gym_id', $gym)

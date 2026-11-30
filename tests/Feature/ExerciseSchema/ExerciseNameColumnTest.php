@@ -30,21 +30,25 @@ class ExerciseNameColumnTest extends TestCase
         $this->assertFalse(Schema::hasColumn('exercises', 'title'));
     }
 
+    /**
+     * The `(name, user_id)` constraint gave way to `(owner_key, canonical_name)` in #74
+     * (`ExerciseOwnerTest`), so one scope's names are no longer unique in the database.
+     */
     #[Test]
-    public function the_per_scope_unique_constraint_is_on_name(): void
+    public function the_per_scope_name_constraint_is_gone(): void
     {
-        $this->assertSame(['name', 'user_id'], $this->uniqueIndexColumns());
+        $this->assertFalse(Schema::hasIndex('exercises', self::UNIQUE_INDEX));
     }
 
     #[Test]
-    public function two_exercises_with_the_same_name_in_one_scope_are_refused(): void
+    public function two_exercises_with_the_same_canonical_name_in_one_scope_are_refused(): void
     {
         $user = User::factory()->create();
-        Exercise::create(['name' => 'Back Squat', 'user_id' => $user->id, 'canonical_name' => 'back_squat_a']);
+        Exercise::create(['name' => 'Back Squat', 'user_id' => $user->id, 'canonical_name' => 'back_squat']);
 
         $this->expectException(UniqueConstraintViolationException::class);
 
-        Exercise::create(['name' => 'Back Squat', 'user_id' => $user->id, 'canonical_name' => 'back_squat_b']);
+        Exercise::create(['name' => 'Back Squat (2)', 'user_id' => $user->id, 'canonical_name' => 'back_squat']);
     }
 
     #[Test]
@@ -58,7 +62,7 @@ class ExerciseNameColumnTest extends TestCase
     }
 
     #[Test]
-    public function rolling_back_renames_the_column_to_title_with_data_and_constraint_intact(): void
+    public function rolling_back_renames_the_column_to_title_with_data_intact(): void
     {
         $exercise = Exercise::create(['name' => 'Romanian Deadlift']);
 
@@ -67,12 +71,10 @@ class ExerciseNameColumnTest extends TestCase
 
         $this->assertTrue(Schema::hasColumn('exercises', 'title'));
         $this->assertFalse(Schema::hasColumn('exercises', 'name'));
-        $this->assertSame(['title', 'user_id'], $this->uniqueIndexColumns());
         $this->assertSame('Romanian Deadlift', Exercise::query()->toBase()->where('id', $exercise->id)->value('title'));
 
         $migration->up();
 
-        $this->assertSame(['name', 'user_id'], $this->uniqueIndexColumns());
         $this->assertSame('Romanian Deadlift', $exercise->fresh()->name);
     }
 
@@ -116,17 +118,5 @@ class ExerciseNameColumnTest extends TestCase
         $names = Exercise::availableToUser($user->id, false)->pluck('name')->all();
 
         $this->assertSame(['Arnold Press', 'Zercher Squat'], $names);
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function uniqueIndexColumns(): array
-    {
-        $index = collect(Schema::getIndexes('exercises'))->firstWhere('name', self::UNIQUE_INDEX);
-        $this->assertNotNull($index, 'The per-scope unique constraint is missing.');
-        $this->assertTrue($index['unique']);
-
-        return $index['columns'];
     }
 }

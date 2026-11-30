@@ -66,8 +66,9 @@ class ExerciseResolverService
     }
 
     /**
-     * The athlete's exercise, soft-deleted or not, that holds this name. An athlete's names are unique
-     * (without regard to case on MySQL), so no other exercise of theirs can be created with it or take it.
+     * The athlete's exercise, soft-deleted or not, that holds this name. Logger keeps an athlete's names
+     * unique without regard to case by asking here before it creates or renames one; the database holds
+     * only `(owner_key, canonical_name)` unique since #74.
      */
     public function findOwnExerciseByName(string $exerciseName, User $user): ?Exercise
     {
@@ -84,12 +85,12 @@ class ExerciseResolverService
     private function findStandardExercise(string $exerciseName, string $canonical): ?Exercise
     {
         $exercise = Exercise::query()
-            ->whereNull('user_id')
+            ->standard()
             ->where('canonical_name', $canonical)
             ->first()
             ?? $this->findStandardExerciseByFormerId($canonical)
             ?? Exercise::query()
-                ->whereNull('user_id')
+                ->standard()
                 ->whereRaw('LOWER(name) = ?', [strtolower($exerciseName)])
                 ->first();
 
@@ -97,14 +98,12 @@ class ExerciseResolverService
             return $exercise;
         }
 
-        $alias = ExerciseAlias::query()
+        return ExerciseAlias::query()
             ->whereNull('user_id')
             ->whereRaw('LOWER(alias_name) = ?', [strtolower($exerciseName)])
-            ->first();
-
-        $aliased = $alias?->exercise;
-
-        return $aliased && $aliased->user_id === null ? $aliased : null;
+            ->whereHas('exercise', fn ($query) => $query->standard())
+            ->first()
+            ?->exercise;
     }
 
     /**
@@ -114,7 +113,7 @@ class ExerciseResolverService
     public function findStandardExerciseByFormerId(string $canonical): ?Exercise
     {
         $matches = Exercise::query()
-            ->whereNull('user_id')
+            ->standard()
             ->whereJsonContains('former_ids', $canonical)
             ->orderBy('id')
             ->get();

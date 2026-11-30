@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Http\Requests;
+
+use App\ExerciseLibrary\RecordFields;
+use Illuminate\Foundation\Http\FormRequest;
+
+/**
+ * The edit form's save of a gym's exercise: every record field as plain text under its column
+ * (`aliases` for the gym's own spellings), and a `use_standard_<column>` box per field the gym set.
+ * Who may save is `ExercisePolicy::update`; whether a value fits its field is `UpdateGymExerciseAction`.
+ */
+class UpdateGymExerciseRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, array<int, string>>
+     */
+    public function rules(): array
+    {
+        $rules = [];
+
+        foreach (RecordFields::SETTABLE as $definition) {
+            $input = $definition['column'] ?? 'aliases';
+            $rules[$input] = ['nullable', 'string'];
+            $rules['use_standard_'.$input] = ['nullable', 'boolean'];
+        }
+
+        $rules['name'][] = 'max:255';
+
+        return $rules;
+    }
+}

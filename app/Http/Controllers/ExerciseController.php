@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Actions\Exercises\CreateExerciseAction;
 use App\Actions\Exercises\UpdateExerciseAction;
+use App\Actions\Exercises\UpdateGymExerciseAction;
 use App\Actions\Exercises\UpdateStandardExerciseAction;
+use App\Http\Requests\UpdateGymExerciseRequest;
 use App\Http\Requests\UpdateStandardExerciseRequest;
 use App\Http\Requests\PromoteExerciseRequest;
 use App\Actions\Exercises\PromoteExerciseToStandardAction;
@@ -17,6 +19,7 @@ use App\Services\ChartService;
 use App\Services\ExercisePRService;
 use App\Services\ComponentBuilder;
 use App\Services\ExerciseFormService;
+use App\Services\ExerciseListEntriesService;
 use App\Services\ExercisePageService;
 use App\Services\FabService;
 use App\Presenters\LiftLogTablePresenter;
@@ -50,7 +53,7 @@ class ExerciseController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(ExerciseListEntriesService $exerciseListEntriesService)
     {
         // Only admins can access the exercise index
         $this->authorize('viewAny', Exercise::class);
@@ -81,7 +84,8 @@ class ExerciseController extends Controller
                 'aliases' => function ($query) use ($userId) {
                     $query->where('user_id', $userId);
                 },
-                'user' // Load user relationship for ownership display
+                'user', // Load user relationship for ownership display
+                'gym',
             ])
             ->orderBy('name', 'asc')
             ->get();
@@ -103,19 +107,12 @@ class ExerciseController extends Controller
                 ->showCancelButton(false)
                 ->restrictHeight(false);
             
-            foreach ($exercises as $exercise) {
-                // Show ownership information
-                if ($exercise->isGlobal()) {
-                    $ownershipLabel = 'Everyone';
-                } else {
-                    $ownershipLabel = $exercise->user_id === Auth::id() ? 'You' : $exercise->user->name;
-                }
-                
+            foreach ($exerciseListEntriesService->entries($exercises, $user) as $entry) {
                 $listBuilder->item(
-                    (string) $exercise->id,
-                    $exercise->name,
-                    route('exercises.edit', $exercise),
-                    $ownershipLabel,
+                    (string) $entry['exercise']->id,
+                    $entry['name'],
+                    route('exercises.edit', $entry['exercise']),
+                    $entry['label'],
                     'exercise-history'
                 );
             }
@@ -185,7 +182,9 @@ class ExerciseController extends Controller
         $user = Auth::user();
         
         $components = [
-            \App\Services\ComponentBuilder::title('Edit Exercise')->build(),
+            \App\Services\ComponentBuilder::title(
+                $exercise->isGymOwned() ? 'Edit Exercise · '.$exercise->gym->name : 'Edit Exercise'
+            )->build(),
         ];
 
         // Add session messages if any
@@ -193,11 +192,11 @@ class ExerciseController extends Controller
             $components[] = $sessionMessages;
         }
 
-        // Add exercise usage summary
-        $components[] = $this->buildExerciseUsageSummary($exercise);
-
-        // Add quick actions component
-        $components[] = $this->buildExerciseQuickActions($exercise, $user);
+        // A gym's exercise has no logs, and promote and merge are standard-row operations
+        if (! $exercise->isGymOwned()) {
+            $components[] = $this->buildExerciseUsageSummary($exercise);
+            $components[] = $this->buildExerciseQuickActions($exercise, $user);
+        }
 
         // Add form component
         $components[] = $this->exerciseFormService->generateExerciseForm(
@@ -356,11 +355,17 @@ class ExerciseController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Exercise $exercise, UpdateStandardExerciseAction $updateStandardExerciseAction)
-    {
+    public function update(
+        Request $request,
+        Exercise $exercise,
+        UpdateStandardExerciseAction $updateStandardExerciseAction,
+        UpdateGymExerciseAction $updateGymExerciseAction,
+    ) {
         $this->authorize('update', $exercise);
 
-        if ($exercise->isGlobal()) {
+        if ($exercise->isGymOwned()) {
+            $updateGymExerciseAction->execute($exercise, app(UpdateGymExerciseRequest::class)->validated());
+        } elseif ($exercise->isGlobal()) {
             $validated = app(UpdateStandardExerciseRequest::class)->validated();
             $updateStandardExerciseAction->execute($exercise, $validated, Auth::user());
         } else {
@@ -415,7 +420,7 @@ class ExerciseController extends Controller
     public function showLogs(Request $request, Exercise $exercise)
     {
         // Only allow viewing logs for exercises available to the user
-        $availableExercise = Exercise::availableToUser()->find($exercise->id);
+        $availableExercise = Exercise::availableToUser()->notGymOwned()->find($exercise->id);
         if (!$availableExercise) {
             abort(403, 'Unauthorized action.');
         }

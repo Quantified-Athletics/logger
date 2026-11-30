@@ -2,6 +2,8 @@
 
 namespace App\Sync\Requests;
 
+use App\ExerciseLibrary\GymRecordDiff;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StorePrismExercisesRequest extends FormRequest
@@ -15,7 +17,8 @@ class StorePrismExercisesRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * Get the validation rules that apply to the request. A record's keys are record fields or `id`;
+     * any other key refuses the whole batch, naming the key.
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
@@ -24,10 +27,22 @@ class StorePrismExercisesRequest extends FormRequest
         return [
             'upserts' => ['present', 'array'],
             'upserts.*.exercise_id' => ['required', 'string', 'max:255'],
-            'upserts.*.record' => ['required', 'array'],
+            'upserts.*.record' => ['required', 'array', $this->onlyRecordFields(...)],
             'removals' => ['present', 'array'],
             'removals.*.exercise_id' => ['required', 'string', 'max:255'],
             'device_id' => ['nullable', 'string', 'max:36'],
         ];
+    }
+
+    private function onlyRecordFields(string $attribute, mixed $value, Closure $fail): void
+    {
+        if (! is_array($value)) {
+            return;
+        }
+
+        $unknownKeys = GymRecordDiff::unknownKeys($value);
+        if ($unknownKeys !== []) {
+            $fail("{$attribute} has keys that are not exercise record fields: ".implode(', ', $unknownKeys).'.');
+        }
     }
 }

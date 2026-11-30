@@ -107,6 +107,7 @@ class ExerciseMatchingAliasController extends Controller
         // Verify exercise exists and is accessible
         $exercise = Exercise::where('id', $exerciseId)
             ->availableToUser(Auth::id())
+            ->notGymOwned()
             ->first();
         
         if (!$exercise) {
@@ -165,6 +166,7 @@ class ExerciseMatchingAliasController extends Controller
         // Check if exercise already exists
         $existingExercise = Exercise::where('name', $request->input('exercise_name'))
             ->availableToUser(Auth::id())
+            ->notGymOwned()
             ->first();
         
         if ($existingExercise) {
@@ -224,8 +226,11 @@ class ExerciseMatchingAliasController extends Controller
      */
     private function canonicalNameExists($canonicalName, $userId)
     {
+        // A soft-deleted exercise of the user's own still holds its canonical name
         return Exercise::where('canonical_name', $canonicalName)
             ->availableToUser($userId)
-            ->exists();
+            ->notGymOwned()
+            ->exists()
+            || Exercise::onlyTrashed()->where('canonical_name', $canonicalName)->where('user_id', $userId)->exists();
     }
 }

@@ -68,10 +68,7 @@ class UpdateExerciseAction
             $userId = $exercise->user_id; // Use the exercise's current user_id, not the editing user
             $conflicts = Exercise::where('name', $name)
                 ->where('id', '!=', $exercise->id)
-                ->where(function ($q) use ($userId) {
-                    $q->whereNull('user_id')
-                      ->orWhere('user_id', $userId);
-                })
+                ->standardOrOwnedBy($userId)
                 ->exists();
 
             if ($conflicts) {

@@ -46,7 +46,7 @@ Operations and monitoring are documented in `docs/sync/sync-api-operations-and-m
 ### Existing tables you'll interact with
 
 - `users` — name, email, password, weight_unit. Add `HasApiTokens` trait.
-- `exercises` — name, canonical_name, log_type (Athlete's log types; `config/log_types.php` gives each one its strategy), user_id (null = global). Has aliases via `exercise_aliases`.
+- `exercises` — name, canonical_name, log_type (Athlete's log types; `config/log_types.php` gives each one its strategy), user_id, gym_id (a row has one owner or none; neither = standard, asked for only through `Exercise::standard()`, never a raw `whereNull('user_id')`). `owner_key` (generated) with `canonical_name` is unique. Has aliases via `exercise_aliases`. A gym's row is Prism's exercise for that gym (`canonical_name` = Prism's exercise id): on a standard id it holds only what differs from the standard record, null meaning "the standard value" (`GymRecordDiff`, `GymExerciseRecordService`). `prism_exercise_overlay` is no longer read or written. Gym rows have no logs: `availableToUser` still returns them to an admin (for the admin exercise list), so whatever picks, matches, creates by name or logs an exercise adds `notGymOwned()`.
 - `lift_logs` — exercise_id, user_id, logged_at, comments, workout_id, is_pr, pr_count. Soft deletes.
 - `lift_sets` — lift_log_id, weight, unit, reps, time, band_color, notes. Soft deletes.
 - `personal_records` — user_id, exercise_id, lift_log_id, pr_type, value, previous_pr_id.

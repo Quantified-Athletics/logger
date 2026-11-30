@@ -269,6 +269,7 @@ class SimpleWorkoutController extends Controller
 
         $exercise = \App\Models\Exercise::where('id', $exerciseId)
             ->availableToUser(Auth::id())
+            ->notGymOwned()
             ->first();
 
         if (!$exercise) {
@@ -325,7 +326,7 @@ class SimpleWorkoutController extends Controller
         ]);
 
         // Find or create exercise
-        $exercise = \App\Models\Exercise::firstOrCreate(
+        $exercise = \App\Models\Exercise::notGymOwned()->firstOrCreate(
             ['name' => $validated['exercise_name']],
             ['user_id' => Auth::id(), 'log_type' => 'barbell']
         );

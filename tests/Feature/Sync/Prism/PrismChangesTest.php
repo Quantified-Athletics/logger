@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Sync\Prism;
 
+use App\Models\Exercise;
 use App\Models\User;
 use App\Sync\Models\Gym;
 use App\Sync\Models\PrismExerciseCap;
 use App\Sync\Models\PrismExerciseFamily;
 use App\Sync\Models\PrismExerciseFamilyMember;
-use App\Sync\Models\PrismExerciseOverlayRecord;
 use App\Sync\Models\PrismPreference;
 use App\Sync\Models\PrismProgram;
 use App\Sync\Models\PrismProgramCell;
@@ -26,6 +26,26 @@ class PrismChangesTest extends TestCase
     {
         parent::setUp();
         Gym::create(['id' => 'the-cove', 'name' => 'The Cove']);
+    }
+
+    /**
+     * A gym-only exercise row of the-cove, removed when `$deletedAt` is given.
+     *
+     * @param  array<string, mixed>|null  $record
+     */
+    private function gymExercise(string $exerciseId, ?array $record, mixed $deletedAt): Exercise
+    {
+        $row = Exercise::create([
+            'gym_id' => 'the-cove',
+            'canonical_name' => $exerciseId,
+            'name' => $record['name'] ?? null,
+        ]);
+
+        if ($deletedAt !== null) {
+            Exercise::withTrashed()->where('id', $row->id)->update(['deleted_at' => $deletedAt]);
+        }
+
+        return $row;
     }
 
     public function test_cold_start_returns_full_gym_state(): void
@@ -64,14 +84,8 @@ class PrismChangesTest extends TestCase
         ]);
         PrismProgramCell::where('id', $cell2->id)->update(['updated_at' => $t]);
 
-        $overlay = PrismExerciseOverlayRecord::create([
-            'gym_id' => 'the-cove',
-            'exercise_id' => 'back-squat',
-            'record' => ['custom_notes' => 'Low bar'],
-            'device_id' => 'dev-1',
-            'deleted_at' => null,
-        ]);
-        PrismExerciseOverlayRecord::where('id', $overlay->id)->update(['updated_at' => $t]);
+        $overlay = $this->gymExercise('back-squat', ['name' => 'Low Bar Squat'], null);
+        Exercise::withTrashed()->where('id', $overlay->id)->update(['updated_at' => $t]);
 
         $pref = PrismPreference::create([
             'gym_id' => 'the-cove',
@@ -108,7 +122,7 @@ class PrismChangesTest extends TestCase
         $this->assertCount(1, $exercises);
         $this->assertEquals([
             'exercise_id' => 'back-squat',
-            'record' => ['custom_notes' => 'Low bar'],
+            'record' => ['id' => 'back-squat', 'name' => 'Low Bar Squat', 'aliases' => []],
             'deleted_at' => null,
             'updated_at' => $t->toIso8601String(),
         ], $exercises[0]);
@@ -172,21 +186,11 @@ class PrismChangesTest extends TestCase
         PrismProgramCell::where('id', $cellNew->id)->update(['updated_at' => $tAfter]);
 
         // Exercises: 1 before, 1 after
-        $exOld = PrismExerciseOverlayRecord::create([
-            'gym_id' => 'the-cove',
-            'exercise_id' => 'bench-press',
-            'record' => ['grip' => 'narrow'],
-            'deleted_at' => null,
-        ]);
-        PrismExerciseOverlayRecord::where('id', $exOld->id)->update(['updated_at' => $tBefore]);
+        $exOld = $this->gymExercise('bench-press', ['name' => 'Narrow Bench'], null);
+        Exercise::withTrashed()->where('id', $exOld->id)->update(['updated_at' => $tBefore]);
 
-        $exNew = PrismExerciseOverlayRecord::create([
-            'gym_id' => 'the-cove',
-            'exercise_id' => 'deadlift',
-            'record' => ['stance' => 'sumo'],
-            'deleted_at' => null,
-        ]);
-        PrismExerciseOverlayRecord::where('id', $exNew->id)->update(['updated_at' => $tAfter]);
+        $exNew = $this->gymExercise('deadlift', ['name' => 'Sumo Deadlift'], null);
+        Exercise::withTrashed()->where('id', $exNew->id)->update(['updated_at' => $tAfter]);
 
         // Preferences: stamped before since
         $pref = PrismPreference::create([
@@ -262,14 +266,8 @@ class PrismChangesTest extends TestCase
         $tSince = Carbon::parse('2026-09-01 12:00:00', $tz);
         $tTombstone = Carbon::parse('2026-09-01 14:00:00', $tz);
 
-        $record = PrismExerciseOverlayRecord::create([
-            'gym_id' => 'the-cove',
-            'exercise_id' => 'removed-lift',
-            'record' => null,
-            'device_id' => 'dev-tombstone',
-            'deleted_at' => $tTombstone,
-        ]);
-        PrismExerciseOverlayRecord::where('id', $record->id)->update([
+        $record = $this->gymExercise('removed-lift', null, $tTombstone);
+        Exercise::withTrashed()->where('id', $record->id)->update([
             'updated_at' => $tTombstone,
             'deleted_at' => $tTombstone,
         ]);
@@ -304,13 +302,8 @@ class PrismChangesTest extends TestCase
         ]);
         PrismProgramCell::where('id', $cell->id)->update(['updated_at' => $t1]);
 
-        $overlay = PrismExerciseOverlayRecord::create([
-            'gym_id' => 'the-cove',
-            'exercise_id' => 'deadlift',
-            'record' => null,
-            'deleted_at' => $t2,
-        ]);
-        PrismExerciseOverlayRecord::where('id', $overlay->id)->update([
+        $overlay = $this->gymExercise('deadlift', null, $t2);
+        Exercise::withTrashed()->where('id', $overlay->id)->update([
             'updated_at' => $t1,
             'deleted_at' => $t2,
         ]);
@@ -441,13 +434,7 @@ class PrismChangesTest extends TestCase
         }
 
         for ($i = 1; $i <= 2; $i++) {
-            PrismExerciseOverlayRecord::create([
-                'gym_id' => 'the-cove',
-                'exercise_id' => "exercise-small-{$i}",
-                'record' => ['name' => "Custom {$i}"],
-                'device_id' => 'dev-1',
-                'deleted_at' => null,
-            ]);
+            $this->gymExercise("exercise-small-{$i}", ['name' => "Custom {$i}"], null);
         }
 
         PrismPreference::create([
@@ -520,13 +507,7 @@ class PrismChangesTest extends TestCase
         }
 
         for ($e = 1; $e <= 30; $e++) {
-            PrismExerciseOverlayRecord::create([
-                'gym_id' => 'the-cove',
-                'exercise_id' => "exercise-large-{$e}",
-                'record' => ['name' => "Custom Overlay {$e}"],
-                'device_id' => 'dev-1',
-                'deleted_at' => ($e % 5 === 0) ? now() : null,
-            ]);
+            $this->gymExercise("exercise-large-{$e}", ['name' => "Custom Overlay {$e}"], ($e % 5 === 0) ? now() : null);
             PrismExerciseFamily::create([
                 'gym_id' => 'the-cove',
                 'family_id' => "large-family-{$e}",
@@ -559,12 +540,13 @@ class PrismChangesTest extends TestCase
 
         $responseLarge->assertStatus(200);
 
-        // 3. Assert counts are equal and small (<= 31; destinations add 4 constant queries:
+        // 3. Assert counts are equal and small (<= 32; gym exercises add 1 for their eager-loaded
+        //    aliases; destinations add 4 constant queries:
         //    rows, eager-loaded linked_by users, max updated_at, max deleted_at; comments add 3:
         //    rows, eager-loaded authors, max updated_at; the exercise family, member and cap
         //    tables add 9 more: rows, max updated_at, max deleted_at for each)
         $this->assertSame($smallCount, $largeCount);
-        $this->assertLessThanOrEqual(31, $smallCount);
+        $this->assertLessThanOrEqual(32, $smallCount);
     }
 
     public function test_changes_programs_carry_archived_at_and_archive_appears_in_since_delta(): void

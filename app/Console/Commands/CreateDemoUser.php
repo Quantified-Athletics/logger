@@ -195,9 +195,7 @@ class CreateDemoUser extends Command
         
         foreach ($exercises as $title => $config) {
             $exercise = Exercise::where('name', $title)
-                ->where(function($q) use ($user) {
-                    $q->whereNull('user_id')->orWhere('user_id', $user->id);
-                })
+                ->standardOrOwnedBy($user->id)
                 ->first();
 
             if (!$exercise) {
