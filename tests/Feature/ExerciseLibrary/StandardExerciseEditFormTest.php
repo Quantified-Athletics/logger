@@ -293,4 +293,45 @@ class StandardExerciseEditFormTest extends TestCase
         $this->assertTrue((bool) $exercise->show_in_feed);
         $this->assertSame(0, ExerciseLibraryChange::query()->count());
     }
+
+    #[Test]
+    public function the_form_shows_again_after_a_save_with_empty_reason_and_description(): void
+    {
+        $exercise = $this->standard();
+
+        $response = $this->actingAs($this->editor())
+            ->from(route('exercises.edit', $exercise))
+            ->followingRedirects()
+            ->put(route('exercises.update', $exercise), [
+                'name' => 'Back Squat',
+                'log_type' => 'barbell',
+                'description' => '',
+                'reason' => '',
+            ]);
+
+        $response->assertOk();
+        $response->assertSee('name="reason"', false);
+        $response->assertSee('Give a reason', false);
+        $this->assertSame(0, ExerciseLibraryChange::query()->count());
+    }
+
+    #[Test]
+    public function a_user_exercise_form_shows_again_after_a_save_with_empty_name_and_description(): void
+    {
+        $user = User::factory()->create();
+        $exercise = Exercise::factory()->create(['user_id' => $user->id, 'name' => 'My Lift', 'log_type' => 'barbell']);
+
+        $response = $this->actingAs($user)
+            ->from(route('exercises.edit', $exercise))
+            ->followingRedirects()
+            ->put(route('exercises.update', $exercise), [
+                'name' => '',
+                'description' => '',
+                'log_type' => 'barbell',
+            ]);
+
+        $response->assertOk();
+        $response->assertSee('name="name"', false);
+        $this->assertSame('My Lift', $exercise->fresh()->name);
+    }
 }

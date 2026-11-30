@@ -50,7 +50,7 @@ class ExerciseFormService
         $form->textField(
             'name',
             'Exercise Name',
-            old('name', $exercise->name ?? ''),
+            (string) old('name', $exercise->name ?? ''),
             'Enter the exercise name'
         );
         
@@ -58,7 +58,7 @@ class ExerciseFormService
         $form->textareaField(
             'description',
             'Description',
-            old('description', $exercise->description ?? ''),
+            (string) old('description', $exercise->description ?? ''),
             'Optional description of the exercise'
         );
         
@@ -116,9 +116,9 @@ class ExerciseFormService
             };
         }
 
-        $form->textareaField('description', 'Description', old('description', $exercise->description ?? ''), 'Optional description of the exercise');
+        $form->textareaField('description', 'Description', (string) old('description', $exercise->description ?? ''), 'Optional description of the exercise');
         $form->checkboxField('show_in_feed', 'Show in PR Feed', (bool) old('show_in_feed', $exercise->show_in_feed ?? false), 'When enabled, PRs for this exercise will appear in the social feed');
-        $form->textField('reason', 'Reason', old('reason', ''), 'Why this change? (required)');
+        $form->textField('reason', 'Reason', (string) old('reason', ''), 'Why this change? (required)');
 
         $form->submitButton('Update Exercise');
 
