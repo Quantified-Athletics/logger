@@ -9,8 +9,8 @@ use Tests\TestCase;
 
 /**
  * Nothing under app/, config/, resources/, routes/ or the seeders and factories writes the
- * exercises.exercise_type column (#33 Step 3): every writer stores a log_type. The column stays in
- * the database, unwritten, until a later PR drops it.
+ * exercises.exercise_type column (#33 Step 3): every writer stores a log_type. The column itself is
+ * dropped (D1, #71).
  */
 class NoExerciseTypeWritesTest extends TestCase
 {

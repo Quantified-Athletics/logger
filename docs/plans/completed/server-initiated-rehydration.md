@@ -106,7 +106,7 @@ are one exercise with correct combined-history PRs; the merge is reusable via a 
      slugs alone — in prod the pull-up canonicals are crossed (id 9 "Pull-Up" has canonical `pull_ups`;
      id 258 "Pull-Ups" has canonical `pull_up`) and there are trashed user dupes `pull_ups_1`/`pull_ups_2`.
    - Inside a transaction, for each source: repoint `lift_logs.exercise_id` → target; transfer/collapse
-     `exercise_intelligence`; create an `ExerciseAlias` for the source `canonical_name` and `title` on
+     the exercise's muscle data; create an `ExerciseAlias` for the source `canonical_name` and `title` on
      the target; write an `ExerciseMergeLog` audit row; soft-delete the source exercise.
    - The audit row MUST capture everything `down()` needs for the structural reverse: source id +
      original `canonical_name`/`title`/`log_type`, the exact `lift_log_ids` moved, the aliases created,

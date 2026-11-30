@@ -59,7 +59,7 @@ This feature adds a proper `distance` column to `lift_sets` and migrates existin
 
 ### ExerciseType strategy pattern
 
-Each strategy (regular, bodyweight, banded_resistance, banded_assistance, cardio, static_hold, timed_output, load_output) has a class in `app/Services/ExerciseTypes/`, picked from the exercise's `log_type`. The old `exercise_type` column is unread and unwritten. These strategies handle:
+Each strategy (regular, bodyweight, banded_resistance, banded_assistance, cardio, static_hold, timed_output, load_output) has a class in `app/Services/ExerciseTypes/`, picked from the exercise's `log_type`. There is no `exercise_type` column on `exercises`. These strategies handle:
 - Validation rules for the web UI logging form
 - Data processing (normalize input for storage)
 - Display formatting

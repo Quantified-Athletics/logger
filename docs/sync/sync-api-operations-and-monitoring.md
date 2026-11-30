@@ -143,7 +143,7 @@ Clients can send an optional `canonical_name` field (e.g. direct client slug) al
 Auto-created exercises are created as global exercises:
 - `user_id = NULL`
 - `show_in_feed = true`
-- They have a `created_at` timestamp corresponding to a sync request and lack metadata in the `exercise_intelligence` table.
+- They have a `created_at` timestamp corresponding to a sync request.
 
 ### Merging Duplicates
 If a user syncs an exercise with a typo or slight variation, it may result in a duplicate exercise. Administrators can resolve this by using the admin exercise merge feature to merge the auto-created exercise into the canonical global exercise.
@@ -257,13 +257,13 @@ The Athlete app uses per-log `updated_at` timestamps (Logger clock only) for las
 When serializing logs for the response, the `logType` field is determined by:
 1. `LiftLog.log_type` (set when synced from Athlete)
 2. `Exercise.log_type` (the Athlete-canonical type, populated by ExerciseResolverService)
-3. Fallback: coarse mapping from `Exercise.exercise_type` (`cardio` → `cardio`, `static_hold` → `static-hold`, `bodyweight` → `bodyweight-reps`, default → `barbell`)
+3. Fallback: `barbell`
 
 ---
 
 ## Exercise Log Type Alignment
 
-The `exercises.log_type` column stores the Athlete-canonical log type (one of 15 values). This is more granular than Logger's internal `exercise_type` (6 values) and determines how sets are serialized/deserialized.
+The `exercises.log_type` column stores the Athlete-canonical log type (one of 15 values). It determines how sets are serialized/deserialized, and `config/log_types.php` gives each log type its strategy.
 
 ### Athlete Log Types
 `barbell`, `single-dumbbell`, `dual-dumbbell`, `bodyweight`, `bodyweight-reps`, `kettlebell`, `static-hold`, `weighted-carry`, `dual-kettlebell`, `cardio`, `cardio-calories`, `cardio-distance`, `added-weight`, `ball`, `banded`
@@ -271,15 +271,15 @@ The `exercises.log_type` column stores the Athlete-canonical log type (one of 15
 ### How It Gets Populated
 - On sync: `ExerciseResolverService` never writes to a standard exercise a log matches. A name it doesn't know becomes the athlete's own exercise, with the `log_type` sent; a later log under that canonical name updates that exercise's `log_type` and name
 - An athlete's exercise names are unique. A log under a new canonical name but a name the athlete already has uses that exercise (restored if deleted), and a rename onto another of their names is skipped
-- Migration backfill: initial migration populated obvious mappings from `exercise_type`
-- Exercises created only through Logger's UI may have `log_type = NULL` until synced
+- Migration backfill: earlier migrations gave every existing exercise a log type
+- An exercise saved without a log type gets `barbell`
 
 ### Querying Exercises Missing Log Type
 ```sql
-SELECT id, title, canonical_name, exercise_type, log_type
+SELECT id, name, canonical_name, log_type
 FROM exercises
-WHERE log_type IS NULL
-ORDER BY exercise_type, title;
+WHERE log_type IS NULL OR log_type = ''
+ORDER BY name;
 ```
 
 To manually set a log type:

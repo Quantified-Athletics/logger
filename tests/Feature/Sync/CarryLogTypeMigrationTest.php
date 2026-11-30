@@ -7,7 +7,9 @@ use App\Models\LiftLog;
 use App\Models\LiftSet;
 use App\Models\PersonalRecord;
 use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class CarryLogTypeMigrationTest extends TestCase
@@ -88,6 +90,11 @@ class CarryLogTypeMigrationTest extends TestCase
             'weight' => 0,
             'time' => 60,
         ]);
+
+        // The migration predates D1 (#71) and writes exercises.exercise_type; put the dropped column back
+        Schema::table('exercises', function (Blueprint $table) {
+            $table->string('exercise_type', 50)->nullable();
+        });
 
         // Run the migration
         $migration = include database_path('migrations/2026_09_04_113405_retype_carry_exercises_create_splits_and_purge_history.php');
