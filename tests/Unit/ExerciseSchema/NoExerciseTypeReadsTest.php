@@ -9,8 +9,8 @@ use Tests\TestCase;
 
 /**
  * Nothing under app/, config/, resources/ or routes/ reads the exercises.exercise_type column: the
- * log type decides everything. Writes are checked by NoExerciseTypeWritesTest. Reading an old sync
- * client's `exercise_type` request field, and the reverse table, are allowed.
+ * log type decides everything. Writes are checked by NoExerciseTypeWritesTest. Only the patterns
+ * below count as a read, so naming `exercise_type` for something else (the import file's field) passes.
  */
 class NoExerciseTypeReadsTest extends TestCase
 {
