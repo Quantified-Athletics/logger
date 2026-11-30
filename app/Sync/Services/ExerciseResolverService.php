@@ -69,7 +69,7 @@ class ExerciseResolverService
      * The athlete's exercise, soft-deleted or not, that holds this name. An athlete's names are unique
      * (without regard to case on MySQL), so no other exercise of theirs can be created with it or take it.
      */
-    private function findOwnExerciseByName(string $exerciseName, User $user): ?Exercise
+    public function findOwnExerciseByName(string $exerciseName, User $user): ?Exercise
     {
         return Exercise::withTrashed()
             ->where('user_id', $user->id)

@@ -15,7 +15,9 @@ class ExerciseController
 
     /**
      * Create a user-scoped exercise from the Athlete app. The client sends the exercise's name as
-     * `title` (required); a `name`, when sent, wins over it. A canonical name that a standard
+     * `title` (required); a `name`, when sent, wins over it. The athlete's exercise with that canonical
+     * name, or else with that name (soft-deleted included), is restored, updated and answered; a rename
+     * onto a name another of their exercises holds keeps the old name. A canonical name that a standard
      * exercise carries as a former id answers with that standard exercise and creates nothing.
      *
      * POST /api/sync/exercises
@@ -36,20 +38,21 @@ class ExerciseController
         $name = $request->filled('name') ? $request->input('name') : $request->input('title');
         $canonicalName = $request->input('canonical_name') ?: Str::snake(Str::lower($name));
 
-        // Check if user already has an exercise with this canonical name
         $existing = Exercise::withTrashed()
             ->where('user_id', $user->id)
             ->where('canonical_name', $canonicalName)
-            ->first();
+            ->first()
+            ?? $this->exerciseResolver->findOwnExerciseByName($name, $user);
 
         if ($existing) {
             // If soft-deleted, restore it
             if ($existing->trashed()) {
                 $existing->restore();
             }
-            // Update fields
+            $namesake = $this->exerciseResolver->findOwnExerciseByName($name, $user);
+
             $existing->update([
-                'name' => $name,
+                'name' => $namesake && ! $namesake->is($existing) ? $existing->name : $name,
                 'log_type' => $this->keepsStrategy($request, $existing, $logType) ? $existing->log_type : $logType,
                 'show_in_feed' => $request->input('show_in_feed', true),
             ]);
