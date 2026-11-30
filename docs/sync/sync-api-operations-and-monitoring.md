@@ -158,6 +158,28 @@ When a merge is performed, the system automatically creates a global alias (`use
 
 ---
 
+## Exercise Library Read Token
+
+`GET /api/sync/library` is public (#64): it needs no token, so Athlete pulls the standard library
+signed out, on first launch. It is throttled by `throttle:library` (`rate_limits.library`), keyed on
+`X-Device-Id`, falling back to the IP. It answers an `ETag` derived from `since` and the current library
+version, and a matching `If-None-Match` gets `304` with no body. A token on the request is ignored, so
+a full-access token and the read token get the same answer as no token.
+
+The read token is a token whose only ability is `exercise-library:read`
+(`ExerciseLibraryPullService::READ_ABILITY`). Relay still sends it as `Authorization: Bearer <token>`,
+but the library route no longer needs it. It gets 403 on every route that checks a token,
+`POST /api/sync/library/ops` included; that route still needs a full-access token from an editor.
+
+Mint one for an existing user; the token is printed once, so store it straight away:
+
+```bash
+php artisan exercise-library:read-token relay@example.com
+```
+
+An unknown email fails with "No user has that email." and mints nothing. To revoke the token, delete
+its row (`name` = `exercise-library-read`) from `personal_access_tokens`.
+
 ## Rate Limiting
 
 The API is protected by a two-tier rate limiter to prevent clients or network retry loops from overwhelming the database.
@@ -247,7 +269,8 @@ The `exercises.log_type` column stores the Athlete-canonical log type (one of 15
 `barbell`, `single-dumbbell`, `dual-dumbbell`, `bodyweight`, `bodyweight-reps`, `kettlebell`, `static-hold`, `weighted-carry`, `dual-kettlebell`, `cardio`, `cardio-calories`, `cardio-distance`, `added-weight`, `ball`, `banded`
 
 ### How It Gets Populated
-- On sync: `ExerciseResolverService` sets `log_type` on the exercise when it's first resolved via sync (if not already set)
+- On sync: `ExerciseResolverService` never writes to a standard exercise a log matches. A name it doesn't know becomes the athlete's own exercise, with the `log_type` sent; a later log under that canonical name updates that exercise's `log_type` and name
+- An athlete's exercise names are unique. A log under a new canonical name but a name the athlete already has uses that exercise (restored if deleted), and a rename onto another of their names is skipped
 - Migration backfill: initial migration populated obvious mappings from `exercise_type`
 - Exercises created only through Logger's UI may have `log_type = NULL` until synced
 

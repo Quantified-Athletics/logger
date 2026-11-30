@@ -211,11 +211,13 @@ class ExerciseManagementTest extends TestCase
             'name' => 'Original Title',
             'user_id' => null,
         ]);
+        config(['exercise_library.editors' => [$admin->email]]);
 
         $updatedData = [
             'name' => 'Updated Global Title',
             'description' => 'Updated description',
             'log_type' => 'barbell',
+            'reason' => 'clearer name',
         ];
 
         $response = $this->put(route('exercises.update', $globalExercise), $updatedData);
@@ -256,6 +258,7 @@ class ExerciseManagementTest extends TestCase
         $admin = User::factory()->create();
         $adminRole = Role::factory()->create(['name' => 'Admin']);
         $admin->roles()->attach($adminRole);
+        config(['exercise_library.editors' => [$admin->email]]);
         $this->actingAs($admin);
 
         $userExercise = Exercise::factory()->create([
@@ -263,7 +266,7 @@ class ExerciseManagementTest extends TestCase
             'name' => 'User Exercise',
         ]);
 
-        $response = $this->post(route('exercises.promote', $userExercise));
+        $response = $this->post(route('exercises.promote', $userExercise), ['reason' => 'promoted in a test']);
 
         $response->assertRedirect(route('exercises.edit', $userExercise));
         $response->assertSessionHas('success', "Exercise 'User Exercise' promoted to global status successfully.");
@@ -274,11 +277,12 @@ class ExerciseManagementTest extends TestCase
     }
 
     /** @test */
-    public function admin_can_unpromote_global_exercise_to_user_exercise()
+    public function admin_cannot_unpromote_global_exercise_to_user_exercise()
     {
         $admin = User::factory()->create();
         $adminRole = Role::factory()->create(['name' => 'Admin']);
         $admin->roles()->attach($adminRole);
+        config(['exercise_library.editors' => [$admin->email]]);
         $this->actingAs($admin);
 
         // Create a global exercise with lift logs from admin (to determine original owner)
@@ -295,12 +299,13 @@ class ExerciseManagementTest extends TestCase
 
         $response = $this->post(route('exercises.unpromote', $globalExercise));
 
-        $response->assertRedirect(route('exercises.edit', $globalExercise));
-        $response->assertSessionHas('success', "Exercise 'Global Exercise' unpromoted to personal exercise successfully.");
-        
+        // #62: a standard exercise is changed through the library, which has no op that takes a record out
+        $response->assertRedirect();
+        $response->assertSessionHasErrors('library');
+
         $globalExercise->refresh();
-        $this->assertEquals($admin->id, $globalExercise->user_id);
-        $this->assertFalse($globalExercise->isGlobal());
+        $this->assertNull($globalExercise->user_id);
+        $this->assertTrue($globalExercise->isGlobal());
     }
 
     /** @test */
@@ -367,6 +372,7 @@ class ExerciseManagementTest extends TestCase
         $admin = User::factory()->create();
         $adminRole = Role::factory()->create(['name' => 'Admin']);
         $admin->roles()->attach($adminRole);
+        config(['exercise_library.editors' => [$admin->email]]);
         $this->actingAs($admin);
 
         // Create a global exercise
@@ -382,7 +388,7 @@ class ExerciseManagementTest extends TestCase
         ]);
 
         // Try to promote the user exercise to global (should fail due to duplicate name)
-        $response = $this->post(route('exercises.promote', $userExercise));
+        $response = $this->post(route('exercises.promote', $userExercise), ['reason' => 'promoted in a test']);
 
         $response->assertRedirect();
         $response->assertSessionHasErrors('error');

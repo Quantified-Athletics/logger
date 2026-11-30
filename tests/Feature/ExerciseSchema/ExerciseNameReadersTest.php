@@ -8,7 +8,6 @@ use App\Models\LiftLog;
 use App\Models\LiftSet;
 use App\Models\User;
 use App\Services\ExerciseMergeService;
-use App\Sync\Services\ExerciseReconciler;
 use App\Sync\Services\ExerciseResolverService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
@@ -71,7 +70,6 @@ class ExerciseNameReadersTest extends TestCase
         'app/Services/ExerciseMergeService.php',
         'app/Services/MobileEntry/ExerciseCreationService.php',
         'app/Sync/Controllers/ExerciseController.php',
-        'app/Sync/Services/ExerciseReconciler.php',
         'app/Sync/Services/ExerciseResolverService.php',
     ];
 
@@ -244,35 +242,7 @@ class ExerciseNameReadersTest extends TestCase
         $resolved = app(ExerciseResolverService::class)->resolve('back squat', $this->user);
 
         $this->assertSame($global->id, $resolved->id);
-        $this->assertSame('back squat', $resolved->refresh()->name);
-    }
-
-    #[Test]
-    public function the_reconciler_keeps_its_title_op_keys_and_writes_name(): void
-    {
-        $exercise = Exercise::factory()->create(['name' => 'Test Exercise', 'canonical_name' => 'test_ex', 'user_id' => null]);
-        $file = 'exercise-name-readers-test.json';
-        $path = database_path("changesets/exercises/{$file}");
-        File::ensureDirectoryExists(dirname($path));
-        File::put($path, json_encode(['operations' => [[
-            'action' => 'rename',
-            'canonical_name' => 'test_ex',
-            'old_title' => 'Test Exercise',
-            'new_title' => 'Test Exercise Renamed',
-        ], [
-            'action' => 'add_exercise',
-            'canonical_name' => 'new_ex',
-            'title' => 'New Exercise',
-        ]]]));
-
-        try {
-            ExerciseReconciler::apply($file);
-
-            $this->assertSame('Test Exercise Renamed', $exercise->refresh()->name);
-            $this->assertSame('New Exercise', Exercise::where('canonical_name', 'new_ex')->sole()->name);
-        } finally {
-            File::delete($path);
-        }
+        $this->assertSame('Back Squat', $resolved->refresh()->name);
     }
 
     #[Test]

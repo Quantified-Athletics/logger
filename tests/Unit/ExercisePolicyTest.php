@@ -31,6 +31,7 @@ class ExercisePolicyTest extends TestCase
         // Create users
         $this->adminUser = User::factory()->create();
         $this->adminUser->roles()->attach($this->adminRole);
+        config(['exercise_library.editors' => [$this->adminUser->email]]);
         
         $this->regularUser = User::factory()->create();
     }
@@ -52,10 +53,20 @@ class ExercisePolicyTest extends TestCase
     public function test_admin_can_update_global_exercises(): void
     {
         $globalExercise = Exercise::factory()->create(['user_id' => null]);
-        
+        config(['exercise_library.editors' => [$this->adminUser->email]]);
+
         $result = $this->policy->update($this->adminUser, $globalExercise);
-        
+
         $this->assertTrue($result);
+    }
+
+    public function test_admin_who_is_not_an_editor_cannot_update_global_exercises(): void
+    {
+        $globalExercise = Exercise::factory()->create(['user_id' => null]);
+        config(['exercise_library.editors' => []]);
+
+        $this->assertFalse($this->policy->update($this->adminUser, $globalExercise));
+        $this->assertTrue($this->policy->edit($this->adminUser, $globalExercise));
     }
 
     public function test_regular_user_cannot_update_global_exercises(): void
@@ -152,6 +163,14 @@ class ExercisePolicyTest extends TestCase
         $result = $this->policy->promoteToGlobal($this->adminUser, $userExercise);
         
         $this->assertTrue($result);
+    }
+
+    public function test_admin_who_is_not_a_library_editor_cannot_promote_exercises_to_global(): void
+    {
+        config(['exercise_library.editors' => ['someone-else@example.test']]);
+        $userExercise = Exercise::factory()->create(['user_id' => $this->regularUser->id]);
+
+        $this->assertFalse($this->policy->promoteToGlobal($this->adminUser, $userExercise));
     }
 
     public function test_regular_user_cannot_promote_exercises_to_global(): void

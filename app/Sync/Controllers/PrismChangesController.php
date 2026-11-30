@@ -2,6 +2,7 @@
 
 namespace App\Sync\Controllers;
 
+use App\ExerciseLibrary\ExerciseLibraryChange;
 use App\Sync\Controllers\Concerns\ValidatesGym;
 use App\Sync\Models\PrismExerciseCap;
 use App\Sync\Models\PrismExerciseFamily;
@@ -303,6 +304,7 @@ class PrismChangesController
             'exercise_families' => $exerciseFamilies,
             'exercise_family_members' => $exerciseFamilyMembers,
             'exercise_caps' => $exerciseCaps,
+            'libraryVersion' => ExerciseLibraryChange::currentVersion(),
         ]);
     }
 }

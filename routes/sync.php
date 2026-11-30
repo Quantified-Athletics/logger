@@ -6,6 +6,7 @@ use App\Sync\Controllers\AuthController;
 use App\Sync\Controllers\BlueprintController;
 use App\Sync\Controllers\ChangesController;
 use App\Sync\Controllers\CoachProgramController;
+use App\Sync\Controllers\ExerciseLibraryController;
 use App\Sync\Controllers\LogController;
 use App\Sync\Controllers\PreferencesController;
 use App\Sync\Controllers\PrismAthletePublicationController;
@@ -35,6 +36,9 @@ Route::post('/telemetry', [\App\Sync\Controllers\TelemetryController::class, 'st
     ->middleware(['device-id', 'throttle:telemetry', 'log-sync-request']);
 Route::get('/gyms/{gym}/track-programs', [TrackProgramController::class, 'index'])
     ->middleware(['device-id', 'throttle:track-programs']);
+// The standard library is public: Athlete pulls it signed out. A token, Relay's read token included, is ignored.
+Route::get('/library', [ExerciseLibraryController::class, 'index'])
+    ->middleware(['device-id', 'throttle:library']);
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 
@@ -45,6 +49,7 @@ Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, 'throttle:sync-
     Route::post('/preferences', [PreferencesController::class, 'store']);
     Route::get('/restore', [RestoreController::class, 'index']);
     Route::get('/changes', [ChangesController::class, 'index']);
+    Route::post('/library/ops', [ExerciseLibraryController::class, 'store']);
     Route::get('/me', [WhoAmIController::class, 'show']);
     Route::get('/coach-programs', [CoachProgramController::class, 'index']);
     Route::post('/exercises', [\App\Sync\Controllers\ExerciseController::class, 'store']);

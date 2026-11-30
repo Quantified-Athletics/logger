@@ -74,6 +74,12 @@ return [
         'per_hour' => 600,
     ],
 
+    // Unauthenticated standard-library pull. Keyed on device id, falling back to IP, like track_programs.
+    'library' => [
+        'per_minute' => 30,
+        'per_hour' => 600,
+    ],
+
     // Prism write endpoints. Generous write ceiling; cheap keyed upserts. Keyed per user.
     'prism_write' => [
         'per_minute' => 120,

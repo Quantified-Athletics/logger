@@ -28,10 +28,21 @@ class ExerciseUnpromoteTest extends TestCase
         $this->adminUser = User::factory()->create();
         $this->adminUser->roles()->attach($this->adminRole);
         $this->regularUser = User::factory()->create();
+        config(['exercise_library.editors' => [$this->adminUser->email]]);
+    }
+
+    /**
+     * #62: the library has no op that takes a record out, so unpromote refuses every standard exercise.
+     */
+    private function assertRefusedThroughTheLibrary($response): void
+    {
+        $response->assertRedirect();
+        $response->assertSessionHasErrors('library');
+        $this->assertStringContainsString('changed through the library', session('errors')->first('library'));
     }
 
     /** @test */
-    public function unpromote_button_appears_for_admin_users_on_global_exercises()
+    public function unpromote_button_is_hidden_on_global_exercises()
     {
         // Create global exercise with lift logs to establish original owner
         $globalExercise = Exercise::factory()->create([
@@ -53,12 +64,8 @@ class ExerciseUnpromoteTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Global Exercise');
         
-        // Should see unpromote button with user icon in quick actions
-        $response->assertSee('fa-user');
-        $response->assertSee('Unpromote');
-        
-        // Should see the unpromote form for this exercise
-        $response->assertSee(route('exercises.unpromote', $globalExercise));
+        // #62: a standard exercise is changed through the library, so there is no unpromote button
+        $response->assertDontSee(route('exercises.unpromote', $globalExercise));
     }
 
     /** @test */
@@ -102,7 +109,7 @@ class ExerciseUnpromoteTest extends TestCase
     }
 
     /** @test */
-    public function successful_unpromote_updates_exercise_ownership()
+    public function unpromote_is_refused_and_keeps_the_exercise_global()
     {
         // Create global exercise
         $globalExercise = Exercise::factory()->create([
@@ -121,34 +128,17 @@ class ExerciseUnpromoteTest extends TestCase
         $response = $this->actingAs($this->adminUser)
             ->post(route('exercises.unpromote', $globalExercise));
 
-        // Assert successful response
-        $response->assertRedirect(route('exercises.edit', $globalExercise));
-        $response->assertSessionHas('success', "Exercise 'Global Exercise' unpromoted to personal exercise successfully.");
+        $this->assertRefusedThroughTheLibrary($response);
 
-        // Assert exercise is now owned by original owner
         $this->assertDatabaseHas('exercises', [
             'id' => $globalExercise->id,
             'name' => 'Global Exercise',
-            'user_id' => $this->regularUser->id,
+            'user_id' => null,
         ]);
-
-        // Verify the exercise is still visible to admin (admin sees all exercises)
-        $indexResponse = $this->actingAs($this->adminUser)->get(route('exercises.index'));
-        $indexResponse->assertSee('Global Exercise');
-        // Should not show "Everyone" badge anymore since it's now user-specific
-        $indexResponse->assertDontSee('Everyone');
-        // Should show the regular user's name since admin is viewing someone else's exercise
-        $indexResponse->assertSee($this->regularUser->name);
-
-        // Verify the exercise is now accessible to the original owner via edit page
-        // (Regular users can't access exercise index, but they can edit their own exercises)
-        $ownerResponse = $this->actingAs($this->regularUser)->get(route('exercises.edit', $globalExercise));
-        $ownerResponse->assertStatus(200);
-        $ownerResponse->assertSee('Global Exercise');
     }
 
     /** @test */
-    public function error_scenario_displays_appropriate_message_when_other_users_have_logs()
+    public function unpromote_is_refused_when_other_users_have_logs()
     {
         // Create global exercise
         $globalExercise = Exercise::factory()->create([
@@ -173,16 +163,7 @@ class ExerciseUnpromoteTest extends TestCase
         $response = $this->actingAs($this->adminUser)
             ->post(route('exercises.unpromote', $globalExercise));
 
-        // Assert error response (back() redirects to previous page)
-        $response->assertRedirect();
-        $response->assertSessionHasErrors();
-
-        // Check specific error message
-        $errors = session('errors');
-        $errorMessage = $errors->first();
-        $this->assertStringContainsString("Cannot unpromote exercise 'Global Exercise'", $errorMessage);
-        $this->assertStringContainsString("1 other user has workout logs", $errorMessage);
-        $this->assertStringContainsString("The exercise must remain global to preserve their data", $errorMessage);
+        $this->assertRefusedThroughTheLibrary($response);
 
         // Assert exercise remains global
         $this->assertDatabaseHas('exercises', [
@@ -193,7 +174,7 @@ class ExerciseUnpromoteTest extends TestCase
     }
 
     /** @test */
-    public function error_scenario_displays_appropriate_message_when_no_original_owner_found()
+    public function unpromote_is_refused_when_no_original_owner_found()
     {
         // Create global exercise with no lift logs
         $globalExercise = Exercise::factory()->create([
@@ -205,14 +186,7 @@ class ExerciseUnpromoteTest extends TestCase
         $response = $this->actingAs($this->adminUser)
             ->post(route('exercises.unpromote', $globalExercise));
 
-        // Assert error response (back() redirects to previous page)
-        $response->assertRedirect();
-        $response->assertSessionHasErrors();
-
-        // Check specific error message
-        $errors = session('errors');
-        $errorMessage = $errors->first();
-        $this->assertStringContainsString("Cannot determine original owner for exercise 'Global Exercise'", $errorMessage);
+        $this->assertRefusedThroughTheLibrary($response);
 
         // Assert exercise remains global
         $this->assertDatabaseHas('exercises', [
@@ -291,7 +265,7 @@ class ExerciseUnpromoteTest extends TestCase
     }
 
     /** @test */
-    public function unpromote_preserves_exercise_metadata_and_lift_logs()
+    public function refused_unpromote_leaves_exercise_metadata_and_lift_logs_unchanged()
     {
         // Create global exercise with specific metadata
         $globalExercise = Exercise::factory()->create([
@@ -321,15 +295,13 @@ class ExerciseUnpromoteTest extends TestCase
         $response = $this->actingAs($this->adminUser)
             ->post(route('exercises.unpromote', $globalExercise));
 
-        // Assert successful unpromote
-        $response->assertRedirect(route('exercises.edit', $globalExercise));
-        $response->assertSessionHas('success', "Exercise 'Global Exercise' unpromoted to personal exercise successfully.");
+        $this->assertRefusedThroughTheLibrary($response);
 
         // Refresh exercise from database
         $globalExercise->refresh();
 
         // Assert metadata is preserved
-        $this->assertEquals($this->regularUser->id, $globalExercise->user_id); // Now owned by original owner
+        $this->assertNull($globalExercise->user_id);
         $this->assertEquals('Global Exercise', $globalExercise->name);
         $this->assertEquals('Original description', $globalExercise->description);
         $this->assertEquals('bodyweight', $globalExercise->strategyTypeName());
@@ -350,7 +322,7 @@ class ExerciseUnpromoteTest extends TestCase
     }
 
     /** @test */
-    public function unpromote_handles_multiple_users_error_message_correctly()
+    public function unpromote_is_refused_when_multiple_other_users_have_logs()
     {
         // Create global exercise
         $globalExercise = Exercise::factory()->create([
@@ -384,16 +356,7 @@ class ExerciseUnpromoteTest extends TestCase
         $response = $this->actingAs($this->adminUser)
             ->post(route('exercises.unpromote', $globalExercise));
 
-        // Assert error response (back() redirects to previous page)
-        $response->assertRedirect();
-        $response->assertSessionHasErrors();
-
-        // Check specific error message uses plural form
-        $errors = session('errors');
-        $errorMessage = $errors->first();
-        $this->assertStringContainsString("Cannot unpromote exercise 'Global Exercise'", $errorMessage);
-        $this->assertStringContainsString("2 other users have workout logs", $errorMessage);
-        $this->assertStringContainsString("The exercise must remain global to preserve their data", $errorMessage);
+        $this->assertRefusedThroughTheLibrary($response);
 
         // Assert exercise remains global
         $this->assertDatabaseHas('exercises', [

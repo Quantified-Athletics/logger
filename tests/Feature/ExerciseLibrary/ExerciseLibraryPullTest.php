@@ -1,0 +1,203 @@
+<?php
+
+namespace Tests\Feature\ExerciseLibrary;
+
+use App\ExerciseLibrary\ExerciseLibraryChange;
+use App\ExerciseLibrary\ExerciseLibraryChangeSource;
+use App\ExerciseLibrary\ExerciseLibraryExportService;
+use App\ExerciseLibrary\ExerciseLibraryOpsService;
+use App\Models\Exercise;
+use App\Models\ExerciseAlias;
+use App\Models\User;
+use App\Sync\Models\Gym;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * L2 step 2 (#53): the library version (the latest change-history id, 0 when empty) in both changes
+ * answers, and `GET /api/sync/library?since=<version>` to pull the standard library in full or since a
+ * version.
+ */
+class ExerciseLibraryPullTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function standard(string $canonicalName, string $name, string $logType = 'barbell'): Exercise
+    {
+        return Exercise::factory()->create([
+            'canonical_name' => $canonicalName,
+            'name' => $name,
+            'log_type' => $logType,
+            'user_id' => null,
+        ]);
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $ops
+     */
+    private function apply(array $ops): void
+    {
+        app(ExerciseLibraryOpsService::class)->apply(['ops' => $ops], false, ExerciseLibraryChangeSource::Command);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function recordOf(string $canonicalName): array
+    {
+        $exercise = Exercise::query()->global()->where('canonical_name', $canonicalName)->firstOrFail();
+
+        return app(ExerciseLibraryExportService::class)->record($exercise);
+    }
+
+    private function actingAsAthlete(): User
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user, ['*']);
+
+        return $user;
+    }
+
+    #[Test]
+    public function a_pull_without_since_answers_every_standard_record_in_full(): void
+    {
+        $squat = $this->standard('back_squat', 'Back Squat');
+        ExerciseAlias::create(['user_id' => null, 'exercise_id' => $squat->id, 'alias_name' => 'Squat']);
+        $this->standard('strict_pull_up', 'Strict Pull-Up', 'bodyweight');
+        $this->standard('pull_up', 'Pull-Up', 'bodyweight');
+        $user = $this->actingAsAthlete();
+        Exercise::factory()->create(['canonical_name' => 'my_squat', 'name' => 'My Squat', 'user_id' => $user->id]);
+
+        $this->apply([['op' => 'merge', 'id' => 'pull_up', 'into' => 'strict_pull_up', 'reason' => 'one pull-up']]);
+
+        $response = $this->getJson('/api/sync/library')->assertOk();
+
+        $response->assertExactJson([
+            'version' => ExerciseLibraryChange::currentVersion(),
+            'full' => true,
+            'records' => [$this->recordOf('back_squat'), $this->recordOf('strict_pull_up')],
+            'merged' => [],
+        ]);
+        $this->assertSame(['Squat'], $response->json('records.0.aliases'));
+    }
+
+    #[Test]
+    public function a_pull_since_zero_is_full(): void
+    {
+        $this->standard('back_squat', 'Back Squat');
+        $this->actingAsAthlete();
+
+        $this->getJson('/api/sync/library?since=0')
+            ->assertOk()
+            ->assertExactJson([
+                'version' => 0,
+                'full' => true,
+                'records' => [$this->recordOf('back_squat')],
+                'merged' => [],
+            ]);
+    }
+
+    #[Test]
+    public function a_pull_since_a_version_answers_the_records_changed_and_merged_after_it(): void
+    {
+        $this->standard('back_squat', 'Back Squat');
+        $this->standard('front_squat', 'Front Squat');
+        $this->standard('strict_pull_up', 'Strict Pull-Up', 'bodyweight');
+        $this->standard('pull_up', 'Pull-Up', 'bodyweight');
+        $this->standard('bench_press', 'Bench Press');
+        $this->actingAsAthlete();
+
+        $this->apply([['op' => 'update', 'id' => 'back_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat']]);
+        $since = ExerciseLibraryChange::currentVersion();
+
+        $this->apply([
+            ['op' => 'update', 'id' => 'front_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat'],
+            ['op' => 'merge', 'id' => 'pull_up', 'into' => 'strict_pull_up', 'reason' => 'one pull-up'],
+        ]);
+
+        $this->getJson("/api/sync/library?since={$since}")
+            ->assertOk()
+            ->assertExactJson([
+                'version' => ExerciseLibraryChange::currentVersion(),
+                'full' => false,
+                'records' => [$this->recordOf('front_squat'), $this->recordOf('strict_pull_up')],
+                'merged' => [['id' => 'pull_up', 'into' => 'strict_pull_up']],
+            ]);
+    }
+
+    #[Test]
+    public function a_pull_at_the_current_version_answers_nothing_changed(): void
+    {
+        $this->standard('back_squat', 'Back Squat');
+        $this->actingAsAthlete();
+        $this->apply([['op' => 'update', 'id' => 'back_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat']]);
+        $version = ExerciseLibraryChange::currentVersion();
+
+        $this->getJson("/api/sync/library?since={$version}")
+            ->assertOk()
+            ->assertExactJson(['version' => $version, 'full' => false, 'records' => [], 'merged' => []]);
+    }
+
+    #[Test]
+    public function a_pull_since_a_version_the_library_never_reached_is_full(): void
+    {
+        $this->standard('back_squat', 'Back Squat');
+        $this->actingAsAthlete();
+        $this->apply([['op' => 'update', 'id' => 'back_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat']]);
+
+        $this->getJson('/api/sync/library?since=99')
+            ->assertOk()
+            ->assertJsonPath('full', true)
+            ->assertJsonPath('version', ExerciseLibraryChange::currentVersion())
+            ->assertJsonPath('records', [$this->recordOf('back_squat')]);
+    }
+
+    #[Test]
+    public function a_pull_since_something_other_than_a_version_is_refused(): void
+    {
+        $this->actingAsAthlete();
+
+        $this->getJson('/api/sync/library?since=yesterday')->assertStatus(422);
+        $this->getJson('/api/sync/library?since=-1')->assertStatus(422);
+    }
+
+    #[Test]
+    public function a_pull_needs_no_signed_in_user(): void
+    {
+        $this->getJson('/api/sync/library')->assertOk()->assertJsonPath('full', true);
+    }
+
+    #[Test]
+    public function the_athlete_changes_answer_carries_the_library_version(): void
+    {
+        $this->standard('back_squat', 'Back Squat');
+        $this->actingAsAthlete();
+
+        $this->getJson('/api/sync/changes')->assertOk()->assertJsonPath('libraryVersion', 0);
+
+        $this->apply([['op' => 'update', 'id' => 'back_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat']]);
+
+        $this->getJson('/api/sync/changes')
+            ->assertOk()
+            ->assertJsonPath('libraryVersion', ExerciseLibraryChange::currentVersion())
+            ->assertJsonStructure(['status', 'cursor', 'logs', 'deleted_ids', 'userExercises', 'libraryVersion']);
+    }
+
+    #[Test]
+    public function the_prism_changes_answer_carries_the_library_version(): void
+    {
+        Gym::create(['id' => 'the-cove', 'name' => 'The Cove']);
+        $this->standard('back_squat', 'Back Squat');
+        $this->actingAsAthlete();
+
+        $this->getJson('/api/sync/prism/the-cove/changes')->assertOk()->assertJsonPath('libraryVersion', 0);
+
+        $this->apply([['op' => 'update', 'id' => 'back_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat']]);
+
+        $this->getJson('/api/sync/prism/the-cove/changes')
+            ->assertOk()
+            ->assertJsonPath('libraryVersion', ExerciseLibraryChange::currentVersion());
+    }
+}
