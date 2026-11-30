@@ -143,7 +143,7 @@ Clients can send an optional `canonical_name` field (e.g. direct client slug) al
 Auto-created exercises are created as global exercises:
 - `user_id = NULL`
 - `show_in_feed = true`
-- They have a `created_at` timestamp corresponding to a sync request and lack metadata in the `exercise_intelligence` table.
+- They have a `created_at` timestamp corresponding to a sync request.
 
 ### Merging Duplicates
 If a user syncs an exercise with a typo or slight variation, it may result in a duplicate exercise. Administrators can resolve this by using the admin exercise merge feature to merge the auto-created exercise into the canonical global exercise.

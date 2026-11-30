@@ -6,6 +6,7 @@ use App\Models\Exercise;
 use App\Models\LiftLog;
 use App\Models\LiftSet;
 use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -15,14 +16,13 @@ use Tests\TestCase;
 
 /**
  * Every writer stores a log_type and nothing writes exercise_type (#33 Step 3): the web UI form, the
- * sync endpoint (old clients that send only `exercise_type` included), the model itself, and the two
- * migrations that make the old column nullable and fill the exercises that have no log type.
+ * sync endpoint (old clients that send only `exercise_type` included), the model itself, and the
+ * migration that fills the exercises that have no log type. The old column is dropped (D1, #71), so a
+ * write to it fails with "no such column".
  */
 class LogTypeWritersTest extends TestCase
 {
     use RefreshDatabase;
-
-    private const NULLABLE_MIGRATION = 'database/migrations/2026_11_27_230000_make_exercise_type_nullable_on_exercises_table.php';
 
     private const FILL_MIGRATION = 'database/migrations/2026_11_27_230100_fill_empty_log_types_on_exercises_table.php';
 
@@ -51,7 +51,6 @@ class LogTypeWritersTest extends TestCase
 
         $exercise = Exercise::where('canonical_name', 'band_pull_apart')->firstOrFail();
         $this->assertSame('banded', $exercise->log_type);
-        $this->assertNull($this->storedExerciseType($exercise));
     }
 
     #[Test]
@@ -66,7 +65,6 @@ class LogTypeWritersTest extends TestCase
 
         $exercise = Exercise::where('canonical_name', 'goblet_squat')->firstOrFail();
         $this->assertSame('kettlebell', $exercise->log_type);
-        $this->assertNull($this->storedExerciseType($exercise));
     }
 
     #[Test]
@@ -117,7 +115,6 @@ class LogTypeWritersTest extends TestCase
         ])->assertOk();
 
         $this->assertSame('dual-dumbbell', $exercise->fresh()->log_type);
-        $this->assertNull($this->storedExerciseType($exercise));
     }
 
     #[Test]
@@ -152,7 +149,6 @@ class LogTypeWritersTest extends TestCase
         $exercise = Exercise::where('name', 'Banded Dips')->firstOrFail();
         $this->assertSame('banded', $exercise->log_type);
         $this->assertSame('banded_resistance', $exercise->strategyTypeName());
-        $this->assertNull($this->storedExerciseType($exercise));
     }
 
     #[Test]
@@ -166,7 +162,6 @@ class LogTypeWritersTest extends TestCase
         ])->assertRedirect(route('exercises.edit', $exercise));
 
         $this->assertSame('cardio-calories', $exercise->fresh()->log_type);
-        $this->assertNull($this->storedExerciseType($exercise));
     }
 
     #[Test]
@@ -199,7 +194,6 @@ class LogTypeWritersTest extends TestCase
         $exercise = Exercise::create(['name' => 'Bare Exercise']);
 
         $this->assertSame('barbell', $exercise->fresh()->log_type);
-        $this->assertNull($this->storedExerciseType($exercise));
     }
 
     #[Test]
@@ -213,50 +207,10 @@ class LogTypeWritersTest extends TestCase
     }
 
     #[Test]
-    public function the_exercise_type_column_accepts_no_value(): void
-    {
-        DB::table('exercises')->insert([
-            'name' => 'Raw Insert',
-            'canonical_name' => 'raw_insert',
-            'log_type' => 'barbell',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        $this->assertDatabaseHas('exercises', ['canonical_name' => 'raw_insert', 'exercise_type' => null]);
-        $this->assertContains('idx_exercises_exercise_type', array_column(Schema::getIndexes('exercises'), 'name'));
-    }
-
-    #[Test]
-    public function the_nullable_migration_rolls_back_by_filling_the_strategy_from_the_log_type(): void
-    {
-        $id = DB::table('exercises')->insertGetId([
-            'name' => 'Rolled Back Carry',
-            'canonical_name' => 'rolled_back_carry',
-            'log_type' => 'weighted-carry-2-kb',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-        $noLogTypeId = DB::table('exercises')->insertGetId([
-            'name' => 'Rolled Back Unknown',
-            'canonical_name' => 'rolled_back_unknown',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        $migration = require base_path(self::NULLABLE_MIGRATION);
-        $migration->down();
-
-        $this->assertSame('load_output', DB::table('exercises')->where('id', $id)->value('exercise_type'));
-        $this->assertSame('regular', DB::table('exercises')->where('id', $noLogTypeId)->value('exercise_type'));
-
-        $migration->up();
-        $this->the_exercise_type_column_accepts_no_value();
-    }
-
-    #[Test]
     public function the_fill_migration_gives_every_exercise_a_log_type(): void
     {
+        $this->restoreTheDroppedExerciseTypeColumn();
+
         $caloriesCardio = $this->exerciseWithoutLogType('Assault Bike', 'cardio');
         $distanceCardio = $this->exerciseWithoutLogType('Row Erg', 'cardio');
         $unloggedCardio = $this->exerciseWithoutLogType('Ski Erg', 'cardio');
@@ -315,8 +269,14 @@ class LogTypeWritersTest extends TestCase
         return DB::table('exercises')->where('id', $exerciseId)->value('log_type');
     }
 
-    private function storedExerciseType(Exercise $exercise): ?string
+    /**
+     * Puts back the exercises.exercise_type column that D1 (#71) dropped, so a migration written
+     * before the drop can be replayed against the schema it was written for.
+     */
+    private function restoreTheDroppedExerciseTypeColumn(): void
     {
-        return DB::table('exercises')->where('id', $exercise->id)->value('exercise_type');
+        Schema::table('exercises', function (Blueprint $table) {
+            $table->string('exercise_type', 50)->nullable();
+        });
     }
 }

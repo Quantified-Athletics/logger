@@ -59,7 +59,6 @@ class ExerciseCreationSyncTest extends TestCase
             'canonical_name' => 'jefferson_squat',
             'name' => 'Jefferson Squat',
             'user_id' => $this->userA->id,
-            'exercise_type' => null,
             'log_type' => 'barbell',
         ]);
     }

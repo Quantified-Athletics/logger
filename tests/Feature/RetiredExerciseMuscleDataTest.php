@@ -6,6 +6,7 @@ use App\Models\Exercise;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -81,12 +82,12 @@ class RetiredExerciseMuscleDataTest extends TestCase
     }
 
     #[Test]
-    public function seeding_a_fresh_database_passes_and_writes_no_retired_rows(): void
+    public function seeding_a_fresh_database_passes_and_leaves_no_retired_table(): void
     {
         $this->seed(DatabaseSeeder::class);
 
         $this->assertGreaterThan(0, Exercise::query()->count());
-        $this->assertDatabaseCount('exercise_'.self::RETIRED_WORD, 0);
+        $this->assertFalse(Schema::hasTable('exercise_'.self::RETIRED_WORD));
     }
 
     #[Test]
