@@ -132,10 +132,15 @@ class Exercise extends Model
 
     /**
      * Every exercise has a log type: one saved without any gets barbell (the regular strategy), as an
-     * exercise without an exercise type used to get regular.
+     * exercise without an exercise type used to get regular. A gym's row is left alone: its null log type
+     * means the standard's, or none, as the gym's record has it.
      */
     protected static function defaultLogType(Exercise $exercise): void
     {
+        if ($exercise->gym_id !== null) {
+            return;
+        }
+
         if (empty($exercise->log_type)) {
             $exercise->log_type = LogTypeTable::DEFAULT_LOG_TYPE;
         }

@@ -17,17 +17,16 @@ class PrismExerciseController
     }
 
     /**
-     * Store or update Prism exercises and write tombstones for removals.
+     * Store a gym's pushed exercise records as its rows of exercises, and soft-delete the removed ones.
      */
     public function store(StorePrismExercisesRequest $request, string $gym): JsonResponse
     {
         $this->findGymOrFail($gym);
 
-        $deviceId = $request->attributes->get('device_id');
         $upserts = $request->validated('upserts', []);
         $removals = $request->validated('removals', []);
 
-        $updatedAt = $this->upsertExercisesAction->execute($gym, $upserts, $removals, $deviceId);
+        $updatedAt = $this->upsertExercisesAction->execute($gym, $upserts, $removals);
 
         return response()->json([
             'status' => 'ok',
