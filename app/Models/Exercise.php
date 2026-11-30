@@ -102,7 +102,7 @@ class Exercise extends Model
 
         static::creating(function ($exercise) {
             if (empty($exercise->canonical_name) && !empty($exercise->name)) {
-                $exercise->canonical_name = static::generateUniqueCanonicalName($exercise->name);
+                $exercise->canonical_name = static::generateUniqueCanonicalName($exercise->name, ownerId: $exercise->user_id);
             }
         });
 
@@ -186,6 +186,15 @@ class Exercise extends Model
         return $query->where(function (Builder $visible) use ($userId) {
             $visible->standard()->orWhere('user_id', $userId);
         });
+    }
+
+    /**
+     * Every row a lift can be logged on: all but the gyms'. `availableToUser` gives an admin the gyms'
+     * rows too, for the admin exercise list; whatever picks, matches or logs an exercise adds this.
+     */
+    public function scopeNotGymOwned(Builder $query): Builder
+    {
+        return $query->whereNull('gym_id');
     }
 
     /**
@@ -482,14 +491,14 @@ class Exercise extends Model
     /**
      * Generate a unique canonical name from an exercise name
      */
-    protected static function generateUniqueCanonicalName(string $name, ?int $excludeId = null): string
+    protected static function generateUniqueCanonicalName(string $name, ?int $excludeId = null, ?int $ownerId = null): string
     {
         $baseCanonicalName = Str::slug($name, '_');
         $canonicalName = $baseCanonicalName;
         $counter = 1;
 
         // Keep checking until we find a unique canonical name
-        while (static::canonicalNameExists($canonicalName, $excludeId)) {
+        while (static::canonicalNameExists($canonicalName, $excludeId, $ownerId)) {
             $canonicalName = $baseCanonicalName . '_' . $counter;
             $counter++;
         }
@@ -498,11 +507,18 @@ class Exercise extends Model
     }
 
     /**
-     * Check if a canonical name already exists
+     * Check if a canonical name already exists: on any live standard or user row, or on a soft-deleted
+     * row of the same owner, which still holds `(owner_key, canonical_name)`. A gym's rows never count.
      */
-    protected static function canonicalNameExists(string $canonicalName, ?int $excludeId = null): bool
+    protected static function canonicalNameExists(string $canonicalName, ?int $excludeId = null, ?int $ownerId = null): bool
     {
-        $query = static::where('canonical_name', $canonicalName);
+        $query = static::withTrashed()
+            ->notGymOwned()
+            ->where('canonical_name', $canonicalName)
+            ->where(function (Builder $holder) use ($ownerId) {
+                $holder->whereNull('deleted_at')
+                    ->orWhere(fn (Builder $own) => $ownerId === null ? $own->standard() : $own->where('user_id', $ownerId));
+            });
         
         if ($excludeId) {
             $query->where('id', '!=', $excludeId);

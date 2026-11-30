@@ -26,6 +26,7 @@ class ExerciseCreationService
         // Check if exercise already exists
         $existingExercise = Exercise::where('name', $exerciseName)
             ->availableToUser($userId)
+            ->notGymOwned()
             ->first();
         
         if ($existingExercise) {
@@ -90,8 +91,11 @@ class ExerciseCreationService
      */
     private function canonicalNameExists(string $canonicalName, int $userId): bool
     {
+        // A soft-deleted exercise of the user's own still holds its canonical name
         return Exercise::where('canonical_name', $canonicalName)
             ->availableToUser($userId)
-            ->exists();
+            ->notGymOwned()
+            ->exists()
+            || Exercise::onlyTrashed()->where('canonical_name', $canonicalName)->where('user_id', $userId)->exists();
     }
 }

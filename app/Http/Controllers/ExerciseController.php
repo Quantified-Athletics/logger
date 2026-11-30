@@ -420,7 +420,7 @@ class ExerciseController extends Controller
     public function showLogs(Request $request, Exercise $exercise)
     {
         // Only allow viewing logs for exercises available to the user
-        $availableExercise = Exercise::availableToUser()->find($exercise->id);
+        $availableExercise = Exercise::availableToUser()->notGymOwned()->find($exercise->id);
         if (!$availableExercise) {
             abort(403, 'Unauthorized action.');
         }
