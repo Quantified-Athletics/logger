@@ -31,13 +31,7 @@ class PRRecalculationService
     public function recalculateAllPRsForExercise(int $userId, int $exerciseId): void
     {
         DB::transaction(function () use ($userId, $exerciseId) {
-            // Get ALL lift logs for this exercise, ordered chronologically
-            $logs = LiftLog::where('user_id', $userId)
-                ->where('exercise_id', $exerciseId)
-                ->with(['exercise', 'liftSets'])
-                ->orderBy('logged_at', 'asc')
-                ->orderBy('id', 'asc') // Secondary sort for same timestamp
-                ->get();
+            $logs = $this->logsForExercise($userId, $exerciseId);
 
             if ($logs->isEmpty()) {
                 // No logs → no PRs; the reconcile soft-deletes any orphans.
@@ -70,6 +64,39 @@ class PRRecalculationService
 
             $this->reconcileStoredPrs($userId, $exerciseId, $rows, $chainKeys);
         });
+    }
+
+    /**
+     * The PR rows the rebuild computes for one athlete on one exercise, in memory and without writing
+     * anything: the same logs, metrics, history and shaping recalculateAllPRsForExercise uses. The slot
+     * backfill (#119) matches stored rows against these.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function computedRowsForExercise(int $userId, int $exerciseId): array
+    {
+        $logs = $this->logsForExercise($userId, $exerciseId);
+        $exercise = $logs->first()?->exercise;
+        $family = $exercise ? $this->prEngine->resolveFamilyForLogType($exercise->log_type) : null;
+
+        if (!$family) {
+            return [];
+        }
+
+        return $this->buildRowsForLogs($logs, $family)[0];
+    }
+
+    /**
+     * Every log of one athlete on one exercise, oldest first (id breaks a tie), with its exercise and sets.
+     */
+    private function logsForExercise(int $userId, int $exerciseId): \Illuminate\Database\Eloquent\Collection
+    {
+        return LiftLog::where('user_id', $userId)
+            ->where('exercise_id', $exerciseId)
+            ->with(['exercise', 'liftSets'])
+            ->orderBy('logged_at', 'asc')
+            ->orderBy('id', 'asc')
+            ->get();
     }
 
     /**

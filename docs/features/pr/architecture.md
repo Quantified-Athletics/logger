@@ -74,7 +74,12 @@ Schema::table('lift_logs', function (Blueprint $table) {
 - **Every row written stores its slot**, on the save path (`DetectAndRecordPRs`) and the rebuild path
   (`PRRecalculationService`, including a kept row whose slot is missing or differs). `rep_count` and `weight`
   are still written as before, because the app reads them for display.
-- **Null** only on rows written before the column existed; `prs:fill-slots` fills them.
+- **Null** only on rows written before the column existed; `prs:fill-slots` (`--dry-run` first) fills them
+  in place, trashed rows included. For each athlete and exercise with such a row, `PrSlotFiller` computes
+  the rows the rebuild would write (`PRRecalculationService::computedRowsForExercise`, no writes) and gives
+  each stored row the slot of the one computed PR on its log with its type and value. A row matching none,
+  or more than one, stays null and is listed. It writes only `pr_slot`, never creates or deletes a row, and
+  leaves ids, activity and `updated_at` as they were.
 - **Not read yet.** The reconciler, `PrNaturalKey`, the duplicate check and the fold still match on
   `rep_count`/`weight`. A later issue makes the slot the PR's key everywhere and adds the unique index.
 
