@@ -192,6 +192,31 @@ class GymExerciseLogsUseTheirOwnLogTypeTest extends TestCase
     }
 
     #[Test]
+    public function the_cardio_forms_reps_field_updates_the_distance_and_keeps_the_hidden_calories(): void
+    {
+        $athlete = User::factory()->create();
+        $own = Exercise::factory()->create(['user_id' => $athlete->id, 'log_type' => 'cardio-distance', 'name' => 'Own Row Erg']);
+        $log = LiftLog::factory()->create([
+            'user_id' => $athlete->id,
+            'exercise_id' => $own->id,
+            'log_type' => 'cardio-distance',
+            'logged_at' => now()->subDay()->setTime(9, 0),
+        ]);
+        $log->liftSets()->create(['weight' => 0, 'unit' => 'lbs', 'reps' => null, 'distance' => 500, 'distance_unit' => 'm', 'calories' => 20]);
+
+        $this->actingAs($athlete)
+            ->put(route('lift-logs.update', $log), $this->editPayload(['reps' => 800], $log))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $set = $log->liftSets()->sole();
+        $this->assertEquals(800, $set->distance);
+        $this->assertSame('m', $set->distance_unit);
+        $this->assertNull($set->reps);
+        $this->assertSame(20, $set->calories);
+    }
+
+    #[Test]
     public function an_edit_is_checked_against_the_gym_rows_log_type(): void
     {
         $this->actingAs($this->athlete)
