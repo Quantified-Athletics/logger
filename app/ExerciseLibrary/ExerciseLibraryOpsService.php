@@ -91,10 +91,11 @@ class ExerciseLibraryOpsService
     }
 
     /**
-     * Make a user's exercise a standard record as one `add` op: the record's `id` is the row's
+     * Make a user's or a gym's exercise a standard record as one `add` op: the record's `id` is the row's
      * `canonical_name`, and its fields are every record field the row already holds. The same row
-     * becomes standard (`user_id` null), so everything logged on it stays where it is. Refused when
-     * the op is, or when another standard exercise already holds the id or one of the aliases.
+     * becomes standard (`user_id`, `gym_id` and `retired_at` null), so everything logged on it stays where
+     * it is. Refused when the op is, or when another standard exercise already holds the id or one of the
+     * aliases.
      */
     public function promote(Exercise $exercise, string $reason, ExerciseLibraryChangeSource $source, ?User $user = null): void
     {
@@ -118,6 +119,8 @@ class ExerciseLibraryOpsService
 
         try {
             $exercise->user_id = null;
+            $exercise->gym_id = null;
+            $exercise->retired_at = null;
             $this->applyOps([$op], $source, $user, $exercise);
         } catch (Throwable $exception) {
             DB::rollBack();
@@ -142,6 +145,10 @@ class ExerciseLibraryOpsService
 
         if ($this->standardRows($id) > 0) {
             $held[] = "a standard exercise already has canonical_name {$id}.";
+        }
+
+        if (Exercise::onlyTrashed()->standard()->where('canonical_name', $id)->exists()) {
+            $held[] = "a removed standard exercise still holds canonical_name {$id}.";
         }
 
         $formerHolder = $this->resolver->findStandardExerciseByFormerId($id);
@@ -405,7 +412,7 @@ class ExerciseLibraryOpsService
     }
 
     /**
-     * `$promoted` is the user's row an `add` of its `canonical_name` lands on, in place of a new row.
+     * `$promoted` is the user's or gym's row an `add` of its `canonical_name` lands on, in place of a new row.
      *
      * @param  list<array<mixed>>  $ops
      * @return array{added: int, updated: int, merged: int, already_merged: int, unchanged: int}

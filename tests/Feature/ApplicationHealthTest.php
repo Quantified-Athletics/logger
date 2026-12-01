@@ -151,6 +151,7 @@ class ApplicationHealthTest extends TestCase
             'users.impersonate',
             'workouts.create', // Advanced WOD syntax - admin only
             'exercises.index', // Exercise management - admin only
+            'exercises.gym', // Gym exercises - library editors only, tested in GymExercisesPageTest
             'telemetry*', // Telemetry admin dashboard - admin only
             
             // Impersonation leave (requires active impersonation)

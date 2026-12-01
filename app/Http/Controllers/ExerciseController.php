@@ -10,7 +10,10 @@ use App\Http\Requests\UpdateGymExerciseRequest;
 use App\Http\Requests\UpdateStandardExerciseRequest;
 use App\Http\Requests\PromoteExerciseRequest;
 use App\Actions\Exercises\PromoteExerciseToStandardAction;
+use App\Actions\Exercises\PromoteGymExerciseToStandardAction;
+use App\Actions\Exercises\MergeGymEditIntoStandardAction;
 use App\Actions\Exercises\MergeExerciseAction;
+use App\ExerciseLibrary\GymExerciseListService;
 use App\Models\Exercise;
 use App\Models\User;
 use App\Services\ExerciseService;
@@ -77,6 +80,12 @@ class ExerciseController extends Controller
         $components[] = \App\Services\ComponentBuilder::button('Add Exercise')
             ->asLink(route('exercises.create'))
             ->build();
+
+        if (Auth::user()->can('viewGymExercises', Exercise::class)) {
+            $components[] = \App\Services\ComponentBuilder::button('Gym Exercises')
+                ->asLink(route('exercises.gym'))
+                ->build();
+        }
         
         // Generate exercise selection list
         $exercises = Exercise::availableToUser($userId)
@@ -126,6 +135,50 @@ class ExerciseController extends Controller
         $data = ['components' => $components];
         
         return view('mobile-entry.flexible', compact('data'));
+    }
+
+    /**
+     * Every gym's exercises, for a library editor to take into the standard library (#100): one row per
+     * gym exercise that isn't soft-deleted, retired ones included, by gym, then name.
+     */
+    public function gymExercises(GymExerciseListService $gymExerciseListService)
+    {
+        $this->authorize('viewGymExercises', Exercise::class);
+
+        $components = [
+            ComponentBuilder::title(
+                'Gym Exercises',
+                "Each gym's own exercises and its edits of standard exercises. Open one to take it into the standard library."
+            )->build(),
+        ];
+
+        if ($sessionMessages = ComponentBuilder::messagesFromSession()) {
+            $components[] = $sessionMessages;
+        }
+
+        $table = ComponentBuilder::table()->emptyMessage('No gym has an exercise of its own.');
+
+        foreach ($gymExerciseListService->entries() as $entry) {
+            $logCount = $entry['logCount'];
+            $row = $table->row(
+                $entry['exercise']->id,
+                $entry['name'],
+                "{$entry['gym']} · {$entry['exercise']->canonical_name}",
+                $logCount === 1 ? '1 lift log' : "{$logCount} lift logs",
+            )
+                ->badge($entry['isEdit'] ? 'Edit' : 'Gym-only', $entry['isEdit'] ? 'info' : 'success')
+                ->clickable(route('exercises.edit', $entry['exercise']));
+
+            if ($entry['retired']) {
+                $row->badge('Retired', 'warning');
+            }
+
+            $row->add();
+        }
+
+        $components[] = $table->build();
+
+        return view('mobile-entry.flexible', ['data' => ['components' => $components]]);
     }
 
     /**
@@ -192,10 +245,12 @@ class ExerciseController extends Controller
             $components[] = $sessionMessages;
         }
 
-        // Promote and merge are standard-row operations, so a gym's exercise shows its usage only
+        // A gym's exercise has no Delete or Merge: an editor may only take it into the standard library (#100)
         $components[] = $this->buildExerciseUsageSummary($exercise);
         if (! $exercise->isGymOwned()) {
             $components[] = $this->buildExerciseQuickActions($exercise, $user);
+        } elseif ($user->can('promoteToGlobal', $exercise)) {
+            $components[] = $this->buildGymExerciseQuickActions($exercise);
         }
 
         // Add form component
@@ -307,6 +362,38 @@ class ExerciseController extends Controller
     }
 
     /**
+     * The one Quick Action on a gym exercise's edit page (#100): "Merge into standard" on a gym's edit of a
+     * standard exercise, "Add to standard library" on a gym-only one, naming the log type it will get.
+     * Both post to `exercises.promote` with a reason.
+     */
+    private function buildGymExerciseQuickActions(Exercise $exercise): array
+    {
+        $standard = app(MergeGymEditIntoStandardAction::class)->standardExerciseFor($exercise);
+
+        if ($standard !== null) {
+            $text = 'Merge into standard';
+            $confirm = "Merge this gym's edit into the standard exercise '{$standard->name}'? Every value the gym set replaces the standard one, and its lift logs move to the standard exercise.";
+        } else {
+            $logType = app(PromoteGymExerciseToStandardAction::class)->logTypeAsStandard($exercise);
+            $text = 'Add to standard library';
+            $confirm = "Add this exercise to the standard library? It will be logged as {$logType}.";
+        }
+
+        return ComponentBuilder::quickActions('Quick Actions')
+            ->formAction(
+                'fa-globe',
+                route('exercises.promote', $exercise),
+                'POST',
+                [],
+                $text,
+                'btn-success',
+                $confirm,
+                textFields: ['reason' => 'Reason for adding it to the standard library'],
+            )
+            ->build();
+    }
+
+    /**
      * Get the reason why delete is disabled for this exercise
      */
     private function getDeleteDisabledReason(Exercise $exercise, User $currentUser): string
@@ -396,14 +483,55 @@ class ExerciseController extends Controller
     }
 
     /**
-     * Promote a user exercise to the standard library, through its change history.
+     * Take an athlete's or a gym's exercise into the standard library, through its change history (#100).
+     * A gym's edit of a standard exercise is merged into it; a gym-only exercise is promoted in place, and
+     * the message names the athletes' copies left as they are.
      */
-    public function promote(PromoteExerciseRequest $request, Exercise $exercise, PromoteExerciseToStandardAction $promoteExerciseToStandardAction)
-    {
-        $promoteExerciseToStandardAction->execute($exercise, $request->validated()['reason'], Auth::user());
+    public function promote(
+        PromoteExerciseRequest $request,
+        Exercise $exercise,
+        PromoteExerciseToStandardAction $promoteExerciseToStandardAction,
+        PromoteGymExerciseToStandardAction $promoteGymExerciseToStandardAction,
+        MergeGymEditIntoStandardAction $mergeGymEditIntoStandardAction,
+    ) {
+        $reason = $request->validated()['reason'];
+
+        if ($exercise->isGymOwned() && $mergeGymEditIntoStandardAction->standardExerciseFor($exercise) !== null) {
+            $standard = $mergeGymEditIntoStandardAction->execute($exercise, $reason, Auth::user());
+
+            return redirect()->route('exercises.edit', $standard)
+                ->with('success', "The gym's edit was merged into the standard exercise '{$standard->name}'.");
+        }
+
+        if ($exercise->isGymOwned()) {
+            $standard = $promoteGymExerciseToStandardAction->execute($exercise, $reason, Auth::user());
+
+            return redirect()->route('exercises.edit', $standard)
+                ->with('success', $this->gymPromotionMessage($standard, $promoteGymExerciseToStandardAction->copiesLeftAsTheyAre($standard)));
+        }
+
+        $promoteExerciseToStandardAction->execute($exercise, $reason, Auth::user());
 
         return redirect()->route('exercises.edit', $exercise)
             ->with('success', "Exercise '{$exercise->name}' promoted to global status successfully.");
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, Exercise>  $copiesLeft
+     */
+    private function gymPromotionMessage(Exercise $standard, \Illuminate\Support\Collection $copiesLeft): string
+    {
+        $message = "Exercise '{$standard->name}' added to the standard library.";
+
+        if ($copiesLeft->isEmpty()) {
+            return $message;
+        }
+
+        $copies = $copiesLeft
+            ->map(fn (Exercise $copy): string => ($copy->user?->name ?? "user #{$copy->user_id}")." ({$copy->log_type})")
+            ->implode(', ');
+
+        return "{$message} These athletes' own copies have a log type it can't take and were left as they are: {$copies}.";
     }
 
     /**

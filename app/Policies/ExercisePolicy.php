@@ -17,6 +17,14 @@ class ExercisePolicy
     }
 
     /**
+     * Determine if the user can see the gym exercises page (#100): an admin who is a library editor.
+     */
+    public function viewGymExercises(User $user): bool
+    {
+        return $user->hasRole('Admin') && ExerciseLibraryEditors::includes($user);
+    }
+
+    /**
      * Determine if the user can create global exercises.
      */
     public function createGlobalExercise(User $user): bool
@@ -78,8 +86,8 @@ class ExercisePolicy
             return false;
         }
         
-        // Can only promote user-specific exercises (not standard, not a gym's)
-        return $exercise->isUserOwned();
+        // An athlete's exercise or a gym's (#100) can be taken into the standard library; a standard one can't
+        return $exercise->isUserOwned() || $exercise->isGymOwned();
     }
 
     /**

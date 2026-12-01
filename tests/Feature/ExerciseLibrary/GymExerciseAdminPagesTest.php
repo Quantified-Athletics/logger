@@ -257,7 +257,8 @@ class GymExerciseAdminPagesTest extends TestCase
 
         $response->assertSee('Edit Exercise · Flagship');
         $this->assertContains('summary', $this->componentTypes($response), 'A gym row shows its usage summary (#80).');
-        $this->assertNotContains('quick_actions', $this->componentTypes($response), 'A gym row has no quick actions.');
+        $quickActions = collect($response->viewData('data')['components'])->firstWhere('type', 'quick_actions');
+        $this->assertSame(['Merge into standard'], array_column($quickActions['data']['actions'], 'text'), 'A gym row has only the button that takes it into the standard library (#100).');
 
         $sections = $this->formSections($response);
         $this->assertSame(['Set by Flagship', 'From the standard library', 'Reason'], array_keys($sections));
@@ -402,13 +403,14 @@ class GymExerciseAdminPagesTest extends TestCase
     }
 
     #[Test]
-    public function a_gym_row_has_no_delete_promote_or_merge(): void
+    public function a_gym_row_has_no_delete_or_merge_but_an_editor_may_promote_it(): void
     {
         $row = $this->flagshipOnly();
         $admin = $this->admin();
 
         $this->actingAs($admin)->delete(route('exercises.destroy', $row))->assertForbidden();
-        $this->assertFalse($admin->can('promoteToGlobal', $row));
+        $this->assertTrue($admin->can('promoteToGlobal', $row), 'An editor takes a gym exercise into the standard library (#100).');
+        $this->assertFalse($this->admin(false)->can('promoteToGlobal', $row));
         $this->assertFalse($admin->can('merge', $row));
         $this->assertNotNull($row->fresh());
     }
