@@ -260,13 +260,14 @@ class GymExerciseAdminPagesTest extends TestCase
         $this->assertNotContains('quick_actions', $this->componentTypes($response), 'A gym row has no quick actions.');
 
         $sections = $this->formSections($response);
-        $this->assertSame(['Set by Flagship', 'From the standard library'], array_keys($sections));
+        $this->assertSame(['Set by Flagship', 'From the standard library', 'Reason'], array_keys($sections));
         $this->assertSame(['aliases', 'equipment', 'use_standard_equipment'], $sections['Set by Flagship']);
         $this->assertContains('name', $sections['From the standard library']);
         $this->assertContains('video', $sections['From the standard library']);
         $this->assertContains('log_type', $sections['From the standard library']);
         $this->assertNotContains('equipment', $sections['From the standard library']);
         $this->assertNotContains('reason', [...$sections['Set by Flagship'], ...$sections['From the standard library']]);
+        $this->assertSame(['reason'], $sections['Reason'], 'The reason is optional and kept apart from the record (#91).');
 
         $equipment = $this->formField($response, 'equipment');
         $this->assertSame('band, mat', $equipment['defaultValue']);
@@ -291,7 +292,7 @@ class GymExerciseAdminPagesTest extends TestCase
 
         $response->assertSee('Edit Exercise · Flagship');
         $sections = $this->formSections($response);
-        $this->assertSame(["Flagship's exercise"], array_keys($sections));
+        $this->assertSame(["Flagship's exercise", 'Reason'], array_keys($sections), 'One section for the record, then the optional reason (#91).');
         $this->assertContains('name', $sections["Flagship's exercise"]);
         $this->assertContains('aliases', $sections["Flagship's exercise"]);
         $this->assertContains('max_per_week', $sections["Flagship's exercise"]);

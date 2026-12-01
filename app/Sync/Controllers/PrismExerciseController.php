@@ -26,7 +26,7 @@ class PrismExerciseController
         $upserts = $request->validated('upserts', []);
         $removals = $request->validated('removals', []);
 
-        $updatedAt = $this->upsertExercisesAction->execute($gym, $upserts, $removals);
+        $updatedAt = $this->upsertExercisesAction->execute($gym, $upserts, $removals, $request->user());
 
         return response()->json([
             'status' => 'ok',

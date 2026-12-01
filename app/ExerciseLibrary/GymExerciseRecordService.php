@@ -4,19 +4,28 @@ namespace App\ExerciseLibrary;
 
 use App\Models\Exercise;
 use App\Models\ExerciseAlias;
+use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * A gym's exercises as rows of `exercises` owned by the gym (`gym_id`), keyed by Prism's exercise id in
  * `canonical_name`. A row on a standard id holds only what differs from the standard record
  * (`GymRecordDiff`); every other record column is null, meaning "the standard value". A gym-only row
  * holds its whole record. A gym's log type is its `log_type_override` (#81). The gym's spellings are
- * `exercise_aliases` rows on the gym row. Gym rows have no history: they are written without activity
- * log entries.
+ * `exercise_aliases` rows on the gym row.
+ *
+ * Every save and removal that changes the gym's own record (`feedRecord()`) writes one
+ * `exercise_library_changes` row with the gym's id, in the same transaction (#91), and the row and its
+ * spellings get activity log entries. A write given no source writes no change row: only the migration
+ * that first moved the gym rows in (#74), which runs before the change table could hold a gym.
  */
 class GymExerciseRecordService
 {
-    public function __construct(private ExerciseLibraryExportService $exportService) {}
+    public function __construct(
+        private ExerciseLibraryExportService $exportService,
+        private ExerciseLibraryHistoryService $history,
+    ) {}
 
     /**
      * The standard records among the given ids, keyed by id, in one query. Their `logType` is the
@@ -38,14 +47,44 @@ class GymExerciseRecordService
 
     /**
      * Store a gym's whole record: as its diff on a standard id, whole otherwise. A removed row comes back.
+     * When the gym's own record changes, an `add` (the row was new or removed) or `update` change row is
+     * written from `$source`, `$user` and `$reason`.
      *
      * @param  array<string, mixed>  $record
      * @param  array<string, mixed>|null  $standardRecord
      */
-    public function save(string $gymId, string $exerciseId, array $record, ?array $standardRecord, Carbon $at): Exercise
+    public function save(
+        string $gymId,
+        string $exerciseId,
+        array $record,
+        ?array $standardRecord,
+        Carbon $at,
+        ?ExerciseLibraryChangeSource $source = null,
+        ?User $user = null,
+        ?string $reason = null,
+    ): Exercise {
+        return DB::transaction(function () use ($gymId, $exerciseId, $record, $standardRecord, $at, $source, $user, $reason): Exercise {
+            $row = $this->rowFor($gymId, $exerciseId);
+            $before = $row->exists ? $this->feedRecord($row) : null;
+
+            $this->store($row, GymRecordDiff::of($record, $standardRecord), $at);
+
+            $row->unsetRelation('aliases');
+            $after = $this->feedRecord($row);
+
+            if ($source !== null && $after !== $before) {
+                $this->history->write($before === null ? 'add' : 'update', $exerciseId, $before, $after, null, $this->presentOrNull($reason), $source, $user, $gymId);
+            }
+
+            return $row;
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $fields
+     */
+    private function store(Exercise $row, array $fields, Carbon $at): void
     {
-        $fields = GymRecordDiff::of($record, $standardRecord);
-        $row = $this->rowFor($gymId, $exerciseId);
 
         foreach (RecordFields::SETTABLE as $field => $definition) {
             if ($definition['column'] === null) {
@@ -61,30 +100,52 @@ class GymExerciseRecordService
 
         $row->deleted_at = null;
         $row->updated_at = $at;
-        $this->saveWithoutHistory($row);
+        $row->save();
         $this->syncAliases($row, $fields['aliases']);
-
-        return $row;
     }
 
     /**
      * Remove a gym's exercise: the row is soft-deleted with its spellings. An id the gym never stored gets
-     * a removed row too, so the feed still sends the removal.
+     * a removed row too, so the feed still sends the removal. The row is soft-deleted by a plain save, to
+     * keep the given times, so removing a live row writes its `deleted` activity entry itself, and a
+     * `remove` change row whose `before` and `after` are the removed record. Removing a row that was not
+     * live changes no record and writes neither.
      */
-    public function remove(string $gymId, string $exerciseId, Carbon $at, ?Carbon $deletedAt = null): Exercise
-    {
-        $row = $this->rowFor($gymId, $exerciseId);
+    public function remove(
+        string $gymId,
+        string $exerciseId,
+        Carbon $at,
+        ?Carbon $deletedAt = null,
+        ?ExerciseLibraryChangeSource $source = null,
+        ?User $user = null,
+        ?string $reason = null,
+    ): Exercise {
+        return DB::transaction(function () use ($gymId, $exerciseId, $at, $deletedAt, $source, $user, $reason): Exercise {
+            $row = $this->rowFor($gymId, $exerciseId);
+            $before = $row->exists ? $this->feedRecord($row) : null;
 
-        $row->deleted_at = $deletedAt ?? $at;
-        $row->updated_at = $at;
-        $this->saveWithoutHistory($row);
+            $row->deleted_at = $deletedAt ?? $at;
+            $row->updated_at = $at;
+            $row->save();
 
-        foreach ($row->aliases()->get() as $alias) {
-            $alias->disableLogging();
-            $alias->delete();
-        }
+            foreach ($row->aliases()->get() as $alias) {
+                $alias->delete();
+            }
 
-        return $row;
+            if ($before !== null) {
+                activity()
+                    ->performedOn($row)
+                    ->event('deleted')
+                    ->withProperties(['attributes' => ['deleted_at' => $row->deleted_at->toIso8601String()]])
+                    ->log('deleted');
+            }
+
+            if ($source !== null && $before !== null) {
+                $this->history->write('remove', $exerciseId, $before, $before, null, $this->presentOrNull($reason), $source, $user, $gymId);
+            }
+
+            return $row;
+        });
     }
 
     /**
@@ -146,21 +207,16 @@ class GymExerciseRecordService
         }
 
         foreach ($current as $alias) {
-            $alias->disableLogging();
             $alias->delete();
         }
 
         foreach ($aliasNames as $aliasName) {
-            $alias = new ExerciseAlias(['user_id' => null, 'exercise_id' => $row->id, 'alias_name' => $aliasName]);
-            $alias->disableLogging();
-            $alias->save();
+            ExerciseAlias::create(['user_id' => null, 'exercise_id' => $row->id, 'alias_name' => $aliasName]);
         }
     }
 
-    private function saveWithoutHistory(Exercise $row): void
+    private function presentOrNull(?string $reason): ?string
     {
-        $row->disableLogging();
-        $row->save();
-        $row->enableLogging();
+        return $reason === null || trim($reason) === '' ? null : $reason;
     }
 }
