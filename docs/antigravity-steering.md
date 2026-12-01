@@ -207,6 +207,8 @@ Do not print it prematurely. Do not print it if any milestone has not passed.
   and columns created by an earlier-dated migration: when such a service starts writing a new table, date that
   table's migration before the data migration. A test database is empty when the data migration runs, so the
   suite passes while a deploy with rows fails: test the two in file order, with rows seeded.
+- **A change that must keep a materialised value compares against the stored value.** Recomputing the "before"
+  from today's rules hides a row that is behind them, and saving that row then changes it. Test with a stale row.
 - **MySQL returns a JSON object's keys in its own order.** Eloquent's `array` cast compares maps order and all,
   so compare a stored map without regard to key order before calling it changed. SQLite keeps the order.
 - **A form that shows a value as text must give it back unchanged.** Check the stored data for the separators the
