@@ -61,7 +61,7 @@ class PromotePrismGymExerciseAction
 
             $target = Exercise::query()->standard()->where('canonical_name', $into)->first();
             if ($target === null) {
-                throw $this->refused(["{$into} is not a standard exercise."]);
+                throw $this->refused(["'{$into}' is not a standard exercise."]);
             }
 
             $this->mergeGymExercise->execute($gymRow, $target, $reason, $user, $source);

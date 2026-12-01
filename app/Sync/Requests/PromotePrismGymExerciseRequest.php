@@ -18,6 +18,20 @@ class PromotePrismGymExerciseRequest extends FormRequest
     }
 
     /**
+     * The JSON body exactly as sent. The global middleware turns a blank `into` into `null` in the
+     * request's input, which would promote the exercise instead of refusing the target. A body that
+     * isn't a JSON object validates as empty, and so is refused.
+     *
+     * @return array<mixed>
+     */
+    public function validationData(): array
+    {
+        $body = json_decode($this->getContent(), true);
+
+        return is_array($body) ? $body : [];
+    }
+
+    /**
      * @return array<string, array<int, string>>
      */
     public function rules(): array

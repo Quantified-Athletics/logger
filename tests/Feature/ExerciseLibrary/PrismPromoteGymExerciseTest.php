@@ -373,6 +373,32 @@ class PrismPromoteGymExerciseTest extends TestCase
     }
 
     #[Test]
+    public function a_blank_into_is_refused_rather_than_read_as_no_into(): void
+    {
+        $this->gymOnly();
+        $before = $this->state();
+
+        foreach (['', '   '] as $into) {
+            $response = $this->promote('flagship', 'sandbag_shoulder', ['reason' => 'merge it', 'into' => $into])
+                ->assertUnprocessable()
+                ->assertJsonStructure(['refused' => [['index', 'reason']]]);
+            $this->assertSame(0, $response->json('refused.0.index'));
+        }
+
+        $this->assertSame($before, $this->state());
+    }
+
+    #[Test]
+    public function a_null_into_is_no_into(): void
+    {
+        $this->gymOnly();
+
+        $this->promote('flagship', 'sandbag_shoulder', ['reason' => 'every gym carries sandbags', 'into' => null])
+            ->assertOk()
+            ->assertJsonPath('id', 'sandbag_shoulder');
+    }
+
+    #[Test]
     public function the_web_uis_actions_still_write_source_admin(): void
     {
         $this->standard('carry', 'Carry', ['aliases' => ['DB Carry'], 'equipment' => ['dumbbells']]);
