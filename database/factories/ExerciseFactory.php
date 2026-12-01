@@ -24,7 +24,24 @@ class ExerciseFactory extends Factory
         return [
             'name' => $this->faker->sentence(3),
             'description' => $this->faker->paragraph,
-            'log_type' => 'barbell',
+            'log_type' => fn (array $attributes): ?string => self::hasFacts($attributes) ? null : 'barbell',
         ];
+    }
+
+    /**
+     * Whether the caller gave the row facts of its own; then the rules decide its log type, and the
+     * default `barbell` would only merge into them (#132).
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    private static function hasFacts(array $attributes): bool
+    {
+        foreach (['equipment', 'motion', 'kinds', 'members'] as $column) {
+            if (($attributes[$column] ?? null) !== null) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

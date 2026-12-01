@@ -8,7 +8,7 @@ use Throwable;
 
 /**
  * Re-resolves the standard library's log types after a rules change (#84 S2), through its history. Each
- * standard row without an override whose stored `log_type` differs from what the rules now derive is
+ * standard row whose stored `log_type` differs from what the rules now derive is
  * saved again, so `ExerciseLogTypeMaterialiser` resolves it, and the change is written to
  * `exercise_library_changes` with a version bump: the export, pull and `since=` clients see it.
  *
@@ -55,8 +55,8 @@ class LogTypeResolutionService
                     ->performedOn($exercise)
                     ->event('updated')
                     ->withProperties([
-                        'attributes' => ['log_type' => $exercise->log_type, 'log_type_override' => $exercise->log_type_override],
-                        'old' => ['log_type' => $from, 'log_type_override' => null],
+                        'attributes' => ['log_type' => $exercise->log_type],
+                        'old' => ['log_type' => $from],
                     ])
                     ->log(self::REASON);
 
@@ -83,7 +83,7 @@ class LogTypeResolutionService
     }
 
     /**
-     * The standard rows without an override whose stored log type is not what the rules derive now.
+     * The standard rows whose stored log type is not what the rules derive now.
      *
      * @return list<Exercise>
      */
@@ -91,11 +91,10 @@ class LogTypeResolutionService
     {
         return Exercise::query()
             ->standard()
-            ->where(fn ($query) => $query->whereNull('log_type_override')->orWhere('log_type_override', ''))
             ->orderBy('canonical_name')
             ->orderBy('id')
             ->get()
-            ->filter(fn (Exercise $exercise): bool => $exercise->log_type !== $this->rules->derive($this->materialiser->record($exercise)))
+            ->filter(fn (Exercise $exercise): bool => $exercise->log_type !== $this->rules->resolve($this->materialiser->record($exercise)))
             ->values()
             ->all();
     }

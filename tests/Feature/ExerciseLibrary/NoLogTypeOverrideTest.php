@@ -35,6 +35,7 @@ class NoLogTypeOverrideTest extends TestCase
     private const LOG_TYPE_WRITERS_THAT_ARE_NOT_EXERCISE_WRITES = [
         'app/ExerciseLibrary/ExerciseLogTypeMaterialiser.php' => 'the one writer of exercises.log_type',
         'app/Models/Exercise.php' => 'the cast',
+        'app/ExerciseLibrary/ExerciseLibraryOpsService.php' => 'an activity entry reads the log type the save resolved',
         'app/Sync/Actions/StoreSyncLogAction.php' => 'writes lift_logs.log_type',
         'app/Actions/LiftLogs/CreateLiftLogAction.php' => 'writes lift_logs.log_type',
         'app/Actions/LiftLogs/UpdateLiftLogAction.php' => 'writes lift_logs.log_type',
@@ -90,7 +91,7 @@ class NoLogTypeOverrideTest extends TestCase
     #[Test]
     public function a_log_type_a_writer_sets_never_beats_the_rules(): void
     {
-        $exercise = Exercise::create(['name' => 'Back Squat', 'equipment' => ['barbell'], 'log_type' => 'cardio']);
+        $exercise = Exercise::create(['name' => 'Back Squat', 'equipment' => ['barbell'], 'log_type' => 'kettlebell']);
 
         $this->assertSame('barbell', $exercise->refresh()->log_type);
     }

@@ -102,7 +102,7 @@ class LogTypeWritersTest extends TestCase
     }
 
     #[Test]
-    public function the_sync_update_stores_the_clients_log_type(): void
+    public function the_sync_update_takes_the_clients_facts_and_drops_a_log_type_they_lead_away_from(): void
     {
         $exercise = Exercise::factory()->create([
             'user_id' => $this->user->id,
@@ -114,6 +114,15 @@ class LogTypeWritersTest extends TestCase
             'title' => 'Row',
             'canonical_name' => 'row',
             'exercise_type' => 'regular',
+            'log_type' => 'dual-dumbbell',
+        ])->assertOk();
+
+        $this->assertSame('barbell', $exercise->fresh()->log_type, 'Its barbell leads elsewhere, so the log type alone is dropped (#132).');
+
+        $this->withHeaders($this->syncHeaders)->postJson('/api/sync/exercises', [
+            'title' => 'Row',
+            'canonical_name' => 'row',
+            'equipment' => ['dumbbells'],
             'log_type' => 'dual-dumbbell',
         ])->assertOk();
 

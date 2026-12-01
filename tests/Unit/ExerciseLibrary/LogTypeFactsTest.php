@@ -64,7 +64,7 @@ class LogTypeFactsTest extends TestCase
     #[DataProvider('table')]
     public function each_row_round_trips_through_the_rules(string $logType, array $facts): void
     {
-        $this->assertSame($logType, (new LogTypeRules)->derive((new LogTypeFacts)->factsFor($logType)));
+        $this->assertSame($logType, (new LogTypeRules)->resolve((new LogTypeFacts)->factsFor($logType)));
     }
 
     #[Test]
@@ -84,7 +84,7 @@ class LogTypeFactsTest extends TestCase
                 continue;
             }
 
-            $this->assertSame($id, $rules->derive($row), "The facts for {$id} resolve to another log type.");
+            $this->assertSame($id, $rules->resolve($row), "The facts for {$id} resolve to another log type.");
         }
 
         $this->assertSame(['barbell-complex', 'added-weight'], $withoutRow);

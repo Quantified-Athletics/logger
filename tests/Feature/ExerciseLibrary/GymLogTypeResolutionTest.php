@@ -19,9 +19,7 @@ use Tests\TestCase;
 /**
  * #83 S1: a gym row's `log_type` holds its resolved log type, worked out on its layered record (Cue
  * Y2). A gym-only row resolves on its own record; a gym diff row on the gym's fields over the standard
- * row's, with the gym's override, else the standard's override (never the standard's resolved value),
- * else the rules. `log_type_override` keeps holding only the gym's override, so the gym feed is
- * unchanged. A gym row's lift logs never decide its log type (#96): a save takes the new derivation
+ * row's, by the rules alone (#132: no override, and never the standard's resolved value). A gym row's lift logs never decide its log type (#96): a save takes the new derivation
  * whatever its logs hold, and a lift log never changes the exercise it lands on, whoever owns it.
  */
 class GymLogTypeResolutionTest extends TestCase
@@ -41,28 +39,19 @@ class GymLogTypeResolutionTest extends TestCase
     }
 
     /**
-     * A standard row added through the library. A `logType` in `$set` is stored on the row as its
-     * override, since the record carries none (#132).
+     * A standard row added through the library.
      *
      * @param  array<string, mixed>  $set
      */
     private function standard(string $id, array $set): Exercise
     {
-        $override = $set['logType'] ?? null;
-        unset($set['logType']);
-
         app(ExerciseLibraryOpsService::class)->apply(
             ['ops' => [['op' => 'add', 'id' => $id, 'set' => ['name' => ucwords(str_replace('_', ' ', $id)), ...$set], 'reason' => 'new']]],
             false,
             ExerciseLibraryChangeSource::Command,
         );
 
-        $row = Exercise::query()->standard()->where('canonical_name', $id)->sole();
-        if ($override !== null) {
-            $row->forceFill(['log_type_override' => $override])->save();
-        }
-
-        return $row->refresh();
+        return Exercise::query()->standard()->where('canonical_name', $id)->sole();
     }
 
     /**
@@ -115,15 +104,14 @@ class GymLogTypeResolutionTest extends TestCase
     }
 
     #[Test]
-    public function a_gym_diff_row_takes_the_standards_override_not_its_resolved_value(): void
+    public function a_gym_diff_row_resolves_by_the_rules_on_its_layered_record(): void
     {
-        $standard = $this->standard('db_row', ['equipment' => ['dumbbells'], 'logType' => 'static-hold']);
-        $this->assertSame('static-hold', $standard->log_type_override);
+        $standard = $this->standard('db_row', ['equipment' => ['dumbbells']]);
+        $this->assertSame('dual-dumbbell', $standard->log_type);
 
         $row = $this->saveGym('db_row', ['name' => 'Db Row', 'equipment' => ['dumbbell']]);
 
-        $this->assertSame('static-hold', $row->log_type);
-        $this->assertNull($row->log_type_override);
+        $this->assertSame('single-dumbbell', $row->log_type);
         $this->assertSame(['id' => 'db_row', 'aliases' => [], 'equipment' => ['dumbbell']], $this->records()->feedRecord($row));
     }
 
@@ -140,17 +128,14 @@ class GymLogTypeResolutionTest extends TestCase
     }
 
     #[Test]
-    public function a_gym_diff_row_keeps_its_own_override(): void
+    public function a_gym_diff_row_follows_its_own_fields(): void
     {
-        $this->standard('db_row', ['equipment' => ['dumbbells'], 'logType' => 'static-hold']);
+        $this->standard('db_row', ['equipment' => ['dumbbells']]);
 
-        $row = $this->saveGym('db_row', ['name' => 'Db Row', 'equipment' => ['dumbbell']]);
-        $row->forceFill(['log_type_override' => 'sled'])->save();
-        $row->refresh();
+        $row = $this->saveGym('db_row', ['name' => 'Db Row', 'equipment' => ['sled-push']]);
 
-        $this->assertSame('sled', $row->log_type_override);
         $this->assertSame('sled', $row->log_type);
-        $this->assertSame(['id' => 'db_row', 'aliases' => [], 'equipment' => ['dumbbell']], $this->records()->feedRecord($row));
+        $this->assertSame(['id' => 'db_row', 'aliases' => [], 'equipment' => ['sled-push']], $this->records()->feedRecord($row));
     }
 
     #[Test]
@@ -169,9 +154,9 @@ class GymLogTypeResolutionTest extends TestCase
     #[Test]
     public function a_gym_diff_row_on_a_deleted_standard_resolves_on_its_own_fields(): void
     {
-        $standard = $this->standard('kb_carry', ['equipment' => ['dumbbells'], 'motion' => 'carry', 'logType' => 'static-hold']);
+        $standard = $this->standard('kb_carry', ['equipment' => ['dumbbells'], 'motion' => 'carry']);
         $row = $this->saveGym('kb_carry', ['name' => 'Kb Carry', 'equipment' => ['kettlebells'], 'motion' => 'carry']);
-        $this->assertSame('static-hold', $row->log_type);
+        $this->assertSame('weighted-carry-2-kb', $row->log_type);
 
         $standard->delete();
         $row->update(['video' => 'https://example.test/carry']);
@@ -288,17 +273,17 @@ class GymLogTypeResolutionTest extends TestCase
     }
 
     #[Test]
-    public function a_log_on_a_row_with_an_override_changes_nothing(): void
+    public function a_log_on_a_row_written_with_a_log_type_changes_nothing(): void
     {
         $row = Exercise::create(['name' => 'My Sled', 'canonical_name' => 'my_sled',
             'user_id' => User::factory()->create()->id, 'log_type' => 'sled']);
-        $this->assertSame('sled', $row->log_type_override);
+        $this->assertSame(['sled-push'], $row->equipment);
 
         $this->logOn($row, 'dual-dumbbell');
 
         $row->refresh();
         $this->assertSame('sled', $row->log_type);
-        $this->assertSame('sled', $row->log_type_override);
+        $this->assertSame(['sled-push'], $row->equipment);
     }
 
     #[Test]

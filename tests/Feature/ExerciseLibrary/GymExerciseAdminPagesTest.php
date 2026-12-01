@@ -326,7 +326,7 @@ class GymExerciseAdminPagesTest extends TestCase
         $this->assertNull($row->equipment, '"Use the standard value" clears the field.');
         $this->assertNull($row->primary_muscles);
         $this->assertNull($row->log_type_override);
-        $this->assertSame('banded_resistance', $row->log_type, 'The standard\'s override, resolved on the gym row (#83).');
+        $this->assertSame('banded', $row->log_type, 'The rules on the layered record: no override since #132.');
         $this->assertSame('flagship.mp4', $row->video, 'A different value becomes the gym\'s.');
         $this->assertSame(['Band Push Up', 'Pushup Band'], $row->aliases()->orderBy('id')->pluck('alias_name')->all());
         $this->assertTrue($row->updated_at->greaterThan($before));

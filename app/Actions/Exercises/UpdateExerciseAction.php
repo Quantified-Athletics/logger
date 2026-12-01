@@ -12,8 +12,7 @@ use Illuminate\Validation\Rule;
 /**
  * Updates an athlete's own exercise from the web form. An equipment choice swaps the implements in its
  * equipment and keeps the rest (`EquipmentChoices`, #128 S3); without one its facts are left as they are.
- * A `log_type` the request still sends is ignored. An override the exercise holds is left alone unless
- * `clear_log_type_override` is ticked (#128 S4), which clears it so the facts decide the log type.
+ * A `log_type` the request still sends is ignored: the facts decide the log type (#132).
  */
 class UpdateExerciseAction
 {
@@ -35,9 +34,6 @@ class UpdateExerciseAction
             'description' => $validated['description'] ?? null,
             'show_in_feed' => $validated['show_in_feed'] ?? false,
         ]);
-        if (! empty($validated['clear_log_type_override'])) {
-            $exercise->log_type_override = null;
-        }
         if (isset($validated['equipment_choice'])) {
             $this->factsWriter->write($exercise, [
                 'equipment' => $this->equipmentChoices->equipmentWith($validated['equipment_choice'], $exercise->equipment),
@@ -55,7 +51,6 @@ class UpdateExerciseAction
             'description' => 'nullable|string',
             'equipment_choice' => ['sometimes', 'required', Rule::in($this->equipmentChoices->keys())],
             'show_in_feed' => 'nullable|boolean',
-            'clear_log_type_override' => 'nullable|boolean',
         ];
 
         return $request->validate($rules, [], ['name' => 'title']);

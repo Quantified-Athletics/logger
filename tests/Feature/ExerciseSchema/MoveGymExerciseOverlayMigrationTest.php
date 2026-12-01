@@ -145,7 +145,7 @@ class MoveGymExerciseOverlayMigrationTest extends TestCase
             $this->assertNull($aliasesOnly->getAttribute($column), "{$column} equals the standard and stays null.");
         }
         $this->assertNull($aliasesOnly->log_type_override);
-        $this->assertSame('banded_resistance', $aliasesOnly->log_type, 'The standard\'s override, resolved on the gym row (#83).');
+        $this->assertSame('banded', $aliasesOnly->log_type, 'The rules on the layered record: no override since #132.');
         $this->assertSame(['Band PU'], $this->aliasesOf($aliasesOnly));
 
         $renamed = $this->gymRow('flagship', 'banded_push_up');

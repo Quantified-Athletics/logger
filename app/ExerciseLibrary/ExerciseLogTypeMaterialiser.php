@@ -6,19 +6,19 @@ use App\Models\Exercise;
 use App\Models\LiftLog;
 
 /**
- * Materialises an exercise's resolved log type into `log_type` as it is saved (#81). The override is
- * `log_type_override`; without one, the log type rules (`LogTypeRules`) derive it from the row's record
- * fields. Readers inside Logger read `log_type`; the shared record other apps read carries no log type
- * (Cue 3.0, #132).
+ * Materialises an exercise's log type into `log_type` as it is saved (#81): the log type rules'
+ * (`LogTypeRules`) answer on the row's record fields, always (#132). It is the one writer of
+ * `exercises.log_type`, a computed index: readers inside Logger read it; the shared record other apps
+ * read carries no log type (Cue 3.0).
  *
- * A writer that sets `log_type` itself, without touching `log_type_override`, writes the override: so
- * every writer from before the override column keeps working.
+ * A `log_type` set on a row before its save is read as the facts for it (`factsThatResolveTo`, the same
+ * merge `ExerciseFactsWriter` does), so a seeder or fixture written before the facts keeps working; a
+ * log type no facts reach is dropped, and the rules decide. Nothing in `app/` sets it (#132,
+ * `NoLogTypeOverrideTest`): a standard or gym record changes only through a library op or a gym save.
  *
  * A gym's row resolves on its layered record (#83, Cue Y2, `GymLayeredRecord`): a gym diff row's fields
- * over those of the live standard row on its `canonical_name`, with the gym's override, else the
- * standard's override (never the standard's resolved log type), else the rules. A gym row with no live
- * standard row is gym-only and resolves on its own record. `log_type_override` keeps holding only the
- * gym's own override, which is what the gym feed reads.
+ * over those of the live standard row on its `canonical_name`. A gym row with no live standard row is
+ * gym-only and resolves on its own record.
  *
  * An exercise's lift logs never decide its log type (#96): a save takes the resolved log type whatever
  * PR family its logs are in, and a lift log never changes its exercise. When a save changes an existing
@@ -32,27 +32,60 @@ class ExerciseLogTypeMaterialiser
 {
     public function __construct(
         private LogTypeRules $rules,
+        private LogTypeFacts $logTypeFacts,
     ) {}
 
     public function materialise(Exercise $exercise): void
     {
-        if ($exercise->exists && ! $this->holdsBothLogTypeColumns($exercise)) {
+        if ($exercise->exists && ! array_key_exists('log_type', $exercise->getAttributes())) {
             return;
         }
 
-        if ($exercise->isDirty('log_type') && ! $exercise->isDirty('log_type_override')) {
-            $exercise->log_type_override = $this->presentOrNull($exercise->log_type);
+        $logTypeSet = $exercise->isDirty('log_type') ? $this->presentOrNull($exercise->log_type) : null;
+        if ($logTypeSet !== null) {
+            foreach ($this->factsThatResolveTo($exercise, $logTypeSet) ?? [] as $column => $value) {
+                $exercise->setAttribute($column, $value);
+            }
         }
 
-        $exercise->log_type_override = $this->presentOrNull($exercise->log_type_override);
         $exercise->log_type = $this->rules->resolve($this->resolvableRecord($exercise));
     }
 
     /**
+     * The row's fact columns with `LogTypeFacts`' facts for the log type merged in, never removing one
+     * it has (a list gains the values it lacks, a motion is set only when the row has none); null when
+     * the log type has no facts or the merged facts resolve to another log type.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function factsThatResolveTo(Exercise $exercise, string $logType): ?array
+    {
+        $facts = $this->logTypeFacts->factsFor($logType);
+        if ($facts === null) {
+            return null;
+        }
+
+        $merged = [];
+        foreach (['equipment', 'kinds'] as $listColumn) {
+            $has = is_array($exercise->getAttribute($listColumn)) ? $exercise->getAttribute($listColumn) : [];
+            $adds = array_values(array_filter($facts[$listColumn] ?? [], fn (string $value): bool => ! in_array($value, $has, true)));
+            if ($adds !== []) {
+                $merged[$listColumn] = [...$has, ...$adds];
+            }
+        }
+
+        $motion = $exercise->motion;
+        if (isset($facts['motion']) && ! (is_string($motion) && $motion !== '')) {
+            $merged['motion'] = $facts['motion'];
+        }
+
+        return $this->rules->resolve([...$this->record($exercise), ...$merged]) === $logType ? $merged : null;
+    }
+
+    /**
      * Re-resolve the live gym rows layered on a standard row that was just saved or deleted, when
-     * something they read from it changed: its record fields, its override, its `canonical_name`,
-     * whether it is live or, as on a promote, whether it is standard. A gym row with its own override is left alone; the others are saved,
-     * and only when their log type changes. The activity log records that change; the change history does not, because the gym's own
+     * something they read from it changed: its record fields, its `canonical_name`, whether it is live
+     * or, as on a promote, whether it is standard. Each is saved, and only when its log type changes. The activity log records that change; the change history does not, because the gym's own
      * record (`GymExerciseRecordService::feedRecord`) is unchanged (#91).
      */
     public function reresolveGymRowsOn(Exercise $standard): void
@@ -69,7 +102,6 @@ class ExerciseLogTypeMaterialiser
         $gymRows = Exercise::query()
             ->whereNotNull('gym_id')
             ->whereIn('canonical_name', $canonicalNames)
-            ->where(fn ($query) => $query->whereNull('log_type_override')->orWhere('log_type_override', ''))
             ->get();
 
         foreach ($gymRows as $gymRow) {
@@ -78,14 +110,13 @@ class ExerciseLogTypeMaterialiser
     }
 
     /**
-     * The record the rules resolve the row on, with its override as `logType`: for a gym row, its
-     * layered record.
+     * The record the rules resolve the row on: for a gym row, its layered record.
      *
      * @return array<string, mixed>
      */
     public function resolvableRecord(Exercise $exercise): array
     {
-        $record = [...$this->record($exercise), 'logType' => $this->presentOrNull($exercise->log_type_override)];
+        $record = $this->record($exercise);
 
         if ($exercise->gym_id === null) {
             return $record;
@@ -104,7 +135,7 @@ class ExerciseLogTypeMaterialiser
         $record = [];
 
         foreach (RecordFields::SETTABLE as $field => $definition) {
-            if ($field === 'logType' || $definition['column'] === null
+            if ($definition['column'] === null
                 || ! in_array($definition['kind'], [RecordFields::KIND_LIST, RecordFields::KIND_STRING], true)) {
                 continue;
             }
@@ -157,9 +188,9 @@ class ExerciseLogTypeMaterialiser
      */
     private function canonicalNamesItsGymRowsMayHold(Exercise $standard): array
     {
-        $columnsTheyRead = ['log_type_override', 'canonical_name', 'deleted_at', 'user_id'];
-        foreach (RecordFields::SETTABLE as $field => $definition) {
-            if ($field !== 'logType' && $definition['column'] !== null
+        $columnsTheyRead = ['canonical_name', 'deleted_at', 'user_id'];
+        foreach (RecordFields::SETTABLE as $definition) {
+            if ($definition['column'] !== null
                 && in_array($definition['kind'], [RecordFields::KIND_LIST, RecordFields::KIND_STRING], true)) {
                 $columnsTheyRead[] = $definition['column'];
             }
@@ -179,17 +210,7 @@ class ExerciseLogTypeMaterialiser
     }
 
     /**
-     * A row loaded with only some of its columns can't be resolved; it is saved as it is.
-     */
-    private function holdsBothLogTypeColumns(Exercise $exercise): bool
-    {
-        $attributes = $exercise->getAttributes();
-
-        return array_key_exists('log_type', $attributes) && array_key_exists('log_type_override', $attributes);
-    }
-
-    /**
-     * The live standard row's record under a gym row, with its override as `logType`, read in one query
+     * The live standard row's record under a gym row, read in one query
      * by `canonical_name`; null for a gym-only row.
      *
      * @return array<string, mixed>|null
@@ -202,7 +223,7 @@ class ExerciseLogTypeMaterialiser
             return null;
         }
 
-        return [...$this->record($standard), 'logType' => $this->presentOrNull($standard->log_type_override)];
+        return $this->record($standard);
     }
 
     private function presentOrNull(mixed $logType): ?string

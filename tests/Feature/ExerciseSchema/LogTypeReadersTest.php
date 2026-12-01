@@ -140,8 +140,9 @@ class LogTypeReadersTest extends TestCase
                 'name' => 'Mine '.$logType,
                 'user_id' => $user->id,
                 'log_type' => $logType,
+                ...self::factsNoLogTypeFactsReach($logType),
             ]);
-            $expected[$exercise->canonical_name] = $logType;
+            $expected[$exercise->canonical_name] = $logType === 'added-weight' ? 'bodyweight' : $logType;
         }
         Sanctum::actingAs($user, ['*']);
 
@@ -159,6 +160,18 @@ class LogTypeReadersTest extends TestCase
             'name' => 'Standard '.$logType,
             'user_id' => null,
             'log_type' => $logType,
+            ...self::factsNoLogTypeFactsReach($logType),
         ]);
+    }
+
+    /**
+     * The record field a log type with no `LogTypeFacts` row needs for the rules to produce it (#132):
+     * `barbell-complex` takes `members`. `added-weight` no rule produces: it reads as bodyweight.
+     *
+     * @return array<string, mixed>
+     */
+    private static function factsNoLogTypeFactsReach(string $logType): array
+    {
+        return $logType === 'barbell-complex' ? ['members' => ['back_squat', 'front_squat']] : [];
     }
 }

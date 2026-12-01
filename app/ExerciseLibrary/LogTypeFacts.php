@@ -5,12 +5,12 @@ namespace App\ExerciseLibrary;
 /**
  * One table from a log type to the record facts (`equipment`, `motion`, `kinds`, in the Cue record
  * shape) that make the log type rules (`LogTypeRules`) produce it (M7b, #128). A writer that is handed
- * a log type stores these facts instead of an override, and the materialiser derives the log type.
+ * a log type stores these facts, and the materialiser derives the log type.
  *
  * Pure: it touches no database or model. Every row round-trips through the rules. Two log types have no
- * row, and a caller handed one keeps it as the override: `barbell-complex`, which no facts reach without
- * `members`, and `added-weight`, which the rules fold into bodyweight. A log type outside the registry
- * has no row either.
+ * row, and a caller handed one drops it and the rules decide (#132): `barbell-complex`, which no facts
+ * reach without `members`, and `added-weight`, which the rules fold into bodyweight. A log type outside
+ * the registry has no row either.
  */
 class LogTypeFacts
 {
@@ -43,8 +43,7 @@ class LogTypeFacts
     ];
 
     /**
-     * The facts that make the rules produce the log type; null when no facts do, so the caller keeps
-     * the log type as the override.
+     * The facts that make the rules produce the log type; null when no facts do.
      *
      * @return array{equipment?: list<string>, motion?: string, kinds?: list<string>}|null
      */

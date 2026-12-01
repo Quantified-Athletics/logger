@@ -14,8 +14,8 @@ use Tests\TestCase;
 
 /**
  * Creating an exercise writes facts, never a log type (#128 S3, M7b). The sync API takes `equipment`,
- * `motion` and `kinds`, and a `log_type` from today's Athlete is stored as `LogTypeFacts`' facts; only a
- * log type with no facts (`barbell-complex`) is kept as the override. The web forms offer an equipment
+ * `motion` and `kinds`, and a `log_type` from today's Athlete is stored as `LogTypeFacts`' facts; a
+ * log type with no facts (`barbell-complex`) is dropped and the rules decide (#132). The web forms offer an equipment
  * choice instead of a log type select. The materialiser alone writes `log_type`.
  */
 class CreatingAnExerciseWritesFactsTest extends TestCase
@@ -129,7 +129,7 @@ class CreatingAnExerciseWritesFactsTest extends TestCase
     }
 
     #[Test]
-    public function a_sync_create_with_a_log_type_that_has_no_facts_keeps_it_as_the_override(): void
+    public function a_sync_create_with_a_log_type_that_has_no_facts_drops_it_and_the_rules_decide(): void
     {
         $this->withHeaders($this->syncHeaders)->postJson('/api/sync/exercises', [
             'title' => 'Bear Complex',
@@ -138,8 +138,7 @@ class CreatingAnExerciseWritesFactsTest extends TestCase
         ])->assertStatus(201);
 
         $exercise = Exercise::where('canonical_name', 'bear_complex')->firstOrFail();
-        $this->assertSame('barbell-complex', $exercise->log_type_override);
-        $this->assertSame('barbell-complex', $exercise->log_type);
+        $this->assertSame('bodyweight', $exercise->log_type, 'No facts reach barbell-complex without members (#132).');
     }
 
     #[Test]
@@ -165,7 +164,7 @@ class CreatingAnExerciseWritesFactsTest extends TestCase
     }
 
     #[Test]
-    public function a_sync_update_whose_facts_cannot_reach_the_log_type_keeps_it_as_the_override(): void
+    public function a_sync_update_whose_facts_cannot_reach_the_log_type_drops_it(): void
     {
         $exercise = Exercise::factory()->create([
             'user_id' => $this->user->id,
@@ -182,8 +181,7 @@ class CreatingAnExerciseWritesFactsTest extends TestCase
 
         $exercise->refresh();
         $this->assertNull($exercise->equipment);
-        $this->assertSame('barbell', $exercise->log_type_override);
-        $this->assertSame('barbell', $exercise->log_type);
+        $this->assertSame('weighted-carry', $exercise->log_type);
     }
 
     #[Test]

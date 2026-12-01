@@ -545,7 +545,7 @@ class ExerciseLibraryCommandsTest extends TestCase
         $this->assertSame(['lower-back' => 'heavy'], $rows[1]['regions_loaded']);
         $this->assertSame(2, $rows[1]['max_per_week']);
         $this->assertNull($rows[1]['motion']);
-        $this->assertNull($rows[1]['equipment']);
+        $this->assertSame(['barbell'], $rows[1]['equipment'], 'The fixture\'s barbell log type is written as its facts (#132).');
         $this->assertSame([], $rows[0]['aliases']);
     }
 

@@ -218,10 +218,10 @@ class GymExercisesPageTest extends TestCase
     }
 
     #[Test]
-    public function a_gym_only_exercises_override_is_the_log_type_it_names(): void
+    public function a_gym_only_exercise_promotes_with_the_log_type_its_own_record_resolves_to(): void
     {
         $row = $this->gymOnly('flagship', 'sandbag_shoulder', 'Sandbag Shoulder');
-        $row->forceFill(['log_type_override' => 'static-hold'])->save();
+        $row->forceFill(['equipment' => null, 'motion' => 'isometric'])->save();
 
         $actions = $this->quickActions($this->actingAs($this->admin())->get(route('exercises.edit', $row))->assertOk());
 

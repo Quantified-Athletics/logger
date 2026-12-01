@@ -79,7 +79,7 @@ class ExerciseFormService
         );
         
         if ($isEdit) {
-            $this->logTypeLine($form, $exercise, $exercise->log_type_override !== null);
+            $this->logTypeLine($form, $exercise);
         }
 
         $form->selectField(

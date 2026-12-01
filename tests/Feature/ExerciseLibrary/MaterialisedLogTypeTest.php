@@ -19,9 +19,9 @@ use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
 /**
- * #81 S3: `exercises.log_type` holds the resolved log type, materialised on every save: the override in
- * `log_type_override` when there is one, else the first log type rule that holds for the row. Library
- * ops write the override; a writer that sets `log_type` itself writes it as the override. A derivation
+ * #81 S3: `exercises.log_type` holds the resolved log type, materialised on every save: the first log
+ * type rule that holds for the row. Since #132 there is no override: a writer that sets `log_type` on an
+ * athlete's own row has it read as facts, and the rules decide. A derivation
  * change applies on a row with lift logs too, in any PR family (#96). A gym's row is resolved too (#83;
  * `GymLogTypeResolutionTest`).
  */
@@ -125,15 +125,13 @@ class MaterialisedLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function setting_equipment_on_a_row_with_an_override_changes_no_log_type(): void
+    public function setting_equipment_on_a_row_whose_log_type_was_set_derives_it_again(): void
     {
         Exercise::factory()->create(['canonical_name' => 'carry', 'name' => 'Carry', 'user_id' => null, 'log_type' => 'barbell']);
 
         $this->apply([['op' => 'update', 'id' => 'carry', 'set' => ['equipment' => ['kettlebells'], 'motion' => 'carry'], 'reason' => 'kettlebells']]);
 
-        $row = $this->standardRow('carry');
-        $this->assertSame('barbell', $row->log_type);
-        $this->assertSame('barbell', $row->log_type_override);
+        $this->assertSame('weighted-carry-2-kb', $this->standardRow('carry')->log_type);
     }
 
     #[Test]
@@ -215,7 +213,7 @@ class MaterialisedLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function a_writer_setting_log_type_itself_writes_the_override(): void
+    public function a_writer_setting_log_type_on_an_own_row_writes_its_facts(): void
     {
         $user = User::factory()->create();
         $exercise = Exercise::create([
@@ -223,12 +221,23 @@ class MaterialisedLogTypeTest extends TestCase
         ]);
 
         $this->assertSame('sled', $exercise->fresh()->log_type);
-        $this->assertSame('sled', $exercise->fresh()->log_type_override);
+        $this->assertSame(['barbell', 'sled-push'], $exercise->fresh()->equipment);
 
         $exercise->update(['log_type' => 'timed-reps']);
 
-        $this->assertSame('timed-reps', $exercise->fresh()->log_type);
-        $this->assertSame('timed-reps', $exercise->fresh()->log_type_override);
+        $this->assertSame('sled', $exercise->fresh()->log_type, 'Its facts lead to the sled, so the set log type is dropped.');
+        $this->assertNull($exercise->fresh()->kinds);
+    }
+
+    #[Test]
+    public function a_log_type_set_on_a_standard_row_that_its_facts_lead_elsewhere_is_dropped(): void
+    {
+        $exercise = Exercise::create(['name' => 'Plank', 'canonical_name' => 'plank', 'motion' => 'isometric']);
+
+        $exercise->update(['log_type' => 'barbell']);
+
+        $this->assertSame('static-hold', $exercise->fresh()->log_type);
+        $this->assertNull($exercise->fresh()->equipment, 'Barbell merged in would still resolve to the hold, so no facts are written.');
     }
 
     #[Test]
@@ -265,7 +274,7 @@ class MaterialisedLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function a_gyms_row_keeps_its_log_type_in_the_override_and_is_resolved_too(): void
+    public function a_gyms_row_is_resolved_too(): void
     {
         Gym::create(['id' => 'flagship', 'name' => 'Flagship']);
         $records = app(GymExerciseRecordService::class);
@@ -279,11 +288,9 @@ class MaterialisedLogTypeTest extends TestCase
         $this->assertNull($carry->log_type_override);
         $this->assertArrayNotHasKey('logType', $records->feedRecord($carry));
 
-        $sled = $records->save('flagship', 'gym_sled', ['id' => 'gym_sled', 'name' => 'Gym Sled'], null, Carbon::now());
-        $sled->forceFill(['log_type_override' => 'sled'])->save();
+        $sled = $records->save('flagship', 'gym_sled', ['id' => 'gym_sled', 'name' => 'Gym Sled', 'equipment' => ['sled-push']], null, Carbon::now());
 
         $sled->refresh();
-        $this->assertSame('sled', $sled->log_type_override);
         $this->assertSame('sled', $sled->log_type);
         $this->assertArrayNotHasKey('logType', $records->feedRecord($sled));
     }

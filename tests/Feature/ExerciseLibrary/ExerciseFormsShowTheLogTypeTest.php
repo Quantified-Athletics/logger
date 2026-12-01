@@ -16,8 +16,7 @@ use Tests\TestCase;
  * Logger's web forms show the log type and edit the facts (#128 S4, M7b). The standard, gym and own
  * exercise forms show the resolved log type as a read-only "Logs as" line; editing equipment, motion or
  * kinds changes it on save. A standard or own save that still sends `log_type` writes no override, and a
- * gym save that sends one is refused (#132). The standard and gym forms have no box to clear an override
- * (#132 S1); the own form's save still clears one until S2.
+ * gym save that sends one is refused (#132). No form has a box to clear an override: there is none (#132).
  */
 class ExerciseFormsShowTheLogTypeTest extends TestCase
 {
@@ -125,7 +124,7 @@ class ExerciseFormsShowTheLogTypeTest extends TestCase
     #[Test]
     public function the_standard_form_has_no_box_to_clear_an_override(): void
     {
-        $exercise = $this->standard(['log_type_override' => 'machine']);
+        $exercise = $this->standard(['equipment' => ['machine']]);
         $editor = $this->editor();
         $this->assertSame('machine', $exercise->fresh()->log_type);
 
@@ -134,9 +133,9 @@ class ExerciseFormsShowTheLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function a_standard_save_without_the_clear_box_keeps_the_override(): void
+    public function a_standard_save_that_sends_another_log_type_keeps_the_rules_answer(): void
     {
-        $exercise = $this->standard(['log_type_override' => 'machine']);
+        $exercise = $this->standard(['equipment' => ['machine']]);
 
         $this->actingAs($this->editor())->put(route('exercises.update', $exercise), [
             'name' => 'Back Squat',
@@ -145,7 +144,7 @@ class ExerciseFormsShowTheLogTypeTest extends TestCase
             'reason' => 'description only',
         ])->assertSessionHasNoErrors();
 
-        $this->assertSame('machine', $exercise->fresh()->log_type_override);
+        $this->assertSame('machine', $exercise->fresh()->log_type);
     }
 
     #[Test]
@@ -197,8 +196,7 @@ class ExerciseFormsShowTheLogTypeTest extends TestCase
     #[Test]
     public function the_gym_form_has_no_box_to_clear_an_override(): void
     {
-        $row = $this->gymRecord('sandbag_shoulder', ['name' => 'Sandbag Shoulder', 'equipment' => ['barbell']]);
-        $row->forceFill(['log_type_override' => 'machine'])->save();
+        $row = $this->gymRecord('sandbag_shoulder', ['name' => 'Sandbag Shoulder', 'equipment' => ['machine']]);
         $editor = $this->editor();
         $this->assertSame('machine', $row->fresh()->log_type);
 
@@ -231,24 +229,19 @@ class ExerciseFormsShowTheLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function an_own_override_can_still_be_cleared_and_is_kept_otherwise(): void
+    public function an_own_save_takes_no_override_field(): void
     {
         $user = User::factory()->create();
-        $exercise = Exercise::factory()->create(['user_id' => $user->id, 'name' => 'My Lift', 'log_type' => null, 'equipment' => ['barbell'], 'log_type_override' => 'barbell-complex']);
+        $exercise = Exercise::factory()->create(['user_id' => $user->id, 'name' => 'My Lift', 'log_type' => null, 'equipment' => ['barbell']]);
 
-        $this->actingAs($user)->get(route('exercises.edit', $exercise))->assertSee('Logs as: Barbell Complex');
-
-        $this->actingAs($user)->put(route('exercises.update', $exercise), ['name' => 'My Lift'])->assertSessionHasNoErrors();
-        $this->assertSame('barbell-complex', $exercise->fresh()->log_type_override);
+        $this->actingAs($user)->get(route('exercises.edit', $exercise))->assertSee('Logs as: Barbell');
 
         $this->actingAs($user)->put(route('exercises.update', $exercise), [
             'name' => 'My Lift',
             'clear_log_type_override' => '1',
         ])->assertSessionHasNoErrors();
 
-        $exercise->refresh();
-        $this->assertNull($exercise->log_type_override);
-        $this->assertSame('barbell', $exercise->log_type);
+        $this->assertSame('barbell', $exercise->fresh()->log_type);
     }
 
     #[Test]

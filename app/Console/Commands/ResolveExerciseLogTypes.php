@@ -15,7 +15,7 @@ class ResolveExerciseLogTypes extends Command
     protected $signature = 'exercise-library:resolve-log-types
         {--check : List what would change, and write nothing}';
 
-    protected $description = 'Re-resolve standard exercises without an override after a log type rules change, through the library history';
+    protected $description = 'Re-resolve standard exercises after a log type rules change, through the library history';
 
     public function handle(LogTypeResolutionService $resolution): int
     {

@@ -184,12 +184,13 @@ class ExerciseResolverServiceTest extends TestCase
         $bodyweight = $this->resolver->resolve('Super Push', $this->user, 'bodyweight');
         $this->assertEquals('bodyweight', $bodyweight->strategyTypeName());
 
-        // barbell and barbell-complex log types should derive regular exercise type
+        // barbell log type should derive regular exercise type
         $regular = $this->resolver->resolve('Super Press', $this->user, 'barbell');
         $this->assertEquals('regular', $regular->strategyTypeName());
 
+        // no facts reach barbell-complex without members: it is dropped and the rules decide (#132)
         $barbellComplex = $this->resolver->resolve('Bear Complex', $this->user, 'barbell-complex');
-        $this->assertEquals('regular', $barbellComplex->strategyTypeName());
+        $this->assertEquals('bodyweight', $barbellComplex->log_type);
 
         // weighted-carry 5 logTypes should derive load_output exercise type
         foreach (['weighted-carry-1-kb', 'weighted-carry-2-kb', 'weighted-carry-1-db', 'weighted-carry-2-db', 'weighted-carry-ball'] as $logType) {

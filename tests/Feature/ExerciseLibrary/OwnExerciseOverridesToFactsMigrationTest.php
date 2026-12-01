@@ -18,6 +18,9 @@ use Tests\TestCase;
  * facts into every own row holding an override, clears the override and re-materialises `log_type`. A row
  * whose facts would resolve to a different log type keeps its override, as does a log type with no facts
  * (`barbell-complex`, `added-weight`). Standard and gym rows are left alone.
+ *
+ * The migration has run; since #132 nothing in `app/` reads the override, so the fixtures write it with
+ * the query builder, and a save takes the rules' answer whatever the override holds.
  */
 class OwnExerciseOverridesToFactsMigrationTest extends TestCase
 {
@@ -60,12 +63,10 @@ class OwnExerciseOverridesToFactsMigrationTest extends TestCase
      */
     private function ownRow(string $override, array $columns = []): Exercise
     {
-        return Exercise::factory()->create([
-            'user_id' => $this->athlete->id,
-            'log_type' => $override,
-            'log_type_override' => $override,
-            ...$columns,
-        ])->refresh();
+        $row = Exercise::factory()->create(['user_id' => $this->athlete->id, 'log_type' => null, ...$columns]);
+        Exercise::withTrashed()->whereKey($row->id)->toBase()->update(['log_type' => $override, 'log_type_override' => $override]);
+
+        return $row->refresh();
     }
 
     #[Test]
@@ -175,8 +176,10 @@ class OwnExerciseOverridesToFactsMigrationTest extends TestCase
     public function it_leaves_standard_and_gym_rows_alone(): void
     {
         Gym::create(['id' => 'flagship', 'name' => 'Flagship']);
-        $standard = Exercise::factory()->create(['user_id' => null, 'log_type' => 'machine', 'log_type_override' => 'machine']);
-        $gymRow = Exercise::factory()->create(['gym_id' => 'flagship', 'log_type' => 'kettlebell', 'log_type_override' => 'kettlebell']);
+        $standard = Exercise::factory()->create(['user_id' => null, 'log_type' => null]);
+        Exercise::query()->whereKey($standard->id)->toBase()->update(['log_type' => 'machine', 'log_type_override' => 'machine']);
+        $gymRow = Exercise::factory()->create(['gym_id' => 'flagship', 'log_type' => null]);
+        Exercise::query()->whereKey($gymRow->id)->toBase()->update(['log_type' => 'kettlebell', 'log_type_override' => 'kettlebell']);
 
         $this->migration()->up();
 
@@ -213,22 +216,22 @@ class OwnExerciseOverridesToFactsMigrationTest extends TestCase
         $this->assertStringContainsString('converted 0 own exercise row(s)', $this->output->fetch());
     }
 
+    /**
+     * `down()` puts back what the activity log recorded under `log_type_override`. Since #132 the
+     * activity log records no override, so a run under today's code has nothing to put back and leaves
+     * the rows as `up()` left them.
+     */
     #[Test]
-    public function down_puts_the_override_and_the_facts_back(): void
+    public function down_has_no_override_to_put_back_since_the_activity_log_records_none(): void
     {
         $converted = $this->ownRow('barbell', ['equipment' => ['bench']]);
-        $kept = $this->ownRow('barbell-complex');
-        $untouched = Exercise::factory()->create(['user_id' => $this->athlete->id, 'log_type' => null, 'equipment' => ['band']])->refresh();
 
         $this->migration()->up();
         $this->migration()->down();
 
         $converted->refresh();
-        $this->assertSame('barbell', $converted->log_type_override);
-        $this->assertSame(['bench'], $converted->equipment);
+        $this->assertNull($converted->log_type_override);
+        $this->assertSame(['bench', 'barbell'], $converted->equipment);
         $this->assertSame('barbell', $converted->log_type);
-        $this->assertSame('barbell-complex', $kept->refresh()->log_type_override);
-        $this->assertNull($untouched->refresh()->log_type_override);
-        $this->assertSame(['band'], $untouched->equipment);
     }
 }

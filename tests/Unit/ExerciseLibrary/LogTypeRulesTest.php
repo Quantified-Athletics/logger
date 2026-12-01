@@ -11,7 +11,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * M2 S2 (#81): the log type rules and their pure evaluator. Logger's copy of the rules is byte-equal to
  * the root's Cue registry, and the evaluator answers every case of the root's
- * `contracts/cue/vectors/log-type-rules.json` (a record's `logType` is the override).
+ * `contracts/cue/vectors/log-type-rules.json`. L-043 to L-046 once held an override; a record carries no
+ * log type since Cue 3.0 (#132), so a `logType` in one is ignored and the rules decide.
  */
 class LogTypeRulesTest extends TestCase
 {
@@ -62,10 +63,10 @@ class LogTypeRulesTest extends TestCase
 {"id": "L-040", "record": {"equipment": ["band", "matador"]}, "logType": "bodyweight"}
 {"id": "L-041", "record": {}, "logType": "bodyweight"}
 {"id": "L-042", "record": {"primaryMovements": ["pull_v"], "equipment": ["pull-up-bar"]}, "logType": "bodyweight"}
-{"id": "L-043", "record": {"logType": "barbell-complex", "equipment": ["barbell"]}, "logType": "barbell-complex"}
-{"id": "L-044", "record": {"logType": "timed-reps", "motion": "carry", "equipment": ["kettlebells"]}, "logType": "timed-reps"}
-{"id": "L-045", "record": {"logType": "bodyweight", "equipment": ["dumbbells"]}, "logType": "bodyweight"}
-{"id": "L-046", "record": {"logType": "none"}, "logType": "none"}
+{"id": "L-043", "record": {"logType": "barbell-complex", "equipment": ["barbell"]}, "logType": "barbell"}
+{"id": "L-044", "record": {"logType": "timed-reps", "motion": "carry", "equipment": ["kettlebells"]}, "logType": "weighted-carry-2-kb"}
+{"id": "L-045", "record": {"logType": "bodyweight", "equipment": ["dumbbells"]}, "logType": "dual-dumbbell"}
+{"id": "L-046", "record": {"logType": "none"}, "logType": "bodyweight"}
 JSONL;
 
     /**
@@ -157,16 +158,16 @@ JSONL;
     }
 
     #[Test]
-    public function derive_ignores_the_override(): void
+    public function a_log_type_in_the_record_is_ignored(): void
     {
         $rules = new LogTypeRules;
 
-        $this->assertSame('dual-dumbbell', $rules->derive(['logType' => 'bodyweight', 'equipment' => ['dumbbells']]));
-        $this->assertSame('weighted-carry-2-kb', $rules->derive(['logType' => 'timed-reps', 'motion' => 'carry', 'equipment' => ['kettlebells']]));
+        $this->assertSame('dual-dumbbell', $rules->resolve(['logType' => 'bodyweight', 'equipment' => ['dumbbells']]));
+        $this->assertSame('weighted-carry-2-kb', $rules->resolve(['logType' => 'timed-reps', 'motion' => 'carry', 'equipment' => ['kettlebells']]));
     }
 
     #[Test]
-    public function a_null_or_empty_override_falls_back_to_the_rules(): void
+    public function a_null_or_empty_log_type_in_the_record_is_ignored(): void
     {
         $rules = new LogTypeRules;
 
@@ -179,8 +180,8 @@ JSONL;
     {
         $rules = new LogTypeRules;
 
-        $this->assertSame('bodyweight', $rules->derive(['motion' => null, 'equipment' => null, 'kinds' => []]));
-        $this->assertSame('static-hold', $rules->derive(['motion' => 'isometric', 'equipment' => null]));
+        $this->assertSame('bodyweight', $rules->resolve(['motion' => null, 'equipment' => null, 'kinds' => []]));
+        $this->assertSame('static-hold', $rules->resolve(['motion' => 'isometric', 'equipment' => null]));
     }
 
     #[Test]
@@ -191,8 +192,8 @@ JSONL;
             ['logType' => 'none', 'when' => []],
         ]);
 
-        $this->assertSame('timed-reps', $rules->derive(['laterality' => 'unilateral', 'primaryMovements' => ['pull_v', 'hinge']]));
-        $this->assertSame('none', $rules->derive(['primaryMovements' => ['pull_v']]));
-        $this->assertSame('none', $rules->derive(['laterality' => null, 'primaryMovements' => ['pull_v']]));
+        $this->assertSame('timed-reps', $rules->resolve(['laterality' => 'unilateral', 'primaryMovements' => ['pull_v', 'hinge']]));
+        $this->assertSame('none', $rules->resolve(['primaryMovements' => ['pull_v']]));
+        $this->assertSame('none', $rules->resolve(['laterality' => null, 'primaryMovements' => ['pull_v']]));
     }
 }

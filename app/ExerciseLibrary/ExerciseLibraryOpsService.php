@@ -590,11 +590,9 @@ class ExerciseLibraryOpsService
         $exercise->save();
         $exercise->enableLogging();
 
-        foreach (['log_type', 'log_type_override'] as $column) {
-            if (! array_key_exists($column, $new) && $exercise->wasChanged($column)) {
-                $old[$column] = $isNew ? null : $exercise->getPrevious()[$column] ?? null;
-                $new[$column] = $exercise->getAttribute($column);
-            }
+        if (! array_key_exists('log_type', $new) && $exercise->wasChanged('log_type')) {
+            $old['log_type'] = $isNew ? null : $exercise->getPrevious()['log_type'] ?? null;
+            $new['log_type'] = $exercise->getAttribute('log_type');
         }
 
         if (array_key_exists('aliases', $set)) {

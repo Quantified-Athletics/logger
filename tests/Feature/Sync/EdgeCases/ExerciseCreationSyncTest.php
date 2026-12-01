@@ -300,7 +300,7 @@ class ExerciseCreationSyncTest extends TestCase
             'canonical_name' => 'goblet_squat_old',
         ]);
         $this->assertSame(1, Exercise::withTrashed()->where('user_id', $this->userA->id)->count());
-        $this->assertSame('dumbbell', $own->fresh()->log_type);
+        $this->assertSame('kettlebell', $own->fresh()->log_type, 'No facts reach the legacy dumbbell, so the rules keep the kettlebell (#132).');
     }
 
     /**

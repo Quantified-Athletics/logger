@@ -332,9 +332,8 @@ class ExerciseTypeFactoryTest extends TestCase
     /** @test */
     public function it_handles_invalid_exercise_type_gracefully()
     {
-        $exercise = Exercise::factory()->create([
-            'log_type' => 'invalid_type',
-        ]);
+        $exercise = Exercise::factory()->create();
+        $exercise->log_type = 'invalid_type';
 
         $strategy = ExerciseTypeFactory::create($exercise);
 
@@ -427,9 +426,8 @@ class ExerciseTypeFactoryTest extends TestCase
     public function it_creates_safe_strategy_without_throwing_exceptions()
     {
         // Test with invalid exercise type
-        $exercise = Exercise::factory()->create([
-            'log_type' => 'completely_invalid_type',
-        ]);
+        $exercise = Exercise::factory()->create();
+        $exercise->log_type = 'completely_invalid_type';
 
         $strategy = ExerciseTypeFactory::createSafe($exercise);
 
