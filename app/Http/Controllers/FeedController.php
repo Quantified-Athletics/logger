@@ -32,7 +32,7 @@ class FeedController extends Controller
             ->where('achieved_at', '>=', now()->subDays(7))
             ->whereIn('user_id', $followingIds)
             ->whereHas('exercise', function ($query) {
-                $query->where('show_in_feed', true);
+                $query->shownInFeed();
             })
             ->latest('achieved_at')
             ->get();
@@ -348,7 +348,7 @@ class FeedController extends Controller
             ->current()
             ->where('user_id', $user->id)
             ->whereHas('exercise', function ($query) {
-                $query->where('show_in_feed', true);
+                $query->shownInFeed();
             })
             ->latest('achieved_at')
             ->take(50) // Get more to ensure we have enough after grouping

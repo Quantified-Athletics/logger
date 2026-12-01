@@ -199,6 +199,17 @@ class Exercise extends Model
     }
 
     /**
+     * Exercises whose PRs reach the feed: those with `show_in_feed` on, and every gym row. A gym row has
+     * no way to turn the flag on, and a synced log never changes it.
+     */
+    public function scopeShownInFeed(Builder $query): Builder
+    {
+        return $query->where(function (Builder $shown) {
+            $shown->where('show_in_feed', true)->orWhereNotNull('gym_id');
+        });
+    }
+
+    /**
      * The old name of `scopeStandard`.
      */
     public function scopeGlobal(Builder $query): Builder

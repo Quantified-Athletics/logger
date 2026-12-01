@@ -24,7 +24,7 @@ class UnreadPrFeedBadgeCounter implements MenuBadgeCounter
             ->where('achieved_at', '>=', now()->subDays(7))
             ->whereIn('user_id', $followingIds)
             ->whereHas('exercise', function ($query) {
-                $query->where('show_in_feed', true);
+                $query->shownInFeed();
             })
             ->get();
 
