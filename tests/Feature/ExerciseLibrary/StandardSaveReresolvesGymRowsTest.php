@@ -6,6 +6,7 @@ use App\ExerciseLibrary\ExerciseLibraryChangeSource;
 use App\ExerciseLibrary\ExerciseLibraryOpsService;
 use App\ExerciseLibrary\GymExerciseRecordService;
 use App\Models\Exercise;
+use App\Models\User;
 use App\Sync\Models\Gym;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -129,6 +130,20 @@ class StandardSaveReresolvesGymRowsTest extends TestCase
         $this->apply([['op' => 'merge', 'id' => 'kb_carry', 'into' => 'farmer_carry', 'reason' => 'one carry']]);
 
         $this->assertSame('kettlebell', $row->fresh()->log_type);
+    }
+
+    #[Test]
+    public function promoting_an_athletes_exercise_re_resolves_the_gym_rows_on_its_id(): void
+    {
+        $athletes = Exercise::create(['name' => 'Db Row', 'canonical_name' => 'db_row',
+            'user_id' => User::factory()->create()->id, 'equipment' => ['dumbbells'], 'log_type' => 'static-hold']);
+        $row = $this->saveGym('flagship', 'db_row', ['name' => 'Db Row', 'equipment' => ['dumbbell']]);
+        $this->assertSame('single-dumbbell', $row->log_type);
+
+        app(ExerciseLibraryOpsService::class)->promote(Exercise::findOrFail($athletes->id), 'everyone rows', ExerciseLibraryChangeSource::Admin);
+
+        $this->assertSame('static-hold', $row->fresh()->log_type);
+        $this->assertNull($row->fresh()->log_type_override);
     }
 
     #[Test]

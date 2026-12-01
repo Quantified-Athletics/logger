@@ -74,8 +74,8 @@ class ExerciseLogTypeMaterialiser
 
     /**
      * Re-resolve the live gym rows layered on a standard row that was just saved or deleted, when
-     * something they read from it changed: its record fields, its override, its `canonical_name` or
-     * whether it is live. A gym row with its own override is left alone; the others are saved without
+     * something they read from it changed: its record fields, its override, its `canonical_name`,
+     * whether it is live or, as on a promote, whether it is standard. A gym row with its own override is left alone; the others are saved without
      * history, as `GymExerciseRecordService` saves them, and only when their log type changes.
      */
     public function reresolveGymRowsOn(Exercise $standard): void
@@ -243,7 +243,7 @@ class ExerciseLogTypeMaterialiser
      */
     private function canonicalNamesItsGymRowsMayHold(Exercise $standard): array
     {
-        $columnsTheyRead = ['log_type_override', 'canonical_name', 'deleted_at'];
+        $columnsTheyRead = ['log_type_override', 'canonical_name', 'deleted_at', 'user_id'];
         foreach (RecordFields::SETTABLE as $field => $definition) {
             if ($field !== 'logType' && $definition['column'] !== null
                 && in_array($definition['kind'], [RecordFields::KIND_LIST, RecordFields::KIND_STRING], true)) {
