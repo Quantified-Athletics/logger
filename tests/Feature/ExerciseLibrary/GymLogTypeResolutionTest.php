@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\ExerciseLibrary;
 
+use App\ExerciseLibrary\ExerciseLibraryChange;
 use App\ExerciseLibrary\ExerciseLibraryChangeSource;
 use App\ExerciseLibrary\ExerciseLibraryOpsService;
 use App\ExerciseLibrary\GymExerciseRecordService;
@@ -279,5 +280,39 @@ class GymLogTypeResolutionTest extends TestCase
         $row->refresh();
         $this->assertSame('sled', $row->log_type);
         $this->assertSame('sled', $row->log_type_override);
+    }
+
+    #[Test]
+    public function a_weighted_log_on_a_standard_row_is_only_reported(): void
+    {
+        $standard = $this->standard('db_press', ['equipment' => []]);
+        $this->assertSame('bodyweight', $standard->log_type);
+        $this->assertNull($standard->log_type_override);
+        $version = ExerciseLibraryChange::currentVersion();
+        $before = $standard->fresh()->getAttributes();
+        Log::spy();
+
+        $this->logOn($standard, 'dual-dumbbell');
+
+        $this->assertSame($before, $standard->fresh()->getAttributes());
+        $this->assertSame($version, ExerciseLibraryChange::currentVersion());
+        Log::shouldHaveReceived('warning')->withArgs(
+            fn (string $message): bool => str_contains($message, 'db_press')
+                && str_contains($message, 'bodyweight') && str_contains($message, 'dual-dumbbell'),
+        )->once();
+    }
+
+    #[Test]
+    public function a_weighted_log_on_an_athletes_row_makes_its_log_type_the_override(): void
+    {
+        $row = Exercise::create(['name' => 'My DB Press', 'canonical_name' => 'my_db_press',
+            'user_id' => User::factory()->create()->id, 'equipment' => []]);
+        $this->assertSame('bodyweight', $row->log_type);
+
+        $this->logOn($row, 'dual-dumbbell');
+
+        $row->refresh();
+        $this->assertSame('dual-dumbbell', $row->log_type);
+        $this->assertSame('dual-dumbbell', $row->log_type_override);
     }
 }
