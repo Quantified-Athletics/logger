@@ -32,6 +32,7 @@ class PrReconcilerTest extends TestCase
             'pr_type' => $type,
             'rep_count' => $repCount,
             'weight' => $repCount !== null ? $value : null,
+            'pr_slot' => $repCount !== null ? "reps={$repCount}" : '',
             'unit' => 'lbs',
             'value' => $value,
             'previous_pr_id' => null,
@@ -58,6 +59,7 @@ class PrReconcilerTest extends TestCase
             'pr_type' => $type,
             'rep_count' => $repCount,
             'weight' => $repCount !== null ? number_format($value, 2, '.', '') : null,
+            'pr_slot' => $repCount !== null ? "reps={$repCount}" : '',
             'unit' => 'lbs',
             'value' => number_format($value, 2, '.', ''),
             'previous_pr_id' => null,
@@ -234,15 +236,15 @@ class PrReconcilerTest extends TestCase
         $this->assertSame([100], $plan->softDeletes);
     }
 
-    public function test_load_keyed_prs_on_one_log_are_told_apart_by_weight(): void
+    public function test_load_keyed_prs_on_one_log_are_told_apart_by_slot(): void
     {
         $computed = [
-            $this->computed(10, 'density', null, 3.0, '2026-01-01 10:00:00', ['weight' => 100.0]),
-            $this->computed(10, 'density', null, 4.0, '2026-01-01 10:00:00', ['weight' => 120.0]),
+            $this->computed(10, 'density', null, 3.0, '2026-01-01 10:00:00', ['weight' => 100.0, 'pr_slot' => 'load=100']),
+            $this->computed(10, 'density', null, 4.0, '2026-01-01 10:00:00', ['weight' => 120.0, 'pr_slot' => 'load=120']),
         ];
         $stored = [
-            $this->stored(100, 10, 'density', null, 3.0, '2026-01-01 10:00:00', ['weight' => '100.00']),
-            $this->stored(101, 10, 'density', null, 4.0, '2026-01-01 10:00:00', ['weight' => '120.00']),
+            $this->stored(100, 10, 'density', null, 3.0, '2026-01-01 10:00:00', ['weight' => '100.00', 'pr_slot' => 'load=100']),
+            $this->stored(101, 10, 'density', null, 4.0, '2026-01-01 10:00:00', ['weight' => '120.00', 'pr_slot' => 'load=120']),
         ];
 
         $plan = (new PrReconciler())->reconcile($stored, $computed, ['density|weight=100', 'density|weight=120']);
@@ -251,57 +253,78 @@ class PrReconcilerTest extends TestCase
         $this->assertFalse($plan->changesAnything());
     }
 
-    public function test_rows_sharing_a_key_are_matched_by_their_time_first(): void
+    /**
+     * A speed row at 220 lbs over a distance, computed or stored.
+     *
+     * @return array<string, mixed>
+     */
+    private function speedAt(int $distance, array $overrides = []): array
     {
-        $speed = fn (float $time): array => ['weight' => 220.0, 'value' => $time];
-        $computed = [
-            $this->computed(10, 'speed', null, 18.0, '2026-01-08 10:00:00', $speed(18.0)),
-            $this->computed(10, 'speed', null, 45.0, '2026-01-08 10:00:00', $speed(45.0)),
-        ];
-        $stored = [
-            $this->stored(100, 10, 'speed', null, 18.0, '2026-01-08 10:00:00', ['weight' => '220.00']),
-            $this->stored(101, 10, 'speed', null, 45.0, '2026-01-08 10:00:00', ['weight' => '220.00']),
-        ];
-
-        $plan = (new PrReconciler())->reconcile($stored, $computed, ['speed|load=220|distance=40', 'speed|load=220|distance=80']);
-
-        $this->assertSame([0 => 100, 1 => 101], $plan->keep);
-        $this->assertFalse($plan->changesAnything());
+        return array_merge(['weight' => 220.0, 'pr_slot' => "load=220;distance={$distance}"], $overrides);
     }
 
-    public function test_exact_times_are_paired_across_the_group_before_a_changed_time_takes_a_row(): void
+    public function test_speed_prs_at_one_load_are_told_apart_by_distance_not_by_time(): void
     {
-        $speed = fn (float $time): array => ['weight' => 220.0, 'value' => $time];
         $computed = [
-            $this->computed(10, 'speed', null, 17.0, '2026-01-08 10:00:00', $speed(17.0)),
-            $this->computed(10, 'speed', null, 45.0, '2026-01-08 10:00:00', $speed(45.0)),
+            $this->computed(10, 'speed', null, 45.0, '2026-01-08 10:00:00', $this->speedAt(40)),
+            $this->computed(10, 'speed', null, 40.0, '2026-01-08 10:00:00', $this->speedAt(80)),
         ];
         $stored = [
-            $this->stored(100, 10, 'speed', null, 18.0, '2026-01-08 10:00:00', ['weight' => '220.00']),
-            $this->stored(101, 10, 'speed', null, 45.0, '2026-01-08 10:00:00', ['weight' => '220.00']),
+            $this->stored(100, 10, 'speed', null, 30.0, '2026-01-08 10:00:00', $this->speedAt(40, ['weight' => '220.00'])),
+            $this->stored(101, 10, 'speed', null, 45.0, '2026-01-08 10:00:00', $this->speedAt(80, ['weight' => '220.00'])),
         ];
 
-        $plan = (new PrReconciler())->reconcile($stored, $computed, ['speed|load=220|distance=40', 'speed|load=220|distance=80']);
+        $plan = (new PrReconciler())->reconcile($stored, $computed, ['speed|load=220;distance=40', 'speed|load=220;distance=80']);
 
         $this->assertSame([0 => 100, 1 => 101], $plan->keep);
-        $this->assertSame([100 => ['value' => 17.0]], $plan->updates);
+        $this->assertSame([100 => ['value' => 45.0], 101 => ['value' => 40.0]], $plan->updates);
         $this->assertSame([], $plan->inserts);
         $this->assertSame([], $plan->softDeletes);
     }
 
-    public function test_an_exact_time_on_a_trashed_row_does_not_beat_a_live_row_on_the_same_key(): void
+    public function test_trashed_speed_prs_are_restored_by_their_slot(): void
     {
-        $speed = fn (float $time): array => ['weight' => 220.0, 'value' => $time];
-        $computed = [$this->computed(10, 'speed', null, 18.0, '2026-01-08 10:00:00', $speed(18.0))];
+        $trashed = ['weight' => '220.00', 'deleted_at' => '2026-01-09 10:00:00'];
+        $computed = [
+            $this->computed(10, 'speed', null, 45.0, '2026-01-08 10:00:00', $this->speedAt(40)),
+            $this->computed(10, 'speed', null, 18.0, '2026-01-08 10:00:00', $this->speedAt(80)),
+        ];
         $stored = [
-            $this->stored(100, 10, 'speed', null, 18.0, '2026-01-08 10:00:00', ['weight' => '220.00', 'deleted_at' => '2026-01-09 10:00:00']),
-            $this->stored(101, 10, 'speed', null, 18.0, '2026-01-08 10:00:00', ['weight' => '220.00']),
+            $this->stored(100, 10, 'speed', null, 18.0, '2026-01-08 10:00:00', $this->speedAt(40, $trashed)),
+            $this->stored(101, 10, 'speed', null, 45.0, '2026-01-08 10:00:00', $this->speedAt(80, $trashed)),
         ];
 
-        $plan = (new PrReconciler())->reconcile($stored, $computed, ['speed|load=220|distance=40']);
+        $plan = (new PrReconciler())->reconcile($stored, $computed, ['speed|load=220;distance=40', 'speed|load=220;distance=80']);
 
-        $this->assertSame([0 => 101], $plan->keep);
-        $this->assertFalse($plan->changesAnything());
+        $this->assertSame([0 => 100, 1 => 101], $plan->keep);
+        $this->assertSame([100, 101], $plan->restores);
+    }
+
+    public function test_a_stored_row_without_a_slot_is_never_matched(): void
+    {
+        $computed = [$this->computed(10, 'one_rm', null, 200.0, '2026-01-01 10:00:00')];
+        $stored = [
+            $this->stored(100, 10, 'one_rm', null, 200.0, '2026-01-01 10:00:00', ['pr_slot' => null]),
+            $this->stored(101, 10, 'one_rm', null, 200.0, '2026-01-01 10:00:00', ['pr_slot' => null, 'deleted_at' => '2026-01-09 10:00:00']),
+        ];
+
+        $plan = (new PrReconciler())->reconcile($stored, $computed, ['one_rm']);
+
+        $this->assertSame([], $plan->keep);
+        $this->assertCount(1, $plan->inserts);
+        $this->assertSame([100], $plan->softDeletes);
+        $this->assertSame([], $plan->restores);
+    }
+
+    public function test_a_kept_row_takes_the_computed_rep_count(): void
+    {
+        $computed = [$this->computed(10, 'consistency', null, 60.0, '2026-01-01 10:00:00', ['rep_count' => 4])];
+        $stored = [$this->stored(100, 10, 'consistency', null, 60.0, '2026-01-01 10:00:00', ['rep_count' => 3])];
+
+        $plan = (new PrReconciler())->reconcile($stored, $computed, ['consistency']);
+
+        $this->assertSame([0 => 100], $plan->keep);
+        $this->assertSame([100 => ['rep_count' => 4]], $plan->updates);
     }
 
     public function test_a_trashed_row_with_the_exact_time_does_not_take_over_from_a_live_row_on_the_key(): void
@@ -317,45 +340,6 @@ class PrReconcilerTest extends TestCase
         $this->assertSame([0 => 101], $plan->keep);
         $this->assertSame([], $plan->restores);
         $this->assertSame([], $plan->softDeletes);
-    }
-
-    public function test_trashed_rows_sharing_a_key_are_restored_by_their_time(): void
-    {
-        $speed = fn (float $time): array => ['weight' => 220.0, 'value' => $time];
-        $trashed = ['weight' => '220.00', 'deleted_at' => '2026-01-09 10:00:00'];
-        $computed = [
-            $this->computed(10, 'speed', null, 18.0, '2026-01-08 10:00:00', $speed(18.0)),
-            $this->computed(10, 'speed', null, 45.0, '2026-01-08 10:00:00', $speed(45.0)),
-        ];
-        $stored = [
-            $this->stored(100, 10, 'speed', null, 18.0, '2026-01-08 10:00:00', $trashed),
-            $this->stored(101, 10, 'speed', null, 45.0, '2026-01-08 10:00:00', $trashed),
-        ];
-
-        $plan = (new PrReconciler())->reconcile($stored, $computed, ['speed|load=220|distance=40', 'speed|load=220|distance=80']);
-
-        $this->assertSame([0 => 100, 1 => 101], $plan->keep);
-        $this->assertSame([], $plan->updates);
-    }
-
-    public function test_a_trashed_row_needed_beside_a_live_one_is_chosen_by_its_time(): void
-    {
-        $speed = fn (float $time): array => ['weight' => 220.0, 'value' => $time];
-        $computed = [
-            $this->computed(10, 'speed', null, 18.0, '2026-01-08 10:00:00', $speed(18.0)),
-            $this->computed(10, 'speed', null, 44.0, '2026-01-08 10:00:00', $speed(44.0)),
-        ];
-        $stored = [
-            $this->stored(100, 10, 'speed', null, 18.0, '2026-01-08 10:00:00', ['weight' => '220.00', 'deleted_at' => '2026-01-09 10:00:00']),
-            $this->stored(101, 10, 'speed', null, 45.0, '2026-01-08 10:00:00', ['weight' => '220.00']),
-        ];
-
-        $plan = (new PrReconciler())->reconcile($stored, $computed, ['speed|load=220|distance=40', 'speed|load=220|distance=80']);
-
-        $this->assertSame([0 => 100, 1 => 101], $plan->keep);
-        $this->assertSame([100], $plan->restores);
-        $this->assertSame([101 => ['value' => 44.0]], array_map(fn (array $changes): array => array_intersect_key($changes, ['value' => true]), array_intersect_key($plan->updates, [101 => true])));
-        $this->assertSame([], $plan->inserts);
     }
 
     public function test_values_are_compared_at_the_stored_precision(): void

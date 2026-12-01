@@ -218,6 +218,29 @@ class ReattachTrashedPrActivityTest extends TestCase
     }
 
     #[Test]
+    public function a_trashed_speed_pr_moves_to_the_live_row_at_its_own_distance(): void
+    {
+        $speed = [
+            'user_id' => $this->athlete->id,
+            'exercise_id' => $this->live->exercise_id,
+            'lift_log_id' => $this->live->lift_log_id,
+            'pr_type' => 'speed',
+            'rep_count' => null,
+            'weight' => 220,
+        ];
+        $trashed40 = PersonalRecord::factory()->create($speed + ['pr_slot' => 'load=220;distance=40', 'value' => 20]);
+        $highFive = PRHighFive::create(['user_id' => $this->friend->id, 'personal_record_id' => $trashed40->id]);
+        $trashed40->delete();
+        $live40 = PersonalRecord::factory()->create($speed + ['pr_slot' => 'load=220;distance=40', 'value' => 18]);
+        PersonalRecord::factory()->create($speed + ['pr_slot' => 'load=220;distance=80', 'value' => 45]);
+
+        Artisan::call(self::COMMAND);
+
+        $this->assertSame($live40->id, $highFive->fresh()->personal_record_id);
+        $this->assertStringNotContainsString("Skipped PR {$trashed40->id}:", Artisan::output());
+    }
+
+    #[Test]
     public function a_second_run_moves_nothing_more(): void
     {
         Artisan::call(self::COMMAND);

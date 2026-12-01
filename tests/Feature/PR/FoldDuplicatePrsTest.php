@@ -19,7 +19,8 @@ use Tests\TestCase;
  * #116: a one-time command folds each group of live PR rows sharing a natural key into one row. The kept
  * row is the one with the most activity, then the lowest id; the others' high-fives, comments, read marks
  * and notifications move onto it, `previous_pr_id` pointing at them is repointed, and they are
- * soft-deleted. `--dry-run` lists every group and writes nothing. Speed groups are skipped and listed.
+ * soft-deleted. `--dry-run` lists every group and writes nothing. Since #120 a speed group is folded like any
+ * other: the key holds the slot, so rows at one load over several distances are no group.
  */
 class FoldDuplicatePrsTest extends TestCase
 {
@@ -60,6 +61,7 @@ class FoldDuplicatePrsTest extends TestCase
             'pr_type' => 'one_rm',
             'rep_count' => null,
             'weight' => null,
+            'pr_slot' => '',
             'value' => 120,
         ], $overrides));
     }
@@ -265,22 +267,22 @@ class FoldDuplicatePrsTest extends TestCase
     }
 
     #[Test]
-    public function a_speed_group_with_several_live_rows_is_skipped_and_listed(): void
+    public function a_speed_group_is_folded_like_any_other_and_other_distances_are_left_alone(): void
     {
         $speed = ['pr_type' => 'speed', 'weight' => 220];
-        $at40 = $this->pr($speed + ['value' => 18]);
-        $at80 = $this->pr($speed + ['value' => 45]);
-        $copies = [$this->pr(), $this->pr()];
-
-        Artisan::call(self::COMMAND, ['--dry-run' => true]);
-        $dryOutput = Artisan::output();
-        $key = "{$this->athlete->id}|{$this->exercise->id}|{$this->log->id}|speed||220.00";
-        $this->assertStringContainsString("Skipped {$key}: speed PRs {$at40->id}, {$at80->id}", $dryOutput);
+        $at40 = $this->pr($speed + ['pr_slot' => 'load=220;distance=40', 'value' => 18]);
+        $at40Copy = $this->pr($speed + ['pr_slot' => 'load=220;distance=40', 'value' => 18]);
+        $at80 = $this->pr($speed + ['pr_slot' => 'load=220;distance=80', 'value' => 45]);
+        $this->highFive($this->friend, $at40Copy);
 
         Artisan::call(self::COMMAND);
-        $this->assertStringContainsString("Skipped {$key}: speed PRs {$at40->id}, {$at80->id}", Artisan::output());
+        $output = Artisan::output();
 
-        $this->assertSame([$at40->id, $at80->id, $copies[0]->id], $this->livePrsOnTheLog());
+        $key = "{$this->athlete->id}|{$this->exercise->id}|{$this->log->id}|speed|load=220;distance=40";
+        $this->assertStringContainsString("{$key}: keep PR {$at40Copy->id}, fold PR {$at40->id}", $output);
+        $this->assertStringNotContainsString('Skipped', $output);
+        $this->assertStringNotContainsString('distance=80', $output);
+        $this->assertSame([$at40Copy->id, $at80->id], $this->livePrsOnTheLog());
     }
 
     #[Test]
