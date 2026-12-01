@@ -26,13 +26,16 @@ use Illuminate\Validation\ValidationException;
  *
  * The gym gets a `remove` change row (before = the gym's record as its feed sent it; none for a retired
  * row, whose removal was already written) and a tombstone, so the library pull's gym part and Prism's
- * changes feed send the id as removed. Athletes' own copies on the same id that `isCompatibleForMerge`
- * accepts are folded in with no alias, their PRs moved along and rebuilt on the soft-delete path; the
- * others stay as they are (`copiesLeftAsTheyAre`). Another gym's row on the id is left alone. It all runs
+ * changes feed send the id as removed. Athletes' own copies that `isCompatibleForMerge` accepts are folded
+ * in, their PRs moved along and rebuilt on the soft-delete path: those on the same id with no alias, and
+ * those whose name equals the gym exercise's name or a gym alias (#110), whatever their id, each with its
+ * owner's alias. The others stay as they are (`copiesLeftAsTheyAre`). Another gym's row on the id is left alone. It all runs
  * in one transaction, and a refusal comes back as the `library` errors and changes nothing.
  */
 class PromoteGymExerciseToStandardAction
 {
+    private int $foldedCopyCount = 0;
+
     public function __construct(
         private ExerciseLibraryOpsService $opsService,
         private ExerciseLibraryHistoryService $history,
@@ -42,6 +45,14 @@ class PromoteGymExerciseToStandardAction
         private ExerciseLogTypeMaterialiser $logTypeMaterialiser,
         private LogTypeRules $logTypeRules,
     ) {}
+
+    /**
+     * How many athletes' own copies the last `execute` folded in.
+     */
+    public function foldedCopyCount(): int
+    {
+        return $this->foldedCopyCount;
+    }
 
     /**
      * The log type the exercise will get as a standard row: its override if it has one, else the rules
@@ -70,8 +81,11 @@ class PromoteGymExerciseToStandardAction
         $gymId = $exercise->gym_id;
         $canonicalName = $exercise->canonical_name;
         $gymRecordBefore = $this->gymRecords->feedRecord($exercise);
+        $gymRecord = $this->gymRecords->storedRecord($exercise);
+        $spellings = array_values(array_filter([$gymRecord['name'] ?? null, ...($gymRecord['aliases'] ?? [])], 'is_string'));
+        $this->foldedCopyCount = 0;
 
-        return DB::transaction(function () use ($exercise, $reason, $user, $source, $gymId, $canonicalName, $gymRecordBefore): Exercise {
+        return DB::transaction(function () use ($exercise, $reason, $user, $source, $gymId, $canonicalName, $gymRecordBefore, $spellings): Exercise {
             try {
                 $this->opsService->promote($exercise, $reason, $source, $user);
             } catch (ExerciseLibraryOpsRefusedException $exception) {
@@ -84,32 +98,39 @@ class PromoteGymExerciseToStandardAction
             $this->gymRecords->remove($gymId, $canonicalName, now());
 
             $standard = $exercise->fresh();
-            $this->foldCompatibleCopies($standard, $user);
+            $this->foldCompatibleCopies($standard, $user, $spellings);
 
             return $standard;
         });
     }
 
     /**
-     * Athletes' own exercises on the standard exercise's id that could not be folded in, with their owners.
+     * Athletes' own exercises on the standard exercise's id, or named as it or one of its standard aliases,
+     * that could not be folded in, with their owners.
      *
      * @return Collection<int, Exercise>
      */
     public function copiesLeftAsTheyAre(Exercise $standard): Collection
     {
-        return $this->athletesCopies($standard);
+        $standardAliases = $standard->aliases()->whereNull('user_id')->pluck('alias_name')->all();
+
+        return $this->athletesCopies($standard, [(string) $standard->name, ...$standardAliases]);
     }
 
-    private function foldCompatibleCopies(Exercise $standard, User $user): void
+    /**
+     * @param  list<string>  $spellings
+     */
+    private function foldCompatibleCopies(Exercise $standard, User $user, array $spellings): void
     {
         $athleteIds = [];
 
-        foreach ($this->athletesCopies($standard) as $copy) {
+        foreach ($this->athletesCopies($standard, $spellings) as $copy) {
             if (! $copy->isCompatibleForMerge($standard)) {
                 continue;
             }
 
-            $this->mergeService->mergeExercises($copy, $standard, $user, false);
+            $this->mergeService->mergeExercises($copy, $standard, $user, $copy->canonical_name !== $standard->canonical_name);
+            $this->foldedCopyCount++;
             PersonalRecord::query()->where('exercise_id', $copy->id)->update(['exercise_id' => $standard->id]);
             $athleteIds[$copy->user_id] = $copy->user_id;
         }
@@ -120,15 +141,21 @@ class PromoteGymExerciseToStandardAction
     }
 
     /**
+     * Athletes' own exercises on the standard exercise's id, then those named as one of the spellings, once
+     * each.
+     *
+     * @param  list<string>  $spellings
      * @return Collection<int, Exercise>
      */
-    private function athletesCopies(Exercise $standard): Collection
+    private function athletesCopies(Exercise $standard, array $spellings): Collection
     {
-        return Exercise::query()
+        $onTheId = Exercise::query()
             ->whereNotNull('user_id')
             ->where('canonical_name', $standard->canonical_name)
             ->with('user')
             ->orderBy('id')
             ->get();
+
+        return $onTheId->merge($this->mergeService->athletesCopiesNamed($spellings))->unique('id')->values();
     }
 }

@@ -531,7 +531,7 @@ class ExerciseController extends Controller
             $standard = $promoteGymExerciseToStandardAction->execute($exercise, $reason, Auth::user());
 
             return redirect()->route('exercises.edit', $standard)
-                ->with('success', $this->gymPromotionMessage($standard, $promoteGymExerciseToStandardAction->copiesLeftAsTheyAre($standard)));
+                ->with('success', $this->gymPromotionMessage($standard, $promoteGymExerciseToStandardAction->copiesLeftAsTheyAre($standard), $promoteGymExerciseToStandardAction->foldedCopyCount()));
         }
 
         $promoteExerciseToStandardAction->execute($exercise, $reason, Auth::user());
@@ -543,9 +543,9 @@ class ExerciseController extends Controller
     /**
      * @param  \Illuminate\Support\Collection<int, Exercise>  $copiesLeft
      */
-    private function gymPromotionMessage(Exercise $standard, \Illuminate\Support\Collection $copiesLeft): string
+    private function gymPromotionMessage(Exercise $standard, \Illuminate\Support\Collection $copiesLeft, int $foldedCopyCount): string
     {
-        $message = "Exercise '{$standard->name}' added to the standard library.";
+        $message = "Exercise '{$standard->name}' added to the standard library.".$this->foldedCopiesSentence($foldedCopyCount);
 
         if ($copiesLeft->isEmpty()) {
             return $message;
@@ -557,15 +557,23 @@ class ExerciseController extends Controller
     /**
      * @param  \Illuminate\Support\Collection<int, Exercise>  $copiesLeft
      */
-    private function gymMergeMessage(Exercise $gymExercise, Exercise $target, \Illuminate\Support\Collection $copiesLeft): string
+    private function gymMergeMessage(Exercise $gymExercise, Exercise $target, \Illuminate\Support\Collection $copiesLeft, int $foldedCopyCount): string
     {
-        $message = "The gym exercise '".($gymExercise->name ?? $gymExercise->canonical_name)."' was merged into '{$target->name}'.";
+        $message = "The gym exercise '".($gymExercise->name ?? $gymExercise->canonical_name)."' was merged into '{$target->name}'.".$this->foldedCopiesSentence($foldedCopyCount);
 
         if ($copiesLeft->isEmpty()) {
             return $message;
         }
 
         return "{$message} These athletes' own copies have a log type it can't take and were left as they are: {$this->copiesList($copiesLeft)}.";
+    }
+
+    /**
+     * The count of athletes' own copies a gym promote or merge folded in (#110), none when it folded none.
+     */
+    private function foldedCopiesSentence(int $foldedCopyCount): string
+    {
+        return $foldedCopyCount > 0 ? " Athletes' own copies folded in: {$foldedCopyCount}." : '';
     }
 
     /**
@@ -679,7 +687,7 @@ class ExerciseController extends Controller
             $copiesLeft = $mergeGymExerciseIntoStandardAction->execute($exercise, $target, $validated['reason'], Auth::user());
 
             return redirect()->route('exercises.edit', $target)
-                ->with('success', $this->gymMergeMessage($exercise, $target, $copiesLeft));
+                ->with('success', $this->gymMergeMessage($exercise, $target, $copiesLeft, $mergeGymExerciseIntoStandardAction->foldedCopyCount()));
         }
 
         try {
