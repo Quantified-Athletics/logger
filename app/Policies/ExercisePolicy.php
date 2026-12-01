@@ -78,8 +78,8 @@ class ExercisePolicy
             return false;
         }
         
-        // Can only promote user-specific exercises (not standard, not a gym's)
-        return $exercise->isUserOwned();
+        // An athlete's exercise or a gym's (#100) can be taken into the standard library; a standard one can't
+        return $exercise->isUserOwned() || $exercise->isGymOwned();
     }
 
     /**

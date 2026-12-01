@@ -10,6 +10,7 @@ use App\Http\Requests\UpdateGymExerciseRequest;
 use App\Http\Requests\UpdateStandardExerciseRequest;
 use App\Http\Requests\PromoteExerciseRequest;
 use App\Actions\Exercises\PromoteExerciseToStandardAction;
+use App\Actions\Exercises\PromoteGymExerciseToStandardAction;
 use App\Actions\Exercises\MergeExerciseAction;
 use App\Models\Exercise;
 use App\Models\User;
@@ -396,14 +397,46 @@ class ExerciseController extends Controller
     }
 
     /**
-     * Promote a user exercise to the standard library, through its change history.
+     * Take an athlete's or a gym's exercise into the standard library, through its change history. A gym's
+     * exercise (#100) is promoted in place, and the message names the athletes' copies left as they are.
      */
-    public function promote(PromoteExerciseRequest $request, Exercise $exercise, PromoteExerciseToStandardAction $promoteExerciseToStandardAction)
-    {
-        $promoteExerciseToStandardAction->execute($exercise, $request->validated()['reason'], Auth::user());
+    public function promote(
+        PromoteExerciseRequest $request,
+        Exercise $exercise,
+        PromoteExerciseToStandardAction $promoteExerciseToStandardAction,
+        PromoteGymExerciseToStandardAction $promoteGymExerciseToStandardAction,
+    ) {
+        $reason = $request->validated()['reason'];
+
+        if ($exercise->isGymOwned()) {
+            $standard = $promoteGymExerciseToStandardAction->execute($exercise, $reason, Auth::user());
+
+            return redirect()->route('exercises.edit', $standard)
+                ->with('success', $this->gymPromotionMessage($standard, $promoteGymExerciseToStandardAction->copiesLeftAsTheyAre($standard)));
+        }
+
+        $promoteExerciseToStandardAction->execute($exercise, $reason, Auth::user());
 
         return redirect()->route('exercises.edit', $exercise)
             ->with('success', "Exercise '{$exercise->name}' promoted to global status successfully.");
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, Exercise>  $copiesLeft
+     */
+    private function gymPromotionMessage(Exercise $standard, \Illuminate\Support\Collection $copiesLeft): string
+    {
+        $message = "Exercise '{$standard->name}' added to the standard library.";
+
+        if ($copiesLeft->isEmpty()) {
+            return $message;
+        }
+
+        $copies = $copiesLeft
+            ->map(fn (Exercise $copy): string => ($copy->user?->name ?? "user #{$copy->user_id}")." ({$copy->log_type})")
+            ->implode(', ');
+
+        return "{$message} These athletes' own copies have a log type it can't take and were left as they are: {$copies}.";
     }
 
     /**
