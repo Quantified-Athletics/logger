@@ -3,6 +3,7 @@
 namespace App\ExerciseLibrary;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
@@ -59,6 +60,18 @@ class ExerciseLibraryChange extends Model
     public static function currentVersion(): int
     {
         return (int) static::query()->max('id');
+    }
+
+    /**
+     * Only the standard library's history: rows with no `gym_id` (#91). Every reader of the standard
+     * history goes through this; the version alone stays over the whole table.
+     *
+     * @param  Builder<ExerciseLibraryChange>  $query
+     * @return Builder<ExerciseLibraryChange>
+     */
+    public function scopeStandard(Builder $query): Builder
+    {
+        return $query->whereNull('gym_id');
     }
 
     public function user(): BelongsTo

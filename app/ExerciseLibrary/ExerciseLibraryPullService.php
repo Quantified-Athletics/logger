@@ -6,8 +6,9 @@ use App\Models\Exercise;
 
 /**
  * The standard library for a client to pull (#53), in full or since a library version. A pull since a
- * version reads the changed ids from the change history and loads only those records, so it stays
- * cheap on a box the database shares.
+ * version reads the changed ids from the standard change history and loads only those records, so it
+ * stays cheap on a box the database shares. Gym changes (#91) move the version but never the records:
+ * a pull after only gym changes is an empty delta.
  */
 class ExerciseLibraryPullService
 {
@@ -38,6 +39,7 @@ class ExerciseLibraryPullService
         }
 
         $changes = ExerciseLibraryChange::query()
+            ->standard()
             ->where('id', '>', $since)
             ->where('id', '<=', $version)
             ->orderBy('id')
