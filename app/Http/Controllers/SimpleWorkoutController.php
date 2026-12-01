@@ -328,7 +328,7 @@ class SimpleWorkoutController extends Controller
         // Find or create exercise
         $exercise = \App\Models\Exercise::notGymOwned()->firstOrCreate(
             ['name' => $validated['exercise_name']],
-            ['user_id' => Auth::id(), 'log_type' => 'barbell']
+            ['user_id' => Auth::id(), 'equipment' => ['barbell']]
         );
 
         // Create workout if it doesn't exist (first exercise being added)

@@ -24,7 +24,7 @@ class ExerciseManagementTest extends TestCase
         $exerciseData = [
             'name' => $this->faker->sentence(3),
             'description' => $this->faker->paragraph(),
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ];
 
         $response = $this->post(route('exercises.store'), $exerciseData);
@@ -47,7 +47,7 @@ class ExerciseManagementTest extends TestCase
         $exerciseData = [
             'name' => '', // Missing title
             'description' => $this->faker->paragraph(),
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ];
 
         $response = $this->post(route('exercises.store'), $exerciseData);
@@ -70,7 +70,7 @@ class ExerciseManagementTest extends TestCase
         $exerciseData = [
             'name' => 'Bench Press',
             'description' => 'User trying to create duplicate',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ];
 
         $response = $this->post(route('exercises.store'), $exerciseData);
@@ -330,7 +330,7 @@ class ExerciseManagementTest extends TestCase
         $response = $this->put(route('exercises.update', $userExercise), [
             'name' => 'Updated User Exercise',
             'description' => 'Updated description',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ]);
 
         $response->assertRedirect(route('exercises.edit', $userExercise));

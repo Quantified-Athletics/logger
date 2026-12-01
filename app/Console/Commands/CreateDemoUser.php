@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\ExerciseLibrary\ExerciseFactsWriter;
 use App\Models\Exercise;
 use App\Models\LiftLog;
 use App\Models\LiftSet;
@@ -199,12 +200,13 @@ class CreateDemoUser extends Command
                 ->first();
 
             if (!$exercise) {
-                $exercise = Exercise::create([
+                $exercise = new Exercise([
                     'name' => $title,
                     'description' => "Demo {$title}",
                     'user_id' => $user->id,
-                    'log_type' => $config['log_type'] ?? 'barbell',
                 ]);
+                app(ExerciseFactsWriter::class)->write($exercise, logType: $config['log_type'] ?? 'barbell');
+                $exercise->save();
             }
 
             $exerciseModels[$title] = [

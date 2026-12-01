@@ -36,7 +36,7 @@ class BandedExerciseCreationTest extends TestCase
         $response = $this->post(route('exercises.store'), [
             'name' => 'Banded Pull-ups',
             'description' => 'Pull-ups with a resistance band',
-            'log_type' => 'banded',
+            'equipment_choice' => 'band',
         ]);
 
         $response->assertRedirect(route('exercises.index'));
@@ -55,7 +55,7 @@ class BandedExerciseCreationTest extends TestCase
         $response = $this->post(route('exercises.store'), [
             'name' => 'Assisted Push-ups',
             'description' => 'Push-ups with an assistance band',
-            'log_type' => 'banded',
+            'equipment_choice' => 'band',
         ]);
 
         $response->assertRedirect(route('exercises.index'));
@@ -74,7 +74,7 @@ class BandedExerciseCreationTest extends TestCase
         $response = $this->post(route('exercises.store'), [
             'name' => 'Banded Dips',
             'description' => 'Dips with a resistance band',
-            'log_type' => 'banded',
+            'equipment_choice' => 'band',
         ]);
 
         $response->assertRedirect(route('exercises.index'));
@@ -98,7 +98,7 @@ class BandedExerciseCreationTest extends TestCase
         $response = $this->put(route('exercises.update', $exercise->id), [
             'name' => 'Updated Banded Exercise',
             'description' => 'Updated description',
-            'log_type' => 'banded',
+            'equipment_choice' => 'band',
         ]);
 
         $response->assertRedirect(route('exercises.edit', $exercise));
@@ -121,7 +121,7 @@ class BandedExerciseCreationTest extends TestCase
         $response = $this->put(route('exercises.update', $exercise->id), [
             'name' => $exercise->name,
             'description' => $exercise->description,
-            'log_type' => 'banded',
+            'equipment_choice' => 'band',
         ]);
 
         $response->assertRedirect(route('exercises.edit', $exercise));
@@ -140,7 +140,7 @@ class BandedExerciseCreationTest extends TestCase
         $response = $this->post(route('exercises.store'), [
             'name' => 'Global Banded Exercise',
             'description' => 'A global banded exercise',
-            'log_type' => 'banded',
+            'equipment_choice' => 'band',
         ]);
 
         $response->assertRedirect(route('exercises.index'));
@@ -197,10 +197,10 @@ class BandedExerciseCreationTest extends TestCase
 
         $response = $this->post(route('exercises.store'), [
             'name' => 'Invalid Exercise Type',
-            'log_type' => 'invalid_type',
+            'equipment_choice' => 'invalid_type',
         ]);
 
-        $response->assertSessionHasErrors('log_type');
+        $response->assertSessionHasErrors('equipment_choice');
         $this->assertDatabaseMissing('exercises', [
             'name' => 'Invalid Exercise Type',
         ]);

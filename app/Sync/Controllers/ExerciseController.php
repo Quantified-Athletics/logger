@@ -2,15 +2,19 @@
 
 namespace App\Sync\Controllers;
 
+use App\ExerciseLibrary\ExerciseFactsWriter;
 use App\Models\Exercise;
+use App\Sync\Requests\StoreSyncExerciseRequest;
 use App\Sync\Services\ExerciseResolverService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class ExerciseController
 {
-    public function __construct(private ExerciseResolverService $exerciseResolver) {}
+    public function __construct(
+        private ExerciseResolverService $exerciseResolver,
+        private ExerciseFactsWriter $factsWriter,
+    ) {}
 
     /**
      * Create a user-scoped exercise from the Athlete app. The client sends the exercise's name as
@@ -18,21 +22,14 @@ class ExerciseController
      * name, or else with that name (soft-deleted included), is restored, updated and answered; a rename
      * onto a name another of their exercises holds keeps the old name. A canonical name that a standard
      * exercise carries as a former id answers with that standard exercise and creates nothing.
+     * The exercise's facts (`equipment`, `motion`, `kinds`) and a `log_type` are written as facts
+     * (`ExerciseFactsWriter`, #128 S3): only a log type no facts reach is kept as the override.
      *
      * POST /api/sync/exercises
      */
-    public function store(Request $request): JsonResponse
+    public function store(StoreSyncExerciseRequest $request): JsonResponse
     {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'name' => 'nullable|string|max:255',
-            'canonical_name' => 'nullable|string|max:255',
-            'log_type' => 'required|string|max:50',
-            'show_in_feed' => 'nullable|boolean',
-        ]);
-
         $user = $request->user();
-        $logType = $request->input('log_type');
         $name = $request->filled('name') ? $request->input('name') : $request->input('title');
         $canonicalName = $request->input('canonical_name') ?: Str::snake(Str::lower($name));
 
@@ -49,11 +46,12 @@ class ExerciseController
             }
             $namesake = $this->exerciseResolver->findOwnExerciseByName($name, $user);
 
-            $existing->update([
+            $existing->fill([
                 'name' => $namesake && ! $namesake->is($existing) ? $existing->name : $name,
-                'log_type' => $logType,
                 'show_in_feed' => $request->input('show_in_feed', true),
             ]);
+            $this->factsWriter->write($existing, $request->facts(), $request->logType());
+            $existing->save();
 
             return response()->json([
                 'status' => 'ok',
@@ -73,13 +71,14 @@ class ExerciseController
         }
 
         // Create new user-scoped exercise
-        $exercise = Exercise::create([
+        $exercise = new Exercise([
             'name' => $name,
             'canonical_name' => $canonicalName,
             'user_id' => $user->id,
-            'log_type' => $logType,
             'show_in_feed' => $request->input('show_in_feed', true),
         ]);
+        $this->factsWriter->write($exercise, $request->facts(), $request->logType());
+        $exercise->save();
 
         return response()->json([
             'status' => 'ok',

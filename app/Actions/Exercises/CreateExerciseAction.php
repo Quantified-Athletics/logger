@@ -2,16 +2,25 @@
 
 namespace App\Actions\Exercises;
 
+use App\ExerciseLibrary\EquipmentChoices;
+use App\ExerciseLibrary\ExerciseFactsWriter;
 use App\Models\Exercise;
 use App\Models\User;
-use App\Services\ExerciseTypes\ExerciseTypeFactory;
-use App\Services\ExerciseTypes\LogTypeTable;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Str;
 
+/**
+ * Creates an athlete's own exercise from the web form. Its equipment choice is written as facts
+ * (`EquipmentChoices`, #128 S3); a `log_type` the request still sends is ignored, and the materialiser
+ * derives the log type.
+ */
 class CreateExerciseAction
 {
+    public function __construct(
+        private EquipmentChoices $equipmentChoices,
+        private ExerciseFactsWriter $factsWriter,
+    ) {}
+
     public function execute(Request $request, User $user): Exercise
     {
         // Validate the request
@@ -20,23 +29,14 @@ class CreateExerciseAction
         // Check for name conflicts
         $this->validateExerciseName($validated['name'], $user);
 
-        $logType = $validated['log_type'];
-
-        // Create a temporary exercise to determine the strategy
-        $tempExercise = new Exercise([
-            'log_type' => $logType,
-        ]);
-
-        // Use exercise type strategy to process exercise data
-        $exerciseTypeStrategy = ExerciseTypeFactory::create($tempExercise);
-        $processedData = $exerciseTypeStrategy->processExerciseData($validated);
-
         $exercise = new Exercise([
-            'name' => $processedData['name'],
-            'description' => $processedData['description'] ?? null,
-            'log_type' => $logType,
+            'name' => $validated['name'],
+            'description' => $validated['description'] ?? null,
             'user_id' => $user->id, // All new exercises are user exercises
             'show_in_feed' => $validated['show_in_feed'] ?? false,
+        ]);
+        $this->factsWriter->write($exercise, [
+            'equipment' => $this->equipmentChoices->equipmentWith($validated['equipment_choice'], null),
         ]);
 
         $exercise->save();
@@ -49,7 +49,7 @@ class CreateExerciseAction
         $rules = [
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'log_type' => ['required', Rule::in(LogTypeTable::logTypes())],
+            'equipment_choice' => ['required', Rule::in($this->equipmentChoices->keys())],
             'show_in_feed' => 'nullable|boolean',
         ];
 

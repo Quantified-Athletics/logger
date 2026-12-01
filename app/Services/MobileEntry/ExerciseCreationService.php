@@ -41,7 +41,7 @@ class ExerciseCreationService
         $exercise = Exercise::create([
             'name' => $exerciseName,
             'user_id' => $userId,
-            'log_type' => 'barbell',
+            'equipment' => ['barbell'],
             'canonical_name' => $this->generateUniqueCanonicalName($exerciseName, $userId)
         ]);
         

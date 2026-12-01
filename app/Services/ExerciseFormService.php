@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\ExerciseLibrary\EquipmentChoices;
 use App\ExerciseLibrary\ExerciseLibraryEditors;
 use App\ExerciseLibrary\ExerciseLibraryExportService;
 use App\ExerciseLibrary\GymExerciseRecordService;
@@ -30,6 +31,7 @@ class ExerciseFormService
     public function __construct(
         private ExerciseLibraryExportService $exportService,
         private GymExerciseRecordService $gymRecords,
+        private EquipmentChoices $equipmentChoices,
     ) {}
 
     /**
@@ -71,12 +73,15 @@ class ExerciseFormService
             'Optional description of the exercise'
         );
         
-        // Log type field
+        if ($isEdit) {
+            $this->logTypeLine($form, $exercise, $exercise->log_type_override !== null);
+        }
+
         $form->selectField(
-            'log_type',
-            'Log Type',
-            $this->getLogTypeOptions(),
-            old('log_type', $exercise->exists ? ($exercise->log_type ?? '') : '')
+            'equipment_choice',
+            'Equipment',
+            $this->getEquipmentChoiceOptions(),
+            old('equipment_choice', $exercise->exists ? $this->equipmentChoices->choiceFor($exercise->equipment) : '')
         );
         
         // Show in feed checkbox
@@ -119,7 +124,7 @@ class ExerciseFormService
             $value = old($input, RecordFieldText::format($definition['kind'], $record[$field]));
 
             match (true) {
-                $field === 'logType' => $form->selectField($input, $label, $this->getLogTypeOptions(), $value),
+                $field === 'logType' => $this->logTypeLine($form, $exercise, $exercise->log_type_override !== null),
                 $definition['kind'] === RecordFields::KIND_MAP => $form->textareaField($input, $label, (string) $value, 'One region=value per line'),
                 default => $form->textField($input, $label, (string) $value, self::STANDARD_FIELD_PLACEHOLDERS[$definition['kind']] ?? ''),
             };
@@ -176,6 +181,12 @@ class ExerciseFormService
         if ($standardRecord === null) {
             $form->section("{$gymName}'s exercise");
             foreach (RecordFields::SETTABLE as $field => $definition) {
+                if ($field === 'logType') {
+                    $this->logTypeLine($form, $exercise, isset($gymRecord['logType']));
+
+                    continue;
+                }
+
                 $value = $field === 'aliases' ? ($gymRecord['aliases'] ?? []) : ($gymRecord[$field] ?? null);
                 $this->recordField($form, $field, $definition, $value, null);
             }
@@ -190,6 +201,12 @@ class ExerciseFormService
                     continue;
                 }
 
+                if ($field === 'logType') {
+                    $this->logTypeLine($form, $exercise, true);
+
+                    continue;
+                }
+
                 $this->recordField($form, $field, $definition, $gymRecord[$field], $this->standardDescription($definition['kind'], $standardRecord[$field] ?? null));
                 if ($field !== 'aliases') {
                     $form->checkboxField('use_standard_'.$definition['column'], 'Use the standard value', false);
@@ -199,6 +216,12 @@ class ExerciseFormService
             $form->section('From the standard library');
             foreach (RecordFields::SETTABLE as $field => $definition) {
                 if ($isSetByGym($field)) {
+                    continue;
+                }
+
+                if ($field === 'logType') {
+                    $this->logTypeLine($form, $exercise, false);
+
                     continue;
                 }
 
@@ -229,7 +252,6 @@ class ExerciseFormService
         $text = (string) old($input, RecordFieldText::format($definition['kind'], $value));
 
         match (true) {
-            $field === 'logType' => $form->selectField($input, $label, $this->getLogTypeOptions(), $text, $description),
             $definition['kind'] === RecordFields::KIND_MAP => $form->textareaField($input, $label, $text, 'One region=value per line', null, $description),
             default => $form->textField($input, $label, $text, self::STANDARD_FIELD_PLACEHOLDERS[$definition['kind']] ?? '', $description),
         };
@@ -243,19 +265,33 @@ class ExerciseFormService
     }
 
     /**
-     * The log type options for the select field, in the table's order.
+     * The exercise's resolved log type as a read-only "Logs as" line, where the log type select once was
+     * (#128 S4, M7b): the rules derive it from the facts on save. An exercise holding a log type override
+     * gets a box that clears it, until M7d removes the column.
+     */
+    private function logTypeLine(FormComponentBuilder $form, Exercise $exercise, bool $hasOverride): void
+    {
+        $logType = $exercise->log_type;
+        $form->message('info', 'Logs as: '.($logType === null || $logType === '' ? 'not set' : LogTypeTable::labelFor($logType)));
+
+        if ($hasOverride) {
+            $form->checkboxField(
+                'clear_log_type_override',
+                'Clear the log type override',
+                (bool) old('clear_log_type_override', false),
+                'The log type was set by hand. Clear it to log as the equipment, motion and kinds say.',
+            );
+        }
+    }
+
+    /**
+     * The equipment choices for an athlete's own exercise (#128 S3), which replace its log type select.
      *
      * @return list<array{value: string, label: string}>
      */
-    private function getLogTypeOptions(): array
+    private function getEquipmentChoiceOptions(): array
     {
-        $options = [['value' => '', 'label' => 'Select Log Type']];
-
-        foreach (LogTypeTable::logTypes() as $logType) {
-            $options[] = ['value' => $logType, 'label' => LogTypeTable::labelFor($logType)];
-        }
-
-        return $options;
+        return [['value' => '', 'label' => 'Select Equipment'], ...$this->equipmentChoices->options()];
     }
 
     /**
@@ -270,8 +306,8 @@ class ExerciseFormService
             if ($errors->has('description')) {
                 $form->message('error', $errors->first('description'));
             }
-            if ($errors->has('log_type')) {
-                $form->message('error', $errors->first('log_type'));
+            if ($errors->has('equipment_choice')) {
+                $form->message('error', $errors->first('equipment_choice'));
             }
             if ($errors->has('show_in_feed')) {
                 $form->message('error', $errors->first('show_in_feed'));

@@ -16,8 +16,9 @@ use Tests\TestCase;
 
 /**
  * Every writer stores a log_type and nothing writes exercise_type (#33 Step 3): the web UI form, the
- * sync endpoint (which requires a `log_type` and ignores an `exercise_type`, #77), the model itself, and the two
- * migrations around the old column. It is dropped (D1, #71), so a write to it fails with "no such
+ * sync endpoint (which ignores an `exercise_type`, #77, and since #128 S3 takes `log_type` as optional and
+ * stores it as facts), the model itself, and the two migrations around the old column. The web form offers
+ * an equipment choice in place of a log type (#128 S3). It is dropped (D1, #71), so a write to it fails with "no such
  * column"; the tests of those older migrations put it back first.
  */
 class LogTypeWritersTest extends TestCase
@@ -43,15 +44,16 @@ class LogTypeWritersTest extends TestCase
     }
 
     #[Test]
-    public function a_sync_create_that_sends_only_exercise_type_is_refused(): void
+    public function a_sync_create_that_sends_only_exercise_type_ignores_it(): void
     {
         $this->withHeaders($this->syncHeaders)->postJson('/api/sync/exercises', [
             'title' => 'Band Pull Apart',
             'canonical_name' => 'band_pull_apart',
             'exercise_type' => 'banded_resistance',
-        ])->assertStatus(422);
+        ])->assertStatus(201);
 
-        $this->assertDatabaseMissing('exercises', ['canonical_name' => 'band_pull_apart']);
+        $exercise = Exercise::where('canonical_name', 'band_pull_apart')->firstOrFail();
+        $this->assertSame('bodyweight', $exercise->log_type);
     }
 
     #[Test]
@@ -69,18 +71,20 @@ class LogTypeWritersTest extends TestCase
     }
 
     #[Test]
-    public function a_sync_create_without_log_type_is_refused(): void
+    public function a_sync_create_without_log_type_resolves_by_the_rules(): void
     {
         $this->withHeaders($this->syncHeaders)->postJson('/api/sync/exercises', [
             'title' => 'Mystery Lift',
             'canonical_name' => 'mystery_lift',
-        ])->assertStatus(422);
+        ])->assertStatus(201);
 
-        $this->assertDatabaseMissing('exercises', ['canonical_name' => 'mystery_lift']);
+        $exercise = Exercise::where('canonical_name', 'mystery_lift')->firstOrFail();
+        $this->assertSame('bodyweight', $exercise->log_type);
+        $this->assertNull($exercise->log_type_override);
     }
 
     #[Test]
-    public function a_sync_update_without_log_type_is_refused_and_changes_nothing(): void
+    public function a_sync_update_without_log_type_keeps_the_log_type(): void
     {
         $exercise = Exercise::factory()->create([
             'user_id' => $this->user->id,
@@ -92,7 +96,7 @@ class LogTypeWritersTest extends TestCase
             'title' => 'Plank',
             'canonical_name' => 'plank',
             'exercise_type' => 'static_hold',
-        ])->assertStatus(422);
+        ])->assertOk();
 
         $this->assertSame('static-hold', $exercise->fresh()->log_type);
     }
@@ -117,32 +121,32 @@ class LogTypeWritersTest extends TestCase
     }
 
     #[Test]
-    public function the_ui_refuses_an_exercise_without_a_log_type(): void
+    public function the_ui_refuses_an_exercise_without_an_equipment_choice(): void
     {
         $this->actingAs($this->user)->post(route('exercises.store'), [
             'name' => 'No Type Lift',
-        ])->assertSessionHasErrors('log_type');
+        ])->assertSessionHasErrors('equipment_choice');
 
         $this->assertDatabaseMissing('exercises', ['name' => 'No Type Lift']);
     }
 
     #[Test]
-    public function the_ui_refuses_a_log_type_that_is_not_in_the_list(): void
+    public function the_ui_refuses_an_equipment_choice_that_is_not_in_the_list(): void
     {
         $this->actingAs($this->user)->post(route('exercises.store'), [
             'name' => 'Odd Lift',
-            'log_type' => 'regular',
-        ])->assertSessionHasErrors('log_type');
+            'equipment_choice' => 'regular',
+        ])->assertSessionHasErrors('equipment_choice');
 
         $this->assertDatabaseMissing('exercises', ['name' => 'Odd Lift']);
     }
 
     #[Test]
-    public function the_ui_stores_the_chosen_log_type_and_no_exercise_type(): void
+    public function the_ui_stores_the_chosen_equipment_and_no_exercise_type(): void
     {
         $this->actingAs($this->user)->post(route('exercises.store'), [
             'name' => 'Banded Dips',
-            'log_type' => 'banded',
+            'equipment_choice' => 'band',
         ])->assertRedirect(route('exercises.index'));
 
         $exercise = Exercise::where('name', 'Banded Dips')->firstOrFail();
@@ -151,40 +155,40 @@ class LogTypeWritersTest extends TestCase
     }
 
     #[Test]
-    public function the_ui_edit_stores_the_chosen_log_type(): void
+    public function the_ui_edit_stores_the_chosen_equipment(): void
     {
-        $exercise = Exercise::factory()->create(['user_id' => $this->user->id, 'log_type' => 'barbell']);
+        $exercise = Exercise::factory()->create(['user_id' => $this->user->id, 'log_type' => null, 'equipment' => ['barbell']]);
 
         $this->actingAs($this->user)->put(route('exercises.update', $exercise), [
             'name' => $exercise->name,
-            'log_type' => 'cardio-calories',
+            'equipment_choice' => 'machine',
         ])->assertRedirect(route('exercises.edit', $exercise));
 
-        $this->assertSame('cardio-calories', $exercise->fresh()->log_type);
+        $this->assertSame('machine', $exercise->fresh()->log_type);
     }
 
     #[Test]
-    public function the_ui_edit_refuses_to_remove_the_log_type(): void
+    public function the_ui_edit_refuses_to_remove_the_equipment_choice(): void
     {
         $exercise = Exercise::factory()->create(['user_id' => $this->user->id, 'log_type' => 'bodyweight']);
 
         $this->actingAs($this->user)->put(route('exercises.update', $exercise), [
             'name' => $exercise->name,
-            'log_type' => '',
-        ])->assertSessionHasErrors('log_type');
+            'equipment_choice' => '',
+        ])->assertSessionHasErrors('equipment_choice');
 
         $this->assertSame('bodyweight', $exercise->fresh()->log_type);
     }
 
     #[Test]
-    public function the_form_offers_log_types_where_it_offered_exercise_types(): void
+    public function the_form_offers_equipment_where_it_offered_exercise_types(): void
     {
         $response = $this->actingAs($this->user)->get(route('exercises.create'));
 
         $response->assertOk();
-        $response->assertSee('name="log_type"', false);
+        $response->assertSee('name="equipment_choice"', false);
         $response->assertDontSee('name="exercise_type"', false);
-        $response->assertSee('value="weighted-carry-2-kb"', false);
+        $response->assertSee('value="kettlebells"', false);
     }
 
     #[Test]

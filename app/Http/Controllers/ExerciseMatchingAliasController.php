@@ -185,7 +185,7 @@ class ExerciseMatchingAliasController extends Controller
         $exercise = Exercise::create([
             'name' => $request->input('exercise_name'),
             'user_id' => Auth::id(),
-            'log_type' => 'barbell',
+            'equipment' => ['barbell'],
             'canonical_name' => $canonicalName
         ]);
         
