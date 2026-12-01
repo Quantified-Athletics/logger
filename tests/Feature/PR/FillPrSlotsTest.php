@@ -17,9 +17,11 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * #119 S2: `prs:fill-slots` sets the slot on stored PR rows that have none, in place. Each row takes the
- * slot of the PR the engine computes on its log with the same type and value; a row matching none, or more
- * than one, is left null and listed. `--dry-run` writes nothing. The command never creates or deletes a row.
+ * #119 S2, #124: `prs:fill-slots` sets the slot on stored PR rows that have none, in place. Each row takes
+ * the slot of the PR the engine computes on its log with the same type, value, rep_count and weight; a row
+ * matching none, or more than one, is left null and listed. `--rebuild` then rebuilds each athlete and
+ * exercise still holding a live row without a slot, on the soft path. `--dry-run` writes nothing. The
+ * command never hard-deletes a row.
  */
 class FillPrSlotsTest extends TestCase
 {
@@ -224,7 +226,7 @@ class FillPrSlotsTest extends TestCase
     }
 
     #[Test]
-    public function a_row_matching_more_than_one_computed_pr_is_left_null_and_listed(): void
+    public function two_density_rows_of_equal_value_at_different_loads_each_get_their_own_slot(): void
     {
         $bench = $this->bench();
         $this->saveLog($bench, '2026-11-01 09:00', [['weight' => 200, 'reps' => 5], ['weight' => 210, 'reps' => 3]]);
@@ -234,20 +236,145 @@ class FillPrSlotsTest extends TestCase
             ['weight' => 210, 'reps' => 3],
             ['weight' => 210, 'reps' => 3],
         ]);
-        $this->clearSlots();
+        $written = $this->clearSlots();
         $density = PersonalRecord::query()->where('lift_log_id', $log->id)->where('pr_type', 'density')
             ->orderBy('id')->get();
         $this->assertCount(2, $density);
+        $this->assertSame($density[0]->value, $density[1]->value);
 
-        $command = $this->artisan(self::COMMAND, ['--no-interaction' => true]);
-        foreach ($density as $row) {
-            $command->expectsOutputToContain("PR {$row->id} (density on log {$log->id}, value 2.00): 2 computed PRs match");
-        }
-        $command->assertSuccessful()->run();
+        $this->artisan(self::COMMAND, ['--no-interaction' => true])
+            ->expectsOutputToContain('0 left null.')
+            ->assertSuccessful();
 
+        $this->assertSame(['load=200', 'load=210'], $density->map(fn (PersonalRecord $row): ?string => $row->fresh()->pr_slot)->sort()->values()->all());
         foreach ($density as $row) {
-            $this->assertNull($row->fresh()->pr_slot);
+            $this->assertSame($written[$row->id], $row->fresh()->pr_slot);
         }
+    }
+
+    #[Test]
+    public function a_row_with_another_prs_log_type_and_value_but_a_different_weight_gets_no_slot(): void
+    {
+        $bench = $this->bench();
+        $this->saveLog($bench, '2026-11-01 09:00', [['weight' => 200, 'reps' => 5], ['weight' => 210, 'reps' => 3]]);
+        $log = $this->saveLog($bench, '2026-11-08 09:00', [
+            ['weight' => 200, 'reps' => 5],
+            ['weight' => 200, 'reps' => 5],
+            ['weight' => 210, 'reps' => 3],
+        ]);
+        $this->clearSlots();
+        $real = PersonalRecord::query()->where('lift_log_id', $log->id)->where('pr_type', 'density')->sole();
+        $this->assertSame('200.00', $real->weight === null ? null : number_format((float) $real->weight, 2, '.', ''));
+        $stray = PersonalRecord::factory()->create([
+            'user_id' => $this->athlete->id,
+            'exercise_id' => $bench->id,
+            'lift_log_id' => $log->id,
+            'pr_type' => 'density',
+            'rep_count' => $real->rep_count,
+            'weight' => 205,
+            'value' => $real->value,
+            'pr_slot' => null,
+        ]);
+
+        $this->artisan(self::COMMAND, ['--no-interaction' => true])
+            ->expectsOutputToContain("PR {$stray->id} (density on log {$log->id}, value 2.00): no computed PR matches")
+            ->expectsOutputToContain('1 left null.')
+            ->assertSuccessful();
+
+        $this->assertNull($stray->fresh()->pr_slot);
+        $this->assertSame('load=200', $real->fresh()->pr_slot);
+    }
+
+    #[Test]
+    public function with_rebuild_a_live_row_left_null_gets_its_slot_and_keeps_its_id_and_high_five(): void
+    {
+        $bench = $this->bench();
+        $log = $this->saveLog($bench, '2026-11-01 09:00', [['weight' => 200, 'reps' => 5]]);
+        $written = $this->clearSlots();
+        $stale = PersonalRecord::query()->where('lift_log_id', $log->id)->where('pr_type', 'one_rm')->sole();
+        PersonalRecord::query()->whereKey($stale->id)->toBase()->update(['value' => 999]);
+        $friend = User::factory()->create();
+        $highFive = PRHighFive::create(['user_id' => $friend->id, 'personal_record_id' => $stale->id]);
+        $ids = PersonalRecord::withTrashed()->orderBy('id')->pluck('id')->all();
+
+        $this->artisan(self::COMMAND, ['--rebuild' => true, '--no-interaction' => true])
+            ->expectsOutputToContain("PR {$stale->id} (one_rm on log {$log->id}, value 999.00): no computed PR matches")
+            ->expectsOutputToContain("Rebuilt the PRs of user {$this->athlete->id} on exercise {$bench->id}.")
+            ->expectsOutputToContain('Without a slot: 0 live row(s), 0 trashed row(s).')
+            ->assertSuccessful();
+
+        $this->assertSame($ids, PersonalRecord::withTrashed()->orderBy('id')->pluck('id')->all(), 'No row is created or deleted');
+        $kept = PersonalRecord::query()->findOrFail($stale->id);
+        $this->assertSame($written[$stale->id], $kept->pr_slot);
+        $this->assertNotEquals(999.0, (float) $kept->value);
+        $this->assertSame($stale->id, $highFive->fresh()->personal_record_id);
+        $this->assertSame(0, PersonalRecord::withTrashed()->whereNull('pr_slot')->count());
+    }
+
+    #[Test]
+    public function with_rebuild_a_soft_deleted_exercise_keeps_its_prs_and_log_flags(): void
+    {
+        $bench = $this->bench();
+        $log = $this->saveLog($bench, '2026-11-01 09:00', [['weight' => 200, 'reps' => 5]]);
+        $written = $this->clearSlots();
+        $stale = PersonalRecord::query()->where('lift_log_id', $log->id)->where('pr_type', 'one_rm')->sole();
+        PersonalRecord::query()->whereKey($stale->id)->toBase()->update(['value' => 999]);
+        $bench->delete();
+
+        $this->artisan(self::COMMAND, ['--rebuild' => true, '--no-interaction' => true])
+            ->expectsOutputToContain('Without a slot: 0 live row(s), 0 trashed row(s).')
+            ->assertSuccessful();
+
+        $this->assertSame($written, PersonalRecord::query()->orderBy('id')->pluck('pr_slot', 'id')->all(), 'Every row stays live');
+        $this->assertTrue((bool) $log->fresh()->is_pr);
+        $this->assertSame(count($written), (int) $log->fresh()->pr_count);
+    }
+
+    #[Test]
+    public function a_dry_run_with_rebuild_lists_the_pairs_and_writes_nothing(): void
+    {
+        $bench = $this->bench();
+        $log = $this->saveLog($bench, '2026-11-01 09:00', [['weight' => 200, 'reps' => 5]]);
+        $this->clearSlots();
+        PersonalRecord::query()->where('lift_log_id', $log->id)->where('pr_type', 'one_rm')->toBase()->update(['value' => 999]);
+        $before = $this->storedRows();
+
+        $this->artisan(self::COMMAND, ['--dry-run' => true, '--rebuild' => true, '--no-interaction' => true])
+            ->expectsOutputToContain("Would rebuild the PRs of user {$this->athlete->id} on exercise {$bench->id}.")
+            ->expectsOutputToContain('Dry run: nothing was written.')
+            ->assertSuccessful();
+
+        $this->assertSame($before, $this->storedRows());
+    }
+
+    #[Test]
+    public function a_trashed_unmatched_row_is_left_null_and_counted_and_causes_no_rebuild(): void
+    {
+        $bench = $this->bench();
+        $log = $this->saveLog($bench, '2026-11-01 09:00', [['weight' => 200, 'reps' => 5]]);
+        $this->clearSlots();
+        $trashed = PersonalRecord::factory()->create([
+            'user_id' => $this->athlete->id,
+            'exercise_id' => $bench->id,
+            'lift_log_id' => $log->id,
+            'pr_type' => 'one_rm',
+            'rep_count' => null,
+            'weight' => null,
+            'value' => 999,
+            'pr_slot' => null,
+        ]);
+        $trashed->delete();
+        $live = PersonalRecord::query()->where('lift_log_id', $log->id)->where('pr_type', 'rep_specific')->sole();
+        PersonalRecord::query()->whereKey($live->id)->toBase()->update(['previous_value' => 123]);
+
+        $this->artisan(self::COMMAND, ['--rebuild' => true, '--no-interaction' => true])
+            ->doesntExpectOutputToContain('Rebuilt the PRs')
+            ->expectsOutputToContain('Without a slot: 0 live row(s), 1 trashed row(s).')
+            ->assertSuccessful();
+
+        $this->assertNull(PersonalRecord::withTrashed()->findOrFail($trashed->id)->pr_slot);
+        $this->assertTrue(PersonalRecord::withTrashed()->findOrFail($trashed->id)->trashed());
+        $this->assertSame(123.0, (float) $live->fresh()->previous_value, 'No rebuild touched the pair');
     }
 
     #[Test]

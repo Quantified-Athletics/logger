@@ -26,11 +26,14 @@ class PRRecalculationService
      *
      * @param int $userId User ID
      * @param int $exerciseId Exercise ID
+     * @param bool $includeTrashedExercise Take the family from a soft-deleted exercise too, as
+     *                                     computedRowsForExercise does. Without it such an exercise has
+     *                                     no family here, and every PR on it is soft-deleted.
      * @return void
      */
-    public function recalculateAllPRsForExercise(int $userId, int $exerciseId): void
+    public function recalculateAllPRsForExercise(int $userId, int $exerciseId, bool $includeTrashedExercise = false): void
     {
-        DB::transaction(function () use ($userId, $exerciseId) {
+        DB::transaction(function () use ($userId, $exerciseId, $includeTrashedExercise) {
             $logs = $this->logsForExercise($userId, $exerciseId);
 
             if ($logs->isEmpty()) {
@@ -42,7 +45,9 @@ class PRRecalculationService
             // SINGLE-PASS rebuild: resolve the family once, walk the logs chronologically accumulating
             // history IN MEMORY, shape PRs from metrics we already have, then reconcile them against
             // the stored rows. The per-save detectPRsWithDetails path is untouched.
-            $exercise = $logs->first()->exercise;
+            $exercise = $includeTrashedExercise
+                ? $logs->first()->exercise()->withTrashed()->first()
+                : $logs->first()->exercise;
             $family = $exercise
                 ? $this->prEngine->resolveFamilyForLogType($exercise->log_type)
                 : null;
