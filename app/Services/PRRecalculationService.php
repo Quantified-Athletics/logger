@@ -88,7 +88,7 @@ class PRRecalculationService
             ->orderBy('id')
             ->toBase()
             ->get([
-                'id', 'user_id', 'exercise_id', 'lift_log_id', 'pr_type', 'rep_count', 'weight', 'unit',
+                'id', 'user_id', 'exercise_id', 'lift_log_id', 'pr_type', 'rep_count', 'weight', 'pr_slot', 'unit',
                 'value', 'previous_pr_id', 'previous_value', 'achieved_at', 'deleted_at',
             ])
             ->map(fn ($row): array => (array) $row)
@@ -314,6 +314,7 @@ class PRRecalculationService
                     'pr_type' => $pr['type'],
                     'rep_count' => $pr['rep_count'] ?? null,
                     'weight' => $pr['weight'] ?? null,
+                    'pr_slot' => $pr['slot'],
                     'unit' => $pr['unit'] ?? $logUnit,
                     'value' => $pr['value'],
                     'previous_pr_id' => null,
@@ -383,6 +384,7 @@ class PRRecalculationService
                     'pr_type' => $pr['type'],
                     'rep_count' => $pr['rep_count'] ?? null,
                     'weight' => $pr['weight'] ?? null,
+                    'pr_slot' => $pr['slot'],
                     'unit' => $pr['unit'] ?? $logUnit,
                     'value' => $pr['value'],
                     'previous_pr_id' => null, // linked after insert

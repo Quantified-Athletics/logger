@@ -59,6 +59,31 @@ Schema::table('lift_logs', function (Blueprint $table) {
 });
 ```
 
+### The PR slot: what identifies a PR (#119)
+
+**The rule (owner, 2026-12-01): no exceptions.** A PR is identified by athlete, exercise, log, PR type and
+**slot**, for every PR type. No PR type is special-cased: not weight, not speed, not anything added later.
+
+- **What the slot is:** `personal_records.pr_slot`, a nullable string. `App\Services\PR\PrSlot::for()` builds
+  it from the PR's descriptor and the engine's bucket key: each of the descriptor's `keyFields` as
+  `field=value`, in `keyFields` order, joined by `;`. Values are the engine's bucket values as they are
+  (whole-pound load, integer meters). Examples: `reps=5`, `load=220`, `load=220;distance=50`, `rounds=3`,
+  `time=60`.
+- **Unkeyed types** (one_rm, volume, endurance, consistency, load, distance, …) have no `keyFields`, so their
+  slot is `''`: one such PR per log per type.
+- **Every row written stores its slot**, on the save path (`DetectAndRecordPRs`) and the rebuild path
+  (`PRRecalculationService`, including a kept row whose slot is missing or differs). `rep_count` and `weight`
+  are still written as before, because the app reads them for display.
+- **Null** only on rows written before the column existed; `prs:fill-slots` fills them.
+- **Not read yet.** The reconciler, `PrNaturalKey`, the duplicate check and the fold still match on
+  `rep_count`/`weight`. A later issue makes the slot the PR's key everywhere and adds the unique index.
+
+**What a new PR type declares:** its descriptor in `config/pr_families.php`. If it keys its record by
+anything (a distance, a side, a time window, a box height, a band level), it lists those fields in
+`keyFields`, and its reduction buckets on them so the engine key is the `|`-joined values in that order.
+Its slot then follows with no code change. `PrSlot::for()` refuses an engine key that doesn't cover every
+key field, so a type the engine can't key fails loudly instead of storing a partial slot.
+
 ### Data Model
 
 **PersonalRecord Model:**
