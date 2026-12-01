@@ -558,5 +558,9 @@ class StaticHoldExerciseType extends BaseExerciseType
             'band_color' => null, // not applicable for static holds
         ];
     }
-    
+
+    protected function setCarriesThisTypesEffort(LiftSet $set): bool
+    {
+        return (int) $set->time > 0;
+    }
 }

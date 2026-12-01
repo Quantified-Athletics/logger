@@ -117,4 +117,9 @@ class TimedOutputExerciseType extends BaseExerciseType
 
         return "{$minutes}m {$remainingSeconds}s";
     }
+
+    protected function setCarriesThisTypesEffort(LiftSet $set): bool
+    {
+        return (int) $set->time > 0 || (int) $set->reps > 0;
+    }
 }

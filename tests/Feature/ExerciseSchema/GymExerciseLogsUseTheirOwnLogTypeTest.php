@@ -11,8 +11,9 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * #80 S3: a log on a gym exercise is shown and edited by its own `lift_logs.log_type`, not the gym row's,
- * and the gym row is never changed by it. Logs on standard and athlete-owned exercises are unchanged.
+ * #80 S3, rewritten by #96 S2: a log on a gym exercise keeps its own `lift_logs.log_type` as a record, and
+ * is shown and edited by the gym row's resolved log type, like a log on any other exercise. A set that
+ * doesn't hold that type's fields is shown by the fields it has. The gym row is never changed by a log.
  */
 class GymExerciseLogsUseTheirOwnLogTypeTest extends TestCase
 {
@@ -59,34 +60,36 @@ class GymExerciseLogsUseTheirOwnLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function the_lifts_page_shows_it_as_a_hold(): void
+    public function the_lifts_page_shows_the_holds_time(): void
     {
         $this->actingAs($this->athlete)
             ->get(route('mobile-entry.lifts', ['date' => $this->liftLog->logged_at->toDateString()]))
             ->assertOk()
-            ->assertSee('30s hold');
+            ->assertSee('30s')
+            ->assertDontSee('30s hold');
 
         $this->assertGymRowUnchanged();
     }
 
     #[Test]
-    public function the_exercise_logs_page_shows_it_as_a_hold(): void
+    public function the_exercise_logs_page_shows_the_holds_time(): void
     {
         $this->actingAs($this->athlete)
             ->get(route('exercises.show-logs', $this->gymExercise))
             ->assertOk()
-            ->assertSee('30s hold');
+            ->assertSee('30s')
+            ->assertDontSee('30s hold');
 
         $this->assertGymRowUnchanged();
     }
 
     #[Test]
-    public function the_edit_form_offers_the_time_field_with_the_logged_time(): void
+    public function the_edit_form_offers_the_gym_rows_bodyweight_fields(): void
     {
         $fields = $this->editFormFields($this->liftLog);
 
-        $this->assertArrayHasKey('time', $fields);
-        $this->assertEquals(30, $fields['time']['defaultValue']);
+        $this->assertArrayNotHasKey('time', $fields);
+        $this->assertArrayHasKey('reps', $fields);
 
         $this->assertGymRowUnchanged();
     }
@@ -120,18 +123,18 @@ class GymExerciseLogsUseTheirOwnLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function a_hold_edit_without_a_time_is_refused(): void
+    public function an_edit_is_checked_against_the_gym_rows_log_type(): void
     {
         $this->actingAs($this->athlete)
-            ->put(route('lift-logs.update', $this->liftLog), $this->editPayload(['weight' => 20]))
-            ->assertSessionHasErrors('time');
+            ->put(route('lift-logs.update', $this->liftLog), $this->editPayload(['reps' => null, 'time' => 45]))
+            ->assertSessionHasErrors('reps');
 
         $this->assertSame(30, $this->liftLog->liftSets()->first()->time);
         $this->assertGymRowUnchanged();
     }
 
     #[Test]
-    public function a_gym_row_with_a_log_type_still_shows_and_edits_its_logs_by_their_own(): void
+    public function a_gym_row_with_a_log_type_shows_and_edits_its_logs_by_its_own(): void
     {
         $gymWithType = Exercise::create([
             'name' => 'Side Plank',
@@ -142,14 +145,17 @@ class GymExerciseLogsUseTheirOwnLogTypeTest extends TestCase
         $log = $this->syncHold($this->athlete, 'side_plank_cove', 40);
         $this->assertSame($gymWithType->id, $log->exercise_id);
 
-        $this->assertArrayHasKey('time', $this->editFormFields($log));
+        $fields = $this->editFormFields($log);
+        $this->assertArrayNotHasKey('time', $fields);
+        $this->assertArrayHasKey('weight', $fields);
 
         $this->actingAs($this->athlete)
-            ->put(route('lift-logs.update', $log), $this->editPayload(['time' => 50], $log))
+            ->put(route('lift-logs.update', $log), $this->editPayload(['weight' => 135, 'reps' => 5], $log))
             ->assertSessionHasNoErrors();
 
-        $this->assertSame(50, $log->liftSets()->first()->time);
-        $this->assertSame('static-hold', $log->fresh()->log_type);
+        $this->assertEquals(135, $log->liftSets()->first()->weight);
+        $this->assertSame(5, $log->liftSets()->first()->reps);
+        $this->assertSame('static-hold', $log->fresh()->log_type, 'An edit keeps the log type the log was entered with.');
         $this->assertSame('barbell', $gymWithType->fresh()->log_type);
     }
 
@@ -172,23 +178,18 @@ class GymExerciseLogsUseTheirOwnLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function the_exercise_a_gym_log_holds_carries_its_type_and_can_never_be_saved_or_deleted(): void
+    public function the_exercise_a_gym_log_holds_is_the_gym_row_with_its_own_log_type(): void
     {
-        $exercise = LiftLog::with('exercise')->findOrFail($this->liftLog->id)->exercise;
-
-        $this->assertSame('static-hold', $exercise->log_type);
-        $this->assertFalse($exercise->isDirty());
-
-        foreach (['save', 'delete'] as $write) {
-            try {
-                $exercise->{$write}();
-                $this->fail("{$write} went through");
-            } catch (\LogicException) {
-            }
+        foreach ([
+            LiftLog::with('exercise')->findOrFail($this->liftLog->id)->exercise,
+            LiftLog::findOrFail($this->liftLog->id)->exercise,
+        ] as $exercise) {
+            $this->assertSame($this->gymExercise->id, $exercise->id);
+            $this->assertSame('bodyweight', $exercise->log_type);
+            $this->assertFalse($exercise->isDirty());
         }
 
         $this->assertGymRowUnchanged();
-        $this->assertSame($this->gymExercise->id, LiftLog::findOrFail($this->liftLog->id)->exercise->id);
     }
 
     private function assertGymRowUnchanged(): void

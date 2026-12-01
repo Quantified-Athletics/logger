@@ -76,7 +76,7 @@ class GymExerciseWithLogsSurvivesRemovalTest extends TestCase
         $this->actingAs($this->athlete)
             ->get(route('mobile-entry.lifts', ['date' => $this->liftLog->logged_at->toDateString()]))
             ->assertOk()
-            ->assertSee('30s hold');
+            ->assertSee('Copenhagen');
 
         $this->actingAs($this->athlete)->get(route('lift-logs.edit', $this->liftLog))->assertOk();
 

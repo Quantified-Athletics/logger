@@ -12,10 +12,10 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * #80 S4: an athlete who has logged on a gym exercise can add a web log to it ("Log Now"). The form, its
- * validation, the sets and the new log's `log_type` go by that athlete's most recent log type on the
- * exercise; the gym row is never changed. An athlete with no logs on the row can reach neither the form
- * nor the store.
+ * #80 S4, rewritten by #96 S2: an athlete who has logged on a gym exercise can add a web log to it ("Log
+ * Now"). The form, its validation, the sets and the new log's `log_type` go by the gym row's resolved log
+ * type, like any other exercise, whatever the athlete's logs on it hold; the gym row is never changed. An
+ * athlete with no logs on the row can reach neither the form nor the store.
  */
 class GymExerciseLogAgainTest extends TestCase
 {
@@ -54,57 +54,57 @@ class GymExerciseLogAgainTest extends TestCase
     }
 
     #[Test]
-    public function the_log_now_form_opens_with_the_athletes_latest_log_type(): void
+    public function the_log_now_form_opens_with_the_gym_rows_log_type(): void
     {
         $fields = $this->logNowFields($this->athlete);
 
-        $this->assertArrayHasKey('time', $fields);
-        $this->assertArrayNotHasKey('reps', $fields);
+        $this->assertArrayNotHasKey('time', $fields);
+        $this->assertArrayHasKey('reps', $fields);
         $this->assertGymRowUnchanged();
     }
 
     #[Test]
-    public function storing_saves_a_hold_by_the_athletes_latest_log_type(): void
+    public function storing_saves_a_log_by_the_gym_rows_log_type(): void
     {
         $this->actingAs($this->athlete)
-            ->post(route('lift-logs.store'), $this->holdPayload(['time' => 40, 'rounds' => 2]))
+            ->post(route('lift-logs.store'), $this->holdPayload(['reps' => 12, 'rounds' => 2]))
             ->assertSessionHasNoErrors()
             ->assertSessionHas('success')
             ->assertRedirect();
 
         $newLog = $this->newestLog($this->athlete);
         $this->assertSame($this->gymExercise->id, $newLog->exercise_id);
-        $this->assertSame('static-hold', $newLog->log_type);
-        $this->assertSame([40, 40], $newLog->liftSets()->pluck('time')->all());
+        $this->assertSame('bodyweight', $newLog->log_type);
+        $this->assertSame([12, 12], $newLog->liftSets()->pluck('reps')->all());
         $this->assertSame(3, $this->gymExercise->liftLogs()->count());
         $this->assertGymRowUnchanged();
     }
 
     #[Test]
-    public function a_hold_without_a_time_is_refused(): void
+    public function a_log_without_reps_is_refused_by_the_gym_rows_log_type(): void
     {
         $this->actingAs($this->athlete)
-            ->post(route('lift-logs.store'), $this->holdPayload(['weight' => 20]))
-            ->assertSessionHasErrors('time');
+            ->post(route('lift-logs.store'), $this->holdPayload(['reps' => null, 'time' => 40]))
+            ->assertSessionHasErrors('reps');
 
         $this->assertSame(2, $this->gymExercise->liftLogs()->count());
         $this->assertGymRowUnchanged();
     }
 
     #[Test]
-    public function the_most_recently_logged_type_wins_over_the_most_recently_created(): void
+    public function no_log_of_the_athletes_decides_the_new_logs_type(): void
     {
         $this->logOn($this->gymExercise, $this->athlete, 'barbell', now()->subDays(8), ['reps' => 10]);
 
         $this->actingAs($this->athlete)
-            ->post(route('lift-logs.store'), $this->holdPayload(['time' => 25]))
+            ->post(route('lift-logs.store'), $this->holdPayload(['reps' => 8]))
             ->assertSessionHasNoErrors();
 
-        $this->assertSame('static-hold', $this->newestLog($this->athlete)->log_type);
+        $this->assertSame('bodyweight', $this->newestLog($this->athlete)->log_type);
     }
 
     #[Test]
-    public function a_gym_row_with_a_log_type_still_takes_the_athletes_latest(): void
+    public function a_gym_row_with_a_log_type_takes_its_own(): void
     {
         $typed = Exercise::create([
             'name' => 'Side Plank',
@@ -114,16 +114,16 @@ class GymExerciseLogAgainTest extends TestCase
         ]);
         $this->logOn($typed, $this->athlete, 'static-hold', now()->subDay(), ['reps' => 1, 'time' => 30]);
 
-        $this->assertArrayHasKey('time', $this->logNowFields($this->athlete, $typed));
+        $this->assertArrayNotHasKey('time', $this->logNowFields($this->athlete, $typed));
 
         $this->actingAs($this->athlete)
-            ->post(route('lift-logs.store'), $this->holdPayload(['time' => 35], $typed))
+            ->post(route('lift-logs.store'), $this->holdPayload(['weight' => 135, 'reps' => 5], $typed))
             ->assertSessionHasNoErrors();
 
         $newLog = $this->newestLog($this->athlete);
         $this->assertSame($typed->id, $newLog->exercise_id);
-        $this->assertSame('static-hold', $newLog->log_type);
-        $this->assertSame(35, $newLog->liftSets()->first()->time);
+        $this->assertSame('barbell', $newLog->log_type);
+        $this->assertEquals(135, $newLog->liftSets()->first()->weight);
         $this->assertSame('barbell', $typed->fresh()->log_type);
     }
 

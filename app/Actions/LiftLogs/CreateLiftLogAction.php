@@ -27,7 +27,7 @@ class CreateLiftLogAction
 
     public function execute(Request $request, User $user): array
     {
-        $exercise = Exercise::find($request->input('exercise_id'))?->forNewLogBy($user->id);
+        $exercise = Exercise::find($request->input('exercise_id'));
         
         // Validate the request
         $this->validateRequest($request, $exercise, $user);
@@ -148,7 +148,6 @@ class CreateLiftLogAction
     
     /**
      * The log snapshots its exercise's resolved log type, so a later change to the exercise leaves it as logged.
-     * On a gym exercise that is the user's latest log type there (`Exercise::forNewLogBy`).
      */
     private function createLiftLog(Request $request, User $user, Carbon $loggedAt, Exercise $exercise): LiftLog
     {

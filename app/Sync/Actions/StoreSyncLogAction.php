@@ -5,6 +5,7 @@ namespace App\Sync\Actions;
 use App\Events\LiftLogCompleted;
 use App\Models\LiftLog;
 use App\Models\User;
+use App\Services\ExerciseTypes\LogTypeTable;
 use App\Sync\Services\ExerciseResolverService;
 use App\Sync\Services\SetFieldMapper;
 use App\Sync\Services\SetGroupRuleValidator;
@@ -42,9 +43,9 @@ class StoreSyncLogAction
             $validated['canonical_name'] ?? null
         );
 
-        // Enforce group_rule on sets; a gym row's sets are checked by the sent log type (#80)
+        // Sets are checked by the log type they were sent with, whatever the exercise's (#96)
         $this->setGroupRuleValidator->validateSets(
-            $exercise->forLogOfType($validated['log_type'])->strategyTypeName(),
+            LogTypeTable::strategyOrFallbackFor($validated['log_type']),
             $validated['sets'] ?? []
         );
 

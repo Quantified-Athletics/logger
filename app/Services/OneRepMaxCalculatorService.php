@@ -145,16 +145,19 @@ class OneRepMaxCalculatorService
      * Optimized 1RM calculation using exercise type strategy
      * Delegates to the strategy for exercise-type-specific calculation logic
      *
-     * @param float $weight
-     * @param int $reps
+     * A set with no reps (a hold, a carry or a rest logged on a lift, #96) estimates no 1RM: 0.
+     *
      * @param \App\Models\LiftLog $liftLog
-     * @return float
      * @throws NotApplicableException
      */
-    private function calculateOneRepMaxOptimized(float $weight, int $reps, $liftLog): float
+    private function calculateOneRepMaxOptimized(?float $weight, ?int $reps, $liftLog): float
     {
+        if ($reps === null || $reps < 1) {
+            return 0.0;
+        }
+
         $strategy = $liftLog->exercise->getTypeStrategy();
-        return $strategy->calculate1RM($weight, $reps, $liftLog);
+        return $strategy->calculate1RM($weight ?? 0.0, $reps, $liftLog);
     }
 
     /**

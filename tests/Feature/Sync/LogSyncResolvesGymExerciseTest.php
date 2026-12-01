@@ -16,7 +16,8 @@ use Tests\TestCase;
  * #80 S1: a synced log whose exercise is a gym's own exercise (a gym row whose canonical_name no
  * standard exercise holds) lands on that gym row instead of on a new exercise of the athlete's own. An
  * athlete who already has a copy keeps logging on it, a gym's edit of a standard id resolves to the
- * standard row, and an id or name two gyms hold falls through to the athlete's own exercise.
+ * standard row, and an id or name two gyms hold falls through to the athlete's own exercise. A log's
+ * sets are checked by the log type it was sent with, never its exercise's (#96).
  */
 class LogSyncResolvesGymExerciseTest extends TestCase
 {
@@ -225,28 +226,34 @@ class LogSyncResolvesGymExerciseTest extends TestCase
     }
 
     #[Test]
-    public function a_standard_carry_row_still_refuses_a_reps_and_weight_log(): void
+    public function a_standard_carry_row_stores_a_reps_and_weight_log_as_sent(): void
     {
-        Exercise::create(['name' => 'Farmer Carry', 'canonical_name' => 'farmer_carry', 'log_type' => 'weighted-carry']);
+        $carry = Exercise::create(['name' => 'Farmer Carry', 'canonical_name' => 'farmer_carry', 'log_type' => 'weighted-carry']);
 
         $this->withHeaders($this->headersFor($this->athlete))
             ->postJson('/api/sync/logs', $this->logPayload('Farmer Carry', 'farmer_carry'))
-            ->assertStatus(422);
+            ->assertOk();
 
-        $this->assertSame(0, LiftLog::count());
+        $log = LiftLog::sole();
+        $this->assertSame($carry->id, $log->exercise_id);
+        $this->assertSame('barbell', $log->log_type);
+        $this->assertSame('weighted-carry', $carry->fresh()->log_type);
     }
 
     #[Test]
-    public function an_athletes_own_carry_row_matched_by_name_still_refuses_a_reps_and_weight_log(): void
+    public function an_athletes_own_carry_row_matched_by_name_stores_a_reps_and_weight_log_as_sent(): void
     {
-        Exercise::create(['name' => 'My Carry', 'canonical_name' => 'my_carry',
+        $carry = Exercise::create(['name' => 'My Carry', 'canonical_name' => 'my_carry',
             'user_id' => $this->athlete->id, 'log_type' => 'weighted-carry']);
 
         $this->withHeaders($this->headersFor($this->athlete))
             ->postJson('/api/sync/logs', $this->logPayload('My Carry', 'athlete_app_carry'))
-            ->assertStatus(422);
+            ->assertOk();
 
-        $this->assertSame(0, LiftLog::count());
+        $log = LiftLog::sole();
+        $this->assertSame($carry->id, $log->exercise_id);
+        $this->assertSame('barbell', $log->log_type);
+        $this->assertSame('weighted-carry', $carry->fresh()->log_type);
     }
 
     /**

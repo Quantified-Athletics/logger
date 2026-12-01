@@ -459,5 +459,9 @@ class CardioExerciseType extends BaseExerciseType
             'band_color' => null, // not applicable for cardio
         ];
     }
-    
+
+    protected function setCarriesThisTypesEffort(LiftSet $set): bool
+    {
+        return (float) $set->distance > 0 || (int) $set->time > 0 || (float) $set->calories > 0;
+    }
 }

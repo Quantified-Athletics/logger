@@ -79,9 +79,12 @@ class EveryLogReadsItsExerciseLogTypeTest extends TestCase
         $log = $this->syncLog('Copenhagen Plank', 'copenhagen_plank', 'static-hold', [['duration' => 30]]);
 
         $this->openPage(route('mobile-entry.lifts', ['date' => $log->logged_at->toDateString()]))
-            ->assertSee('Copenhagen Plank');
+            ->assertSee('Copenhagen Plank')
+            ->assertSee('30s');
         $this->openPage(route('exercises.show-logs', $gymExercise))
-            ->assertSee('Copenhagen Plank');
+            ->assertSee('Copenhagen Plank')
+            ->assertSee('30s')
+            ->assertDontSee('30s hold');
 
         $editFields = $this->formFields($this->openPage(route('lift-logs.edit', $log)), false);
         $this->assertArrayNotHasKey('time', $editFields, 'The edit form follows the bodyweight exercise, not the hold.');
