@@ -190,6 +190,23 @@ class GymExerciseLogsReachTheirAthleteTest extends TestCase
     }
 
     #[Test]
+    public function the_lifts_picker_offers_no_gym_exercise_even_to_the_athlete_who_logged_it(): void
+    {
+        $own = Exercise::factory()->create(['user_id' => $this->athlete->id]);
+
+        foreach ([$this->athlete, $this->otherAthlete] as $user) {
+            $response = $this->actingAs($user)->get(route('mobile-entry.lifts'))->assertOk();
+
+            $picker = collect($response->viewData('data')['components'])->firstWhere('type', 'item-list');
+            $ids = array_column($picker['data']['items'], 'id');
+            $this->assertNotContains('exercise-'.$this->gymExercise->id, $ids);
+            if ($user->is($this->athlete)) {
+                $this->assertContains('exercise-'.$own->id, $ids);
+            }
+        }
+    }
+
+    #[Test]
     public function an_admins_edit_page_of_a_gym_exercise_shows_its_usage_but_no_quick_actions(): void
     {
         Role::factory()->create(['name' => 'Admin']);
