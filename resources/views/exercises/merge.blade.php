@@ -21,13 +21,18 @@
         <div class="form-container">
             <h3>Source Exercise</h3>
             <div style="background-color: #3a3a3a; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
-                <h4 style="margin-top: 0; color: #f2f2f2;">{{ $exercise->name }}</h4>
+                <h4 style="margin-top: 0; color: #f2f2f2;">{{ $exercise->name ?? $exercise->canonical_name }}</h4>
                 @if($exercise->description)
                     <p style="color: #ccc; margin: 5px 0;">{{ $exercise->description }}</p>
                 @endif
                 <div style="display: flex; gap: 15px; margin: 10px 0; font-size: 0.9em; color: #aaa;">
                     <span>{{ ucfirst(str_replace('_', ' ', $exercise->strategyTypeName())) }}</span>
-                    <span>Owner: {{ $exercise->user->name }}</span>
+                    @if($exercise->isGymOwned())
+                        <span>Gym: {{ $exercise->gym?->name ?? $exercise->gym_id }}</span>
+                        <span>Id: {{ $exercise->canonical_name }}</span>
+                    @else
+                        <span>Owner: {{ $exercise->user->name }}</span>
+                    @endif
                 </div>
                 <div style="display: flex; gap: 20px; margin: 10px 0; font-size: 0.9em; color: #ddd;">
                     <span><strong>{{ $sourceStats['lift_logs_count'] }}</strong> lift logs</span>
@@ -93,6 +98,17 @@
                         </div>
                     @endforeach
                     
+                    @if($exercise->isGymOwned())
+                    <div style="margin: 20px 0; padding: 15px; background-color: #2a2a2a; border-radius: 5px;">
+                        <label for="reason" style="display: block; margin-bottom: 8px;">
+                            <strong style="color: #f2f2f2;">Reason</strong>
+                            <span style="display: block; color: #aaa; margin-top: 5px; font-size: 0.9em;">
+                                Recorded in the standard library's change history. The gym exercise's name and aliases become aliases of the target, and its id a former id.
+                            </span>
+                        </label>
+                        <textarea id="reason" name="reason" rows="2" required style="width: 100%;">{{ old('reason') }}</textarea>
+                    </div>
+                    @else
                     <div style="margin: 20px 0; padding: 15px; background-color: #2a2a2a; border-radius: 5px;">
                         <label style="display: flex; align-items: center; cursor: pointer;">
                             <input type="checkbox" name="create_alias" value="1" checked style="margin-right: 10px; transform: scale(1.2);">
@@ -104,6 +120,7 @@
                             </div>
                         </label>
                     </div>
+                    @endif
                     
                     <div style="margin-top: 30px; display: flex; gap: 10px;">
                         <button type="submit" class="button" style="background-color: #FF9800; color: white;">

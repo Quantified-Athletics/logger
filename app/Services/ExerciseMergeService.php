@@ -372,13 +372,14 @@ class ExerciseMergeService
     /**
      * Create a global alias for the target exercise using the source exercise's canonical name if not redundant.
      * A source on the target's own id, such as an athlete's copy folded into a promoted gym exercise (#100),
-     * gets none.
+     * gets none, nor does a source whose id the target holds as a former id, such as an athlete's copy of a
+     * gym-only exercise merged into it (#102).
      */
     private function createCanonicalNameAlias(Exercise $source, Exercise $target): void
     {
         $canonical = $source->canonical_name;
 
-        if ($canonical === $target->canonical_name) {
+        if ($canonical === $target->canonical_name || in_array($canonical, $target->former_ids ?? [], true)) {
             return;
         }
 
@@ -433,6 +434,34 @@ class ExerciseMergeService
             'lift_logs_count' => $exercise->liftLogs()->count(),
             'users_count' => $exercise->liftLogs()->distinct('user_id')->count('user_id'),
         ];
+    }
+
+    /**
+     * The merge statistics of many exercises at once, from one grouped query, keyed by exercise id.
+     *
+     * @param  Collection<int, Exercise>  $exercises
+     * @return array<int, array{lift_logs_count: int, users_count: int}>
+     */
+    public function getMergeStatisticsForMany(Collection $exercises): array
+    {
+        $counts = LiftLog::query()
+            ->whereIn('exercise_id', $exercises->pluck('id'))
+            ->groupBy('exercise_id')
+            ->selectRaw('exercise_id, COUNT(*) as lift_logs_count, COUNT(DISTINCT user_id) as users_count')
+            ->toBase()
+            ->get()
+            ->keyBy('exercise_id');
+
+        $statistics = [];
+        foreach ($exercises as $exercise) {
+            $row = $counts->get($exercise->id);
+            $statistics[$exercise->id] = [
+                'lift_logs_count' => (int) ($row->lift_logs_count ?? 0),
+                'users_count' => (int) ($row->users_count ?? 0),
+            ];
+        }
+
+        return $statistics;
     }
 
     /**
