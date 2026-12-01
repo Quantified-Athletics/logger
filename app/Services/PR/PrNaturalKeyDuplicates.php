@@ -6,8 +6,9 @@ use App\Models\PersonalRecord;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Finds live PR rows that share a natural key (#111). Read-only: it only selects. The duplicate check
- * command lists what it finds.
+ * Finds live PR rows that share a natural key (#111), the same key for every PR type (#120). Rows
+ * without a slot have no key and are never listed. Read-only: it only selects. The duplicate check command
+ * lists what it finds, and the fold folds it.
  */
 class PrNaturalKeyDuplicates
 {
@@ -22,6 +23,7 @@ class PrNaturalKeyDuplicates
 
         $keys = PersonalRecord::query()
             ->selectRaw("{$expression} as natural_key")
+            ->whereNotNull('pr_slot')
             ->groupByRaw($expression)
             ->havingRaw('COUNT(*) > 1')
             ->toBase()
@@ -45,14 +47,5 @@ class PrNaturalKeyDuplicates
         ksort($duplicates);
 
         return $duplicates;
-    }
-
-    /**
-     * Whether a natural key belongs to speed PRs, whose rows at one load over several distances share it,
-     * so a group of them may be real rather than copies.
-     */
-    public static function isSpeedKey(string $naturalKey): bool
-    {
-        return explode('|', $naturalKey)[3] === 'speed';
     }
 }

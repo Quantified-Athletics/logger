@@ -16,7 +16,9 @@ use Illuminate\Support\Facades\DB;
  *
  * plan() and skipped() only read. apply() carries a plan out in one transaction, without touching
  * timestamps. A trashed PR moves its activity only when exactly one live row shares its key; one that
- * several live rows share (speed PRs at one load over several distances) is skipped and left as it is. A high-five or read mark stays
+ * several live rows share (copies the fold has not folded yet) is skipped and left as it is. The key is
+ * the same for every PR type (#120), and a row without a slot has none, so it is never re-attached. A
+ * high-five or read mark stays
  * where it is when its user already has one on the live row (both tables are unique per user and PR), and
  * a notification stays with the high-five it announces when that high-five stays.
  */
@@ -200,12 +202,16 @@ class TrashedPrActivityReattacher
             ->orderBy('id')
             ->get()
             ->each(function (PersonalRecord $live) use (&$liveIdsByKey): void {
-                $liveIdsByKey[PrNaturalKey::forRow($live->getAttributes())][] = $live->id;
+                $key = PrNaturalKey::forRow($live->getAttributes());
+                if ($key !== null) {
+                    $liveIdsByKey[$key][] = $live->id;
+                }
             });
 
         $liveRows = [];
         foreach ($trashed as $pr) {
-            $liveIds = $liveIdsByKey[PrNaturalKey::forRow($pr->getAttributes())] ?? [];
+            $key = PrNaturalKey::forRow($pr->getAttributes());
+            $liveIds = $key === null ? [] : ($liveIdsByKey[$key] ?? []);
             if ($liveIds !== []) {
                 $liveRows[$pr->id] = $liveIds;
             }

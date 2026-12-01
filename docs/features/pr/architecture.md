@@ -72,8 +72,8 @@ Schema::table('lift_logs', function (Blueprint $table) {
 - **Unkeyed types** (one_rm, volume, endurance, consistency, load, distance, …) have no `keyFields`, so their
   slot is `''`: one such PR per log per type.
 - **Every row written stores its slot**, on the save path (`DetectAndRecordPRs`) and the rebuild path
-  (`PRRecalculationService`, including a kept row whose slot is missing or differs). `rep_count` and `weight`
-  are still written as before, because the app reads them for display.
+  (`PRRecalculationService`). `rep_count` and `weight` are still written as before, because the app reads
+  them for display; a kept row takes them from the rebuild like its value.
 - **Null** only on rows written before the column existed; `prs:fill-slots` (`--dry-run` first) fills them
   in place, trashed rows included. For each athlete and exercise with such a row, `PrSlotFiller` computes
   the rows the rebuild would write (`PRRecalculationService::computedRowsForExercise`, no writes) and gives
@@ -81,11 +81,22 @@ Schema::table('lift_logs', function (Blueprint $table) {
   or more than one, stays null and is listed. It writes only `pr_slot`, never creates or deletes a row, and
   leaves ids, activity and `updated_at` as they were.
   A soft-deleted exercise's rows are computed too. Two PRs of one type with equal values on one log (density
-  at two loads, two sets each) match two computed PRs, so both stay null; a rebuild of that athlete and
-  exercise writes their slots, because it still matches rows on `rep_count`/`weight`. A row on a deleted
-  log has no computed PR and stays null.
-- **Not read yet.** The reconciler, `PrNaturalKey`, the duplicate check and the fold still match on
-  `rep_count`/`weight`. A later issue makes the slot the PR's key everywhere and adds the unique index.
+  at two loads, two sets each) match two computed PRs, so both stay null. A row on a deleted log has no
+  computed PR and stays null. Since #120 a row without a slot has no key, so a rebuild (`--rebuild`) never
+  keeps it: it soft-deletes a live one, with its activity, and writes the PR afresh with its slot.
+- **The slot is the key everywhere (#120).** `App\Services\PR\PrNaturalKey` is
+  `user|exercise|lift_log|pr_type|pr_slot`, in PHP (`forRow()`) and in SQL (`sqlExpression()`, null on a
+  trashed row or one without a slot). Every matcher uses it: the reconciler (`PrReconciler`), the
+  previous-PR lookup on save (`PRDetectionService`), the chain links on rebuild (`type|slot`), the trashed
+  activity re-attacher, `prs:check-natural-key-duplicates` and `prs:fold-duplicate-prs`. None reads
+  `rep_count` or `weight` to identify a PR, and none branches on a PR type: speed PRs at one load over
+  several distances are told apart by their slot, like any other keyed PR.
+- **The database enforces the key (#120).** `personal_records.pr_natural_key` is a virtual generated column
+  holding `PrNaturalKey::sqlExpression()`, with a unique index on it, so a second live PR with the same key
+  is refused, for every type. Trashed rows and rows without a slot are null there and out of the index. The
+  migration refuses, creating nothing, while a live row has no slot (`prs:fill-slots --rebuild`) or two live
+  rows share a key (`prs:check-natural-key-duplicates`, then `prs:fold-duplicate-prs`). The column is hidden
+  from serialization, so no response carries it.
 
 **What a new PR type declares:** its descriptor in `config/pr_families.php`. If it keys its record by
 anything (a distance, a side, a time window, a box height, a band level), it lists those fields in

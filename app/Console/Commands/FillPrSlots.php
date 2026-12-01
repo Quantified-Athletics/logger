@@ -9,8 +9,9 @@ use Illuminate\Console\Command;
  * One-time backfill (#119, #124): sets `pr_slot` on stored PR rows that have none, trashed ones included, in
  * place. Each row takes the slot of the PR the engine computes on its log with the same type, value,
  * rep_count and weight; a row matching none, or more than one, is left null and listed. With --rebuild, each
- * athlete and exercise still holding a live row without a slot is then rebuilt on the soft path, which keeps
- * matched rows and writes their slot, and the rows still without one are counted. Trashed rows never cause a
+ * athlete and exercise still holding a live row without a slot is then rebuilt on the soft path. A row without
+ * a slot has no key (#120), so the rebuild soft-deletes it and writes the PR afresh with its slot, and the
+ * rows still without one are counted. Trashed rows never cause a
  * rebuild. Run it with --dry-run first, which writes nothing. Nothing runs this automatically.
  */
 class FillPrSlots extends Command
