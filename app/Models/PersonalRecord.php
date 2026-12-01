@@ -17,6 +17,7 @@ class PersonalRecord extends Model
         'pr_type',
         'rep_count',
         'weight',
+        'pr_slot',
         'unit',
         'value',
         'previous_pr_id',

@@ -31,13 +31,7 @@ class PRRecalculationService
     public function recalculateAllPRsForExercise(int $userId, int $exerciseId): void
     {
         DB::transaction(function () use ($userId, $exerciseId) {
-            // Get ALL lift logs for this exercise, ordered chronologically
-            $logs = LiftLog::where('user_id', $userId)
-                ->where('exercise_id', $exerciseId)
-                ->with(['exercise', 'liftSets'])
-                ->orderBy('logged_at', 'asc')
-                ->orderBy('id', 'asc') // Secondary sort for same timestamp
-                ->get();
+            $logs = $this->logsForExercise($userId, $exerciseId);
 
             if ($logs->isEmpty()) {
                 // No logs → no PRs; the reconcile soft-deletes any orphans.
@@ -73,6 +67,40 @@ class PRRecalculationService
     }
 
     /**
+     * The PR rows the rebuild computes for one athlete on one exercise, in memory and without writing
+     * anything: the same logs, metrics, history and shaping recalculateAllPRsForExercise uses. The slot
+     * backfill (#119) matches stored rows against these. A soft-deleted exercise still gives its family, as
+     * on the save path and in the batch rebuild.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function computedRowsForExercise(int $userId, int $exerciseId): array
+    {
+        $logs = $this->logsForExercise($userId, $exerciseId);
+        $exercise = $logs->first()?->exercise()->withTrashed()->first();
+        $family = $exercise ? $this->prEngine->resolveFamilyForLogType($exercise->log_type) : null;
+
+        if (!$family) {
+            return [];
+        }
+
+        return $this->buildRowsForLogs($logs, $family)[0];
+    }
+
+    /**
+     * Every log of one athlete on one exercise, oldest first (id breaks a tie), with its exercise and sets.
+     */
+    private function logsForExercise(int $userId, int $exerciseId): \Illuminate\Database\Eloquent\Collection
+    {
+        return LiftLog::where('user_id', $userId)
+            ->where('exercise_id', $exerciseId)
+            ->with(['exercise', 'liftSets'])
+            ->orderBy('logged_at', 'asc')
+            ->orderBy('id', 'asc')
+            ->get();
+    }
+
+    /**
      * Write one athlete's rebuilt PRs for one exercise through PrReconciler (#111): kept rows are
      * updated in place, trashed matches restored, unmatched computed rows inserted and unmatched live
      * rows soft-deleted. Writes nothing when nothing changed. The caller holds the transaction.
@@ -88,7 +116,7 @@ class PRRecalculationService
             ->orderBy('id')
             ->toBase()
             ->get([
-                'id', 'user_id', 'exercise_id', 'lift_log_id', 'pr_type', 'rep_count', 'weight', 'unit',
+                'id', 'user_id', 'exercise_id', 'lift_log_id', 'pr_type', 'rep_count', 'weight', 'pr_slot', 'unit',
                 'value', 'previous_pr_id', 'previous_value', 'achieved_at', 'deleted_at',
             ])
             ->map(fn ($row): array => (array) $row)
@@ -314,6 +342,7 @@ class PRRecalculationService
                     'pr_type' => $pr['type'],
                     'rep_count' => $pr['rep_count'] ?? null,
                     'weight' => $pr['weight'] ?? null,
+                    'pr_slot' => $pr['slot'],
                     'unit' => $pr['unit'] ?? $logUnit,
                     'value' => $pr['value'],
                     'previous_pr_id' => null,
@@ -383,6 +412,7 @@ class PRRecalculationService
                     'pr_type' => $pr['type'],
                     'rep_count' => $pr['rep_count'] ?? null,
                     'weight' => $pr['weight'] ?? null,
+                    'pr_slot' => $pr['slot'],
                     'unit' => $pr['unit'] ?? $logUnit,
                     'value' => $pr['value'],
                     'previous_pr_id' => null, // linked after insert

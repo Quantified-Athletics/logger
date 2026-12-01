@@ -7,6 +7,7 @@ use App\Models\LiftLog;
 use App\Models\PersonalRecord;
 use App\Models\User;
 use App\Services\PR\PrEngine;
+use App\Services\PR\PrSlot;
 use Illuminate\Database\Eloquent\Collection;
 
 class PRDetectionService
@@ -295,6 +296,7 @@ class PRDetectionService
                 'previous_value' => $prevVal,
                 'unit' => $logUnit,
                 'previous_pr_id' => null,
+                'slot' => PrSlot::for($pr['descriptor'], $pr['key'] ?? $pr['rep_count'] ?? null),
             ];
 
             if (isset($pr['rep_count'])) {
