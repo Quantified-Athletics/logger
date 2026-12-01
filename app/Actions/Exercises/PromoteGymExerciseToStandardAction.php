@@ -6,7 +6,9 @@ use App\ExerciseLibrary\ExerciseLibraryChangeSource;
 use App\ExerciseLibrary\ExerciseLibraryHistoryService;
 use App\ExerciseLibrary\ExerciseLibraryOpsRefusedException;
 use App\ExerciseLibrary\ExerciseLibraryOpsService;
+use App\ExerciseLibrary\ExerciseLogTypeMaterialiser;
 use App\ExerciseLibrary\GymExerciseRecordService;
+use App\ExerciseLibrary\LogTypeRules;
 use App\Models\Exercise;
 use App\Models\PersonalRecord;
 use App\Models\User;
@@ -37,7 +39,23 @@ class PromoteGymExerciseToStandardAction
         private GymExerciseRecordService $gymRecords,
         private ExerciseMergeService $mergeService,
         private PRRecalculationService $prRecalculation,
+        private ExerciseLogTypeMaterialiser $logTypeMaterialiser,
+        private LogTypeRules $logTypeRules,
     ) {}
+
+    /**
+     * The log type the exercise will get as a standard row: its override if it has one, else the rules
+     * on its own record, as the save resolves it on a promote.
+     */
+    public function logTypeAsStandard(Exercise $exercise): string
+    {
+        $override = $exercise->log_type_override;
+
+        return $this->logTypeRules->resolve([
+            ...$this->logTypeMaterialiser->record($exercise),
+            'logType' => is_string($override) && $override !== '' ? $override : null,
+        ]);
+    }
 
     public function execute(Exercise $exercise, string $reason, User $user): Exercise
     {

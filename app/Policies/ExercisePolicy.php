@@ -17,6 +17,14 @@ class ExercisePolicy
     }
 
     /**
+     * Determine if the user can see the gym exercises page (#100): an admin who is a library editor.
+     */
+    public function viewGymExercises(User $user): bool
+    {
+        return $user->hasRole('Admin') && ExerciseLibraryEditors::includes($user);
+    }
+
+    /**
      * Determine if the user can create global exercises.
      */
     public function createGlobalExercise(User $user): bool
