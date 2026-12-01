@@ -8,7 +8,8 @@ namespace App\ExerciseLibrary;
  * On a standard id, a field is the gym's when it differs from the standard record's: an empty list and
  * a missing value are the same value, lists compare in order, and a map's entries in any order. A field
  * the gym's record leaves out, or sets to null, is never the gym's, since a gym row's null means "the
- * standard value". An alias is the gym's only when it isn't the standard record's name or one of its
+ * standard value"; nor is a list field the gym's record sets to an empty list, which means the same
+ * (#106), so a gym can't empty a standard list. A non-empty list still replaces the standard's. An alias is the gym's only when it isn't the standard record's name or one of its
  * aliases, compared trimmed and case-insensitively; a standard alias missing from the gym's record is not
  * a removal. On an id no standard record has, the whole record is the gym's.
  *
@@ -49,7 +50,8 @@ class GymRecordDiff
                 continue;
             }
 
-            if ($value === null || self::same($definition['kind'], $value, $standardRecord[$field] ?? null)) {
+            if ($value === null || self::isEmptyList($definition['kind'], $value)
+                || self::same($definition['kind'], $value, $standardRecord[$field] ?? null)) {
                 continue;
             }
 
@@ -71,6 +73,11 @@ class GymRecordDiff
             array_map('strval', array_keys($record)),
             fn (string $key): bool => $key !== 'id' && ! array_key_exists($key, RecordFields::SETTABLE),
         ));
+    }
+
+    private static function isEmptyList(string $kind, mixed $value): bool
+    {
+        return $kind === RecordFields::KIND_LIST && $value === [];
     }
 
     private static function same(string $kind, mixed $gymValue, mixed $standardValue): bool

@@ -77,11 +77,28 @@ class GymRecordDiffTest extends TestCase
     }
 
     #[Test]
-    public function a_list_the_gym_emptied_is_the_gyms_empty_list(): void
+    public function an_empty_list_over_a_standard_list_means_the_standard_value(): void
     {
-        $gym = ['equipment' => []] + $this->standard();
+        $gym = ['equipment' => [], 'primaryMuscles' => [], 'modalities' => []] + $this->standard();
 
-        $this->assertSame(['aliases' => [], 'equipment' => []], GymRecordDiff::of($gym, $this->standard()));
+        $this->assertSame(['aliases' => []], GymRecordDiff::of($gym, $this->standard()));
+    }
+
+    #[Test]
+    public function a_non_empty_list_still_replaces_the_standards(): void
+    {
+        $gym = ['primaryMovements' => ['hinge'], 'kinds' => []] + $this->standard();
+
+        $this->assertSame(['aliases' => [], 'primaryMovements' => ['hinge']], GymRecordDiff::of($gym, $this->standard()));
+    }
+
+    #[Test]
+    public function a_gym_only_record_keeps_its_empty_lists(): void
+    {
+        $this->assertSame(
+            ['name' => 'Sandbag Shoulder', 'aliases' => [], 'equipment' => []],
+            GymRecordDiff::of(['name' => 'Sandbag Shoulder', 'equipment' => []], null),
+        );
     }
 
     #[Test]

@@ -35,11 +35,30 @@ class GymLayeredRecordTest extends TestCase
     }
 
     #[Test]
-    public function an_empty_list_the_gym_holds_is_the_gyms_value(): void
+    public function an_empty_list_the_gym_holds_keeps_the_standards_value(): void
     {
-        $layered = GymLayeredRecord::of(['equipment' => []], ['equipment' => ['barbell']]);
+        $layered = GymLayeredRecord::of(
+            ['equipment' => [], 'primaryMuscles' => [], 'kinds' => []],
+            ['equipment' => ['dumbbells', 'bench'], 'primaryMuscles' => ['back'], 'kinds' => null],
+        );
 
-        $this->assertSame([], $layered['equipment']);
+        $this->assertSame(['dumbbells', 'bench'], $layered['equipment']);
+        $this->assertSame(['back'], $layered['primaryMuscles']);
+        $this->assertNull($layered['kinds']);
+    }
+
+    #[Test]
+    public function a_non_empty_list_the_gym_holds_wins_over_the_standards(): void
+    {
+        $layered = GymLayeredRecord::of(['primaryMovements' => ['hinge']], ['primaryMovements' => ['bridge']]);
+
+        $this->assertSame(['hinge'], $layered['primaryMovements']);
+    }
+
+    #[Test]
+    public function a_gym_only_record_keeps_its_empty_lists(): void
+    {
+        $this->assertSame(['equipment' => []], GymLayeredRecord::of(['equipment' => []], null));
     }
 
     #[Test]
