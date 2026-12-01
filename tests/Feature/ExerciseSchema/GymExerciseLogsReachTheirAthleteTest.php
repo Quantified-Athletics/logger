@@ -14,7 +14,7 @@ use Tests\TestCase;
 /**
  * #80 S2: a log synced onto a gym's own exercise belongs to the athlete who logged it. That athlete sees
  * the gym exercise among their exercises and on its logs page, and can edit the log; no other athlete sees
- * the gym row, and a new log in the web UI still cannot pick it.
+ * the gym row. Since S4 that athlete can also add a web log to it; another athlete still cannot.
  */
 class GymExerciseLogsReachTheirAthleteTest extends TestCase
 {
@@ -156,11 +156,11 @@ class GymExerciseLogsReachTheirAthleteTest extends TestCase
     }
 
     #[Test]
-    public function a_new_web_log_still_cannot_pick_a_gym_exercise_the_athlete_has_logged(): void
+    public function a_new_web_log_can_go_on_a_gym_exercise_the_athlete_has_logged_but_not_another_athletes(): void
     {
         $this->actingAs($this->athlete)
             ->get(route('lift-logs.create', ['exercise_id' => $this->gymExercise->id]))
-            ->assertRedirect(route('mobile-entry.lifts'));
+            ->assertOk();
 
         $this->actingAs($this->athlete)
             ->post(route('lift-logs.store'), [
@@ -170,9 +170,23 @@ class GymExerciseLogsReachTheirAthleteTest extends TestCase
                 'rounds' => 3,
                 'logged_at' => '10:00',
             ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($this->otherAthlete)
+            ->get(route('lift-logs.create', ['exercise_id' => $this->gymExercise->id]))
+            ->assertRedirect(route('mobile-entry.lifts'));
+
+        $this->actingAs($this->otherAthlete)
+            ->post(route('lift-logs.store'), [
+                'exercise_id' => $this->gymExercise->id,
+                'weight' => 20,
+                'reps' => 12,
+                'rounds' => 3,
+                'logged_at' => '10:00',
+            ])
             ->assertSessionHasErrors('exercise_id');
 
-        $this->assertSame(1, $this->gymExercise->liftLogs()->count());
+        $this->assertSame(2, $this->gymExercise->liftLogs()->count());
     }
 
     #[Test]
