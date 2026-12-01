@@ -33,7 +33,7 @@ use Illuminate\Support\Carbon;
  *    full incoming record.
  *  - A row that ALREADY exists has the gym's aliases MERGED (union) with the
  *    incoming ones (a standard spelling is never the gym's); every other field is
- *    left untouched, and a removed row is left removed (a deliberately-removed
+ *    left untouched, and a removed or retired row is left as it is (a deliberately-removed
  *    exercise is not resurrected). If the union adds no new alias, the row is not
  *    written.
  *  - A record key that is not an exercise record field refuses the whole import.
@@ -155,8 +155,8 @@ class ImportPrismExerciseOverlay extends Command
                 continue;
             }
 
-            if ($row->trashed()) {
-                // A deliberately-removed exercise is not resurrected.
+            if ($row->trashed() || $row->retired_at !== null) {
+                // A deliberately-removed or retired exercise is not resurrected.
                 $unchanged++;
 
                 continue;

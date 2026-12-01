@@ -15,9 +15,10 @@ class ExerciseResolverService
 {
     /**
      * Resolve a synced log's exercise to an Exercise, ids before names. In order: a standard exercise by
-     * id (then former id); the athlete's own by id; a gym-only exercise by id; a standard exercise by name
-     * (then alias); a gym-only exercise by name or gym alias; the athlete's own by name; else a new one of
-     * the athlete's own. A standard or gym exercise it matches is used as it is: a log never changes it.
+     * id (then former id); the athlete's own by id; a gym-only exercise by id (a retired one only for an
+     * athlete with lift logs on it, #97); a standard exercise by name (then alias); a gym-only exercise
+     * that is not retired by name or gym alias; the athlete's own by name; else a new one of the athlete's
+     * own. A standard or gym exercise it matches is used as it is: a log never changes it.
      * The athlete's own exercise takes the name sent, never the log type: a log never decides an
      * exercise's log type (#96), which `POST /api/sync/exercises` sets. Another user's exercise is never
      * read or changed.
@@ -51,7 +52,7 @@ class ExerciseResolverService
             return $own;
         }
 
-        $gymOnly = $this->findGymOnlyExerciseById($canonical)
+        $gymOnly = $this->findGymOnlyExerciseById($canonical, $user)
             ?? $this->findStandardExerciseByName($exerciseName)
             ?? $this->findGymOnlyExerciseByName($exerciseName);
 
@@ -122,18 +123,25 @@ class ExerciseResolverService
 
     /**
      * The live gym-only exercise holding this canonical name, when exactly one gym holds it. An id two
-     * gyms hold matches nothing.
+     * gyms hold matches nothing, a retired row counting as held (#97). A retired row matches only an
+     * athlete who already has lift logs on it, so their history stays on it.
      */
-    private function findGymOnlyExerciseById(string $canonical): ?Exercise
+    private function findGymOnlyExerciseById(string $canonical, User $user): ?Exercise
     {
-        return $this->soleOrNull(
+        $match = $this->soleOrNull(
             $this->gymOnlyExercises()->where('canonical_name', $canonical)->get()
         );
+
+        if ($match === null || $match->retired_at === null) {
+            return $match;
+        }
+
+        return $match->liftLogs()->where('user_id', $user->id)->exists() ? $match : null;
     }
 
     /**
-     * The live gym-only exercise holding this name or gym alias (case-insensitive), when exactly one
-     * exercise holds it. A name two gyms hold matches nothing.
+     * The live, unretired gym-only exercise holding this name or gym alias (case-insensitive), when
+     * exactly one such exercise holds it. A name two gyms hold matches nothing.
      */
     private function findGymOnlyExerciseByName(string $exerciseName): ?Exercise
     {
@@ -141,6 +149,7 @@ class ExerciseResolverService
 
         return $this->soleOrNull(
             $this->gymOnlyExercises()
+                ->whereNull('retired_at')
                 ->where(function (Builder $query) use ($lowerName) {
                     $query->whereRaw('LOWER(name) = ?', [$lowerName])
                         ->orWhereHas('aliases', fn (Builder $alias) => $alias
@@ -152,8 +161,8 @@ class ExerciseResolverService
     }
 
     /**
-     * Live gym rows whose canonical name no live standard exercise holds. A gym's edit of a standard
-     * exercise is the standard movement, so it is never one of these.
+     * Live gym rows, retired ones included, whose canonical name no live standard exercise holds. A gym's
+     * edit of a standard exercise is the standard movement, so it is never one of these.
      */
     private function gymOnlyExercises(): Builder
     {

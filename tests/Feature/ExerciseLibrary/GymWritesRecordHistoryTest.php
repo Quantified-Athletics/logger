@@ -153,7 +153,7 @@ class GymWritesRecordHistoryTest extends TestCase
     }
 
     #[Test]
-    public function a_removal_left_alone_because_of_lift_logs_writes_no_row(): void
+    public function a_removal_that_retires_a_row_with_lift_logs_writes_a_remove_row(): void
     {
         $coach = User::factory()->create();
         $this->push($coach, [$this->sandbag()]);
@@ -161,7 +161,15 @@ class GymWritesRecordHistoryTest extends TestCase
 
         $this->push($coach, [], [['exercise_id' => 'sandbag_shoulder']]);
 
-        $this->assertSame(['add'], $this->gymChanges()->pluck('op')->all());
+        $this->assertSame(['add', 'remove'], $this->gymChanges()->pluck('op')->all());
+        $remove = $this->gymChanges()->last();
+        $this->assertSame('flagship', $remove->gym_id);
+        $this->assertSame('prism', $remove->source);
+        $this->assertSame($coach->id, $remove->user_id);
+        $this->assertNull($remove->reason);
+        $this->assertSame($remove->before, $remove->after);
+        $this->assertSame('Sandbag Shoulder', $remove->before['name']);
+        $this->assertNotNull($this->gymRow('sandbag_shoulder')->retired_at);
     }
 
     #[Test]

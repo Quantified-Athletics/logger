@@ -20,7 +20,8 @@ use Illuminate\Validation\ValidationException;
  * it as the gym's push would: on a standard id only what differs from the standard record, on a gym-only
  * id the whole record. The `aliases` field holds the gym's own spellings. The save moves the row's
  * `updated_at`, so the changes feed sends the new record to Prism. A save that changes the gym's record
- * writes one change row from `admin`, with the form's optional reason (#91).
+ * writes one change row from `admin`, with the form's optional reason (#91). A retired exercise is
+ * refused: only a new save from the gym brings it back (#97).
  */
 class UpdateGymExerciseAction
 {
@@ -35,6 +36,12 @@ class UpdateGymExerciseAction
      */
     public function execute(Exercise $exercise, array $validated, ?User $user): Exercise
     {
+        if ($exercise->retired_at !== null) {
+            throw ValidationException::withMessages([
+                'retired' => 'The gym has removed this exercise, so it cannot be changed here. It comes back when the gym saves it again.',
+            ]);
+        }
+
         $standardRecord = $this->records->standardRecordsFor([$exercise->canonical_name])[$exercise->canonical_name] ?? null;
         $record = $this->wantedRecord($exercise, $validated, $standardRecord);
 
