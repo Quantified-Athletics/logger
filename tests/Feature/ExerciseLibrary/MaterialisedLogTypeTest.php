@@ -334,6 +334,21 @@ class MaterialisedLogTypeTest extends TestCase
     }
 
     #[Test]
+    public function changes_and_restore_send_an_athletes_resolved_log_type_when_there_is_no_override(): void
+    {
+        $athlete = User::factory()->create();
+        $exercise = Exercise::create(['name' => 'My Carry', 'user_id' => $athlete->id, 'equipment' => ['kettlebells'], 'motion' => 'carry']);
+        $this->assertNull($exercise->fresh()->log_type_override);
+        Sanctum::actingAs($athlete, ['*']);
+
+        foreach (['/api/sync/changes', '/api/sync/restore'] as $endpoint) {
+            $response = $this->getJson($endpoint)->assertOk();
+
+            $this->assertStringContainsString('"logType":"weighted-carry-2-kb"', $response->getContent(), $endpoint);
+        }
+    }
+
+    #[Test]
     public function the_export_sends_the_resolved_log_type_and_never_the_override_column(): void
     {
         $this->derivedStandard('goblet_squat', ['kettlebell']);
