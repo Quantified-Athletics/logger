@@ -2,15 +2,18 @@
 
 namespace Tests\Feature\ExerciseLibrary;
 
+use App\ExerciseLibrary\ExerciseLibraryChange;
 use App\Models\Exercise;
 use App\Models\ExerciseAlias;
 use App\Models\ExerciseMergeLog;
 use App\Models\LiftLog;
 use App\Models\PersonalRecord;
 use App\Models\User;
+use App\Services\PRRecalculationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
@@ -597,5 +600,26 @@ class ExerciseLibraryCommandsTest extends TestCase
         $this->assertSame(['Squat'], $row['aliases']);
         $this->assertSame(['5', '3-5'], $row['historic_reps']);
         $this->assertSame('https://example.test/v', $row['video']);
+    }
+
+    #[Test]
+    public function a_pr_rebuild_that_fails_after_the_ops_commit_says_the_ops_were_applied(): void
+    {
+        $exercise = $this->standard('back_squat', 'Back Squat');
+        LiftLog::factory()->create(['exercise_id' => $exercise->id]);
+
+        $this->mock(PRRecalculationService::class)
+            ->shouldReceive('recalculateAllPRsForExercise')
+            ->andThrow(new RuntimeException('Unknown column pr_slot'));
+
+        $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([[
+            'op' => 'update', 'id' => 'back_squat', 'set' => ['logType' => 'bodyweight'], 'reason' => 'a squat is bodyweight',
+        ]])])
+            ->expectsOutputToContain('The ops were applied (0 added, 1 updated, 0 merged); rebuilding personal records failed: Unknown column pr_slot')
+            ->doesntExpectOutputToContain('nothing was written')
+            ->assertFailed();
+
+        $this->assertSame('bodyweight', $exercise->refresh()->log_type);
+        $this->assertSame(1, ExerciseLibraryChange::query()->count());
     }
 }
