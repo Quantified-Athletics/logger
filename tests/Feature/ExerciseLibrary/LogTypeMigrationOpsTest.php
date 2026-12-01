@@ -3,6 +3,7 @@
 namespace Tests\Feature\ExerciseLibrary;
 
 use App\ExerciseLibrary\ExerciseLibraryChange;
+use App\ExerciseLibrary\LogTypeRules;
 use App\Models\Exercise;
 use App\Models\User;
 use App\Sync\Models\Gym;
@@ -210,5 +211,23 @@ class LogTypeMigrationOpsTest extends TestCase
 
         $this->assertSame(0, Artisan::call('exercise-library:log-types', ['--no-interaction' => true]));
         $this->assertFileDoesNotExist($this->opsPath);
+    }
+
+    #[Test]
+    public function a_rename_that_would_change_a_resolved_log_type_is_left_out(): void
+    {
+        $this->app->instance(LogTypeRules::class, new LogTypeRules([
+            ['logType' => 'kettlebell', 'when' => [['field' => 'equipment', 'has' => 'kettlebells']]],
+            ['logType' => 'barbell', 'when' => []],
+        ]));
+        Exercise::create(['name' => 'KB Press', 'canonical_name' => 'kb_press', 'equipment' => ['kettlebells']]);
+
+        $this->artisan('exercise-library:log-types', ['--ops' => $this->opsPath, '--no-interaction' => true])
+            ->expectsOutputToContain('Renames: 0')
+            ->expectsOutputToContain('kb_press: its equipment is not renamed')
+            ->assertExitCode(0);
+
+        $document = json_decode((string) file_get_contents($this->opsPath), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame([], $document['ops']);
     }
 }
