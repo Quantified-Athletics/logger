@@ -11,6 +11,7 @@ use App\Http\Requests\UpdateStandardExerciseRequest;
 use App\Http\Requests\PromoteExerciseRequest;
 use App\Actions\Exercises\PromoteExerciseToStandardAction;
 use App\Actions\Exercises\PromoteGymExerciseToStandardAction;
+use App\Actions\Exercises\MergeGymEditIntoStandardAction;
 use App\Actions\Exercises\MergeExerciseAction;
 use App\Models\Exercise;
 use App\Models\User;
@@ -397,16 +398,25 @@ class ExerciseController extends Controller
     }
 
     /**
-     * Take an athlete's or a gym's exercise into the standard library, through its change history. A gym's
-     * exercise (#100) is promoted in place, and the message names the athletes' copies left as they are.
+     * Take an athlete's or a gym's exercise into the standard library, through its change history (#100).
+     * A gym's edit of a standard exercise is merged into it; a gym-only exercise is promoted in place, and
+     * the message names the athletes' copies left as they are.
      */
     public function promote(
         PromoteExerciseRequest $request,
         Exercise $exercise,
         PromoteExerciseToStandardAction $promoteExerciseToStandardAction,
         PromoteGymExerciseToStandardAction $promoteGymExerciseToStandardAction,
+        MergeGymEditIntoStandardAction $mergeGymEditIntoStandardAction,
     ) {
         $reason = $request->validated()['reason'];
+
+        if ($exercise->isGymOwned() && $mergeGymEditIntoStandardAction->standardExerciseFor($exercise) !== null) {
+            $standard = $mergeGymEditIntoStandardAction->execute($exercise, $reason, Auth::user());
+
+            return redirect()->route('exercises.edit', $standard)
+                ->with('success', "The gym's edit was merged into the standard exercise '{$standard->name}'.");
+        }
 
         if ($exercise->isGymOwned()) {
             $standard = $promoteGymExerciseToStandardAction->execute($exercise, $reason, Auth::user());
