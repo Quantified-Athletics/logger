@@ -32,9 +32,11 @@ use Illuminate\Validation\ValidationException;
  * old id lands on the target. Its other fields are unchanged.
  *
  * The gym row's lift logs (with its PRs, PR detection logs and workout entries) move to the target.
- * Every athlete's own exercise on the gym id is merged in through `ExerciseMergeService::mergeExercises`,
- * whatever its log type (#109); that merge moves the athlete's PRs along and rebuilds them. Every athlete
- * whose logs moved off the gym row gets their PRs on the target rebuilt on the soft-delete path. The gym row is removed
+ * Every athlete's own exercise on the gym id, and every athlete's own exercise whose name equals the gym
+ * exercise's name or a gym alias (#110), is merged in through `ExerciseMergeService::mergeExercises`, with
+ * its owner's alias, whatever its log type (#109); that merge moves the athlete's PRs along and rebuilds
+ * them. Every athlete whose logs moved off the gym row gets their PRs on the target rebuilt on the
+ * soft-delete path. The gym row is removed
  * through `GymExerciseRecordService::remove`, which writes the gym's `remove` change row (none for a
  * retired row) and leaves the tombstone Prism's feed sends.
  *
@@ -42,6 +44,8 @@ use Illuminate\Validation\ValidationException;
  */
 class MergeGymExerciseIntoStandardAction
 {
+    private int $foldedCopyCount = 0;
+
     public function __construct(
         private ExerciseLibraryOpsService $opsService,
         private GymExerciseRecordService $gymRecords,
@@ -49,6 +53,14 @@ class MergeGymExerciseIntoStandardAction
         private PRRecalculationService $prRecalculation,
         private ExerciseResolverService $resolver,
     ) {}
+
+    /**
+     * How many athletes' own copies the last `execute` folded in.
+     */
+    public function foldedCopyCount(): int
+    {
+        return $this->foldedCopyCount;
+    }
 
     public function execute(Exercise $gymExercise, Exercise $target, string $reason, User $user, ExerciseLibraryChangeSource $source = ExerciseLibraryChangeSource::Admin): void
     {
@@ -60,13 +72,14 @@ class MergeGymExerciseIntoStandardAction
         $addedSpellings = array_values(array_filter([$gymRecord['name'] ?? null, ...($gymRecord['aliases'] ?? [])], 'is_string'));
 
         $this->refuseSpellingsHeldElsewhere($addedSpellings, $target);
+        $this->foldedCopyCount = 0;
 
         $set = [
             'aliases' => $this->mergedAliases($target, $addedSpellings),
             'formerIds' => array_values(array_unique([...($target->former_ids ?? []), $exerciseId])),
         ];
 
-        DB::transaction(function () use ($gymExercise, $target, $reason, $user, $source, $gymId, $exerciseId, $set): void {
+        DB::transaction(function () use ($gymExercise, $target, $reason, $user, $source, $gymId, $exerciseId, $set, $addedSpellings): void {
             try {
                 $this->opsService->apply(
                     ['ops' => [['op' => 'update', 'id' => $target->canonical_name, 'set' => $set, 'reason' => $reason]]],
@@ -81,8 +94,9 @@ class MergeGymExerciseIntoStandardAction
             $target = $target->fresh();
             $athleteIds = $this->moveLogs($gymExercise, $target);
 
-            foreach ($this->athletesCopies($exerciseId) as $copy) {
+            foreach ($this->athletesCopies($exerciseId, $addedSpellings) as $copy) {
                 $this->mergeService->mergeExercises($copy, $target, $user);
+                $this->foldedCopyCount++;
             }
 
             $this->gymRecords->remove($gymId, $exerciseId, now(), null, $source, $user, $reason);
@@ -262,15 +276,20 @@ class MergeGymExerciseIntoStandardAction
     }
 
     /**
+     * Athletes' own exercises on the gym id, then those named as one of the gym's spellings, once each.
+     *
+     * @param  list<string>  $spellings
      * @return Collection<int, Exercise>
      */
-    private function athletesCopies(string $exerciseId): Collection
+    private function athletesCopies(string $exerciseId, array $spellings): Collection
     {
-        return Exercise::query()
+        $onTheId = Exercise::query()
             ->whereNotNull('user_id')
             ->where('canonical_name', $exerciseId)
             ->with('user')
             ->orderBy('id')
             ->get();
+
+        return $onTheId->merge($this->mergeService->athletesCopiesNamed($spellings))->unique('id')->values();
     }
 }

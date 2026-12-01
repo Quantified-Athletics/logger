@@ -435,6 +435,33 @@ class ExerciseMergeService
     }
 
     /**
+     * Athletes' own live exercises whose name equals one of the spellings, compared trimmed and without
+     * case, with their owners, by id (#110). A gym exercise's name and gym aliases find the private copies
+     * athletes made of it before gym exercises were shared, whatever id their device gave them.
+     *
+     * @param  list<string>  $spellings
+     * @return Collection<int, Exercise>
+     */
+    public function athletesCopiesNamed(array $spellings): Collection
+    {
+        $keys = array_values(array_unique(array_filter(
+            array_map(fn (string $spelling): string => mb_strtolower(trim($spelling)), $spellings),
+            fn (string $key): bool => $key !== '',
+        )));
+
+        if ($keys === []) {
+            return new Collection;
+        }
+
+        return Exercise::query()
+            ->whereNotNull('user_id')
+            ->whereRaw('LOWER(TRIM(name)) IN ('.implode(', ', array_fill(0, count($keys), '?')).')', $keys)
+            ->with('user')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
      * Get merge statistics for display purposes
      */
     public function getMergeStatistics(Exercise $exercise): array

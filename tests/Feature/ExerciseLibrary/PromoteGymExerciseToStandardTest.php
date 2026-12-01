@@ -269,7 +269,7 @@ class PromoteGymExerciseToStandardTest extends TestCase
         $this->assertSame($row->id, $log->fresh()->exercise_id);
         $this->assertSame(0, PersonalRecord::query()->where('exercise_id', $copy->id)->count());
         $this->assertTrue(PersonalRecord::query()->where('exercise_id', $row->id)->where('user_id', $athlete->id)->exists());
-        $this->assertSame("Exercise 'Sandbag Shoulder' added to the standard library.", session('success'));
+        $this->assertSame("Exercise 'Sandbag Shoulder' added to the standard library. Athletes' own copies folded in: 1.", session('success'));
     }
 
     #[Test]

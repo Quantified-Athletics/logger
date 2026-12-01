@@ -509,7 +509,7 @@ class ExerciseController extends Controller
     /**
      * Take an athlete's or a gym's exercise into the standard library, through its change history (#100).
      * A gym's edit of a standard exercise is merged into it; a gym-only exercise is promoted in place, and
-     * every athlete's copy on its id is folded in.
+     * every athlete's copy on its id or matching it by name is folded in.
      */
     public function promote(
         PromoteExerciseRequest $request,
@@ -531,13 +531,21 @@ class ExerciseController extends Controller
             $standard = $promoteGymExerciseToStandardAction->execute($exercise, $reason, Auth::user());
 
             return redirect()->route('exercises.edit', $standard)
-                ->with('success', "Exercise '{$standard->name}' added to the standard library.");
+                ->with('success', "Exercise '{$standard->name}' added to the standard library.".$this->foldedCopiesSentence($promoteGymExerciseToStandardAction->foldedCopyCount()));
         }
 
         $promoteExerciseToStandardAction->execute($exercise, $reason, Auth::user());
 
         return redirect()->route('exercises.edit', $exercise)
             ->with('success', "Exercise '{$exercise->name}' promoted to global status successfully.");
+    }
+
+    /**
+     * The count of athletes' own copies a gym promote or merge folded in (#110), none when it folded none.
+     */
+    private function foldedCopiesSentence(int $foldedCopyCount): string
+    {
+        return $foldedCopyCount > 0 ? " Athletes' own copies folded in: {$foldedCopyCount}." : '';
     }
 
     /**
@@ -641,7 +649,7 @@ class ExerciseController extends Controller
             $mergeGymExerciseIntoStandardAction->execute($exercise, $target, $validated['reason'], Auth::user());
 
             return redirect()->route('exercises.edit', $target)
-                ->with('success', "The gym exercise '".($exercise->name ?? $exercise->canonical_name)."' was merged into '{$target->name}'.");
+                ->with('success', "The gym exercise '".($exercise->name ?? $exercise->canonical_name)."' was merged into '{$target->name}'.".$this->foldedCopiesSentence($mergeGymExerciseIntoStandardAction->foldedCopyCount()));
         }
 
         try {
