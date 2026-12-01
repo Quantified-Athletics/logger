@@ -68,7 +68,7 @@ class GymLibraryPullTest extends TestCase
      */
     private function gymCarry(string $name = 'Carry'): array
     {
-        return ['exercise_id' => 'carry', 'record' => ['id' => 'carry', 'name' => $name, 'logType' => 'carry', 'equipment' => ['sandbag']]];
+        return ['exercise_id' => 'carry', 'record' => ['id' => 'carry', 'name' => $name, 'equipment' => ['sandbag']]];
     }
 
     /**
@@ -142,7 +142,7 @@ class GymLibraryPullTest extends TestCase
 
         $pushUp = $this->pull('gym=flagship')['gym']['records'][0];
         $this->assertSame(['id' => 'banded_push_up', 'aliases' => ['Band PU']], $pushUp, 'A record on a standard id is sparse: only the gym\'s own spellings.');
-        $this->assertSame('carry', $this->pull('gym=flagship')['gym']['records'][1]['logType']);
+        $this->assertArrayNotHasKey('logType', $this->pull('gym=flagship')['gym']['records'][1]);
     }
 
     #[Test]

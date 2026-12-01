@@ -17,7 +17,7 @@ use Tests\TestCase;
 
 /**
  * #84 S2: `exercise-library:resolve-log-types` re-resolves the standard library after a rules change,
- * through its history. Each standard row without an override whose stored `log_type` differs from what
+ * through its history. Each standard row whose stored `log_type` differs from what
  * the rules now derive is saved again, with an `exercise_library_changes` row (reason "log type rules
  * changed") and a version bump, so the export, pull and `since=` clients see it. A row with lift logs
  * takes the new log type too, in any PR family (#96). `--check` lists the same and writes nothing.
@@ -30,7 +30,7 @@ class ResolveLogTypesTest extends TestCase
 
     /**
      * Standard rows added through the library under today's rules, so the history has a version to pull
-     * since: rows without an override, one with an override, one with lift logs, and an athlete's row.
+     * since: rows on the rules, one with lift logs, and an athlete's row.
      */
     private function seedLibrary(): void
     {
@@ -45,7 +45,6 @@ class ResolveLogTypesTest extends TestCase
             $add('back_squat', ['equipment' => ['barbell'], 'motion' => 'squat']),
             $add('box_squat', ['equipment' => ['barbell'], 'motion' => 'squat']),
             $add('kb_swing', ['equipment' => ['kettlebell'], 'motion' => 'hinge']),
-            $add('odd_press', ['equipment' => ['barbell'], 'motion' => 'push', 'logType' => 'dual-dumbbell']),
         ]], false, ExerciseLibraryChangeSource::Command);
 
         LiftLog::create([
@@ -94,14 +93,13 @@ class ResolveLogTypesTest extends TestCase
     }
 
     /**
-     * @return array<string, array{log_type: ?string, log_type_override: ?string}>
+     * @return array<string, array{log_type: ?string}>
      */
     private function rows(): array
     {
         return Exercise::query()->withTrashed()->orderBy('canonical_name')->get()
             ->mapWithKeys(fn (Exercise $exercise): array => [$exercise->canonical_name => [
                 'log_type' => $exercise->log_type,
-                'log_type_override' => $exercise->log_type_override,
             ]])
             ->all();
     }
@@ -117,7 +115,6 @@ class ResolveLogTypesTest extends TestCase
         $this->artisan('exercise-library:resolve-log-types', ['--check' => true, '--no-interaction' => true])
             ->expectsOutputToContain('press: barbell → kettlebell')
             ->expectsOutputToContain('Re-resolved: 1')
-            ->doesntExpectOutputToContain('odd_press')
             ->doesntExpectOutputToContain('my_press')
             ->doesntExpectOutputToContain('kb_swing')
             ->assertExitCode(0);
@@ -146,11 +143,11 @@ class ResolveLogTypesTest extends TestCase
         $this->assertSame('update', $change->op);
         $this->assertSame(self::REASON, $change->reason);
         $this->assertSame(ExerciseLibraryChangeSource::Command->value, $change->source);
-        $this->assertNull($change->before['logType']);
-        $this->assertNull($change->after['logType']);
+        $this->assertArrayNotHasKey('logType', $change->before);
+        $this->assertArrayNotHasKey('logType', $change->after);
 
         $expected = $rowsBefore;
-        $expected['press'] = ['log_type' => 'kettlebell', 'log_type_override' => null];
+        $expected['press'] = ['log_type' => 'kettlebell'];
         $this->assertSame($expected, $this->rows());
     }
 
@@ -166,7 +163,7 @@ class ResolveLogTypesTest extends TestCase
         $pull = app(ExerciseLibraryPullService::class)->pull($versionBefore);
         $this->assertFalse($pull['full']);
         $this->assertSame(['press'], array_column($pull['records'], 'id'));
-        $this->assertNull($pull['records'][0]['logType']);
+        $this->assertArrayNotHasKey('logType', $pull['records'][0]);
     }
 
     #[Test]
@@ -185,11 +182,9 @@ class ResolveLogTypesTest extends TestCase
 
         $backSquat = $this->standardRow('back_squat');
         $this->assertSame('static-hold', $backSquat->log_type);
-        $this->assertNull($backSquat->log_type_override);
 
         $boxSquat = $this->standardRow('box_squat');
         $this->assertSame('static-hold', $boxSquat->log_type);
-        $this->assertNull($boxSquat->log_type_override);
 
         $changes = ExerciseLibraryChange::query()->where('id', '>', $versionBefore)->orderBy('canonical_name')->get();
         $this->assertSame(['back_squat', 'box_squat'], $changes->pluck('canonical_name')->all());
@@ -237,7 +232,7 @@ class ResolveLogTypesTest extends TestCase
             }
 
             $this->assertTrue($changes->has($id), "{$id}'s log type changed without a history row");
-            $this->assertSame($row['log_type_override'], $changes[$id]->after['logType']);
+            $this->assertArrayNotHasKey('logType', $changes[$id]->after);
             $this->assertSame(self::REASON, $changes[$id]->reason);
         }
         $this->assertSame($rowsBefore['my_press'], $rowsAfter['my_press']);

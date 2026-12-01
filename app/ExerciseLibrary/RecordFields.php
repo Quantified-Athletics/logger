@@ -7,6 +7,10 @@ namespace App\ExerciseLibrary;
  * kind of value it holds. The record's `id` is `canonical_name`; `aliases` live in
  * `exercise_aliases`, so it has no column; `createdAt` is `record_created_at`, the one exception to the
  * snake_case rule, because `created_at` is Logger's own row timestamp and never the record's.
+ *
+ * The record carries no log type (Cue 3.0, #132): the rules derive it from the facts, and
+ * `exercises.log_type` holds what they resolve to. An op or a gym record that sends `logType` is refused
+ * with `LOG_TYPE_REFUSAL`.
  */
 class RecordFields
 {
@@ -25,6 +29,11 @@ class RecordFields
     public const KIND_ALIASES = 'aliases';
 
     /**
+     * Why a record that sends `logType` is refused.
+     */
+    public const LOG_TYPE_REFUSAL = 'logType is not a record field: the rules derive the log type from the equipment, motion and kinds (Cue 3.0).';
+
+    /**
      * Every field an op may set, in the record's order, with its column and kind.
      *
      * @var array<string, array{column: string|null, kind: string}>
@@ -33,7 +42,6 @@ class RecordFields
         'name' => ['column' => 'name', 'kind' => self::KIND_STRING],
         'aliases' => ['column' => null, 'kind' => self::KIND_ALIASES],
         'formerIds' => ['column' => 'former_ids', 'kind' => self::KIND_LIST],
-        'logType' => ['column' => 'log_type', 'kind' => self::KIND_STRING],
         'equipment' => ['column' => 'equipment', 'kind' => self::KIND_LIST],
         'primaryMuscles' => ['column' => 'primary_muscles', 'kind' => self::KIND_LIST],
         'coreMuscles' => ['column' => 'core_muscles', 'kind' => self::KIND_LIST],
@@ -59,25 +67,6 @@ class RecordFields
         'bucket' => ['column' => 'bucket', 'kind' => self::KIND_STRING],
         'tags' => ['column' => 'tags', 'kind' => self::KIND_LIST],
     ];
-
-    /**
-     * The fields the record reads and writes in another column than the one `SETTABLE` names (#88).
-     * `logType` is the override: `log_type_override`, null when the row has none. `log_type` holds the
-     * resolved log type, which the forms and the sync payloads for logs read; it stays the export's key.
-     *
-     * @var array<string, string>
-     */
-    public const RECORD_COLUMNS = [
-        'logType' => 'log_type_override',
-    ];
-
-    /**
-     * The column the record reads the field from and an op or a gym write lands in.
-     */
-    public static function recordColumn(string $field): ?string
-    {
-        return self::RECORD_COLUMNS[$field] ?? self::SETTABLE[$field]['column'] ?? null;
-    }
 
     /**
      * The export's keys after `canonical_name`, in the record's order: every column, with `aliases`

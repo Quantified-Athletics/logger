@@ -20,8 +20,8 @@ use Illuminate\Validation\ValidationException;
  * id the whole record. The `aliases` field holds the gym's own spellings. The save moves the row's
  * `updated_at`, so the changes feed sends the new record to Prism. A save that changes the gym's record
  * writes one change row from `admin`, with the form's optional reason (#91). A retired exercise is
- * refused: only a new save from the gym brings it back (#97). The log type is never taken from the form
- * (#128 S4, M7b): it is kept as it was, and `clear_log_type_override` drops the gym's override.
+ * refused: only a new save from the gym brings it back (#97). The record carries no log type: the rules
+ * derive it from the facts (#128 S4, #132), and `UpdateGymExerciseRequest` refuses a `log_type`.
  */
 class UpdateGymExerciseAction
 {
@@ -80,14 +80,6 @@ class UpdateGymExerciseAction
             $current = $kind === RecordFields::KIND_ALIASES
                 ? ($gymRecord['aliases'] ?? [])
                 : ($gymRecord[$field] ?? $standardRecord[$field] ?? null);
-
-            if ($field === 'logType') {
-                if (empty($validated['clear_log_type_override']) && $current !== null) {
-                    $record[$field] = $current;
-                }
-
-                continue;
-            }
 
             if (! array_key_exists($input, $validated) || RecordFieldText::unchanged($kind, $current, $validated[$input])) {
                 $value = $current;

@@ -24,7 +24,6 @@ class GymRecordDiffTest extends TestCase
             'name' => 'Push-Up (Banded)',
             'aliases' => ['Banded Pushup'],
             'formerIds' => null,
-            'logType' => 'banded_resistance',
             'equipment' => ['band'],
             'primaryMuscles' => ['chest'],
             'coreMuscles' => null,
@@ -177,5 +176,6 @@ class GymRecordDiffTest extends TestCase
     {
         $this->assertSame([], GymRecordDiff::unknownKeys($this->standard()));
         $this->assertSame(['custom_notes', 'notes'], GymRecordDiff::unknownKeys(['id' => 'x', 'custom_notes' => 'a', 'name' => 'X', 'notes' => 'b']));
+        $this->assertSame(['logType'], GymRecordDiff::unknownKeys(['id' => 'x', 'logType' => 'barbell']), 'The record carries no log type (#132).');
     }
 }

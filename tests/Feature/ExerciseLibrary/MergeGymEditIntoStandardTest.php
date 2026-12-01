@@ -207,21 +207,6 @@ class MergeGymEditIntoStandardTest extends TestCase
     }
 
     #[Test]
-    public function the_gyms_log_type_override_lands_on_the_standard(): void
-    {
-        $this->standard();
-        $row = $this->gymEdit('flagship', ['logType' => 'sled']);
-        $this->assertSame('sled', $row->log_type_override);
-
-        $this->merge($row)->assertSessionHasNoErrors();
-
-        $standard = Exercise::query()->standard()->where('canonical_name', 'carry')->sole();
-        $this->assertSame('sled', $standard->log_type_override);
-        $this->assertSame('sled', $standard->log_type);
-        $this->assertSame('sled', $this->standardRecord()['logType']);
-    }
-
-    #[Test]
     public function a_renamed_gym_edit_gives_the_standard_its_name_and_keeps_the_old_name_as_an_alias(): void
     {
         $this->standard();

@@ -18,6 +18,8 @@ use Tests\TestCase;
  *
  * The rows are written with the query builder, as the gym rows of before #83 S1 were left: a gym row's
  * `log_type` is its override, or null.
+ *
+ * #132 S3 drops the column; each test first rolls that drop back, so the column is there again, empty.
  */
 class GymLogTypeResolveMigrationTest extends TestCase
 {
@@ -28,6 +30,8 @@ class GymLogTypeResolveMigrationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        (require base_path('database/migrations/2026_12_02_100000_drop_log_type_override_from_exercises_table.php'))->down();
 
         Gym::create(['id' => 'flagship', 'name' => 'Flagship']);
         Gym::create(['id' => 'annex', 'name' => 'Annex']);
@@ -92,9 +96,9 @@ class GymLogTypeResolveMigrationTest extends TestCase
 
         $this->assertSame('weighted-carry-2-kb', $this->row($gymOnly)->log_type);
         $this->assertSame('single-dumbbell', $this->row($diff)->log_type);
-        $this->assertSame('static-hold', $this->row($diffOnOverride)->log_type, "The standard's override, not the rules.");
-        $this->assertSame('sled', $this->row($diffWithOverride)->log_type);
-        $this->assertSame('static-hold', $this->row($emptyDiff)->log_type);
+        $this->assertSame('single-dumbbell', $this->row($diffOnOverride)->log_type, 'Since #132 the rules, never an override.');
+        $this->assertSame('single-dumbbell', $this->row($diffWithOverride)->log_type, 'Since #132 the rules, never an override.');
+        $this->assertSame('dual-dumbbell', $this->row($emptyDiff)->log_type, 'Since #132 the rules, never an override.');
 
         foreach ([$gymOnly, $diff, $diffOnOverride, $emptyDiff] as $id) {
             $this->assertNull($this->row($id)->log_type_override, "Row {$id} gains no override.");

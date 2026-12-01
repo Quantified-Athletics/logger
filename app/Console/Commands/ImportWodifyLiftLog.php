@@ -277,7 +277,7 @@ class ImportWodifyLiftLog extends Command
                 'name' => $exerciseName,
                 'canonical_name' => $canonicalName,
                 'description' => "Imported from Wodify",
-                'log_type' => 'barbell',
+                'equipment' => ['barbell'],
                 'user_id' => $user->id
             ]);
         }
@@ -299,7 +299,7 @@ class ImportWodifyLiftLog extends Command
                 'name' => $exerciseName,
                 'canonical_name' => $canonicalName,
                 'description' => "Imported from Wodify",
-                'log_type' => 'barbell',
+                'equipment' => ['barbell'],
                 'user_id' => $user->id
             ]);
         }

@@ -18,6 +18,11 @@ use Illuminate\Support\Str;
 class ExerciseFormService
 {
     /**
+     * The record field the read-only "Logs as" line goes before: where the log type field once was.
+     */
+    private const LOGS_AS_BEFORE = 'equipment';
+
+    /**
      * @var array<string, string>
      */
     private const STANDARD_FIELD_PLACEHOLDERS = [
@@ -74,7 +79,7 @@ class ExerciseFormService
         );
         
         if ($isEdit) {
-            $this->logTypeLine($form, $exercise, $exercise->log_type_override !== null);
+            $this->logTypeLine($form, $exercise);
         }
 
         $form->selectField(
@@ -116,15 +121,18 @@ class ExerciseFormService
             $form->hideSubmitButton();
         }
 
-        $record = $this->exportService->resolvedRecord($exercise);
+        $record = $this->exportService->record($exercise);
 
         foreach (RecordFields::SETTABLE as $field => $definition) {
             $input = $definition['column'] ?? 'aliases';
             $label = Str::headline($field);
             $value = old($input, RecordFieldText::format($definition['kind'], $record[$field]));
 
+            if ($field === self::LOGS_AS_BEFORE) {
+                $this->logTypeLine($form, $exercise);
+            }
+
             match (true) {
-                $field === 'logType' => $this->logTypeLine($form, $exercise, $exercise->log_type_override !== null),
                 $definition['kind'] === RecordFields::KIND_MAP => $form->textareaField($input, $label, (string) $value, 'One region=value per line'),
                 default => $form->textField($input, $label, (string) $value, self::STANDARD_FIELD_PLACEHOLDERS[$definition['kind']] ?? ''),
             };
@@ -181,10 +189,8 @@ class ExerciseFormService
         if ($standardRecord === null) {
             $form->section("{$gymName}'s exercise");
             foreach (RecordFields::SETTABLE as $field => $definition) {
-                if ($field === 'logType') {
-                    $this->logTypeLine($form, $exercise, isset($gymRecord['logType']));
-
-                    continue;
+                if ($field === self::LOGS_AS_BEFORE) {
+                    $this->logTypeLine($form, $exercise);
                 }
 
                 $value = $field === 'aliases' ? ($gymRecord['aliases'] ?? []) : ($gymRecord[$field] ?? null);
@@ -201,12 +207,6 @@ class ExerciseFormService
                     continue;
                 }
 
-                if ($field === 'logType') {
-                    $this->logTypeLine($form, $exercise, true);
-
-                    continue;
-                }
-
                 $this->recordField($form, $field, $definition, $gymRecord[$field], $this->standardDescription($definition['kind'], $standardRecord[$field] ?? null));
                 if ($field !== 'aliases') {
                     $form->checkboxField('use_standard_'.$definition['column'], 'Use the standard value', false);
@@ -215,13 +215,11 @@ class ExerciseFormService
 
             $form->section('From the standard library');
             foreach (RecordFields::SETTABLE as $field => $definition) {
-                if ($isSetByGym($field)) {
-                    continue;
+                if ($field === self::LOGS_AS_BEFORE) {
+                    $this->logTypeLine($form, $exercise);
                 }
 
-                if ($field === 'logType') {
-                    $this->logTypeLine($form, $exercise, false);
-
+                if ($isSetByGym($field)) {
                     continue;
                 }
 
@@ -266,22 +264,12 @@ class ExerciseFormService
 
     /**
      * The exercise's resolved log type as a read-only "Logs as" line, where the log type select once was
-     * (#128 S4, M7b): the rules derive it from the facts on save. An exercise holding a log type override
-     * gets a box that clears it, until M7d removes the column.
+     * (#128 S4, M7b): the rules derive it from the facts on save, and the record carries none (#132).
      */
-    private function logTypeLine(FormComponentBuilder $form, Exercise $exercise, bool $hasOverride): void
+    private function logTypeLine(FormComponentBuilder $form, Exercise $exercise): void
     {
         $logType = $exercise->log_type;
         $form->message('info', 'Logs as: '.($logType === null || $logType === '' ? 'not set' : LogTypeTable::labelFor($logType)));
-
-        if ($hasOverride) {
-            $form->checkboxField(
-                'clear_log_type_override',
-                'Clear the log type override',
-                (bool) old('clear_log_type_override', false),
-                'The log type was set by hand. Clear it to log as the equipment, motion and kinds say.',
-            );
-        }
     }
 
     /**

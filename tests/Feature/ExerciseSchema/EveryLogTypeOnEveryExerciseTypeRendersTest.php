@@ -68,6 +68,24 @@ class EveryLogTypeOnEveryExerciseTypeRendersTest extends TestCase
             ->all();
     }
 
+    /**
+     * The record field a log type with no `LogTypeFacts` row needs for the rules to produce it (#132).
+     *
+     * @return array<string, mixed>
+     */
+    private static function factsNoLogTypeFactsReach(string $logType): array
+    {
+        return $logType === 'barbell-complex' ? ['members' => ['back_squat', 'front_squat']] : [];
+    }
+
+    /**
+     * No rule produces `added-weight`: an exercise written with it reads as bodyweight (#132).
+     */
+    private static function resolvedAs(string $logType): string
+    {
+        return $logType === 'added-weight' ? 'bodyweight' : $logType;
+    }
+
     #[Test]
     public function every_log_type_in_the_set_table_has_a_set_here(): void
     {
@@ -83,9 +101,9 @@ class EveryLogTypeOnEveryExerciseTypeRendersTest extends TestCase
             'name' => 'Matrix Lift',
             'user_id' => $athlete->id,
             'log_type' => $exerciseLogType,
-            'log_type_override' => $exerciseLogType,
+            ...self::factsNoLogTypeFactsReach($exerciseLogType),
         ]);
-        $this->assertSame($exerciseLogType, $exercise->fresh()->log_type);
+        $this->assertSame(self::resolvedAs($exerciseLogType), $exercise->fresh()->log_type);
 
         $day = now()->subDay()->setTime(9, 0);
         $mapper = app(SetFieldMapper::class);
@@ -112,7 +130,7 @@ class EveryLogTypeOnEveryExerciseTypeRendersTest extends TestCase
             $this->openPage($athlete, $url);
         }
 
-        $this->assertSame($exerciseLogType, $exercise->fresh()->log_type);
+        $this->assertSame(self::resolvedAs($exerciseLogType), $exercise->fresh()->log_type);
     }
 
     #[Test]
@@ -127,7 +145,7 @@ class EveryLogTypeOnEveryExerciseTypeRendersTest extends TestCase
                 'name' => "Latest {$logType}",
                 'user_id' => $athlete->id,
                 'log_type' => $exerciseLogType,
-                'log_type_override' => $exerciseLogType,
+                ...self::factsNoLogTypeFactsReach($exerciseLogType),
             ]);
             $log = LiftLog::create([
                 'user_id' => $athlete->id,

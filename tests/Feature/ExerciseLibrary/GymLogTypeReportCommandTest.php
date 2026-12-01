@@ -15,17 +15,17 @@ use Tests\TestCase;
 
 /**
  * #83 S4: `exercise-library:log-types --gyms` reports every live gym row: its gym, `canonical_name`,
- * whether it is gym-only or a diff on a live standard row, the gym's override, the standard's override,
- * the log type the rules derive from its layered record, the resolved log type, its lift-log count and
- * the log type its logs fit. `--json` prints the same as JSON. It only reads.
+ * whether it is gym-only or a diff on a live standard row, its stored log type, the one the rules
+ * derive from its layered record now (no override since #132), its lift-log count and the log type its
+ * logs fit. `--json` prints the same as JSON. It only reads.
  */
 class GymLogTypeReportCommandTest extends TestCase
 {
     use RefreshDatabase;
 
     /**
-     * Two gyms: gym-only rows (one thin), diff rows resolved by the rules, by the standard's override and
-     * by the gym's own override, a diff row on a deleted standard row, and a removed gym row.
+     * Two gyms: gym-only rows (one thin), diff rows, one left stale by a rules change, a diff row on a
+     * deleted standard row, and a removed gym row.
      */
     private function seedGyms(): void
     {
@@ -33,8 +33,7 @@ class GymLogTypeReportCommandTest extends TestCase
         Gym::create(['id' => 'north', 'name' => 'North']);
 
         Exercise::create(['name' => 'Db Row', 'canonical_name' => 'db_row', 'equipment' => ['dumbbells']]);
-        Exercise::create(['name' => 'Plank', 'canonical_name' => 'plank', 'motion' => 'isometric',
-            'log_type_override' => 'barbell']);
+        Exercise::create(['name' => 'Plank', 'canonical_name' => 'plank', 'motion' => 'isometric']);
         Exercise::create(['name' => 'Old Lift', 'canonical_name' => 'old_lift', 'equipment' => ['dumbbells']])->delete();
 
         Exercise::create(['name' => 'Carry', 'canonical_name' => 'gym_carry', 'gym_id' => 'flagship',
@@ -45,8 +44,9 @@ class GymLogTypeReportCommandTest extends TestCase
         Exercise::create(['canonical_name' => 'old_lift', 'gym_id' => 'flagship', 'equipment' => ['barbell']]);
         Exercise::create(['name' => 'Gone', 'canonical_name' => 'gym_gone', 'gym_id' => 'flagship'])->delete();
 
-        Exercise::create(['canonical_name' => 'plank', 'gym_id' => 'north']);
-        $sledRow = Exercise::create(['canonical_name' => 'db_row', 'gym_id' => 'north', 'log_type_override' => 'sled']);
+        $stalePlank = Exercise::create(['canonical_name' => 'plank', 'gym_id' => 'north']);
+        Exercise::query()->whereKey($stalePlank->id)->toBase()->update(['log_type' => 'barbell']);
+        $sledRow = Exercise::create(['canonical_name' => 'db_row', 'gym_id' => 'north']);
 
         $this->logOn($sledRow, 'sled');
         $this->logOn($sledRow, 'sled')->delete();
@@ -82,33 +82,25 @@ class GymLogTypeReportCommandTest extends TestCase
 
         $this->assertSame([
             'rows' => [
-                ['gym' => 'flagship', 'canonical_name' => 'db_row', 'kind' => 'diff', 'gym_override' => null,
-                    'standard_override' => null, 'derived' => 'single-dumbbell', 'resolved' => 'single-dumbbell',
-                    'lift_logs' => 0, 'logs_fit' => null],
-                ['gym' => 'flagship', 'canonical_name' => 'gym_carry', 'kind' => 'gym-only', 'gym_override' => null,
-                    'standard_override' => null, 'derived' => 'weighted-carry-2-kb', 'resolved' => 'weighted-carry-2-kb',
-                    'lift_logs' => 0, 'logs_fit' => null],
-                ['gym' => 'flagship', 'canonical_name' => 'gym_db_press', 'kind' => 'gym-only', 'gym_override' => null,
-                    'standard_override' => null, 'derived' => 'bodyweight', 'resolved' => 'bodyweight',
-                    'lift_logs' => 0, 'logs_fit' => null],
-                ['gym' => 'flagship', 'canonical_name' => 'old_lift', 'kind' => 'gym-only', 'gym_override' => null,
-                    'standard_override' => null, 'derived' => 'barbell', 'resolved' => 'barbell',
-                    'lift_logs' => 0, 'logs_fit' => null],
-                ['gym' => 'north', 'canonical_name' => 'db_row', 'kind' => 'diff', 'gym_override' => 'sled',
-                    'standard_override' => null, 'derived' => 'dual-dumbbell', 'resolved' => 'sled',
-                    'lift_logs' => 2, 'logs_fit' => 'sled'],
-                ['gym' => 'north', 'canonical_name' => 'plank', 'kind' => 'diff', 'gym_override' => null,
-                    'standard_override' => 'barbell', 'derived' => 'static-hold', 'resolved' => 'barbell',
-                    'lift_logs' => 0, 'logs_fit' => null],
+                ['gym' => 'flagship', 'canonical_name' => 'db_row', 'kind' => 'diff', 'log_type' => 'single-dumbbell',
+                    'derived' => 'single-dumbbell', 'lift_logs' => 0, 'logs_fit' => null],
+                ['gym' => 'flagship', 'canonical_name' => 'gym_carry', 'kind' => 'gym-only', 'log_type' => 'weighted-carry-2-kb',
+                    'derived' => 'weighted-carry-2-kb', 'lift_logs' => 0, 'logs_fit' => null],
+                ['gym' => 'flagship', 'canonical_name' => 'gym_db_press', 'kind' => 'gym-only', 'log_type' => 'bodyweight',
+                    'derived' => 'bodyweight', 'lift_logs' => 0, 'logs_fit' => null],
+                ['gym' => 'flagship', 'canonical_name' => 'old_lift', 'kind' => 'gym-only', 'log_type' => 'barbell',
+                    'derived' => 'barbell', 'lift_logs' => 0, 'logs_fit' => null],
+                ['gym' => 'north', 'canonical_name' => 'db_row', 'kind' => 'diff', 'log_type' => 'dual-dumbbell',
+                    'derived' => 'dual-dumbbell', 'lift_logs' => 2, 'logs_fit' => 'sled'],
+                ['gym' => 'north', 'canonical_name' => 'plank', 'kind' => 'diff', 'log_type' => 'barbell',
+                    'derived' => 'static-hold', 'lift_logs' => 0, 'logs_fit' => null],
             ],
             'counts' => [
                 'gym_rows' => 6,
                 'gym_only' => 3,
                 'diff' => 3,
-                'resolved_by_gym_override' => 1,
-                'resolved_by_standard_override' => 1,
-                'resolved_by_rules' => 4,
-                'resolved_bodyweight_by_rules' => 1,
+                'stale' => 1,
+                'bodyweight' => 1,
                 'with_lift_logs' => 1,
             ],
         ], $this->jsonReport());
@@ -121,20 +113,19 @@ class GymLogTypeReportCommandTest extends TestCase
 
         $this->artisan('exercise-library:log-types', ['--gyms' => true, '--no-interaction' => true])
             ->expectsTable(
-                ['gym', 'canonical_name', 'kind', 'gym override', 'standard override', 'derived', 'resolved', 'lift logs', 'logs fit'],
+                ['gym', 'canonical_name', 'kind', 'log type', 'derived', 'lift logs', 'logs fit'],
                 [
-                    ['flagship', 'db_row', 'diff', '-', '-', 'single-dumbbell', 'single-dumbbell', '0', '-'],
-                    ['flagship', 'gym_carry', 'gym-only', '-', '-', 'weighted-carry-2-kb', 'weighted-carry-2-kb', '0', '-'],
-                    ['flagship', 'gym_db_press', 'gym-only', '-', '-', 'bodyweight', 'bodyweight', '0', '-'],
-                    ['flagship', 'old_lift', 'gym-only', '-', '-', 'barbell', 'barbell', '0', '-'],
-                    ['north', 'db_row', 'diff', 'sled', '-', 'dual-dumbbell', 'sled', '2', 'sled'],
-                    ['north', 'plank', 'diff', '-', 'barbell', 'static-hold', 'barbell', '0', '-'],
+                    ['flagship', 'db_row', 'diff', 'single-dumbbell', 'single-dumbbell', '0', '-'],
+                    ['flagship', 'gym_carry', 'gym-only', 'weighted-carry-2-kb', 'weighted-carry-2-kb', '0', '-'],
+                    ['flagship', 'gym_db_press', 'gym-only', 'bodyweight', 'bodyweight', '0', '-'],
+                    ['flagship', 'old_lift', 'gym-only', 'barbell', 'barbell', '0', '-'],
+                    ['north', 'db_row', 'diff', 'dual-dumbbell', 'dual-dumbbell', '2', 'sled'],
+                    ['north', 'plank', 'diff', 'barbell', 'static-hold', '0', '-'],
                 ],
             )
             ->expectsOutputToContain('Gym rows: 6 (gym-only: 3, diff: 3)')
-            ->expectsOutputToContain("Resolved by the gym's override: 1")
-            ->expectsOutputToContain("Resolved by the standard's override: 1")
-            ->expectsOutputToContain('Resolved by the rules: 4 (bodyweight: 1)')
+            ->expectsOutputToContain('Stale (stored is not derived): 1')
+            ->expectsOutputToContain('Bodyweight: 1')
             ->expectsOutputToContain('With lift logs: 1')
             ->assertExitCode(0);
     }
@@ -150,10 +141,8 @@ class GymLogTypeReportCommandTest extends TestCase
                 'gym_rows' => 0,
                 'gym_only' => 0,
                 'diff' => 0,
-                'resolved_by_gym_override' => 0,
-                'resolved_by_standard_override' => 0,
-                'resolved_by_rules' => 0,
-                'resolved_bodyweight_by_rules' => 0,
+                'stale' => 0,
+                'bodyweight' => 0,
                 'with_lift_logs' => 0,
             ],
         ], $this->jsonReport());

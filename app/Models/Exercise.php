@@ -26,7 +26,7 @@ class Exercise extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'description', 'canonical_name', 'user_id', 'gym_id', 'log_type', 'log_type_override', ...self::RECORD_FIELD_COLUMNS])
+            ->logOnly(['name', 'description', 'canonical_name', 'user_id', 'gym_id', 'log_type', ...self::RECORD_FIELD_COLUMNS])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }
@@ -70,7 +70,6 @@ class Exercise extends Model
         'user_id',
         'gym_id',
         'log_type',
-        'log_type_override',
         'show_in_feed',
         'retired_at',
         ...self::RECORD_FIELD_COLUMNS,
@@ -78,7 +77,6 @@ class Exercise extends Model
 
     protected $casts = [
         'log_type' => 'string',
-        'log_type_override' => 'string',
         'show_in_feed' => 'boolean',
         'deleted_at' => 'datetime',
         'retired_at' => 'datetime',

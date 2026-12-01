@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use App\ExerciseLibrary\ExerciseFactsWriter;
 use App\Models\Exercise;
 use App\Services\ExerciseTypes\LogTypeTable;
 use App\Models\LiftLog;
@@ -568,14 +569,16 @@ class ImportJsonLiftLog extends Command
             $exerciseType = 'bodyweight';
         }
         
-        $exerciseAttributes['log_type'] = $this->logTypeForImportedExercise($exerciseData, $exerciseType);
+        $exercise = new Exercise($exerciseAttributes);
+        app(ExerciseFactsWriter::class)->write($exercise, logType: $this->logTypeForImportedExercise($exerciseData, $exerciseType));
+        $exercise->save();
 
-        return Exercise::create($exerciseAttributes);
+        return $exercise;
     }
 
     /**
-     * The log type to store for an imported exercise: the file's own log type when it is one Logger
-     * knows, otherwise the one the reverse table names for its (possibly legacy) exercise type.
+     * The log type an imported exercise is written as, as facts: the file's own log type when it is one
+     * Logger knows, otherwise the one the reverse table names for its (possibly legacy) exercise type.
      */
     private function logTypeForImportedExercise(array $exerciseData, string $exerciseType): string
     {

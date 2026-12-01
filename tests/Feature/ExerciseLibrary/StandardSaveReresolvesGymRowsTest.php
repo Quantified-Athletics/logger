@@ -16,7 +16,7 @@ use Tests\TestCase;
 
 /**
  * #83 S2: a standard row and its gym rows stay consistent. Saving a standard row re-resolves the live
- * gym diff rows on its `canonical_name`, in any gym. The activity log records the new log type (#91). A gym row with its own override keeps it.
+ * gym diff rows on its `canonical_name`, in any gym. The activity log records the new log type (#91). A gym row whose own fields decide keeps its log type.
  */
 class StandardSaveReresolvesGymRowsTest extends TestCase
 {
@@ -78,18 +78,17 @@ class StandardSaveReresolvesGymRowsTest extends TestCase
     }
 
     #[Test]
-    public function a_gym_diff_row_with_its_own_override_is_left_alone(): void
+    public function a_gym_diff_row_whose_own_fields_decide_is_left_alone(): void
     {
         $this->standard('carry', ['equipment' => ['dumbbells'], 'motion' => 'carry']);
-        $row = $this->saveGym('flagship', 'carry', ['name' => 'Carry', 'equipment' => ['dumbbells'], 'motion' => 'carry', 'logType' => 'sled']);
-        $updatedAt = $row->updated_at;
+        $row = $this->saveGym('flagship', 'carry', ['name' => 'Carry', 'equipment' => ['sled-push'], 'motion' => 'carry']);
+        $updatedAt = $row->refresh()->updated_at;
         $this->travel(5)->minutes();
 
         $this->apply([['op' => 'update', 'id' => 'carry', 'set' => ['equipment' => ['kettlebells']], 'reason' => 'kettlebells now']]);
 
         $row = $row->fresh();
         $this->assertSame('sled', $row->log_type);
-        $this->assertSame('sled', $row->log_type_override);
         $this->assertEquals($updatedAt, $row->updated_at);
     }
 
@@ -107,25 +106,24 @@ class StandardSaveReresolvesGymRowsTest extends TestCase
     }
 
     #[Test]
-    public function a_new_standard_override_reaches_the_gym_diff_rows(): void
+    public function a_new_standard_motion_reaches_the_gym_diff_rows(): void
     {
         $this->standard('db_row', ['equipment' => ['dumbbells']]);
         $row = $this->saveGym('flagship', 'db_row', ['name' => 'Db Row', 'equipment' => ['dumbbell']]);
         $this->assertSame('single-dumbbell', $row->log_type);
 
-        $this->apply([['op' => 'update', 'id' => 'db_row', 'set' => ['logType' => 'static-hold'], 'reason' => 'a hold']]);
+        $this->apply([['op' => 'update', 'id' => 'db_row', 'set' => ['motion' => 'isometric'], 'reason' => 'a hold']]);
 
         $this->assertSame('static-hold', $row->fresh()->log_type);
-        $this->assertNull($row->fresh()->log_type_override);
     }
 
     #[Test]
     public function a_gym_diff_row_follows_when_its_standard_row_is_merged_away(): void
     {
-        $this->standard('kb_carry', ['equipment' => ['dumbbells'], 'motion' => 'carry', 'logType' => 'static-hold']);
+        $this->standard('kb_carry', ['equipment' => ['dumbbells'], 'motion' => 'carry']);
         $this->standard('farmer_carry', ['equipment' => ['dumbbells'], 'motion' => 'carry']);
-        $row = $this->saveGym('flagship', 'kb_carry', ['name' => 'Kb Carry', 'equipment' => ['kettlebells'], 'motion' => 'carry', 'logType' => 'static-hold']);
-        $this->assertSame('static-hold', $row->log_type);
+        $row = $this->saveGym('flagship', 'kb_carry', ['name' => 'Kb Carry', 'equipment' => ['kettlebells'], 'motion' => 'carry']);
+        $this->assertSame('weighted-carry-2-kb', $row->log_type);
 
         $this->apply([['op' => 'merge', 'id' => 'kb_carry', 'into' => 'farmer_carry', 'reason' => 'one carry']]);
 

@@ -27,7 +27,7 @@ class ExerciseResolverService
      * deleted (#110); one never merged is restored.
      * The athlete's own exercise takes the name sent, never the log type: a log never decides an
      * exercise's log type (#96), which `POST /api/sync/exercises` sets. A new one takes the log's log type
-     * (else the default) as facts, never as the override unless no facts reach it (#128 S3). Another
+     * (else the default) as facts (#128 S3); one no facts reach is dropped (#132). Another
      * user's exercise is never read or changed.
      */
     public function resolve(string $exerciseName, User $user, ?string $logType = null, ?string $canonicalName = null): Exercise

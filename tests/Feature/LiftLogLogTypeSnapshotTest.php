@@ -67,7 +67,7 @@ class LiftLogLogTypeSnapshotTest extends TestCase
         $exercise = Exercise::factory()->create(['user_id' => $this->user->id, 'log_type' => 'barbell']);
         $this->post(route('lift-logs.store'), $this->liftLogForm($exercise))->assertSessionHasNoErrors();
 
-        $exercise->update(['log_type' => 'dual-dumbbell']);
+        $exercise->update(['equipment' => ['dumbbells']]);
         $this->assertSame('dual-dumbbell', $exercise->fresh()->log_type);
 
         $this->assertSame('barbell', LiftLog::query()->where('exercise_id', $exercise->id)->sole()->log_type);

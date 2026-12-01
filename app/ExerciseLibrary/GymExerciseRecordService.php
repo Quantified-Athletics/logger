@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
  * A gym's exercises as rows of `exercises` owned by the gym (`gym_id`), keyed by Prism's exercise id in
  * `canonical_name`. A row on a standard id holds only what differs from the standard record
  * (`GymRecordDiff`); every other record column is null, meaning "the standard value". A gym-only row
- * holds its whole record. A gym's log type is its `log_type_override` (#81). The gym's spellings are
+ * holds its whole record. The gym's spellings are
  * `exercise_aliases` rows on the gym row.
  *
  * Every save and removal that changes the gym's own record (`feedRecord()`) writes one
@@ -28,9 +28,7 @@ class GymExerciseRecordService
     ) {}
 
     /**
-     * The standard records among the given ids, keyed by id, in one query. Their `logType` is the
-     * standard's resolved log type, not its override (#88): a gym's diff and the gym form compare against
-     * what the standard resolves to, so a gym repeating it stores no override of its own.
+     * The standard records among the given ids, keyed by id, in one query.
      *
      * @param  list<string>  $exerciseIds
      * @return array<string, array<string, mixed>>
@@ -38,7 +36,7 @@ class GymExerciseRecordService
     public function standardRecordsFor(array $exerciseIds): array
     {
         $records = [];
-        foreach ($this->exportService->resolvedStandardRecords(array_values(array_unique($exerciseIds))) as $record) {
+        foreach ($this->exportService->standardRecords(array_values(array_unique($exerciseIds))) as $record) {
             $records[$record['id']] = $record;
         }
 
@@ -102,7 +100,7 @@ class GymExerciseRecordService
             }
 
             $row->setAttribute(
-                RecordFields::recordColumn($field),
+                $definition['column'],
                 $definition['kind'] === RecordFields::KIND_TIMESTAMP && $value !== null ? Carbon::parse($value) : $value,
             );
         }
@@ -297,7 +295,7 @@ class GymExerciseRecordService
                 continue;
             }
 
-            $value = $row->getAttribute(RecordFields::recordColumn($field));
+            $value = $row->getAttribute($definition['column']);
             if ($value === null) {
                 continue;
             }

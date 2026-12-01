@@ -413,7 +413,7 @@ class LogsNeverSteerLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function the_drift_report_lists_logs_in_another_pr_family_and_gym_overrides(): void
+    public function the_drift_report_lists_logs_in_another_pr_family(): void
     {
         $athlete = User::factory()->create();
         $standard = $this->standard('db_press', ['equipment' => []]);
@@ -424,7 +424,6 @@ class LogsNeverSteerLogTypeTest extends TestCase
         $fits = $this->standard('back_squat', ['equipment' => ['barbell']]);
         $this->logOn($fits, $athlete, 'barbell', '2026-11-01 09:00:00');
         $this->logOn($fits, $athlete, 'kettlebell', '2026-11-02 09:00:00');
-        $gymOverride = $this->saveGym('gym_row', ['name' => 'Gym Row', 'equipment' => [], 'logType' => 'dual-dumbbell']);
         $this->saveGym('gym_plank', ['name' => 'Gym Plank', 'equipment' => []]);
 
         $this->assertSame(0, Artisan::call('exercise-library:log-types', ['--drift' => true, '--json' => true, '--no-interaction' => true]));
@@ -439,19 +438,12 @@ class LogsNeverSteerLogTypeTest extends TestCase
             'other_family_lift_logs' => 3,
             'other_family_log_types' => ['dual-dumbbell', 'static-hold'],
         ]], $report['drifted_logs']);
-        $this->assertSame([[
-            'exercise_id' => $gymOverride->id,
-            'gym' => 'flagship',
-            'canonical_name' => 'gym_row',
-            'override' => 'dual-dumbbell',
-            'removed' => false,
-        ]], $report['gym_overrides']);
+        $this->assertArrayNotHasKey('gym_overrides', $report);
 
         $this->artisan('exercise-library:log-types', ['--drift' => true, '--no-interaction' => true])
             ->expectsOutputToContain('db_press')
-            ->expectsOutputToContain('gym_row')
             ->expectsOutputToContain('Exercises with logs in another PR family: 1')
-            ->expectsOutputToContain('Gym rows with an override: 1')
+            ->doesntExpectOutputToContain('override')
             ->assertExitCode(0);
     }
 

@@ -133,7 +133,7 @@ class RecordCreatedAtAndCategoryTest extends TestCase
 
         $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([[
             'op' => 'add', 'id' => 'sled_push',
-            'set' => ['name' => 'Sled Push', 'logType' => 'bodyweight', 'createdAt' => '2026-10-18T23:19:17.925Z'],
+            'set' => ['name' => 'Sled Push', 'createdAt' => '2026-10-18T23:19:17.925Z'],
             'reason' => 'new',
         ]])])->assertExitCode(0);
 
@@ -147,7 +147,7 @@ class RecordCreatedAtAndCategoryTest extends TestCase
     {
         $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([[
             'op' => 'add', 'id' => 'sled_push',
-            'set' => ['name' => 'Sled Push', 'logType' => 'bodyweight'],
+            'set' => ['name' => 'Sled Push'],
             'reason' => 'new',
         ]])])->assertExitCode(0);
 
@@ -175,7 +175,7 @@ class RecordCreatedAtAndCategoryTest extends TestCase
         $this->standard('back_squat', 'Back Squat');
         $file = $this->opsFile([
             ['op' => 'update', 'id' => 'back_squat', 'set' => ['createdAt' => '2026-04-24T17:13:53.635Z'], 'reason' => 'r'],
-            ['op' => 'add', 'id' => 'sled_push', 'set' => ['name' => 'Sled Push', 'logType' => 'bodyweight', 'createdAt' => '2026-10-18T23:19:17.925Z'], 'reason' => 'new'],
+            ['op' => 'add', 'id' => 'sled_push', 'set' => ['name' => 'Sled Push', 'createdAt' => '2026-10-18T23:19:17.925Z'], 'reason' => 'new'],
         ]);
 
         $this->artisan('exercise-library:apply', ['--ops' => $file])->assertExitCode(0);
@@ -238,7 +238,7 @@ class RecordCreatedAtAndCategoryTest extends TestCase
 
         $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([[
             'op' => 'add', 'id' => 'sled_push',
-            'set' => ['name' => 'Sled Push', 'logType' => 'bodyweight', 'category' => 'compound · legs'],
+            'set' => ['name' => 'Sled Push', 'category' => 'compound · legs'],
             'reason' => 'new',
         ]])])->assertFailed();
 

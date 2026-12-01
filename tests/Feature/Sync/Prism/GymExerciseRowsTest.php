@@ -132,7 +132,6 @@ class GymExerciseRowsTest extends TestCase
             'id' => 'banded_push_up',
             'name' => 'Banded Push-Up',
             'aliases' => ['Banded Pushup', 'push-up (banded)', 'Band Push Up'],
-            'logType' => 'banded_resistance',
             'equipment' => ['band'],
             'primaryMuscles' => ['chest', 'triceps'],
             'coreMuscles' => [],
@@ -147,7 +146,7 @@ class GymExerciseRowsTest extends TestCase
         $this->assertSame(['chest', 'triceps'], $row->primary_muscles);
         $this->assertNull($row->equipment, 'A field equal to the standard is not the gym\'s.');
         $this->assertNull($row->log_type_override);
-        $this->assertSame('banded_resistance', $row->log_type, 'The standard\'s override, resolved on the gym row (#83).');
+        $this->assertSame('banded', $row->log_type, 'The rules on the layered record: no override since #132.');
         $this->assertNull($row->modalities);
         $this->assertSame(['Band Push Up'], $row->aliases()->pluck('alias_name')->all());
         $this->assertSame(1, Exercise::query()->standard()->where('canonical_name', 'banded_push_up')->count());
@@ -167,7 +166,6 @@ class GymExerciseRowsTest extends TestCase
             'id' => 'banded_push_up',
             'name' => 'Push-Up (Banded)',
             'aliases' => ['Banded Pushup'],
-            'logType' => 'banded_resistance',
             'equipment' => ['band'],
             'primaryMuscles' => ['chest'],
             'primaryMovements' => ['push'],

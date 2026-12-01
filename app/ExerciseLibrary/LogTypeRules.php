@@ -6,8 +6,8 @@ use RuntimeException;
 
 /**
  * Works out a record's log type from the shared log type rules, Logger's byte-equal copy at
- * `database/data/cue/log_type_rules.json` (Cue §15.6 L0). A record's resolved log type is its `logType`
- * (an override) when it has one, else the `logType` of the first rule whose `when` conditions all hold.
+ * `database/data/cue/log_type_rules.json` (Cue §15.6 L0). A record's resolved log type is the `logType`
+ * of the first rule whose `when` conditions all hold; a record carries no log type of its own (Cue 3.0).
  *
  * Pure: it reads a record in the Cue record shape (`equipment`, `motion`, `kinds`, …) and touches no
  * database or model. A condition names one field and one test, `any`, `has`, `anyOf` or `lacks`, as in
@@ -24,26 +24,11 @@ class LogTypeRules
     public function __construct(private ?array $rules = null) {}
 
     /**
-     * The record's override when it has one, else its derived log type.
+     * The log type of the first rule that holds for the record.
      *
      * @param  array<string, mixed>  $record
      */
     public function resolve(array $record): string
-    {
-        $override = $record['logType'] ?? null;
-        if (is_string($override) && $override !== '') {
-            return $override;
-        }
-
-        return $this->derive($record);
-    }
-
-    /**
-     * The log type of the first rule that holds for the record, ignoring any override.
-     *
-     * @param  array<string, mixed>  $record
-     */
-    public function derive(array $record): string
     {
         foreach ($this->rules() as $rule) {
             if ($this->holds($rule['when'], $record)) {

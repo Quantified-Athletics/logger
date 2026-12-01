@@ -51,7 +51,6 @@ class GymEmptyListMeansStandardTest extends TestCase
             'name' => 'Seesaw Bench Press (2 DB)',
             'user_id' => null,
             'log_type' => null,
-            'log_type_override' => null,
             'equipment' => ['dumbbells', 'bench'],
             'primary_movements' => ['push'],
             'modalities' => ['strength'],

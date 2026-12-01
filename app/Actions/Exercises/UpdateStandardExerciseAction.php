@@ -57,23 +57,19 @@ class UpdateStandardExerciseAction
 
     /**
      * The record fields whose submitted value differs from the record's, under their record names.
-     * A field the form didn't send stays as it is. The log type is never written from the form (#128 S4,
-     * M7b): the rules derive it from the facts, and the one change it makes is clearing an override when
-     * `clear_log_type_override` is ticked.
+     * A field the form didn't send stays as it is. The log type is never written from the form: the rules
+     * derive it from the facts (#128 S4, #132).
      *
      * @param  array<string, mixed>  $validated
      * @return array<string, mixed>
      */
     private function changedFields(Exercise $exercise, array $validated): array
     {
-        $record = $this->exportService->resolvedRecord($exercise);
+        $record = $this->exportService->record($exercise);
         $set = [];
 
         foreach (RecordFields::SETTABLE as $field => $definition) {
             $input = $definition['column'] ?? 'aliases';
-            if ($field === 'logType') {
-                continue;
-            }
 
             if (! array_key_exists($input, $validated)
                 || RecordFieldText::unchanged($definition['kind'], $record[$field], $validated[$input])) {
@@ -84,10 +80,6 @@ class UpdateStandardExerciseAction
             if (! RecordFieldText::same($definition['kind'], $record[$field], $wanted)) {
                 $set[$field] = $wanted;
             }
-        }
-
-        if (! empty($validated['clear_log_type_override']) && $exercise->log_type_override !== null) {
-            $set['logType'] = null;
         }
 
         return $set;

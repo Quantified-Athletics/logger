@@ -19,7 +19,10 @@ use Tests\TestCase;
 /**
  * #81 S3: materialising the log type on save changes no payload. For one seeded library, the output of
  * `exercise-library:export`, the library pull (full and since a version) and the `/changes` and
- * `/restore` payloads are byte-equal to the snapshot taken with the code from before #81 S3.
+ * `/restore` payloads are byte-equal to the snapshot taken with the code from before #81 S3. Since #132
+ * (Cue 3.0) the export and the pull carry no `log_type`/`logType`: the snapshot was written again with only
+ * those keys gone. Since #132 S2 a log type set on a standard row is no override: Farmers Carry's
+ * `weighted-carry` gave way to the rules' `weighted-carry-2-kb` in `/changes` and `/restore`, the one change.
  *
  * The snapshot is `fixtures/log_type_wire_snapshot.json`. Run the test with
  * `UPDATE_LOG_TYPE_WIRE_SNAPSHOT=1` to write it again, only on code whose payloads are known good.
@@ -72,7 +75,7 @@ class LogTypeWireSnapshotTest extends TestCase
         $this->standard('row_erg', 'Row Erg', 'cardio-calories', ['equipment' => ['rower'], 'motion' => 'cyclical', 'kinds' => ['cardio']]);
 
         app(ExerciseLibraryOpsService::class)->apply(['ops' => [
-            ['op' => 'add', 'id' => 'goblet_squat', 'set' => ['name' => 'Goblet Squat', 'logType' => 'kettlebell', 'equipment' => ['kettlebell']], 'reason' => 'new'],
+            ['op' => 'add', 'id' => 'goblet_squat', 'set' => ['name' => 'Goblet Squat', 'equipment' => ['kettlebell']], 'reason' => 'new'],
             ['op' => 'update', 'id' => 'back_squat', 'set' => ['primaryMuscles' => ['quads']], 'reason' => 'muscles'],
         ]], false, ExerciseLibraryChangeSource::Prism);
 
@@ -101,7 +104,7 @@ class LogTypeWireSnapshotTest extends TestCase
             'canonical_name' => $canonicalName,
             'name' => $name,
             'description' => null,
-            'log_type' => $logType,
+            'log_type' => null,
             'user_id' => null,
             ...$fields,
         ]);

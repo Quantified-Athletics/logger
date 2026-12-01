@@ -18,14 +18,14 @@ use Throwable;
  * every `merge`. A second run of the same file changes nothing. Each change is logged with the op's
  * `reason` as its activity description, next to the old values, and every op that changes a record
  * writes one row to the change history (#53) in the same transaction. An op that changes nothing writes
- * no row, so a second run leaves the library version where it was.
+ * no row, so a second run leaves the library version where it was. An op that sets `logType` is
+ * refused: the record carries no log type (Cue 3.0, #132).
  */
 class ExerciseLibraryOpsService
 {
     private const OPS = ['add', 'update', 'merge'];
 
     public function __construct(
-        private LogTypeRegistry $logTypes,
         private CategoryRegistry $categories,
         private ExerciseMergeService $mergeService,
         private ExerciseLibraryHistoryService $history,
@@ -58,6 +58,10 @@ class ExerciseLibraryOpsService
      * ops commit fails (the PR rebuild of #96), the ops stay written and
      * `ExerciseLibraryOpsAppliedException` says so.
      *
+     * An op that sets `logType` is refused (#132), except from source `migration`: the data migrations
+     * from before Cue 3.0 replay files written when the record had a log type, so their ops drop it and
+     * the rules decide. Neither the API nor the command can send that source.
+     *
      * @param  array<mixed>  $document
      * @return array{added: int, updated: int, merged: int, already_merged: int, unchanged: int}
      */
@@ -68,6 +72,9 @@ class ExerciseLibraryOpsService
         ?User $user = null,
     ): array {
         $ops = $this->opsFrom($document);
+        if ($source === ExerciseLibraryChangeSource::Migration) {
+            $ops = array_map($this->withoutLogType(...), $ops);
+        }
 
         $refusals = $this->refusals($ops);
         if ($refusals !== []) {
@@ -198,6 +205,21 @@ class ExerciseLibraryOpsService
         unset($record['id']);
 
         return array_filter($record, fn (mixed $value): bool => $value !== null && $value !== []);
+    }
+
+    /**
+     * The op without a `logType` in its `set`.
+     *
+     * @param  array<mixed>  $op
+     * @return array<mixed>
+     */
+    private function withoutLogType(array $op): array
+    {
+        if (isset($op['set']) && is_array($op['set'])) {
+            unset($op['set']['logType']);
+        }
+
+        return $op;
     }
 
     /**
@@ -359,17 +381,15 @@ class ExerciseLibraryOpsService
         $refusals = [];
 
         foreach ($set as $field => $value) {
-            $definition = RecordFields::SETTABLE[$field] ?? null;
-            if ($definition === null) {
-                $refusals[] = "{$label}: {$field} is not a field an op can set.";
+            if ($field === 'logType') {
+                $refusals[] = "{$label}: ".RecordFields::LOG_TYPE_REFUSAL;
 
                 continue;
             }
 
-            if ($field === 'logType') {
-                if ($value !== null && (! is_string($value) || ! $this->logTypes->contains($value))) {
-                    $refusals[] = "{$label}: log type ".json_encode($value).' is not in '.LogTypeRegistry::REGISTRY_PATH.'.';
-                }
+            $definition = RecordFields::SETTABLE[$field] ?? null;
+            if ($definition === null) {
+                $refusals[] = "{$label}: {$field} is not a field an op can set.";
 
                 continue;
             }
@@ -554,7 +574,7 @@ class ExerciseLibraryOpsService
                 RecordFields::KIND_TIMESTAMP => $exercise->setAttribute($definition['column'], $value === null ? null : Carbon::parse($value)),
                 RecordFields::KIND_LIST => $exercise->setAttribute($definition['column'], $value === [] ? null : $value),
                 RecordFields::KIND_MAP => $this->setMap($exercise, $definition['column'], $value),
-                default => $exercise->setAttribute(RecordFields::recordColumn($field), $value),
+                default => $exercise->setAttribute($definition['column'], $value),
             };
         }
 
@@ -570,11 +590,9 @@ class ExerciseLibraryOpsService
         $exercise->save();
         $exercise->enableLogging();
 
-        foreach (['log_type', 'log_type_override'] as $column) {
-            if (! array_key_exists($column, $new) && $exercise->wasChanged($column)) {
-                $old[$column] = $isNew ? null : $exercise->getPrevious()[$column] ?? null;
-                $new[$column] = $exercise->getAttribute($column);
-            }
+        if (! array_key_exists('log_type', $new) && $exercise->wasChanged('log_type')) {
+            $old['log_type'] = $isNew ? null : $exercise->getPrevious()['log_type'] ?? null;
+            $new['log_type'] = $exercise->getAttribute('log_type');
         }
 
         if (array_key_exists('aliases', $set)) {

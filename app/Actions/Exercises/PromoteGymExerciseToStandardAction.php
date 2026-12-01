@@ -52,17 +52,12 @@ class PromoteGymExerciseToStandardAction
     }
 
     /**
-     * The log type the exercise will get as a standard row: its override if it has one, else the rules
-     * on its own record, as the save resolves it on a promote.
+     * The log type the exercise will get as a standard row: the rules on its own record, as the save
+     * resolves it on a promote.
      */
     public function logTypeAsStandard(Exercise $exercise): string
     {
-        $override = $exercise->log_type_override;
-
-        return $this->logTypeRules->resolve([
-            ...$this->logTypeMaterialiser->record($exercise),
-            'logType' => is_string($override) && $override !== '' ? $override : null,
-        ]);
+        return $this->logTypeRules->resolve($this->logTypeMaterialiser->record($exercise));
     }
 
     public function execute(Exercise $exercise, string $reason, User $user, ExerciseLibraryChangeSource $source = ExerciseLibraryChangeSource::Admin): Exercise

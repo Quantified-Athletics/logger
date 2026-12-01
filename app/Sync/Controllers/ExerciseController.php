@@ -23,7 +23,7 @@ class ExerciseController
      * onto a name another of their exercises holds keeps the old name. A canonical name that a standard
      * exercise carries as a former id answers with that standard exercise and creates nothing.
      * The exercise's facts (`equipment`, `motion`, `kinds`) and a `log_type` are written as facts
-     * (`ExerciseFactsWriter`, #128 S3): only a log type no facts reach is kept as the override.
+     * (`ExerciseFactsWriter`, #128 S3): a log type no facts reach is dropped, and the rules decide (#132).
      *
      * POST /api/sync/exercises
      */
