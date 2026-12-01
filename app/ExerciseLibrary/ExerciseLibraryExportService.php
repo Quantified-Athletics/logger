@@ -71,7 +71,7 @@ class ExerciseLibraryExportService
         $record = ['id' => $exercise->canonical_name];
 
         foreach (RecordFields::SETTABLE as $field => $definition) {
-            $record[$field] = $this->value($exercise, $definition, $aliasNames);
+            $record[$field] = $this->value($exercise, $field, $definition, $aliasNames);
         }
 
         return $record;
@@ -86,7 +86,7 @@ class ExerciseLibraryExportService
         $record = ['id' => $exercise->canonical_name];
 
         foreach (RecordFields::SETTABLE as $field => $definition) {
-            $record[$field] = $this->value($exercise, $definition, $aliasNames);
+            $record[$field] = $this->value($exercise, $field, $definition, $aliasNames);
         }
 
         return $record;
@@ -100,23 +100,28 @@ class ExerciseLibraryExportService
         $row = ['canonical_name' => $exercise->canonical_name];
         $aliasNames = $exercise->aliases->map(fn (ExerciseAlias $alias): string => $alias->alias_name)->values()->all();
 
-        foreach (RecordFields::SETTABLE as $definition) {
-            $row[$definition['column'] ?? 'aliases'] = $this->value($exercise, $definition, $aliasNames);
+        foreach (RecordFields::SETTABLE as $field => $definition) {
+            $row[$definition['column'] ?? 'aliases'] = $this->value($exercise, $field, $definition, $aliasNames);
         }
 
         return $row;
     }
 
     /**
+     * The field's value, read from its record column (`RecordFields::recordColumn()`): `logType` is the
+     * row's override, null without one.
+     *
      * @param  array{column: string|null, kind: string}  $definition
      * @param  list<string>  $aliasNames
      */
-    private function value(Exercise $exercise, array $definition, array $aliasNames): mixed
+    private function value(Exercise $exercise, string $field, array $definition, array $aliasNames): mixed
     {
+        $column = RecordFields::recordColumn($field);
+
         return match ($definition['kind']) {
             RecordFields::KIND_ALIASES => $aliasNames,
-            RecordFields::KIND_TIMESTAMP => $exercise->getAttribute($definition['column'])?->copy()->utc()->format('Y-m-d\TH:i:s.v\Z'),
-            default => $exercise->getAttribute($definition['column']),
+            RecordFields::KIND_TIMESTAMP => $exercise->getAttribute($column)?->copy()->utc()->format('Y-m-d\TH:i:s.v\Z'),
+            default => $exercise->getAttribute($column),
         };
     }
 }

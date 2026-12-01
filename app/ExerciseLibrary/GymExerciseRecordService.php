@@ -52,7 +52,7 @@ class GymExerciseRecordService
 
             $value = $fields[$field] ?? null;
             $row->setAttribute(
-                RecordFields::writeColumn($field),
+                RecordFields::recordColumn($field),
                 $definition['kind'] === RecordFields::KIND_TIMESTAMP && $value !== null ? Carbon::parse($value) : $value,
             );
         }
@@ -108,7 +108,7 @@ class GymExerciseRecordService
                 continue;
             }
 
-            $value = $row->getAttribute(RecordFields::writeColumn($field));
+            $value = $row->getAttribute(RecordFields::recordColumn($field));
             if ($value === null) {
                 continue;
             }
