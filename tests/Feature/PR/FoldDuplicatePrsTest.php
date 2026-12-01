@@ -202,6 +202,42 @@ class FoldDuplicatePrsTest extends TestCase
     }
 
     #[Test]
+    public function a_kept_row_chained_through_folded_copies_takes_over_their_earlier_link(): void
+    {
+        $earlierLog = LiftLog::factory()->create(['user_id' => $this->athlete->id, 'exercise_id' => $this->exercise->id]);
+        $earlier = $this->pr(['lift_log_id' => $earlierLog->id, 'value' => 110]);
+        $first = $this->pr(['previous_pr_id' => $earlier->id]);
+        $second = $this->pr(['previous_pr_id' => $first->id]);
+        $third = $this->pr(['previous_pr_id' => $second->id]);
+        $this->highFive($this->friend, $third);
+
+        Artisan::call(self::COMMAND);
+        $output = Artisan::output();
+
+        $this->assertSame($earlier->id, $third->fresh()->previous_pr_id);
+        $this->assertSame([$third->id], PersonalRecord::current()->pluck('id')->all(), 'A beaten PR became current again.');
+        $this->assertStringContainsString('1 previous_pr_id repointed.', $output);
+    }
+
+    #[Test]
+    public function a_taken_over_link_into_another_folded_group_lands_on_that_groups_kept_row(): void
+    {
+        $earlierLog = LiftLog::factory()->create(['user_id' => $this->athlete->id, 'exercise_id' => $this->exercise->id]);
+        $earlierKept = $this->pr(['lift_log_id' => $earlierLog->id, 'value' => 110]);
+        $earlierFolded = $this->pr(['lift_log_id' => $earlierLog->id, 'value' => 110, 'previous_pr_id' => $earlierKept->id]);
+        $this->comment($this->coach, $earlierKept);
+        $first = $this->pr(['previous_pr_id' => $earlierFolded->id]);
+        $second = $this->pr(['previous_pr_id' => $first->id]);
+        $this->comment($this->friend, $second);
+
+        Artisan::call(self::COMMAND);
+
+        $this->assertSame($earlierKept->id, $second->fresh()->previous_pr_id);
+        $this->assertNull($earlierKept->fresh()->previous_pr_id);
+        $this->assertSame([$second->id], PersonalRecord::current()->pluck('id')->all());
+    }
+
+    #[Test]
     public function the_dry_run_lists_each_group_and_writes_nothing(): void
     {
         $first = $this->pr();
