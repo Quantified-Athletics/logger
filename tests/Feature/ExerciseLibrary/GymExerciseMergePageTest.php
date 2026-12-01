@@ -228,7 +228,7 @@ class GymExerciseMergePageTest extends TestCase
 
         $response = $this->actingAs($this->editor)->get(route('exercises.show-merge', $athletes))->assertOk();
 
-        $this->assertSame(['db_pullover', 'db_row'], $this->targetIds($response), 'Only compatible standard exercises, by name, as before.');
+        $this->assertSame(['ab_wheel', 'db_pullover', 'db_row'], $this->targetIds($response), 'Every standard exercise, by name, whatever its log type (#109).');
         $response->assertSee('Owner: Ann Athlete');
 
         $target = Exercise::query()->standard()->where('canonical_name', 'db_row')->sole();

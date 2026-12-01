@@ -597,58 +597,20 @@ class Exercise extends Model
     }
 
     /**
-     * Check if this exercise is compatible for merging with another exercise
-     * Requirements: 5.1, 5.2, 5.3
+     * Whether this exercise and the other one can be merged: an athlete's own exercise into a standard
+     * one, in either order, never an exercise into itself. A log is read by its exercise's log type
+     * (#99), so the two exercises' log types rule nothing out (#109).
      */
     public function isCompatibleForMerge(Exercise $target): bool
     {
-        // Cannot merge with itself
         if ($this->id === $target->id) {
             return false;
         }
 
-        // For merge compatibility, we need to determine which is source and which is target
-        // Only user exercises can be merged into global exercises
         $source = $this->isGlobal() ? $target : $this;
         $globalTarget = $this->isGlobal() ? $this : $target;
 
-        // Source must be user exercise and target must be standard
-        if (! $source->isUserOwned() || ! $globalTarget->isStandard()) {
-            return false;
-        }
-
-        // Exercise types must be compatible for merging
-        $sourceType = $source->strategyTypeName();
-        $targetType = $globalTarget->strategyTypeName();
-        
-        // Exact match is always compatible
-        if ($sourceType === $targetType) {
-            return true;
-        }
-        
-        // Special compatibility rules:
-        // - Bodyweight exercises can only merge with other bodyweight exercises
-        // - Different banded types (resistance vs assistance) are NOT compatible
-        // - Regular exercises can merge with banded exercises (flexible band assignment)
-        // - Same banded types can merge with each other
-        
-        if ($sourceType === 'bodyweight' || $targetType === 'bodyweight') {
-            // Bodyweight exercises can only merge with other bodyweight exercises
-            return $sourceType === 'bodyweight' && $targetType === 'bodyweight';
-        }
-        
-        // Different specific banded types are not compatible
-        if (($sourceType === 'banded_resistance' && $targetType === 'banded_assistance') ||
-            ($sourceType === 'banded_assistance' && $targetType === 'banded_resistance')) {
-            return false;
-        }
-        
-        // Regular exercises can merge with any banded type
-        // Same banded types can merge with each other
-        $compatibleTypes = ['regular', 'banded_resistance', 'banded_assistance'];
-        return in_array($sourceType, $compatibleTypes) && in_array($targetType, $compatibleTypes);
-
-        return true;
+        return $source->isUserOwned() && $globalTarget->isStandard();
     }
 
     /**

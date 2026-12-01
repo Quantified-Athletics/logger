@@ -137,11 +137,10 @@ class ExerciseMergeIntegrationTest extends TestCase
     }
 
     #[\PHPUnit\Framework\Attributes\Test]
-    public function merge_workflow_validates_compatibility_requirements()
+    public function merge_workflow_merges_a_bodyweight_exercise_into_a_barbell_one()
     {
         $this->actingAs($this->admin);
 
-        // Create incompatible exercises (different bodyweight settings)
         $sourceExercise = Exercise::factory()->create([
             'user_id' => $this->regularUser->id,
             'name' => 'Push-ups',
@@ -154,23 +153,14 @@ class ExerciseMergeIntegrationTest extends TestCase
             'log_type' => 'barbell'
         ]);
 
-        // Try to merge incompatible exercises
         $response = $this->post(route('exercises.merge', $sourceExercise), [
             'target_exercise_id' => $targetExercise->id
         ]);
 
-        $response->assertRedirect();
-        $response->assertSessionHasErrors();
-        
-        // Verify no data was changed
-        $this->assertDatabaseHas('exercises', [
-            'id' => $sourceExercise->id,
-            'user_id' => $this->regularUser->id
-        ]);
-        $this->assertDatabaseHas('exercises', [
-            'id' => $targetExercise->id,
-            'user_id' => null
-        ]);
+        $response->assertRedirect(route('exercises.index'));
+        $response->assertSessionHasNoErrors();
+        $this->assertSoftDeleted($sourceExercise);
+        $this->assertDatabaseHas('exercises', ['id' => $targetExercise->id, 'deleted_at' => null]);
     }
 
     #[\PHPUnit\Framework\Attributes\Test]
@@ -376,11 +366,10 @@ class ExerciseMergeIntegrationTest extends TestCase
     }
 
     #[\PHPUnit\Framework\Attributes\Test]
-    public function merge_workflow_rejects_incompatible_band_types()
+    public function merge_workflow_merges_a_banded_exercise_into_a_bodyweight_one()
     {
         $this->actingAs($this->admin);
 
-        // Banded source with a bodyweight target (should be incompatible)
         $sourceExercise = Exercise::factory()->create([
             'user_id' => $this->regularUser->id,
             'log_type' => 'banded'
@@ -395,12 +384,10 @@ class ExerciseMergeIntegrationTest extends TestCase
             'target_exercise_id' => $targetExercise->id
         ]);
 
-        $response->assertRedirect();
-        $response->assertSessionHasErrors();
-
-        // Verify no merge occurred
-        $this->assertDatabaseHas('exercises', ['id' => $sourceExercise->id]);
-        $this->assertDatabaseHas('exercises', ['id' => $targetExercise->id]);
+        $response->assertRedirect(route('exercises.index'));
+        $response->assertSessionHasNoErrors();
+        $this->assertSoftDeleted($sourceExercise);
+        $this->assertDatabaseHas('exercises', ['id' => $targetExercise->id, 'deleted_at' => null]);
     }
 
     #[\PHPUnit\Framework\Attributes\Test]

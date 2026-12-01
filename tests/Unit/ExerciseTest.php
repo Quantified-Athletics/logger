@@ -672,7 +672,7 @@ class ExerciseTest extends TestCase
     }
 
     /** @test */
-    public function is_compatible_for_merge_returns_false_when_bodyweight_values_differ()
+    public function is_compatible_for_merge_ignores_log_types_for_bodyweight_into_barbell()
     {
         $user = \App\Models\User::factory()->create();
         $userExercise = Exercise::factory()->create([
@@ -684,11 +684,12 @@ class ExerciseTest extends TestCase
             'log_type' => 'barbell'
         ]);
         
-        $this->assertFalse($userExercise->isCompatibleForMerge($globalExercise));
+        $this->assertTrue($userExercise->isCompatibleForMerge($globalExercise));
+        $this->assertTrue($globalExercise->isCompatibleForMerge($userExercise));
     }
 
     /** @test */
-    public function is_compatible_for_merge_returns_false_when_banded_meets_bodyweight()
+    public function is_compatible_for_merge_ignores_log_types_for_banded_into_bodyweight()
     {
         $user = \App\Models\User::factory()->create();
         $userExercise = Exercise::factory()->create([
@@ -700,7 +701,7 @@ class ExerciseTest extends TestCase
             'log_type' => 'bodyweight'
         ]);
         
-        $this->assertFalse($userExercise->isCompatibleForMerge($globalExercise));
+        $this->assertTrue($userExercise->isCompatibleForMerge($globalExercise));
     }
 
     /** @test */
