@@ -192,7 +192,7 @@ class LogTypeWritersTest extends TestCase
     {
         $exercise = Exercise::create(['name' => 'Bare Exercise']);
 
-        $this->assertSame('barbell', $exercise->fresh()->log_type);
+        $this->assertSame('bodyweight', $exercise->fresh()->log_type);
     }
 
     #[Test]

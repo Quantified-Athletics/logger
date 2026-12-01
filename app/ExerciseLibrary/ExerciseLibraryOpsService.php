@@ -57,7 +57,10 @@ class ExerciseLibraryOpsService
      * migration calls this without one; every other caller passes its own.
      *
      * @param  array<mixed>  $document
-     * @return array{added: int, updated: int, merged: int, already_merged: int, unchanged: int}
+     * `log_types_kept` names each row whose PR family guard kept its stored log type as the override
+     * (#81), with the log type the rules derive instead.
+     *
+     * @return array{added: int, updated: int, merged: int, already_merged: int, unchanged: int, log_types_kept: list<array{id: string, kept: string, derived: string}>}
      */
     public function apply(
         array $document,
@@ -272,12 +275,8 @@ class ExerciseLibraryOpsService
             $refusals[] = "{$label}: no standard exercise has canonical_name {$id}.";
         }
 
-        if ($kind === 'add' && $rows === 0) {
-            foreach (['name', 'logType'] as $required) {
-                if (! isset($set[$required])) {
-                    $refusals[] = "{$label}: an add needs {$required}.";
-                }
-            }
+        if ($kind === 'add' && $rows === 0 && ! isset($set['name'])) {
+            $refusals[] = "{$label}: an add needs name.";
         }
 
         return $refusals;
@@ -347,7 +346,7 @@ class ExerciseLibraryOpsService
             }
 
             if ($field === 'logType') {
-                if (! is_string($value) || ! $this->logTypes->contains($value)) {
+                if ($value !== null && (! is_string($value) || ! $this->logTypes->contains($value))) {
                     $refusals[] = "{$label}: log type ".json_encode($value).' is not in '.LogTypeRegistry::REGISTRY_PATH.'.';
                 }
 
@@ -412,11 +411,11 @@ class ExerciseLibraryOpsService
      * `$promoted` is the user's row an `add` of its `canonical_name` lands on, in place of a new row.
      *
      * @param  list<array<mixed>>  $ops
-     * @return array{added: int, updated: int, merged: int, already_merged: int, unchanged: int}
+     * @return array{added: int, updated: int, merged: int, already_merged: int, unchanged: int, log_types_kept: list<array{id: string, kept: string, derived: string}>}
      */
     private function applyOps(array $ops, ExerciseLibraryChangeSource $changeSource, ?User $user, ?Exercise $promoted = null): array
     {
-        $report = ['added' => 0, 'updated' => 0, 'merged' => 0, 'already_merged' => 0, 'unchanged' => 0];
+        $report = ['added' => 0, 'updated' => 0, 'merged' => 0, 'already_merged' => 0, 'unchanged' => 0, 'log_types_kept' => []];
 
         $mergedInto = [];
         foreach ($ops as $op) {
@@ -444,6 +443,9 @@ class ExerciseLibraryOpsService
 
             $changed = $this->applySet($exercise, $set, $op['reason']);
             $report[$isNew ? 'added' : ($changed ? 'updated' : 'unchanged')]++;
+            if ($exercise->keptLogType !== null) {
+                $report['log_types_kept'][] = $exercise->keptLogType;
+            }
 
             if ($changed) {
                 $this->history->write(
@@ -487,6 +489,9 @@ class ExerciseLibraryOpsService
                 $formerIds[] = $source->canonical_name;
             }
             $this->applySet($target, ['formerIds' => $formerIds], $op['reason']);
+            if ($target->keptLogType !== null) {
+                $report['log_types_kept'][] = $target->keptLogType;
+            }
 
             activity()
                 ->performedOn($target)
@@ -517,6 +522,7 @@ class ExerciseLibraryOpsService
 
     /**
      * Set the op's fields on the exercise and log what changed, old values included, under the reason.
+     * The log type the save resolves (#81) is logged with them.
      *
      * @param  array<string, mixed>  $set
      * @return bool whether anything changed
@@ -533,7 +539,7 @@ class ExerciseLibraryOpsService
                 RecordFields::KIND_TIMESTAMP => $exercise->setAttribute($definition['column'], $value === null ? null : Carbon::parse($value)),
                 RecordFields::KIND_LIST => $exercise->setAttribute($definition['column'], $value === [] ? null : $value),
                 RecordFields::KIND_MAP => $this->setMap($exercise, $definition['column'], $value),
-                default => $exercise->setAttribute($definition['column'], $value),
+                default => $exercise->setAttribute(RecordFields::writeColumn($field), $value),
             };
         }
 
@@ -548,6 +554,13 @@ class ExerciseLibraryOpsService
         $exercise->disableLogging();
         $exercise->save();
         $exercise->enableLogging();
+
+        foreach (['log_type', 'log_type_override'] as $column) {
+            if (! array_key_exists($column, $new) && $exercise->wasChanged($column)) {
+                $old[$column] = $isNew ? null : $exercise->getPrevious()[$column] ?? null;
+                $new[$column] = $exercise->getAttribute($column);
+            }
+        }
 
         if (array_key_exists('aliases', $set)) {
             $oldAliases = $this->standardAliasNames($exercise);

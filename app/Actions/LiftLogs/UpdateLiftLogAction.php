@@ -40,6 +40,7 @@ class UpdateLiftLogAction
             'exercise_id' => $request->input('exercise_id'),
             'comments' => $request->input('comments'),
             'logged_at' => $loggedAt,
+            'log_type' => $this->logTypeSnapshot($liftLog, $exercise),
         ]);
 
         // Delete existing lift sets and create new ones
@@ -89,6 +90,19 @@ class UpdateLiftLogAction
         $request->validate($rules);
     }
     
+    /**
+     * Keeps the log's snapshot, unless it has none or the log moves to another exercise: then it takes the
+     * exercise's resolved log type.
+     */
+    private function logTypeSnapshot(LiftLog $liftLog, Exercise $exercise): ?string
+    {
+        if ($liftLog->log_type === null || $liftLog->log_type === '' || (int) $liftLog->exercise_id !== (int) $exercise->id) {
+            return $exercise->log_type;
+        }
+
+        return $liftLog->log_type;
+    }
+
     private function processLoggedTime(Request $request): Carbon
     {
         $loggedAtDate = Carbon::parse($request->input('date'));

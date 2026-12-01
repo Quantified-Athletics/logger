@@ -61,6 +61,25 @@ class RecordFields
     ];
 
     /**
+     * The fields whose op or gym write lands in another column than the one the record is read from
+     * (#81). `logType` is written as the override; `log_type` holds the resolved log type, which the
+     * export, the pull and the forms read.
+     *
+     * @var array<string, string>
+     */
+    public const WRITE_COLUMNS = [
+        'logType' => 'log_type_override',
+    ];
+
+    /**
+     * The column a write of the field lands in.
+     */
+    public static function writeColumn(string $field): ?string
+    {
+        return self::WRITE_COLUMNS[$field] ?? self::SETTABLE[$field]['column'] ?? null;
+    }
+
+    /**
      * The export's keys after `canonical_name`, in the record's order: every column, with `aliases`
      * in its place.
      *

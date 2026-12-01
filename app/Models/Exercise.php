@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
+use App\ExerciseLibrary\ExerciseLogTypeMaterialiser;
 use App\ExerciseLibrary\UtcMillisecondDateTime;
 use App\Sync\Models\Gym;
 use App\Services\ExerciseTypes\ExerciseTypeFactory;
@@ -24,7 +25,7 @@ class Exercise extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'description', 'canonical_name', 'user_id', 'gym_id', 'log_type', ...self::RECORD_FIELD_COLUMNS])
+            ->logOnly(['name', 'description', 'canonical_name', 'user_id', 'gym_id', 'log_type', 'log_type_override', ...self::RECORD_FIELD_COLUMNS])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }
@@ -68,12 +69,22 @@ class Exercise extends Model
         'user_id',
         'gym_id',
         'log_type',
+        'log_type_override',
         'show_in_feed',
         ...self::RECORD_FIELD_COLUMNS,
     ];
 
+    /**
+     * Set by a save whose PR family guard kept the stored log type as the override (#81), for the
+     * library ops' report; null otherwise.
+     *
+     * @var array{id: string, kept: string, derived: string}|null
+     */
+    public ?array $keptLogType = null;
+
     protected $casts = [
         'log_type' => 'string',
+        'log_type_override' => 'string',
         'show_in_feed' => 'boolean',
         'deleted_at' => 'datetime',
         'former_ids' => 'array',
@@ -108,7 +119,7 @@ class Exercise extends Model
 
         static::saving(function (Exercise $exercise) {
             static::refuseTwoOwners($exercise);
-            static::defaultLogType($exercise);
+            app(ExerciseLogTypeMaterialiser::class)->materialise($exercise);
         });
 
         static::deleting(function ($exercise) {
@@ -127,22 +138,6 @@ class Exercise extends Model
     {
         if ($exercise->user_id !== null && $exercise->gym_id !== null) {
             throw new \InvalidArgumentException('An exercise belongs to a user or to a gym, never to both.');
-        }
-    }
-
-    /**
-     * Every exercise has a log type: one saved without any gets barbell (the regular strategy), as an
-     * exercise without an exercise type used to get regular. A gym's row is left alone: its null log type
-     * means the standard's, or none, as the gym's record has it.
-     */
-    protected static function defaultLogType(Exercise $exercise): void
-    {
-        if ($exercise->gym_id !== null) {
-            return;
-        }
-
-        if (empty($exercise->log_type)) {
-            $exercise->log_type = LogTypeTable::DEFAULT_LOG_TYPE;
         }
     }
 
