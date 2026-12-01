@@ -8,17 +8,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 
 /**
- * One row of the standard library's append-only change history (#53): one applied op, its record
- * before and after (the shared camelCase shape), its reason, source and user. The row's `id` is the
- * library version. A row is only ever created; updating or deleting one throws.
+ * One row of the library's append-only change history (#53): one applied op, its record before and
+ * after (the shared camelCase shape), its reason, source and user. A row with a `gym_id` is a change to
+ * that gym's own exercise record (#91), and its reason may be null; a row without one is standard
+ * history. The row's `id` is the library version. A row is only ever created; updating or deleting one
+ * throws.
  *
  * @property int $id
  * @property string $canonical_name
+ * @property string|null $gym_id
  * @property string $op
  * @property array<string, mixed>|null $before
  * @property array<string, mixed> $after
  * @property string|null $into
- * @property string $reason
+ * @property string|null $reason
  * @property string $source
  * @property int|null $user_id
  */
@@ -26,7 +29,7 @@ class ExerciseLibraryChange extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $fillable = ['canonical_name', 'op', 'before', 'after', 'into', 'reason', 'source', 'user_id'];
+    protected $fillable = ['canonical_name', 'gym_id', 'op', 'before', 'after', 'into', 'reason', 'source', 'user_id'];
 
     protected static function booted(): void
     {
