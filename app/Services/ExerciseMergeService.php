@@ -437,6 +437,34 @@ class ExerciseMergeService
     }
 
     /**
+     * The merge statistics of many exercises at once, from one grouped query, keyed by exercise id.
+     *
+     * @param  Collection<int, Exercise>  $exercises
+     * @return array<int, array{lift_logs_count: int, users_count: int}>
+     */
+    public function getMergeStatisticsForMany(Collection $exercises): array
+    {
+        $counts = LiftLog::query()
+            ->whereIn('exercise_id', $exercises->pluck('id'))
+            ->groupBy('exercise_id')
+            ->selectRaw('exercise_id, COUNT(*) as lift_logs_count, COUNT(DISTINCT user_id) as users_count')
+            ->toBase()
+            ->get()
+            ->keyBy('exercise_id');
+
+        $statistics = [];
+        foreach ($exercises as $exercise) {
+            $row = $counts->get($exercise->id);
+            $statistics[$exercise->id] = [
+                'lift_logs_count' => (int) ($row->lift_logs_count ?? 0),
+                'users_count' => (int) ($row->users_count ?? 0),
+            ];
+        }
+
+        return $statistics;
+    }
+
+    /**
      * Perform a map-driven exercise merge across global exercises.
      *
      * @param array{target: string, title: string, sources: array<int, string>} $merge

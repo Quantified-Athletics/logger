@@ -207,7 +207,7 @@ class GymExerciseLogsReachTheirAthleteTest extends TestCase
     }
 
     #[Test]
-    public function an_admins_edit_page_of_a_gym_exercise_shows_its_usage_and_only_the_standard_library_button(): void
+    public function an_admins_edit_page_of_a_gym_exercise_shows_its_usage_and_no_delete(): void
     {
         Role::factory()->create(['name' => 'Admin']);
         $admin = User::factory()->create();
@@ -219,7 +219,7 @@ class GymExerciseLogsReachTheirAthleteTest extends TestCase
         $types = collect($response->viewData('data')['components'])->pluck('type')->all();
         $this->assertContains('summary', $types);
         $quickActions = collect($response->viewData('data')['components'])->firstWhere('type', 'quick_actions');
-        $this->assertCount(1, $quickActions['data']['actions'], 'An editor may only take a gym exercise into the standard library (#100): no Delete, no Merge.');
+        $this->assertSame(['Add to standard library', 'Merge into another exercise'], array_column($quickActions['data']['actions'], 'text'), 'An editor takes a gym-only exercise into the standard library (#100) or merges it into another (#102): no Delete.');
         $this->assertSame(route('exercises.promote', $this->gymExercise), $quickActions['data']['actions'][0]['action']);
         $response->assertSee('Total Lift Logs');
         $response->assertSee($this->athlete->name);

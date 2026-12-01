@@ -106,6 +106,51 @@ class MergeGymExerciseIntoStandardAction
         });
     }
 
+    /**
+     * The standard exercises a gym-only exercise may merge into, likely match first: the one whose id is
+     * the gym id without a trailing `_<digits>`, then those whose name or a standard alias equals the gym
+     * exercise's name (compared without case), then the rest, each group by name. Every live standard
+     * exercise but the gym id's own is offered: a log is read by its exercise's log type, so a log type
+     * mismatch rules nothing out.
+     *
+     * @return Collection<int, Exercise>
+     */
+    public function targetsFor(Exercise $gymExercise): Collection
+    {
+        $baseId = preg_replace('/_\d+$/', '', (string) $gymExercise->canonical_name);
+        $gymName = mb_strtolower(trim((string) $gymExercise->name));
+
+        $rank = function (Exercise $target) use ($gymExercise, $baseId, $gymName): int {
+            if ($baseId !== $gymExercise->canonical_name && $target->canonical_name === $baseId) {
+                return 0;
+            }
+
+            if ($gymName === '') {
+                return 2;
+            }
+
+            $spellings = [$target->name, ...$target->aliases->pluck('alias_name')->all()];
+            foreach ($spellings as $spelling) {
+                if (mb_strtolower(trim((string) $spelling)) === $gymName) {
+                    return 1;
+                }
+            }
+
+            return 2;
+        };
+
+        return Exercise::query()
+            ->standard()
+            ->where('canonical_name', '!=', $gymExercise->canonical_name)
+            ->with(['aliases' => fn ($query) => $query->whereNull('user_id')])
+            ->get()
+            ->sortBy([
+                fn (Exercise $a, Exercise $b): int => $rank($a) <=> $rank($b),
+                fn (Exercise $a, Exercise $b): int => strcasecmp((string) $a->name, (string) $b->name),
+            ])
+            ->values();
+    }
+
     private function refuseUnlessMergeable(Exercise $gymExercise, Exercise $target): void
     {
         if (! $gymExercise->isGymOnly()) {

@@ -247,12 +247,13 @@ class ExerciseController extends Controller
             $components[] = $sessionMessages;
         }
 
-        // A gym's exercise has no Delete or Merge: an editor may only take it into the standard library (#100)
+        // A gym's exercise has no Delete: an editor takes it into the standard library (#100) or merges a
+        // gym-only one into another standard exercise (#102)
         $components[] = $this->buildExerciseUsageSummary($exercise);
         if (! $exercise->isGymOwned()) {
             $components[] = $this->buildExerciseQuickActions($exercise, $user);
-        } elseif ($user->can('promoteToGlobal', $exercise)) {
-            $components[] = $this->buildGymExerciseQuickActions($exercise);
+        } elseif ($gymQuickActions = $this->buildGymExerciseQuickActions($exercise, $user)) {
+            $components[] = $gymQuickActions;
         }
 
         // Add form component
@@ -364,35 +365,56 @@ class ExerciseController extends Controller
     }
 
     /**
-     * The one Quick Action on a gym exercise's edit page (#100): "Merge into standard" on a gym's edit of a
-     * standard exercise, "Add to standard library" on a gym-only one, naming the log type it will get.
-     * Both post to `exercises.promote` with a reason.
+     * The Quick Actions on a gym exercise's edit page, for a library editor. "Merge into standard" on a
+     * gym's edit of a standard exercise, "Add to standard library" on a gym-only one with a name, naming the
+     * log type it will get (#100); both post to `exercises.promote` with a reason. A gym-only exercise also
+     * links to the merge page, "Merge into another exercise" (#102). Null when there is none to offer.
      */
-    private function buildGymExerciseQuickActions(Exercise $exercise): array
+    private function buildGymExerciseQuickActions(Exercise $exercise, User $user): ?array
     {
-        $standard = app(MergeGymEditIntoStandardAction::class)->standardExerciseFor($exercise);
+        $quickActions = ComponentBuilder::quickActions('Quick Actions');
+        $hasAction = false;
 
-        if ($standard !== null) {
-            $text = 'Merge into standard';
-            $confirm = "Merge this gym's edit into the standard exercise '{$standard->name}'? Every value the gym set replaces the standard one, and its lift logs move to the standard exercise.";
-        } else {
-            $logType = app(PromoteGymExerciseToStandardAction::class)->logTypeAsStandard($exercise);
-            $text = 'Add to standard library';
-            $confirm = "Add this exercise to the standard library? It will be logged as {$logType}.";
+        if ($user->can('promoteToGlobal', $exercise)) {
+            $standard = app(MergeGymEditIntoStandardAction::class)->standardExerciseFor($exercise);
+            $text = null;
+            $confirm = null;
+
+            if ($standard !== null) {
+                $text = 'Merge into standard';
+                $confirm = "Merge this gym's edit into the standard exercise '{$standard->name}'? Every value the gym set replaces the standard one, and its lift logs move to the standard exercise.";
+            } elseif ($exercise->name !== null) {
+                $logType = app(PromoteGymExerciseToStandardAction::class)->logTypeAsStandard($exercise);
+                $text = 'Add to standard library';
+                $confirm = "Add this exercise to the standard library? It will be logged as {$logType}.";
+            }
+
+            if ($text !== null) {
+                $quickActions->formAction(
+                    'fa-globe',
+                    route('exercises.promote', $exercise),
+                    'POST',
+                    [],
+                    $text,
+                    'btn-success',
+                    $confirm,
+                    textFields: ['reason' => 'Reason for adding it to the standard library'],
+                );
+                $hasAction = true;
+            }
         }
 
-        return ComponentBuilder::quickActions('Quick Actions')
-            ->formAction(
-                'fa-globe',
-                route('exercises.promote', $exercise),
-                'POST',
-                [],
-                $text,
-                'btn-success',
-                $confirm,
-                textFields: ['reason' => 'Reason for adding it to the standard library'],
-            )
-            ->build();
+        if ($user->can('merge', $exercise)) {
+            $quickActions->linkAction(
+                'fa-code-branch',
+                route('exercises.show-merge', $exercise),
+                'Merge into another exercise',
+                'btn-info'
+            );
+            $hasAction = true;
+        }
+
+        return $hasAction ? $quickActions->build() : null;
     }
 
     /**
@@ -590,9 +612,13 @@ class ExerciseController extends Controller
     /**
      * Show the merge target selection page.
      */
-    public function showMerge(Exercise $exercise)
+    public function showMerge(Exercise $exercise, MergeGymExerciseIntoStandardAction $mergeGymExerciseIntoStandardAction)
     {
         $this->authorize('merge', $exercise);
+
+        if ($exercise->isGymOwned()) {
+            return $this->showGymMerge($exercise, $mergeGymExerciseIntoStandardAction);
+        }
 
         // Check if exercise can be merged
         if (!$this->exerciseMergeService->canBeMerged($exercise)) {
@@ -616,6 +642,26 @@ class ExerciseController extends Controller
                 'compatibility' => $compatibility
             ];
         });
+
+        return view('exercises.merge', compact('exercise', 'sourceStats', 'targetsWithInfo'));
+    }
+
+    /**
+     * The merge page for a gym-only exercise (#102): every live standard exercise, likely match first, and
+     * a reason field. No compatibility rule applies, so each target can be merged into.
+     */
+    private function showGymMerge(Exercise $exercise, MergeGymExerciseIntoStandardAction $mergeGymExerciseIntoStandardAction)
+    {
+        $exercise->loadMissing('gym');
+        $targets = $mergeGymExerciseIntoStandardAction->targetsFor($exercise);
+        $sourceStats = $this->exerciseMergeService->getMergeStatistics($exercise);
+        $statistics = $this->exerciseMergeService->getMergeStatisticsForMany($targets);
+
+        $targetsWithInfo = $targets->map(fn (Exercise $target): array => [
+            'exercise' => $target,
+            'stats' => $statistics[$target->id],
+            'compatibility' => ['errors' => [], 'warnings' => [], 'can_merge' => true],
+        ]);
 
         return view('exercises.merge', compact('exercise', 'sourceStats', 'targetsWithInfo'));
     }
