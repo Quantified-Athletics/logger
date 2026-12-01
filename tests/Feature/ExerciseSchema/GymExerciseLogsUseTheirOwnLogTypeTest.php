@@ -13,7 +13,8 @@ use Tests\TestCase;
 /**
  * #80 S3, rewritten by #96 S2: a log on a gym exercise keeps its own `lift_logs.log_type` as a record, and
  * is shown and edited by the gym row's resolved log type, like a log on any other exercise. A set that
- * doesn't hold that type's fields is shown by the fields it has. The gym row is never changed by a log.
+ * doesn't hold that type's fields is shown by the fields it has, and an edit keeps every set field the
+ * form doesn't show. The gym row is never changed by a log.
  */
 class GymExerciseLogsUseTheirOwnLogTypeTest extends TestCase
 {
@@ -109,17 +110,85 @@ class GymExerciseLogsUseTheirOwnLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function saving_the_edit_stores_the_edited_time(): void
+    public function editing_a_hold_through_the_bodyweight_form_changing_only_reps_keeps_its_time(): void
     {
         $this->actingAs($this->athlete)
-            ->put(route('lift-logs.update', $this->liftLog), $this->editPayload(['time' => 45, 'rounds' => 2]))
+            ->put(route('lift-logs.update', $this->liftLog), $this->editPayload(['reps' => 4]))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $this->liftLog->refresh();
+        $set = $this->liftLog->liftSets()->sole();
+        $this->assertSame('static-hold', $this->liftLog->log_type);
+        $this->assertSame(30, $set->time);
+        $this->assertSame(4, $set->reps);
+        $this->assertGymRowUnchanged();
+    }
+
+    #[Test]
+    public function a_time_the_form_does_not_show_is_kept_set_by_set_and_added_sets_copy_the_last(): void
+    {
+        $this->liftLog->liftSets()->create(['weight' => 0, 'unit' => 'lbs', 'reps' => 1, 'time' => 50]);
+
+        $this->actingAs($this->athlete)
+            ->put(route('lift-logs.update', $this->liftLog), $this->editPayload(['time' => 45, 'rounds' => 3]))
             ->assertSessionHasNoErrors()
             ->assertRedirect();
 
         $this->liftLog->refresh();
         $this->assertSame('static-hold', $this->liftLog->log_type);
-        $this->assertSame([45, 45], $this->liftLog->liftSets()->pluck('time')->all());
+        $this->assertSame([30, 50, 50], $this->liftLog->liftSets()->orderBy('id')->pluck('time')->all());
         $this->assertGymRowUnchanged();
+    }
+
+    #[Test]
+    public function a_weight_hidden_by_the_athletes_setting_keeps_its_value_and_its_own_unit(): void
+    {
+        $athlete = User::factory()->create(['show_extra_weight' => false, 'weight_unit' => 'lbs']);
+        $own = Exercise::factory()->create(['user_id' => $athlete->id, 'log_type' => 'bodyweight', 'name' => 'Own Dips']);
+        $log = LiftLog::factory()->create([
+            'user_id' => $athlete->id,
+            'exercise_id' => $own->id,
+            'log_type' => 'bodyweight',
+            'logged_at' => now()->subDay()->setTime(9, 0),
+        ]);
+        $log->liftSets()->create(['weight' => 10, 'unit' => 'kg', 'reps' => 8]);
+        $this->assertArrayNotHasKey('weight', $this->editFormFields($log, $athlete));
+
+        $this->actingAs($athlete)
+            ->put(route('lift-logs.update', $log), $this->editPayload(['reps' => 12, 'rounds' => 2], $log))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $sets = $log->liftSets()->orderBy('id')->get();
+        $this->assertCount(2, $sets);
+        foreach ($sets as $set) {
+            $this->assertEquals(10, $set->weight);
+            $this->assertSame('kg', $set->unit);
+            $this->assertSame(12, $set->reps);
+        }
+    }
+
+    #[Test]
+    public function a_shown_weight_is_updated_in_the_athletes_unit(): void
+    {
+        $athlete = User::factory()->create(['show_extra_weight' => true, 'weight_unit' => 'lbs']);
+        $own = Exercise::factory()->create(['user_id' => $athlete->id, 'log_type' => 'bodyweight', 'name' => 'Own Dips']);
+        $log = LiftLog::factory()->create([
+            'user_id' => $athlete->id,
+            'exercise_id' => $own->id,
+            'log_type' => 'bodyweight',
+            'logged_at' => now()->subDay()->setTime(9, 0),
+        ]);
+        $log->liftSets()->create(['weight' => 10, 'unit' => 'kg', 'reps' => 8]);
+
+        $this->actingAs($athlete)
+            ->put(route('lift-logs.update', $log), $this->editPayload(['weight' => 25, 'reps' => 8], $log))
+            ->assertSessionHasNoErrors();
+
+        $set = $log->liftSets()->sole();
+        $this->assertEquals(25, $set->weight);
+        $this->assertSame('lbs', $set->unit);
     }
 
     #[Test]
@@ -202,9 +271,9 @@ class GymExerciseLogsUseTheirOwnLogTypeTest extends TestCase
      *
      * @return array<string, array<string, mixed>>
      */
-    private function editFormFields(LiftLog $liftLog): array
+    private function editFormFields(LiftLog $liftLog, ?User $athlete = null): array
     {
-        $response = $this->actingAs($this->athlete)->get(route('lift-logs.edit', $liftLog))->assertOk();
+        $response = $this->actingAs($athlete ?? $this->athlete)->get(route('lift-logs.edit', $liftLog))->assertOk();
 
         $form = collect($response->viewData('data')['components'])->firstWhere('type', 'form');
 

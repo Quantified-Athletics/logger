@@ -13,7 +13,7 @@ use Throwable;
  * `exercise_library_changes` with a version bump: the export, pull and `since=` clients see it.
  *
  * A row with lift logs takes its new log type too, in any PR family (#96); its PRs are rebuilt once
- * the run commits, all changed rows in one batch (`LogTypeChangePrRebuilder`).
+ * the run commits, once per changed row (`LogTypeChangePrRebuilder`).
  *
  * With `$check` every write is rolled back, so the report is exactly what the real run would do.
  */

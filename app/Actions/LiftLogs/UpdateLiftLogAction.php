@@ -7,7 +7,9 @@ use App\Models\Exercise;
 use App\Models\LiftLog;
 use App\Models\PRDetectionLog;
 use App\Models\User;
+use App\Services\ExerciseTypes\CardioExerciseType;
 use App\Services\ExerciseTypes\ExerciseTypeFactory;
+use App\Services\ExerciseTypes\ExerciseTypeInterface;
 use App\Services\ExerciseTypes\Exceptions\InvalidExerciseDataException;
 use App\Services\PRDetectionService;
 use Carbon\Carbon;
@@ -16,6 +18,11 @@ use Illuminate\Validation\Rule;
 
 class UpdateLiftLogAction
 {
+    /**
+     * The set columns an edit form can show; `unit` follows `weight` and `notes` follows the comments.
+     */
+    private const SET_COLUMNS = ['weight', 'reps', 'time', 'band_color', 'distance', 'distance_unit', 'calories'];
+
     public function __construct(
         private PRDetectionService $prDetectionService
     ) {}
@@ -125,8 +132,16 @@ class UpdateLiftLogAction
         return $loggedAt;
     }
     
+    /**
+     * Replaces the log's sets with the form's values. A set column the exercise's edit form doesn't show
+     * keeps its old value, set by set in the old sets' order (#96): a hold's `time` edited through a
+     * bodyweight form, or a weight hidden by the athlete's setting, with its own unit. Added sets copy
+     * the last old set's kept values; removed sets are dropped.
+     */
     private function updateLiftSets(Request $request, LiftLog $liftLog, Exercise $exercise): void
     {
+        $oldSets = $liftLog->liftSets()->orderBy('id')->get();
+
         // Delete existing lift sets
         $liftLog->liftSets()->delete();
 
@@ -153,8 +168,10 @@ class UpdateLiftLogAction
         $unitResolver = app(\App\Services\UnitResolver::class);
         $userUnit = $unitResolver->getPreferredWeightUnit($liftLog->user);
 
+        $keptColumns = array_values(array_diff(self::SET_COLUMNS, $this->shownSetColumns($exerciseTypeStrategy, $liftLog->user)));
+
         for ($i = 0; $i < $rounds; $i++) {
-            $liftLog->liftSets()->create([
+            $attributes = [
                 'weight' => $liftData['weight'] ?? 0,
                 'unit' => $userUnit,
                 'reps' => $liftData['reps'],
@@ -164,8 +181,41 @@ class UpdateLiftLogAction
                 'distance' => $liftData['distance'] ?? null,
                 'distance_unit' => $liftData['distance_unit'] ?? null,
                 'calories' => $liftData['calories'] ?? null,
-            ]);
+            ];
+
+            $oldSet = $oldSets->get($i) ?? $oldSets->last();
+            if ($oldSet !== null) {
+                foreach ($keptColumns as $column) {
+                    $attributes[$column] = $oldSet->getRawOriginal($column);
+                }
+                if (in_array('weight', $keptColumns, true)) {
+                    $attributes['unit'] = $oldSet->getRawOriginal('unit') ?? $userUnit;
+                }
+            }
+
+            $liftLog->liftSets()->create($attributes);
         }
+    }
+
+    /**
+     * The set columns the exercise type's edit form shows the athlete. Cardio's `reps` field is the
+     * distance, so it counts for `distance` and `distance_unit`, not for the `reps` column.
+     *
+     * @return array<int, string>
+     */
+    private function shownSetColumns(ExerciseTypeInterface $exerciseTypeStrategy, ?User $user): array
+    {
+        $columns = [];
+        foreach ($exerciseTypeStrategy->getFormFieldDefinitions([], $user) as $definition) {
+            if ($exerciseTypeStrategy instanceof CardioExerciseType && $definition['name'] === 'reps') {
+                array_push($columns, 'distance', 'distance_unit');
+
+                continue;
+            }
+            $columns[] = $definition['name'];
+        }
+
+        return $columns;
     }
     
     private function checkAndLogPR(LiftLog $liftLog, Exercise $exercise, User $user): void

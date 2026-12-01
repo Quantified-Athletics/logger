@@ -9,13 +9,19 @@ use App\ExerciseLibrary\LogTypeRules;
 use App\Models\Exercise;
 use App\Models\LiftLog;
 use App\Models\LiftSet;
+use App\Models\PRComment;
+use App\Models\PRHighFive;
 use App\Models\PersonalRecord;
 use App\Models\User;
 use App\Services\PRRecalculationService;
 use App\Sync\Models\Gym;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Testing\TestResponse;
 use Mockery;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,7 +32,8 @@ use Tests\TestCase;
  * A save that would move an exercise with lift logs into another PR family takes the new log type, with
  * no override written; a lift log never changes its exercise. When a save changes an existing
  * exercise's `log_type`, its PRs are rebuilt for every athlete with logs on it, once per changed
- * exercise after the save commits, and a command saving many rows rebuilds once. The log type report
+ * exercise after the save commits, and a command saving many rows rebuilds once. The rebuild takes the
+ * live path, a transaction per athlete with old PRs soft-deleted, so high-fives and comments stay. The log type report
  * (`--drift`) lists the logs in another PR family than their exercise, and every gym row with an
  * override.
  */
@@ -240,6 +247,63 @@ class LogsNeverSteerLogTypeTest extends TestCase
     }
 
     #[Test]
+    public function a_type_change_keeps_the_high_fives_and_comments_on_the_old_prs_and_soft_deletes_them(): void
+    {
+        $athlete = User::factory()->create();
+        $friend = User::factory()->create();
+        $row = $this->athletesOwn($athlete, 'my_db_press', []);
+        $this->logOn($row, $athlete, 'bodyweight', '2026-11-01 09:00:00', [[40, 10]]);
+        $this->logOn($row, $athlete, 'bodyweight', '2026-11-02 09:00:00', [[50, 12]]);
+        app(PRRecalculationService::class)->recalculateAllPRsForExercise($athlete->id, $row->id);
+        $record = PersonalRecord::query()->where('exercise_id', $row->id)->firstOrFail();
+        $highFive = PRHighFive::create(['user_id' => $friend->id, 'personal_record_id' => $record->id]);
+        $comment = PRComment::create(['user_id' => $friend->id, 'personal_record_id' => $record->id, 'comment' => 'Strong']);
+
+        $row->update(['equipment' => ['dumbbells']]);
+
+        $this->assertContains('one_rm', $this->prTypes($row, $athlete));
+        $this->assertTrue(PersonalRecord::withTrashed()->findOrFail($record->id)->trashed());
+        $this->assertTrue(PRHighFive::query()->whereKey($highFive->id)->exists());
+        $this->assertTrue(PRComment::query()->whereKey($comment->id)->exists());
+    }
+
+    #[Test]
+    public function a_type_change_rebuilds_each_athletes_prs_inside_its_own_transaction(): void
+    {
+        $first = User::factory()->create();
+        $second = User::factory()->create();
+        $row = $this->saveGym('gym_db_press', ['name' => 'DB Press', 'equipment' => []]);
+        $this->logOn($row, $first, 'bodyweight', '2026-11-01 09:00:00', [[40, 10]]);
+        $this->logOn($row, $second, 'bodyweight', '2026-11-02 09:00:00', [[30, 8]]);
+        app(PRRecalculationService::class)->recalculateAllPRsBatch();
+
+        $baseLevel = DB::transactionLevel();
+        $transaction = 0;
+        $writes = [];
+        Event::listen(TransactionBeginning::class, function () use ($baseLevel, &$transaction): void {
+            if (DB::transactionLevel() === $baseLevel + 1) {
+                $transaction++;
+            }
+        });
+        DB::listen(function (QueryExecuted $query) use (&$transaction, &$writes): void {
+            if (preg_match('/^\s*(insert into|update|delete from)\s+"personal_records"/i', $query->sql) === 1) {
+                $writes[] = ['transaction' => $transaction, 'level' => DB::transactionLevel(), 'sql' => $query->sql];
+            }
+        });
+
+        $this->saveGym('gym_db_press', ['name' => 'DB Press', 'equipment' => ['dumbbells']]);
+
+        $this->assertNotSame([], $writes);
+        foreach ($writes as $write) {
+            $this->assertGreaterThan($baseLevel, $write['level'], 'A PR write ran outside a transaction: '.$write['sql']);
+        }
+        $softDeletes = array_filter($writes, fn (array $write): bool => str_contains($write['sql'], '"deleted_at"'));
+        $this->assertCount(2, array_unique(array_column($softDeletes, 'transaction')), 'Each athlete is rebuilt in its own transaction.');
+        $this->assertContains('one_rm', $this->prTypes($row, $first));
+        $this->assertContains('one_rm', $this->prTypes($row, $second));
+    }
+
+    #[Test]
     public function a_save_that_leaves_the_log_type_alone_rebuilds_no_prs(): void
     {
         $athlete = User::factory()->create();
@@ -247,6 +311,7 @@ class LogsNeverSteerLogTypeTest extends TestCase
         $this->logOn($row, $athlete, 'dual-dumbbell', '2026-11-01 09:00:00');
 
         $recalculation = Mockery::mock(PRRecalculationService::class);
+        $recalculation->shouldNotReceive('recalculateAllPRsForExercise');
         $recalculation->shouldNotReceive('recalculateAllPRsBatch');
         $this->app->instance(PRRecalculationService::class, $recalculation);
 
@@ -310,17 +375,14 @@ class LogsNeverSteerLogTypeTest extends TestCase
             ...(new LogTypeRules)->rules(),
         ]));
 
-        $recalculation = Mockery::mock(PRRecalculationService::class);
-        $recalculation->shouldReceive('recalculateAllPRsBatch')
-            ->once()
-            ->withArgs(function (?array $userIds, ?array $exerciseIds) use ($press, $backSquat, $boxSquat): bool {
-                $expected = [$press->id, $backSquat->id, $boxSquat->id];
-                sort($expected);
-                $given = $exerciseIds ?? [];
-                sort($given);
+        $second = User::factory()->create();
+        $this->logOn($backSquat, $second, 'barbell', '2026-11-02 09:00:00');
 
-                return $userIds === null && $given === $expected;
-            });
+        $recalculation = Mockery::mock(PRRecalculationService::class);
+        $recalculation->shouldNotReceive('recalculateAllPRsBatch');
+        $recalculation->shouldReceive('recalculateAllPRsForExercise')->once()->with($athlete->id, $press->id);
+        $recalculation->shouldReceive('recalculateAllPRsForExercise')->once()->with($athlete->id, $backSquat->id);
+        $recalculation->shouldReceive('recalculateAllPRsForExercise')->once()->with($second->id, $backSquat->id);
         $this->app->instance(PRRecalculationService::class, $recalculation);
 
         $this->assertSame(0, Artisan::call('exercise-library:resolve-log-types', ['--no-interaction' => true]));
@@ -341,6 +403,7 @@ class LogsNeverSteerLogTypeTest extends TestCase
         ]));
 
         $recalculation = Mockery::mock(PRRecalculationService::class);
+        $recalculation->shouldNotReceive('recalculateAllPRsForExercise');
         $recalculation->shouldNotReceive('recalculateAllPRsBatch');
         $this->app->instance(PRRecalculationService::class, $recalculation);
 
