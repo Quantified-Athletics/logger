@@ -136,7 +136,8 @@ class MoveGymExerciseOverlayMigrationTest extends TestCase
         $this->assertSame(['glutes'], $gymOnly->primary_muscles);
         $this->assertSame([], $gymOnly->core_muscles);
         $this->assertSame(['strength'], $gymOnly->modalities);
-        $this->assertNull($gymOnly->log_type);
+        $this->assertSame('bodyweight', $gymOnly->log_type, 'A gym row resolves its log type (#83).');
+        $this->assertNull($gymOnly->log_type_override);
         $this->assertSame(['Sandbag To Shoulder'], $this->aliasesOf($gymOnly));
 
         $aliasesOnly = $this->gymRow('the-cove', 'banded_push_up');
@@ -144,7 +145,8 @@ class MoveGymExerciseOverlayMigrationTest extends TestCase
         foreach (Exercise::RECORD_FIELD_COLUMNS as $column) {
             $this->assertNull($aliasesOnly->getAttribute($column), "{$column} equals the standard and stays null.");
         }
-        $this->assertNull($aliasesOnly->log_type);
+        $this->assertNull($aliasesOnly->log_type_override);
+        $this->assertSame('banded_resistance', $aliasesOnly->log_type, 'The standard\'s override, resolved on the gym row (#83).');
         $this->assertSame(['Band PU'], $this->aliasesOf($aliasesOnly));
 
         $renamed = $this->gymRow('flagship', 'banded_push_up');
