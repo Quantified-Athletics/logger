@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\ExerciseLibrary\ExerciseLibraryChangeSource;
+use App\ExerciseLibrary\GymExerciseRecordService;
 use App\Models\ExerciseAlias;
 use Illuminate\Console\Command;
 
@@ -11,7 +13,7 @@ class RemoveExerciseAliases extends Command
 
     protected $description = 'Interactively remove exercise aliases';
 
-    public function handle()
+    public function handle(GymExerciseRecordService $gymExercises)
     {
         $userId = $this->option('user');
 
@@ -94,7 +96,11 @@ class RemoveExerciseAliases extends Command
         // Remove aliases
         $removedCount = 0;
         foreach ($aliasesToRemove as $alias) {
-            $alias->delete();
+            if ($alias->exercise?->isGymOwned()) {
+                $gymExercises->removeSpelling($alias->exercise, $alias, ExerciseLibraryChangeSource::Command);
+            } else {
+                $alias->delete();
+            }
             $removedCount++;
         }
 

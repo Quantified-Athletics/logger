@@ -66,8 +66,13 @@ class GymExerciseRecordService
         return DB::transaction(function () use ($gymId, $exerciseId, $record, $standardRecord, $at, $source, $user, $reason): Exercise {
             $row = $this->rowFor($gymId, $exerciseId);
             $before = $row->exists ? $this->feedRecord($row) : null;
+            $isRestore = $row->trashed();
 
             $this->store($row, GymRecordDiff::of($record, $standardRecord), $at);
+
+            if ($isRestore) {
+                activity()->performedOn($row)->event('restored')->log('restored');
+            }
 
             $row->unsetRelation('aliases');
             $after = $this->feedRecord($row);
@@ -85,13 +90,16 @@ class GymExerciseRecordService
      */
     private function store(Exercise $row, array $fields, Carbon $at): void
     {
-
         foreach (RecordFields::SETTABLE as $field => $definition) {
             if ($definition['column'] === null) {
                 continue;
             }
 
             $value = $fields[$field] ?? null;
+            if ($definition['kind'] === RecordFields::KIND_MAP && $this->holdsTheSameEntries($row->getAttribute($definition['column']), $value)) {
+                continue;
+            }
+
             $row->setAttribute(
                 RecordFields::recordColumn($field),
                 $definition['kind'] === RecordFields::KIND_TIMESTAMP && $value !== null ? Carbon::parse($value) : $value,
@@ -109,7 +117,7 @@ class GymExerciseRecordService
      * a removed row too, so the feed still sends the removal. The row is soft-deleted by a plain save, to
      * keep the given times, so removing a live row writes its `deleted` activity entry itself, and a
      * `remove` change row whose `before` and `after` are the removed record. Removing a row that was not
-     * live changes no record and writes neither.
+     * live changes no record and writes no change row and no `deleted` entry.
      */
     public function remove(
         string $gymId,
@@ -145,6 +153,22 @@ class GymExerciseRecordService
             }
 
             return $row;
+        });
+    }
+
+    /**
+     * Remove one of a gym row's spellings outside a save, as the `aliases:remove` command does. The gym's
+     * own record changes, so an `update` change row is written from `$source`, with no user or reason.
+     */
+    public function removeSpelling(Exercise $row, ExerciseAlias $alias, ExerciseLibraryChangeSource $source): void
+    {
+        DB::transaction(function () use ($row, $alias, $source): void {
+            $row->unsetRelation('aliases');
+            $before = $this->feedRecord($row);
+
+            $alias->delete();
+
+            $this->history->write('update', $row->canonical_name, $before, $this->feedRecord($row), null, null, $source, null, $row->gym_id);
         });
     }
 
@@ -213,6 +237,22 @@ class GymExerciseRecordService
         foreach ($aliasNames as $aliasName) {
             ExerciseAlias::create(['user_id' => null, 'exercise_id' => $row->id, 'alias_name' => $aliasName]);
         }
+    }
+
+    /**
+     * Whether a map column already holds the wanted entries in some order. MySQL returns a JSON object's
+     * keys in its own order, so a reordered map is no change and the stored one is left as it is.
+     */
+    private function holdsTheSameEntries(mixed $current, mixed $wanted): bool
+    {
+        if (! is_array($current) || ! is_array($wanted)) {
+            return false;
+        }
+
+        ksort($current);
+        ksort($wanted);
+
+        return $current === $wanted;
     }
 
     private function presentOrNull(?string $reason): ?string

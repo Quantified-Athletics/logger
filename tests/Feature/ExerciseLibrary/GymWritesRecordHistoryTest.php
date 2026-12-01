@@ -301,4 +301,52 @@ class GymWritesRecordHistoryTest extends TestCase
             ->get()
             ->contains(fn (Activity $activity): bool => ($activity->properties['attributes']['log_type'] ?? null) === 'weighted-carry-2-kb'));
     }
+
+    #[Test]
+    public function a_push_that_only_reorders_a_maps_keys_writes_no_row(): void
+    {
+        $coach = User::factory()->create();
+        $sandbag = $this->sandbag();
+        $sandbag['record']['regionsLoaded'] = ['shoulders' => 'high', 'hips' => 'low'];
+        $this->push($coach, [$sandbag]);
+
+        $sandbag['record']['regionsLoaded'] = ['hips' => 'low', 'shoulders' => 'high'];
+        $this->push($coach, [$sandbag]);
+
+        $this->assertSame(['add'], $this->gymChanges()->pluck('op')->all());
+    }
+
+    #[Test]
+    public function a_re_added_row_gets_a_restored_activity_entry(): void
+    {
+        $coach = User::factory()->create();
+        $bare = ['exercise_id' => 'sled_drag', 'record' => ['id' => 'sled_drag', 'name' => 'Sled Drag', 'aliases' => []]];
+        $this->push($coach, [$bare]);
+        $this->push($coach, [], [['exercise_id' => 'sled_drag']]);
+
+        $this->push($coach, [$bare]);
+
+        $this->assertSame(
+            ['created', 'deleted', 'restored'],
+            Activity::query()->where('subject_type', Exercise::class)->where('subject_id', $this->gymRow('sled_drag')->id)->orderBy('id')->pluck('event')->all(),
+        );
+    }
+
+    #[Test]
+    public function removing_a_gym_spelling_by_command_writes_a_command_row(): void
+    {
+        $this->push(User::factory()->create(), [$this->sandbag()]);
+        $alias = $this->gymRow('sandbag_shoulder')->aliases()->sole();
+
+        $this->artisan('aliases:remove')
+            ->expectsQuestion('Enter the alias IDs to remove (comma-separated, or "all" to remove all)', (string) $alias->id)
+            ->expectsConfirmation('Are you sure you want to remove these aliases?', 'yes')
+            ->assertSuccessful();
+
+        $this->assertSoftDeleted($alias);
+        $change = $this->gymChanges()->last();
+        $this->assertSame(['update', 'flagship', 'command', null, null], [$change->op, $change->gym_id, $change->source, $change->user_id, $change->reason]);
+        $this->assertSame(['SB Shoulder'], $change->before['aliases']);
+        $this->assertSame([], $change->after['aliases']);
+    }
 }
