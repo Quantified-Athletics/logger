@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  */
 class LogTypeRulesTest extends TestCase
 {
-    private const RULES_SHA256 = 'f3b0c57daba79b189cc54a9b4648ba65e83b3410a76fa2def21aa6628917eb87';
+    private const RULES_SHA256 = 'b0fc5a43582268a61ac9b9411e942445d35ae461e9bbc9f0f7098432f150fee6';
 
     private const LOG_TYPES_SHA256 = 'd4afb54744a4f8fe55142bdde0a3efdeac4b6a2bc4da9654b42b537db35523b1';
 
