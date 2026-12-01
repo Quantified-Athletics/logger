@@ -42,8 +42,11 @@ class StoreSyncLogAction
             $validated['canonical_name'] ?? null
         );
 
-        // Enforce group_rule on sets
-        $this->setGroupRuleValidator->validateSets($exercise->strategyTypeName(), $validated['sets'] ?? []);
+        // Enforce group_rule on sets; a gym row's sets are checked by the sent log type (#80)
+        $this->setGroupRuleValidator->validateSets(
+            $exercise->forLogOfType($validated['log_type'])->strategyTypeName(),
+            $validated['sets'] ?? []
+        );
 
         // Parse logged_at date at 12:00:00
         $loggedAt = Carbon::parse($validated['date'])->setTime(12, 0, 0);

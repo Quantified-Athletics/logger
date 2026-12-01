@@ -16,7 +16,7 @@ use Tests\TestCase;
 /**
  * #81 S5: `exercise-library:log-types` reports, for every standard row, its override, the log type the
  * rules derive, the resolved log type, whether override and derived are in the same PR family, and its
- * lift-log count, then the counts. `--json` prints the same as JSON. It only reads.
+ * lift-log count, then the counts. #83 adds the log type its logs fit (the most frequent among them). `--json` prints the same as JSON. It only reads.
  */
 class LogTypeReportCommandTest extends TestCase
 {
@@ -47,15 +47,16 @@ class LogTypeReportCommandTest extends TestCase
 
         $this->logOn($backSquat);
         $this->logOn($backSquat);
-        $this->logOn($plank);
+        $this->logOn($plank, 'barbell');
         $this->logOn($plank)->delete();
     }
 
-    private function logOn(Exercise $exercise): LiftLog
+    private function logOn(Exercise $exercise, ?string $logType = null): LiftLog
     {
         return LiftLog::create([
             'user_id' => User::factory()->create()->id,
             'exercise_id' => $exercise->id,
+            'log_type' => $logType,
             'logged_at' => Carbon::parse('2026-11-01 09:00:00'),
         ]);
     }
@@ -81,13 +82,13 @@ class LogTypeReportCommandTest extends TestCase
         $this->assertSame([
             'rows' => [
                 ['canonical_name' => 'back_squat', 'override' => 'barbell', 'derived' => 'barbell',
-                    'resolved' => 'barbell', 'same_family' => true, 'lift_logs' => 2],
+                    'resolved' => 'barbell', 'same_family' => true, 'lift_logs' => 2, 'logs_fit' => null],
                 ['canonical_name' => 'dumbbell_press', 'override' => 'dual-dumbbell', 'derived' => 'barbell',
-                    'resolved' => 'dual-dumbbell', 'same_family' => true, 'lift_logs' => 0],
+                    'resolved' => 'dual-dumbbell', 'same_family' => true, 'lift_logs' => 0, 'logs_fit' => null],
                 ['canonical_name' => 'farmer_carry', 'override' => null, 'derived' => 'weighted-carry-2-kb',
-                    'resolved' => 'weighted-carry-2-kb', 'same_family' => null, 'lift_logs' => 0],
+                    'resolved' => 'weighted-carry-2-kb', 'same_family' => null, 'lift_logs' => 0, 'logs_fit' => null],
                 ['canonical_name' => 'plank', 'override' => 'barbell', 'derived' => 'static-hold',
-                    'resolved' => 'barbell', 'same_family' => false, 'lift_logs' => 2],
+                    'resolved' => 'barbell', 'same_family' => false, 'lift_logs' => 2, 'logs_fit' => 'barbell'],
             ],
             'counts' => [
                 'standard' => 4,
@@ -107,12 +108,12 @@ class LogTypeReportCommandTest extends TestCase
 
         $this->artisan('exercise-library:log-types', ['--no-interaction' => true])
             ->expectsTable(
-                ['canonical_name', 'override', 'derived', 'resolved', 'same family', 'lift logs'],
+                ['canonical_name', 'override', 'derived', 'resolved', 'same family', 'lift logs', 'logs fit'],
                 [
-                    ['back_squat', 'barbell', 'barbell', 'barbell', 'yes', '2'],
-                    ['dumbbell_press', 'dual-dumbbell', 'barbell', 'dual-dumbbell', 'yes', '0'],
-                    ['farmer_carry', '-', 'weighted-carry-2-kb', 'weighted-carry-2-kb', '-', '0'],
-                    ['plank', 'barbell', 'static-hold', 'barbell', 'no', '2'],
+                    ['back_squat', 'barbell', 'barbell', 'barbell', 'yes', '2', '-'],
+                    ['dumbbell_press', 'dual-dumbbell', 'barbell', 'dual-dumbbell', 'yes', '0', '-'],
+                    ['farmer_carry', '-', 'weighted-carry-2-kb', 'weighted-carry-2-kb', '-', '0', '-'],
+                    ['plank', 'barbell', 'static-hold', 'barbell', 'no', '2', 'barbell'],
                 ],
             )
             ->expectsOutputToContain('Standard rows: 4')

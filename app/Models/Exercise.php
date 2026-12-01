@@ -129,6 +129,14 @@ class Exercise extends Model
             app(ExerciseLogTypeMaterialiser::class)->materialise($exercise);
         });
 
+        static::saved(function (Exercise $exercise) {
+            app(ExerciseLogTypeMaterialiser::class)->reresolveGymRowsOn($exercise);
+        });
+
+        static::deleted(function (Exercise $exercise) {
+            app(ExerciseLogTypeMaterialiser::class)->reresolveGymRowsOn($exercise);
+        });
+
         static::deleting(function ($exercise) {
             static::refuseACopyCarryingALogsLogType($exercise);
 

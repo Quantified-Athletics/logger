@@ -45,10 +45,13 @@ class GymExerciseBandedAndMixedLogsTest extends TestCase
     #[Test]
     public function the_first_lazy_read_of_a_logs_gym_exercise_carries_the_logs_type(): void
     {
+        $gymLogType = $this->gymExercise->fresh()->log_type;
+        $this->assertNotSame('banded', $gymLogType);
+
         $logId = $this->syncLog('banded', 1);
 
         $this->assertSame('banded', LiftLog::findOrFail($logId)->exercise->log_type);
-        $this->assertNull($this->gymExercise->fresh()->log_type);
+        $this->assertSame($gymLogType, $this->gymExercise->fresh()->log_type);
     }
 
     #[Test]

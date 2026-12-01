@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\ExerciseLibrary\ExerciseLogTypeMaterialiser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -54,6 +55,10 @@ class LiftLog extends Model
     protected static function boot()
     {
         parent::boot();
+
+        static::created(function (LiftLog $liftLog) {
+            app(ExerciseLogTypeMaterialiser::class)->guardLoggedLogType($liftLog);
+        });
 
         static::deleting(function ($liftLog) {
             // Soft delete all associated LiftSet records

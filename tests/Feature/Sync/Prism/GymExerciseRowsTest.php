@@ -110,7 +110,8 @@ class GymExerciseRowsTest extends TestCase
         $this->assertSame('Sandbag Shoulder', $row->name);
         $this->assertSame(['sandbag'], $row->equipment);
         $this->assertNull($row->user_id);
-        $this->assertNull($row->log_type, 'A gym row takes no default log type.');
+        $this->assertSame('bodyweight', $row->log_type, 'A gym row resolves its log type on its record (#83).');
+        $this->assertNull($row->log_type_override, 'A gym row takes no default override.');
 
         $this->assertSame(
             json_encode($record, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
@@ -145,7 +146,8 @@ class GymExerciseRowsTest extends TestCase
         $this->assertSame('Banded Push-Up', $row->name);
         $this->assertSame(['chest', 'triceps'], $row->primary_muscles);
         $this->assertNull($row->equipment, 'A field equal to the standard is not the gym\'s.');
-        $this->assertNull($row->log_type);
+        $this->assertNull($row->log_type_override);
+        $this->assertSame('banded_resistance', $row->log_type, 'The standard\'s override, resolved on the gym row (#83).');
         $this->assertNull($row->modalities);
         $this->assertSame(['Band Push Up'], $row->aliases()->pluck('alias_name')->all());
         $this->assertSame(1, Exercise::query()->standard()->where('canonical_name', 'banded_push_up')->count());

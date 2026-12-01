@@ -195,9 +195,58 @@ class LogSyncResolvesGymExerciseTest extends TestCase
         $this->assertSame($this->faceFull->id, $log->exercise_id);
         $this->assertSame('static-hold', $log->log_type, 'The log keeps the log type it was sent with.');
         $this->assertEquals($before, Exercise::findOrFail($this->faceFull->id)->getAttributes());
-        $this->assertNull($this->faceFull->fresh()->log_type);
+        $this->assertNotSame('static-hold', $this->faceFull->fresh()->log_type);
         $this->assertSame(['Rope Face Pull'], $this->faceFull->aliases()->pluck('alias_name')->all());
         $this->assertSame(1, ExerciseAlias::withTrashed()->count());
+    }
+
+    #[Test]
+    public function a_reps_and_weight_log_on_a_gym_only_carry_row_is_stored_and_leaves_the_row_unchanged(): void
+    {
+        $this->travelTo(now()->subDay());
+        $carry = Exercise::create([
+            'name' => 'Cove Carry',
+            'canonical_name' => 'cove_carry',
+            'gym_id' => 'the-cove',
+            'equipment' => ['kettlebells'],
+            'motion' => 'carry',
+        ]);
+        $this->travelBack();
+        $this->assertSame('load_output', $carry->fresh()->strategyTypeName());
+        $before = Exercise::findOrFail($carry->id)->getAttributes();
+
+        $response = $this->pushLog($this->athlete, 'Cove Carry', 'cove_carry');
+
+        $log = LiftLog::findOrFail($response->json('log_id'));
+        $this->assertSame($carry->id, $log->exercise_id);
+        $this->assertSame('barbell', $log->log_type);
+        $this->assertSame(1, $log->liftSets()->count());
+        $this->assertEquals($before, Exercise::findOrFail($carry->id)->getAttributes());
+    }
+
+    #[Test]
+    public function a_standard_carry_row_still_refuses_a_reps_and_weight_log(): void
+    {
+        Exercise::create(['name' => 'Farmer Carry', 'canonical_name' => 'farmer_carry', 'log_type' => 'weighted-carry']);
+
+        $this->withHeaders($this->headersFor($this->athlete))
+            ->postJson('/api/sync/logs', $this->logPayload('Farmer Carry', 'farmer_carry'))
+            ->assertStatus(422);
+
+        $this->assertSame(0, LiftLog::count());
+    }
+
+    #[Test]
+    public function an_athletes_own_carry_row_matched_by_name_still_refuses_a_reps_and_weight_log(): void
+    {
+        Exercise::create(['name' => 'My Carry', 'canonical_name' => 'my_carry',
+            'user_id' => $this->athlete->id, 'log_type' => 'weighted-carry']);
+
+        $this->withHeaders($this->headersFor($this->athlete))
+            ->postJson('/api/sync/logs', $this->logPayload('My Carry', 'athlete_app_carry'))
+            ->assertStatus(422);
+
+        $this->assertSame(0, LiftLog::count());
     }
 
     /**

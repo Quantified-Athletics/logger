@@ -1,0 +1,6 @@
+{
+  "source": "owner fix after M4a: Double KB Swings uses two kettlebells",
+  "ops": [
+    {"op": "update", "id": "double_kb_swings", "set": {"equipment": ["kettlebells"]}, "reason": "Double KB Swings uses two kettlebells; M4a renamed it from its 'kettlebell' log type, which doesn't say the count"}
+  ]
+}
