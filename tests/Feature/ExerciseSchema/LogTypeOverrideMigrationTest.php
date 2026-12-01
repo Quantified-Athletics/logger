@@ -83,7 +83,7 @@ class LogTypeOverrideMigrationTest extends TestCase
         $this->assertTrue(Schema::hasColumn('exercises', 'log_type_override'));
         $column = collect(Schema::getColumns('exercises'))->firstWhere('name', 'log_type_override');
         $this->assertTrue($column['nullable']);
-        $this->assertStringContainsString('30', $column['type']);
+        $this->assertSame('varchar', $column['type_name'], 'SQLite keeps no length; the migration asks for 30.');
     }
 
     #[Test]
