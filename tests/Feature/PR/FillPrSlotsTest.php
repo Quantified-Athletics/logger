@@ -312,6 +312,25 @@ class FillPrSlotsTest extends TestCase
     }
 
     #[Test]
+    public function with_rebuild_a_soft_deleted_exercise_keeps_its_prs_and_log_flags(): void
+    {
+        $bench = $this->bench();
+        $log = $this->saveLog($bench, '2026-11-01 09:00', [['weight' => 200, 'reps' => 5]]);
+        $written = $this->clearSlots();
+        $stale = PersonalRecord::query()->where('lift_log_id', $log->id)->where('pr_type', 'one_rm')->sole();
+        PersonalRecord::query()->whereKey($stale->id)->toBase()->update(['value' => 999]);
+        $bench->delete();
+
+        $this->artisan(self::COMMAND, ['--rebuild' => true, '--no-interaction' => true])
+            ->expectsOutputToContain('Without a slot: 0 live row(s), 0 trashed row(s).')
+            ->assertSuccessful();
+
+        $this->assertSame($written, PersonalRecord::query()->orderBy('id')->pluck('pr_slot', 'id')->all(), 'Every row stays live');
+        $this->assertTrue((bool) $log->fresh()->is_pr);
+        $this->assertSame(count($written), (int) $log->fresh()->pr_count);
+    }
+
+    #[Test]
     public function a_dry_run_with_rebuild_lists_the_pairs_and_writes_nothing(): void
     {
         $bench = $this->bench();

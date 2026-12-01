@@ -114,11 +114,12 @@ class PrSlotFiller
 
     /**
      * Rebuilds one athlete's PRs on one exercise on the soft path, which updates matched rows in place,
-     * slot included, and soft-deletes the rest; nothing is hard-deleted.
+     * slot included, and soft-deletes the rest; nothing is hard-deleted. A soft-deleted exercise keeps its
+     * family, as in plan().
      */
     public function rebuild(int $userId, int $exerciseId): void
     {
-        $this->recalculation->recalculateAllPRsForExercise($userId, $exerciseId);
+        $this->recalculation->recalculateAllPRsForExercise($userId, $exerciseId, includeTrashedExercise: true);
     }
 
     /**
