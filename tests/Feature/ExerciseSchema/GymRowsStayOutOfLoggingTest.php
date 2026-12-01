@@ -14,9 +14,9 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * #74 review: gym rows have no logs. No path that picks, matches, creates or logs an exercise takes a
- * gym row, for an admin either (only the admin exercise list and the edit page show them), and a gym
- * row changes nothing about how a user's own exercise is created.
+ * #74 review: no path that picks, matches, creates or logs a new lift on an exercise takes a gym row, for
+ * an admin either, and a gym row changes nothing about how a user's own exercise is created. Since #80 a
+ * synced log can land on a gym row, so the pages that read existing logs let gym rows through.
  */
 class GymRowsStayOutOfLoggingTest extends TestCase
 {
@@ -111,7 +111,7 @@ class GymRowsStayOutOfLoggingTest extends TestCase
     }
 
     #[Test]
-    public function an_admin_cannot_open_the_log_form_or_the_log_page_of_a_gym_row(): void
+    public function an_admin_cannot_open_the_log_form_of_a_gym_row_but_can_read_its_log_page(): void
     {
         $this->actingAs($this->admin)
             ->get(route('lift-logs.create', ['exercise_id' => $this->gymOnly->id]))
@@ -119,7 +119,7 @@ class GymRowsStayOutOfLoggingTest extends TestCase
 
         $this->actingAs($this->admin)
             ->get(route('exercises.show-logs', $this->gymOnly))
-            ->assertForbidden();
+            ->assertOk();
     }
 
     #[Test]

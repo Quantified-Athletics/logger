@@ -30,7 +30,7 @@ class UpdateLiftLogAction
         $exercise = Exercise::find($request->input('exercise_id'));
         
         // Validate the request
-        $this->validateRequest($request, $exercise, $user);
+        $this->validateRequest($request, $exercise, $user, $liftLog);
         
         // Process the logged time
         $loggedAt = $this->processLoggedTime($request);
@@ -57,11 +57,17 @@ class UpdateLiftLogAction
         return $liftLog->fresh();
     }
     
-    private function validateRequest(Request $request, ?Exercise $exercise, User $user): void
+    private function validateRequest(Request $request, ?Exercise $exercise, User $user, LiftLog $liftLog): void
     {
+        // A log can't move onto a gym's exercise, but one synced onto a gym's exercise stays editable there
+        $exerciseExists = Rule::exists('exercises', 'id');
+        if ((string) $request->input('exercise_id') !== (string) $liftLog->exercise_id) {
+            $exerciseExists->whereNull('gym_id');
+        }
+
         // Base validation rules
         $rules = [
-            'exercise_id' => ['required', Rule::exists('exercises', 'id')->whereNull('gym_id')],
+            'exercise_id' => ['required', $exerciseExists],
             'comments' => 'nullable|string',
             'date' => 'required|date',
             'logged_at' => 'required|date_format:H:i',

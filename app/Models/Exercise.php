@@ -189,8 +189,9 @@ class Exercise extends Model
     }
 
     /**
-     * Every row a lift can be logged on: all but the gyms'. `availableToUser` gives an admin the gyms'
-     * rows too, for the admin exercise list; whatever picks, matches or logs an exercise adds this.
+     * Every row a new lift can be logged on: all but the gyms'. `availableToUser` gives an admin the gyms'
+     * rows too, for the admin exercise list, and an athlete the gym rows a synced log of theirs landed on;
+     * whatever picks, matches or names an exercise for something new adds this.
      */
     public function scopeNotGymOwned(Builder $query): Builder
     {
@@ -246,13 +247,23 @@ class Exercise extends Model
         // Use provided showGlobal parameter or fall back to user preference
         $shouldShowGlobal = $showGlobal !== null ? $showGlobal : $user->shouldShowGlobalExercises();
         
+        // A gym's row reaches a non-admin only when they have logged on it
+        $gymRowTheyLogged = function ($gymQuery) use ($userId) {
+            $gymQuery->whereNotNull('gym_id')
+                     ->whereHas('liftLogs', function ($logQuery) use ($userId) {
+                         $logQuery->where('user_id', $userId);
+                     });
+        };
+
         if ($shouldShowGlobal) {
-            // Show standard + own exercises; a gym's rows never reach a non-admin
-            return $query->standardOrOwnedBy($userId)->orderByRaw('user_id IS NULL ASC');
+            // Show standard + own exercises + gym exercises they have lift logs for
+            return $query->where(function ($q) use ($userId, $gymRowTheyLogged) {
+                $q->standardOrOwnedBy($userId)->orWhere($gymRowTheyLogged);
+            })->orderByRaw('user_id IS NULL ASC');
         } else {
-            // Show only user's own exercises + global exercises they have lift logs for
+            // Show only user's own exercises + standard and gym exercises they have lift logs for
             // This ensures exercises that were promoted to global remain visible
-            return $query->where(function ($q) use ($userId) {
+            return $query->where(function ($q) use ($userId, $gymRowTheyLogged) {
                 $q->where('user_id', $userId) // User's own exercises
                   ->orWhere(function ($subQuery) use ($userId) {
                       // Standard exercises that user has lift logs for
@@ -260,7 +271,8 @@ class Exercise extends Model
                                ->whereHas('liftLogs', function ($logQuery) use ($userId) {
                                    $logQuery->where('user_id', $userId);
                                });
-                  });
+                  })
+                  ->orWhere($gymRowTheyLogged);
             })->orderBy('name', 'asc');
         }
     }

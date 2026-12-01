@@ -256,7 +256,7 @@ class GymExerciseAdminPagesTest extends TestCase
         $response = $this->actingAs($this->admin())->get(route('exercises.edit', $row))->assertOk();
 
         $response->assertSee('Edit Exercise · Flagship');
-        $this->assertNotContains('summary', $this->componentTypes($response), 'A gym row has no usage summary.');
+        $this->assertContains('summary', $this->componentTypes($response), 'A gym row shows its usage summary (#80).');
         $this->assertNotContains('quick_actions', $this->componentTypes($response), 'A gym row has no quick actions.');
 
         $sections = $this->formSections($response);
