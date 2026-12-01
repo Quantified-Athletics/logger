@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\ExerciseLibrary\ExerciseLibraryChangeSource;
 use App\ExerciseLibrary\GymExerciseRecordService;
 use App\ExerciseLibrary\GymRecordDiff;
 use App\Models\Exercise;
@@ -36,6 +37,8 @@ use Illuminate\Support\Carbon;
  *    exercise is not resurrected). If the union adds no new alias, the row is not
  *    written.
  *  - A record key that is not an exercise record field refuses the whole import.
+ *
+ * Every written row is a change row from `command` in the change history (#91).
  *
  * Every written row's updated_at is bumped, which is what the client's /changes
  * cursor needs to pick the change up on its next pull.
@@ -193,13 +196,13 @@ class ImportPrismExerciseOverlay extends Command
 
         $inserted = 0;
         foreach ($toInsert as $exerciseId => $record) {
-            $this->gymExercises->save($gymId, $exerciseId, $record, $standardRecords[$exerciseId] ?? null, $now);
+            $this->gymExercises->save($gymId, $exerciseId, $record, $standardRecords[$exerciseId] ?? null, $now, ExerciseLibraryChangeSource::Command);
             $inserted++;
         }
 
         $updated = 0;
         foreach ($toUpdate as $exerciseId => $data) {
-            $this->gymExercises->save($gymId, $exerciseId, $data['record'], $standardRecords[$exerciseId] ?? null, $now);
+            $this->gymExercises->save($gymId, $exerciseId, $data['record'], $standardRecords[$exerciseId] ?? null, $now, ExerciseLibraryChangeSource::Command);
             $updated++;
         }
 

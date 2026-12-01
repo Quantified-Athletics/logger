@@ -364,7 +364,7 @@ class ExerciseController extends Controller
         $this->authorize('update', $exercise);
 
         if ($exercise->isGymOwned()) {
-            $updateGymExerciseAction->execute($exercise, app(UpdateGymExerciseRequest::class)->validated());
+            $updateGymExerciseAction->execute($exercise, app(UpdateGymExerciseRequest::class)->validated(), Auth::user());
         } elseif ($exercise->isGlobal()) {
             $validated = app(UpdateStandardExerciseRequest::class)->validated();
             $updateStandardExerciseAction->execute($exercise, $validated, Auth::user());

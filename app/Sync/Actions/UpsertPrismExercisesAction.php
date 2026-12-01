@@ -2,9 +2,11 @@
 
 namespace App\Sync\Actions;
 
+use App\ExerciseLibrary\ExerciseLibraryChangeSource;
 use App\ExerciseLibrary\GymExerciseRecordService;
 use App\Models\Exercise;
 use App\Models\LiftLog;
+use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -15,12 +17,13 @@ class UpsertPrismExercisesAction
     /**
      * Store a gym's pushed exercise records as the gym's rows of `exercises`, and soft-delete the removed
      * ones. A removed row that has lift logs, soft-deleted ones included, is left as it is, following
-     * `Exercise::canBeDeletedBy`. Returns the newest `updated_at` or `deleted_at` among the rows it touched.
+     * `Exercise::canBeDeletedBy`. Each add, change and removal of the gym's own record is a change row from
+     * `prism` by the pushing coach, with no reason (#91). Returns the newest `updated_at` or `deleted_at` among the rows it touched.
      *
      * @param  array<int, array{exercise_id: string, record: array<string, mixed>}>  $upserts
      * @param  array<int, array{exercise_id: string}>  $removals
      */
-    public function execute(string $gymId, array $upserts, array $removals): Carbon
+    public function execute(string $gymId, array $upserts, array $removals, ?User $user): Carbon
     {
         $now = Carbon::now();
 
@@ -30,7 +33,7 @@ class UpsertPrismExercisesAction
 
         $touchedExerciseIds = [];
 
-        DB::transaction(function () use ($gymId, $upserts, $removals, $now, &$touchedExerciseIds) {
+        DB::transaction(function () use ($gymId, $upserts, $removals, $user, $now, &$touchedExerciseIds) {
             $standardRecords = $this->gymExercises->standardRecordsFor(
                 array_map(fn (array $item): string => (string) $item['exercise_id'], $upserts),
             );
@@ -38,7 +41,7 @@ class UpsertPrismExercisesAction
             foreach ($upserts as $item) {
                 $exerciseId = (string) $item['exercise_id'];
                 $touchedExerciseIds[] = $exerciseId;
-                $this->gymExercises->save($gymId, $exerciseId, $item['record'], $standardRecords[$exerciseId] ?? null, $now);
+                $this->gymExercises->save($gymId, $exerciseId, $item['record'], $standardRecords[$exerciseId] ?? null, $now, ExerciseLibraryChangeSource::Prism, $user);
             }
 
             foreach ($removals as $item) {
@@ -47,7 +50,7 @@ class UpsertPrismExercisesAction
                     continue;
                 }
                 $touchedExerciseIds[] = $exerciseId;
-                $this->gymExercises->remove($gymId, $exerciseId, $now);
+                $this->gymExercises->remove($gymId, $exerciseId, $now, null, ExerciseLibraryChangeSource::Prism, $user);
             }
         });
 

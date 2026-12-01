@@ -16,8 +16,7 @@ use Tests\TestCase;
 
 /**
  * #83 S2: a standard row and its gym rows stay consistent. Saving a standard row re-resolves the live
- * gym diff rows on its `canonical_name`, in any gym, without history, as `GymExerciseRecordService`
- * saves them. A gym row with its own override keeps it.
+ * gym diff rows on its `canonical_name`, in any gym. The activity log records the new log type (#91). A gym row with its own override keeps it.
  */
 class StandardSaveReresolvesGymRowsTest extends TestCase
 {
@@ -95,7 +94,7 @@ class StandardSaveReresolvesGymRowsTest extends TestCase
     }
 
     #[Test]
-    public function the_re_resolved_gym_row_gets_no_activity_log_entry(): void
+    public function the_re_resolved_gym_row_gets_an_activity_log_entry(): void
     {
         $this->standard('carry', ['equipment' => ['dumbbells'], 'motion' => 'carry']);
         $row = $this->saveGym('flagship', 'carry', ['name' => 'Carry', 'equipment' => ['dumbbells'], 'motion' => 'carry', 'video' => 'https://example.test/a']);
@@ -103,7 +102,8 @@ class StandardSaveReresolvesGymRowsTest extends TestCase
         $this->apply([['op' => 'update', 'id' => 'carry', 'set' => ['equipment' => ['kettlebells']], 'reason' => 'kettlebells now']]);
 
         $this->assertSame('weighted-carry-2-kb', $row->fresh()->log_type);
-        $this->assertSame(0, Activity::query()->where('subject_type', Exercise::class)->where('subject_id', $row->id)->count());
+        $updates = Activity::query()->where('subject_type', Exercise::class)->where('subject_id', $row->id)->where('event', 'updated')->get();
+        $this->assertTrue($updates->contains(fn (Activity $activity): bool => ($activity->properties['attributes']['log_type'] ?? null) === 'weighted-carry-2-kb'), 'Gym rows have history (#91).');
     }
 
     #[Test]

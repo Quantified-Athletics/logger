@@ -3,11 +3,13 @@
 namespace App\Actions\Exercises;
 
 use App\ExerciseLibrary\CategoryRegistry;
+use App\ExerciseLibrary\ExerciseLibraryChangeSource;
 use App\ExerciseLibrary\GymExerciseRecordService;
 use App\ExerciseLibrary\LogTypeRegistry;
 use App\ExerciseLibrary\RecordFields;
 use App\ExerciseLibrary\RecordFieldText;
 use App\Models\Exercise;
+use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
@@ -17,8 +19,8 @@ use Illuminate\Validation\ValidationException;
  * "Use the standard value" box is ticked takes the standard's. `GymExerciseRecordService` then stores
  * it as the gym's push would: on a standard id only what differs from the standard record, on a gym-only
  * id the whole record. The `aliases` field holds the gym's own spellings. The save moves the row's
- * `updated_at`, so the changes feed sends the new record to Prism. Gym rows have no history, so there is
- * no reason.
+ * `updated_at`, so the changes feed sends the new record to Prism. A save that changes the gym's record
+ * writes one change row from `admin`, with the form's optional reason (#91).
  */
 class UpdateGymExerciseAction
 {
@@ -31,12 +33,21 @@ class UpdateGymExerciseAction
     /**
      * @param  array<string, mixed>  $validated  the input of `UpdateGymExerciseRequest`
      */
-    public function execute(Exercise $exercise, array $validated): Exercise
+    public function execute(Exercise $exercise, array $validated, ?User $user): Exercise
     {
         $standardRecord = $this->records->standardRecordsFor([$exercise->canonical_name])[$exercise->canonical_name] ?? null;
         $record = $this->wantedRecord($exercise, $validated, $standardRecord);
 
-        return $this->records->save($exercise->gym_id, $exercise->canonical_name, $record, $standardRecord, Carbon::now());
+        return $this->records->save(
+            $exercise->gym_id,
+            $exercise->canonical_name,
+            $record,
+            $standardRecord,
+            Carbon::now(),
+            ExerciseLibraryChangeSource::Admin,
+            $user,
+            $validated['reason'] ?? null,
+        );
     }
 
     /**

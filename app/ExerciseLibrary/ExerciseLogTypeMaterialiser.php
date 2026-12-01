@@ -31,8 +31,8 @@ use Illuminate\Support\Facades\Log;
  * a lift log never changes a gym's row (#80).
  *
  * A standard row and its gym rows stay consistent (#83 S2, Logger principle 33): saving or deleting a
- * standard row re-resolves the live gym rows on its `canonical_name`, in any gym, without history
- * (`reresolveGymRowsOn`).
+ * standard row re-resolves the live gym rows on its `canonical_name`, in any gym (`reresolveGymRowsOn`),
+ * with an activity log entry but no change row, since the gym's own record is unchanged (#91).
  */
 class ExerciseLogTypeMaterialiser
 {
@@ -77,8 +77,9 @@ class ExerciseLogTypeMaterialiser
     /**
      * Re-resolve the live gym rows layered on a standard row that was just saved or deleted, when
      * something they read from it changed: its record fields, its override, its `canonical_name`,
-     * whether it is live or, as on a promote, whether it is standard. A gym row with its own override is left alone; the others are saved without
-     * history, as `GymExerciseRecordService` saves them, and only when their log type changes.
+     * whether it is live or, as on a promote, whether it is standard. A gym row with its own override is left alone; the others are saved,
+     * and only when their log type changes. The activity log records that change; the change history does not, because the gym's own
+     * record (`GymExerciseRecordService::feedRecord`) is unchanged (#91).
      */
     public function reresolveGymRowsOn(Exercise $standard): void
     {
@@ -98,9 +99,7 @@ class ExerciseLogTypeMaterialiser
             ->get();
 
         foreach ($gymRows as $gymRow) {
-            $gymRow->disableLogging();
             $gymRow->save();
-            $gymRow->enableLogging();
         }
     }
 

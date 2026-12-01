@@ -146,7 +146,7 @@ class ExerciseFormService
      * "From the standard library" holds every other field filled in with the standard value. The `aliases`
      * field holds the gym's own spellings, with the standard aliases as its description. A gym-only
      * exercise has one section with every field. Read-only, with no submit button, for anyone who isn't
-     * an exercise-library editor. There is no reason field: gym rows have no history.
+     * an exercise-library editor. A last section holds an optional reason, kept in the change history (#91).
      */
     private function generateGymExerciseForm(Exercise $exercise, User $user, string $action, string $method): array
     {
@@ -202,6 +202,9 @@ class ExerciseFormService
                 $this->recordField($form, $field, $definition, $value, $description);
             }
         }
+
+        $form->section('Reason');
+        $form->textField('reason', 'Reason', (string) old('reason', ''), 'Why this change? (optional)');
 
         $form->submitButton('Update Exercise');
 
