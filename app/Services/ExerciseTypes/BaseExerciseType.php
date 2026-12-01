@@ -566,6 +566,10 @@ abstract class BaseExerciseType implements ExerciseTypeInterface
         $newer = $recentLogs->first();
         $older = $recentLogs->last();
 
+        if (! is_numeric($newer->display_weight) || ! is_numeric($older->display_weight)) {
+            return null; // A banded log holds a band color, which has no weight to compare
+        }
+
         $unitResolver = app(\App\Services\UnitResolver::class);
         $newerUnit = $newer->liftSets->first()->unit ?? 'lbs';
         $olderUnit = $older->liftSets->first()->unit ?? 'lbs';

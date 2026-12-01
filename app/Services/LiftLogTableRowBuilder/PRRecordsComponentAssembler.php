@@ -156,6 +156,10 @@ class PRRecordsComponentAssembler
         
         $prEngine = app(\App\Services\PR\PrEngine::class);
         $family = $prEngine->resolveFamilyForLogType($liftLog->exercise->log_type ?? null);
+        if ($family === null) {
+            return []; // This log's type has no PRs to compare its exercise's records with
+        }
+
         $descriptors = config("pr_families.families.{$family}", []);
         $descriptorMap = array_column($descriptors, null, 'type');
 

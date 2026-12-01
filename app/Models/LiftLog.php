@@ -84,6 +84,19 @@ class LiftLog extends Model
         return parent::setRelation($relation, $value);
     }
 
+    /**
+     * Laravel's lazy load hands back what the query returned, not what `setRelation` kept, so a log's
+     * first read of its gym exercise would miss the log's own type.
+     *
+     * @param  string  $method
+     */
+    protected function getRelationshipFromMethod($method): mixed
+    {
+        parent::getRelationshipFromMethod($method);
+
+        return $this->relations[$method];
+    }
+
     public function liftSets()
     {
         return $this->hasMany(LiftSet::class);
