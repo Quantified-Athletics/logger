@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\DB;
  * (#96): its PRs follow its log type, so a change of type rebuilds them instead of being refused.
  *
  * Each athlete's PRs are rebuilt through the live path a log edit uses
- * (`PRRecalculationService::recalculateAllPRsForExercise`): one transaction per athlete, and the old PRs
- * are soft-deleted, so their high-fives, comments and read marks stay stored. Never the batch rebuild,
- * which hard-deletes PR rows and cascades what athletes made on them.
+ * (`PRRecalculationService::recalculateAllPRsForExercise`): one transaction per athlete. PRs that still
+ * hold under the new type keep their rows and ids; the rest are soft-deleted (#111), so their high-fives,
+ * comments and read marks stay stored.
  *
  * The rebuild runs once the save's transaction commits, or at once outside one. A transaction that saves
  * many exercises (a library ops document, `exercise-library:resolve-log-types`, a Prism push) collects

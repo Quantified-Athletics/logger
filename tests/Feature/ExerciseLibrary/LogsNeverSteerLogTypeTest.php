@@ -247,7 +247,7 @@ class LogsNeverSteerLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function a_type_change_keeps_the_high_fives_and_comments_on_the_old_prs_and_soft_deletes_them(): void
+    public function a_type_change_keeps_the_high_fives_and_comments_on_the_prs_that_still_hold(): void
     {
         $athlete = User::factory()->create();
         $friend = User::factory()->create();
@@ -262,7 +262,7 @@ class LogsNeverSteerLogTypeTest extends TestCase
         $row->update(['equipment' => ['dumbbells']]);
 
         $this->assertContains('one_rm', $this->prTypes($row, $athlete));
-        $this->assertTrue(PersonalRecord::withTrashed()->findOrFail($record->id)->trashed());
+        $this->assertFalse(PersonalRecord::withTrashed()->findOrFail($record->id)->trashed(), 'A PR that still holds keeps its row (#111).');
         $this->assertTrue(PRHighFive::query()->whereKey($highFive->id)->exists());
         $this->assertTrue(PRComment::query()->whereKey($comment->id)->exists());
     }
@@ -297,8 +297,7 @@ class LogsNeverSteerLogTypeTest extends TestCase
         foreach ($writes as $write) {
             $this->assertGreaterThan($baseLevel, $write['level'], 'A PR write ran outside a transaction: '.$write['sql']);
         }
-        $softDeletes = array_filter($writes, fn (array $write): bool => str_contains($write['sql'], '"deleted_at"'));
-        $this->assertCount(2, array_unique(array_column($softDeletes, 'transaction')), 'Each athlete is rebuilt in its own transaction.');
+        $this->assertCount(2, array_unique(array_column($writes, 'transaction')), 'Each athlete is rebuilt in its own transaction.');
         $this->assertContains('one_rm', $this->prTypes($row, $first));
         $this->assertContains('one_rm', $this->prTypes($row, $second));
     }
