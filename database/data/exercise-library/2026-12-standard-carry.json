@@ -1,0 +1,6 @@
+{
+  "source": "owner: Carry joins the standard library (Flagship's gym-only exercise)",
+  "ops": [
+    {"op": "add", "id": "carry", "set": {"name": "Carry", "equipment": ["kettlebells"], "coreMuscles": ["rectus_abdominis", "obliques", "transverse"], "coreMovements": ["anti_lat"], "motion": "carry", "modalities": ["strength"], "generatorEligible": false}, "reason": "Flagship's Carry joins the standard library so Athlete logs it as a two-kettlebell carry before gym exercises reach Athlete (G3); kept out of generated programs"}
+  ]
+}
