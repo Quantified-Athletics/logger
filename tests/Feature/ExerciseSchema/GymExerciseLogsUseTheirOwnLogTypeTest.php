@@ -169,6 +169,26 @@ class GymExerciseLogsUseTheirOwnLogTypeTest extends TestCase
         $this->assertArrayHasKey('weight', $fields);
     }
 
+    #[Test]
+    public function the_exercise_a_gym_log_holds_carries_its_type_and_can_never_be_saved_or_deleted(): void
+    {
+        $exercise = LiftLog::with('exercise')->findOrFail($this->liftLog->id)->exercise;
+
+        $this->assertSame('static-hold', $exercise->log_type);
+        $this->assertFalse($exercise->isDirty());
+
+        foreach (['save', 'delete'] as $write) {
+            try {
+                $exercise->{$write}();
+                $this->fail("{$write} went through");
+            } catch (\LogicException) {
+            }
+        }
+
+        $this->assertGymRowUnchanged();
+        $this->assertSame($this->gymExercise->id, LiftLog::findOrFail($this->liftLog->id)->exercise->id);
+    }
+
     private function assertGymRowUnchanged(): void
     {
         $this->assertEquals($this->gymRowBefore, Exercise::findOrFail($this->gymExercise->id)->getAttributes());

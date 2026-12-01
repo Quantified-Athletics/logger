@@ -68,6 +68,22 @@ class LiftLog extends Model
         return $this->belongsTo(Exercise::class);
     }
 
+    /**
+     * A log on a gym exercise holds that exercise as it carries the log's own log type (#80,
+     * `Exercise::forLogOfType`), so it is shown, validated and processed by the type it was logged with.
+     *
+     * @param  string  $relation
+     * @param  mixed  $value
+     */
+    public function setRelation($relation, $value): static
+    {
+        if ($relation === 'exercise' && $value instanceof Exercise) {
+            $value = $value->forLogOfType($this->getAttributeFromArray('log_type'));
+        }
+
+        return parent::setRelation($relation, $value);
+    }
+
     public function liftSets()
     {
         return $this->hasMany(LiftSet::class);

@@ -27,8 +27,8 @@ class UpdateLiftLogAction
             abort(403, 'Unauthorized action.');
         }
 
-        $exercise = Exercise::find($request->input('exercise_id'));
-        
+        $exercise = $this->exerciseFor($request, $liftLog);
+
         // Validate the request
         $this->validateRequest($request, $exercise, $user, $liftLog);
         
@@ -58,6 +58,21 @@ class UpdateLiftLogAction
         return $liftLog->fresh();
     }
     
+    /**
+     * The exercise the log is saved on. A log staying on its gym exercise is validated and processed by its
+     * own log type (#80); the gym row itself is never written.
+     */
+    private function exerciseFor(Request $request, LiftLog $liftLog): ?Exercise
+    {
+        $exercise = Exercise::find($request->input('exercise_id'));
+
+        if ($exercise !== null && (int) $exercise->id === (int) $liftLog->exercise_id) {
+            return $exercise->forLogOfType($liftLog->log_type);
+        }
+
+        return $exercise;
+    }
+
     private function validateRequest(Request $request, ?Exercise $exercise, User $user, LiftLog $liftLog): void
     {
         // A log can't move onto a gym's exercise, but one synced onto a gym's exercise stays editable there
