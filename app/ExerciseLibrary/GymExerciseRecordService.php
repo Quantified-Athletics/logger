@@ -216,15 +216,67 @@ class GymExerciseRecordService
      * names in the record's order, with `aliases` holding the gym's spellings. A removed or retired row
      * has none. Reads the row's loaded aliases when they are loaded.
      *
+     * On an id a live standard exercise has, an empty list means the standard value (#106). A gym-only
+     * row that a standard appears on later keeps the `[]` it stored, so a reader that sends the record
+     * on (Prism's feed, the library pull's gym part) passes `$overStandard` from `idsOverLiveStandard()`,
+     * and the list fields stored as empty are left out (#108). A gym-only row keeps its `[]`.
+     *
      * @return array<string, mixed>|null
      */
-    public function feedRecord(Exercise $row): ?array
+    public function feedRecord(Exercise $row, bool $overStandard = false): ?array
     {
         if ($row->trashed() || $row->retired_at !== null) {
             return null;
         }
 
-        return $this->storedRecord($row);
+        $record = $this->storedRecord($row);
+
+        return $overStandard ? self::withoutEmptyLists($record) : $record;
+    }
+
+    /**
+     * The ids of the given gym rows that hold an empty list on an id a live standard exercise has, as
+     * keys, in at most one query: rows holding no empty list are never looked up.
+     *
+     * @param  iterable<Exercise>  $rows
+     * @return array<string, true>
+     */
+    public function idsOverLiveStandard(iterable $rows): array
+    {
+        $candidates = [];
+        foreach ($rows as $row) {
+            foreach (RecordFields::SETTABLE as $definition) {
+                if ($definition['kind'] === RecordFields::KIND_LIST && $definition['column'] !== null && $row->getAttribute($definition['column']) === []) {
+                    $candidates[$row->canonical_name] = true;
+
+                    break;
+                }
+            }
+        }
+
+        if ($candidates === []) {
+            return [];
+        }
+
+        return array_fill_keys(
+            Exercise::query()->standard()->whereIn('canonical_name', array_keys($candidates))->pluck('canonical_name')->all(),
+            true,
+        );
+    }
+
+    /**
+     * The record without its list fields that hold an empty list.
+     *
+     * @param  array<string, mixed>  $record
+     * @return array<string, mixed>
+     */
+    public static function withoutEmptyLists(array $record): array
+    {
+        return array_filter(
+            $record,
+            fn (mixed $value, string $field): bool => $value !== [] || (RecordFields::SETTABLE[$field]['kind'] ?? null) !== RecordFields::KIND_LIST,
+            ARRAY_FILTER_USE_BOTH,
+        );
     }
 
     /**

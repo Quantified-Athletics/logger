@@ -76,39 +76,37 @@ class ExerciseMergeServiceTest extends TestCase
     }
 
     /** @test */
-    public function get_potential_targets_excludes_incompatible_bodyweight_exercises()
+    public function get_potential_targets_lists_a_barbell_target_for_a_bodyweight_source()
     {
         $userExercise = Exercise::factory()->create([
             'user_id' => $this->regularUser->id,
             'log_type' => 'bodyweight',
         ]);
 
-        // Create incompatible global exercise (different bodyweight setting)
-        Exercise::factory()->create([
+        $target = Exercise::factory()->create([
             'user_id' => null,
             'log_type' => 'barbell',
         ]);
 
         $targets = $this->service->getPotentialTargets($userExercise);
-        $this->assertCount(0, $targets);
+        $this->assertSame([$target->id], $targets->pluck('id')->all());
     }
 
     /** @test */
-    public function get_potential_targets_excludes_incompatible_band_types()
+    public function get_potential_targets_lists_a_bodyweight_target_for_a_banded_source()
     {
         $userExercise = Exercise::factory()->create([
             'user_id' => $this->regularUser->id,
             'log_type' => 'banded',
         ]);
 
-        // Create incompatible global exercise (bodyweight)
-        Exercise::factory()->create([
+        $target = Exercise::factory()->create([
             'user_id' => null,
             'log_type' => 'bodyweight',
         ]);
 
         $targets = $this->service->getPotentialTargets($userExercise);
-        $this->assertCount(0, $targets);
+        $this->assertSame([$target->id], $targets->pluck('id')->all());
     }
 
     /** @test */
@@ -177,7 +175,7 @@ class ExerciseMergeServiceTest extends TestCase
     }
 
     /** @test */
-    public function validate_merge_compatibility_returns_error_for_different_exercise_types()
+    public function validate_merge_compatibility_accepts_different_log_types()
     {
         $source = Exercise::factory()->create([
             'user_id' => $this->regularUser->id,
@@ -190,12 +188,12 @@ class ExerciseMergeServiceTest extends TestCase
 
         $result = $this->service->validateMergeCompatibility($source, $target);
 
-        $this->assertFalse($result['can_merge']);
-        $this->assertContains('Exercises have incompatible types.', $result['errors']);
+        $this->assertTrue($result['can_merge']);
+        $this->assertEmpty($result['errors']);
     }
 
     /** @test */
-    public function validate_merge_compatibility_returns_error_for_incompatible_band_types()
+    public function validate_merge_compatibility_accepts_banded_into_bodyweight()
     {
         $source = Exercise::factory()->create([
             'user_id' => $this->regularUser->id,
@@ -208,8 +206,8 @@ class ExerciseMergeServiceTest extends TestCase
 
         $result = $this->service->validateMergeCompatibility($source, $target);
 
-        $this->assertFalse($result['can_merge']);
-        $this->assertContains('Exercises have incompatible types.', $result['errors']);
+        $this->assertTrue($result['can_merge']);
+        $this->assertEmpty($result['errors']);
     }
 
     /** @test */
@@ -244,15 +242,15 @@ class ExerciseMergeServiceTest extends TestCase
     }
 
     /** @test */
-    public function merge_exercises_throws_exception_for_incompatible_exercises()
+    public function merge_exercises_throws_exception_for_a_target_that_is_not_standard()
     {
         $source = Exercise::factory()->create([
             'user_id' => $this->regularUser->id,
             'log_type' => 'bodyweight',
         ]);
         $target = Exercise::factory()->create([
-            'user_id' => null,
-            'log_type' => 'barbell',
+            'user_id' => User::factory()->create()->id,
+            'log_type' => 'bodyweight',
         ]);
 
         $this->expectException(\InvalidArgumentException::class);

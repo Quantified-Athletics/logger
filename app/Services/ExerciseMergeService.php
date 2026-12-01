@@ -24,10 +24,13 @@ class ExerciseMergeService
 
     protected ExerciseLibraryHistoryService $history;
 
-    public function __construct(ExerciseAliasService $aliasService, ?ExerciseLibraryHistoryService $history = null)
+    protected PRRecalculationService $prRecalculation;
+
+    public function __construct(ExerciseAliasService $aliasService, ?ExerciseLibraryHistoryService $history = null, ?PRRecalculationService $prRecalculation = null)
     {
         $this->aliasService = $aliasService;
         $this->history = $history ?? app(ExerciseLibraryHistoryService::class);
+        $this->prRecalculation = $prRecalculation ?? app(PRRecalculationService::class);
     }
 
     /**
@@ -45,7 +48,7 @@ class ExerciseMergeService
     }
 
     /**
-     * Get potential global target exercises for merging
+     * Every live standard exercise the source can be merged into; their log types rule nothing out (#109).
      */
     public function getPotentialTargets(Exercise $sourceExercise): Collection
     {
@@ -77,9 +80,8 @@ class ExerciseMergeService
             $errors[] = 'Cannot merge exercise into itself.';
         }
 
-        // Check exercise type compatibility using the model's method
         if (! $source->isCompatibleForMerge($target)) {
-            $errors[] = 'Exercises have incompatible types.';
+            $errors[] = "Only an athlete's own exercise can be merged into a standard exercise.";
         }
 
         // Check if source exercise owner has global visibility disabled
@@ -97,6 +99,8 @@ class ExerciseMergeService
     /**
      * Perform the exercise merge operation. The standard target's change is written to the library's
      * change history (#53) as a `merge` row on the target itself, since no standard record goes away.
+     * The moved logs are read by the target's log type, so the source's PRs move along, and every user
+     * whose logs moved gets their PRs on the target rebuilt on the soft-delete path (#109).
      */
     public function mergeExercises(Exercise $source, Exercise $target, User $admin, bool $createAlias = true): bool
     {
@@ -108,6 +112,7 @@ class ExerciseMergeService
 
         // Collect lift log IDs before transfer
         $liftLogIds = LiftLog::where('exercise_id', $source->id)->pluck('id')->toArray();
+        $athleteIds = LiftLog::where('exercise_id', $source->id)->distinct()->pluck('user_id');
 
         try {
             DB::beginTransaction();
@@ -116,6 +121,10 @@ class ExerciseMergeService
 
             // Transfer lift logs
             $this->transferLiftLogs($source, $target);
+            PersonalRecord::query()->where('exercise_id', $source->id)->update(['exercise_id' => $target->id]);
+            foreach ($athleteIds as $athleteId) {
+                $this->prRecalculation->recalculateAllPRsForExercise((int) $athleteId, $target->id);
+            }
 
             // Create alias for the source exercise owner if requested
             $aliasCreated = $this->createAliasForOwner($source, $target, $createAlias);
@@ -423,6 +432,33 @@ class ExerciseMergeService
                 throw $e;
             }
         }
+    }
+
+    /**
+     * Athletes' own live exercises whose name equals one of the spellings, compared trimmed and without
+     * case, with their owners, by id (#110). A gym exercise's name and gym aliases find the private copies
+     * athletes made of it before gym exercises were shared, whatever id their device gave them.
+     *
+     * @param  list<string>  $spellings
+     * @return Collection<int, Exercise>
+     */
+    public function athletesCopiesNamed(array $spellings): Collection
+    {
+        $keys = array_values(array_unique(array_filter(
+            array_map(fn (string $spelling): string => mb_strtolower(trim($spelling)), $spellings),
+            fn (string $key): bool => $key !== '',
+        )));
+
+        if ($keys === []) {
+            return new Collection;
+        }
+
+        return Exercise::query()
+            ->whereNotNull('user_id')
+            ->whereRaw('LOWER(TRIM(name)) IN ('.implode(', ', array_fill(0, count($keys), '?')).')', $keys)
+            ->with('user')
+            ->orderBy('id')
+            ->get();
     }
 
     /**

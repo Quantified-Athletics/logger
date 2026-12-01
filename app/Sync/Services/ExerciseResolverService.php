@@ -5,6 +5,7 @@ namespace App\Sync\Services;
 use App\Models\Exercise;
 use App\Services\ExerciseTypes\LogTypeTable;
 use App\Models\ExerciseAlias;
+use App\Models\ExerciseMergeLog;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -18,7 +19,9 @@ class ExerciseResolverService
      * id (then former id); the athlete's own by id; a gym-only exercise by id (a retired one only for an
      * athlete with lift logs on it, #97); a standard exercise by name (then alias); a gym-only exercise
      * that is not retired by name or gym alias; the athlete's own by name; else a new one of the athlete's
-     * own. A standard or gym exercise it matches is used as it is: a log never changes it.
+     * own. A standard or gym exercise it matches is used as it is: a log never changes it. The athlete's
+     * own soft-deleted exercise that was merged away resolves to the merge's live target and stays
+     * deleted (#110); one never merged is restored.
      * The athlete's own exercise takes the name sent, never the log type: a log never decides an
      * exercise's log type (#96), which `POST /api/sync/exercises` sets. Another user's exercise is never
      * read or changed.
@@ -39,6 +42,12 @@ class ExerciseResolverService
             ->first();
 
         if ($own) {
+            $mergeTarget = $this->liveMergeTargetOf($own);
+
+            if ($mergeTarget) {
+                return $mergeTarget;
+            }
+
             if ($own->trashed()) {
                 $own->restore();
             }
@@ -63,6 +72,12 @@ class ExerciseResolverService
         $namesake = $this->findOwnExerciseByName($exerciseName, $user);
 
         if ($namesake) {
+            $mergeTarget = $this->liveMergeTargetOf($namesake);
+
+            if ($mergeTarget) {
+                return $mergeTarget;
+            }
+
             if ($namesake->trashed()) {
                 $namesake->restore();
             }
@@ -90,6 +105,41 @@ class ExerciseResolverService
             ->where('user_id', $user->id)
             ->whereRaw('LOWER(name) = ?', [strtolower($exerciseName)])
             ->first();
+    }
+
+    /**
+     * The live exercise a soft-deleted exercise was merged into, following the chain when the target was
+     * itself merged away (#110). Null for a live exercise, one never merged, or a chain that ends on a
+     * deleted exercise nothing was merged into: those are restored as before. Another athlete's exercise
+     * is never a target.
+     */
+    private function liveMergeTargetOf(Exercise $exercise): ?Exercise
+    {
+        $current = $exercise;
+        $seen = [];
+
+        while ($current->trashed() && ! isset($seen[$current->id])) {
+            $seen[$current->id] = true;
+
+            $mergeLog = ExerciseMergeLog::query()
+                ->where('source_exercise_id', $current->id)
+                ->latest('id')
+                ->first();
+
+            $next = $mergeLog ? Exercise::withTrashed()->find($mergeLog->target_exercise_id) : null;
+
+            if ($next === null) {
+                return null;
+            }
+
+            $current = $next;
+        }
+
+        if ($current->is($exercise) || $current->trashed()) {
+            return null;
+        }
+
+        return $current->user_id === null || $current->user_id === $exercise->user_id ? $current : null;
     }
 
     /**
