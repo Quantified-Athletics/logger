@@ -188,6 +188,36 @@ class ReattachTrashedPrActivityTest extends TestCase
     }
 
     #[Test]
+    public function a_trashed_pr_with_several_live_twins_is_skipped_and_the_dry_run_lists_it(): void
+    {
+        $speed = [
+            'user_id' => $this->athlete->id,
+            'exercise_id' => $this->live->exercise_id,
+            'lift_log_id' => $this->live->lift_log_id,
+            'pr_type' => 'speed',
+            'rep_count' => null,
+            'weight' => 220,
+        ];
+        $trashedSpeed = PersonalRecord::factory()->create($speed + ['value' => 20]);
+        $speedHighFive = PRHighFive::create(['user_id' => $this->friend->id, 'personal_record_id' => $trashedSpeed->id]);
+        $trashedSpeed->delete();
+        $live40 = PersonalRecord::factory()->create($speed + ['value' => 18]);
+        $live80 = PersonalRecord::factory()->create($speed + ['value' => 45]);
+
+        Artisan::call(self::COMMAND, ['--dry-run' => true]);
+        $output = Artisan::output();
+
+        $this->assertStringNotContainsString("high-five {$speedHighFive->id}:", $output);
+        $this->assertStringContainsString("Skipped PR {$trashedSpeed->id}: 2 live PRs share its key ({$live40->id}, {$live80->id})", $output);
+        $this->assertStringContainsString('Skipped: 1 trashed PR(s) with more than one live twin.', $output);
+
+        Artisan::call(self::COMMAND);
+
+        $this->assertSame($trashedSpeed->id, $speedHighFive->fresh()->personal_record_id);
+        $this->assertStringContainsString("Skipped PR {$trashedSpeed->id}:", Artisan::output());
+    }
+
+    #[Test]
     public function a_second_run_moves_nothing_more(): void
     {
         Artisan::call(self::COMMAND);

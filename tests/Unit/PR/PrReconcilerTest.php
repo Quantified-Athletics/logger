@@ -251,6 +251,74 @@ class PrReconcilerTest extends TestCase
         $this->assertFalse($plan->changesAnything());
     }
 
+    public function test_rows_sharing_a_key_are_matched_by_their_time_first(): void
+    {
+        $speed = fn (float $time): array => ['weight' => 220.0, 'value' => $time];
+        $computed = [
+            $this->computed(10, 'speed', null, 18.0, '2026-01-08 10:00:00', $speed(18.0)),
+            $this->computed(10, 'speed', null, 45.0, '2026-01-08 10:00:00', $speed(45.0)),
+        ];
+        $stored = [
+            $this->stored(100, 10, 'speed', null, 18.0, '2026-01-08 10:00:00', ['weight' => '220.00']),
+            $this->stored(101, 10, 'speed', null, 45.0, '2026-01-08 10:00:00', ['weight' => '220.00']),
+        ];
+
+        $plan = (new PrReconciler())->reconcile($stored, $computed, ['speed|load=220|distance=40', 'speed|load=220|distance=80']);
+
+        $this->assertSame([0 => 100, 1 => 101], $plan->keep);
+        $this->assertFalse($plan->changesAnything());
+    }
+
+    public function test_exact_times_are_paired_across_the_group_before_a_changed_time_takes_a_row(): void
+    {
+        $speed = fn (float $time): array => ['weight' => 220.0, 'value' => $time];
+        $computed = [
+            $this->computed(10, 'speed', null, 17.0, '2026-01-08 10:00:00', $speed(17.0)),
+            $this->computed(10, 'speed', null, 45.0, '2026-01-08 10:00:00', $speed(45.0)),
+        ];
+        $stored = [
+            $this->stored(100, 10, 'speed', null, 18.0, '2026-01-08 10:00:00', ['weight' => '220.00']),
+            $this->stored(101, 10, 'speed', null, 45.0, '2026-01-08 10:00:00', ['weight' => '220.00']),
+        ];
+
+        $plan = (new PrReconciler())->reconcile($stored, $computed, ['speed|load=220|distance=40', 'speed|load=220|distance=80']);
+
+        $this->assertSame([0 => 100, 1 => 101], $plan->keep);
+        $this->assertSame([100 => ['value' => 17.0]], $plan->updates);
+        $this->assertSame([], $plan->inserts);
+        $this->assertSame([], $plan->softDeletes);
+    }
+
+    public function test_an_exact_time_on_a_trashed_row_does_not_beat_a_live_row_on_the_same_key(): void
+    {
+        $speed = fn (float $time): array => ['weight' => 220.0, 'value' => $time];
+        $computed = [$this->computed(10, 'speed', null, 18.0, '2026-01-08 10:00:00', $speed(18.0))];
+        $stored = [
+            $this->stored(100, 10, 'speed', null, 18.0, '2026-01-08 10:00:00', ['weight' => '220.00', 'deleted_at' => '2026-01-09 10:00:00']),
+            $this->stored(101, 10, 'speed', null, 18.0, '2026-01-08 10:00:00', ['weight' => '220.00']),
+        ];
+
+        $plan = (new PrReconciler())->reconcile($stored, $computed, ['speed|load=220|distance=40']);
+
+        $this->assertSame([0 => 101], $plan->keep);
+        $this->assertFalse($plan->changesAnything());
+    }
+
+    public function test_a_trashed_row_with_the_exact_time_does_not_take_over_from_a_live_row_on_the_key(): void
+    {
+        $computed = [$this->computed(10, 'rep_specific', 5, 100.0, '2026-01-08 10:00:00')];
+        $stored = [
+            $this->stored(100, 10, 'rep_specific', 5, 100.0, '2026-01-08 10:00:00', ['deleted_at' => '2026-01-09 10:00:00']),
+            $this->stored(101, 10, 'rep_specific', 5, 105.0, '2026-01-08 10:00:00'),
+        ];
+
+        $plan = (new PrReconciler())->reconcile($stored, $computed, ['rep_specific|reps=5']);
+
+        $this->assertSame([0 => 101], $plan->keep);
+        $this->assertSame([], $plan->restores);
+        $this->assertSame([], $plan->softDeletes);
+    }
+
     public function test_values_are_compared_at_the_stored_precision(): void
     {
         $computed = [$this->computed(10, 'one_rm', null, 233.3333333, '2026-01-01 10:00:00')];
