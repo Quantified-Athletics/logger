@@ -211,6 +211,19 @@ class FillPrSlotsTest extends TestCase
     }
 
     #[Test]
+    public function a_row_on_a_soft_deleted_exercise_is_filled(): void
+    {
+        $bench = $this->bench();
+        $this->saveLog($bench, '2026-11-01 09:00', [['weight' => 200, 'reps' => 5]]);
+        $written = $this->clearSlots();
+        $bench->delete();
+
+        Artisan::call(self::COMMAND, ['--no-interaction' => true]);
+
+        $this->assertSame($written, PersonalRecord::withTrashed()->orderBy('id')->pluck('pr_slot', 'id')->all());
+    }
+
+    #[Test]
     public function a_row_that_already_has_a_slot_is_left_as_it_is(): void
     {
         $bench = $this->bench();

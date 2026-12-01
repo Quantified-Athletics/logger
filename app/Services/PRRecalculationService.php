@@ -69,14 +69,15 @@ class PRRecalculationService
     /**
      * The PR rows the rebuild computes for one athlete on one exercise, in memory and without writing
      * anything: the same logs, metrics, history and shaping recalculateAllPRsForExercise uses. The slot
-     * backfill (#119) matches stored rows against these.
+     * backfill (#119) matches stored rows against these. A soft-deleted exercise still gives its family, as
+     * on the save path and in the batch rebuild.
      *
      * @return array<int, array<string, mixed>>
      */
     public function computedRowsForExercise(int $userId, int $exerciseId): array
     {
         $logs = $this->logsForExercise($userId, $exerciseId);
-        $exercise = $logs->first()?->exercise;
+        $exercise = $logs->first()?->exercise()->withTrashed()->first();
         $family = $exercise ? $this->prEngine->resolveFamilyForLogType($exercise->log_type) : null;
 
         if (!$family) {
