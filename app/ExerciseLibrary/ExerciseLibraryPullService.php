@@ -106,7 +106,7 @@ class ExerciseLibraryPullService
      */
     private function gymPull(string $gymId, ?int $since, int $version): array
     {
-        $rows = Exercise::query()->where('gym_id', $gymId)->with('aliases');
+        $rows = Exercise::query()->where('gym_id', $gymId)->whereNull('retired_at')->with('aliases');
 
         if ($since === null) {
             return [

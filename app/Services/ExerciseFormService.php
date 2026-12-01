@@ -159,13 +159,18 @@ class ExerciseFormService
             $form->hideSubmitButton();
         }
 
+        if ($exercise->retired_at !== null) {
+            $form->message('info', "{$gymName} has removed this exercise. It stays for the athletes who logged on it, and comes back when the gym saves it again.");
+            $form->hideSubmitButton();
+        }
+
         if ($errors = session('errors')) {
             foreach ($errors->all() as $error) {
                 $form->message('error', $error);
             }
         }
 
-        $gymRecord = $this->gymRecords->feedRecord($exercise) ?? [];
+        $gymRecord = $this->gymRecords->storedRecord($exercise);
         $standardRecord = $this->gymRecords->standardRecordsFor([$exercise->canonical_name])[$exercise->canonical_name] ?? null;
 
         if ($standardRecord === null) {

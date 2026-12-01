@@ -71,6 +71,7 @@ class Exercise extends Model
         'log_type',
         'log_type_override',
         'show_in_feed',
+        'retired_at',
         ...self::RECORD_FIELD_COLUMNS,
     ];
 
@@ -93,6 +94,7 @@ class Exercise extends Model
         'log_type_override' => 'string',
         'show_in_feed' => 'boolean',
         'deleted_at' => 'datetime',
+        'retired_at' => 'datetime',
         'former_ids' => 'array',
         'equipment' => 'array',
         'primary_muscles' => 'array',

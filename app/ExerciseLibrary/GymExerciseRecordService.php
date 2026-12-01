@@ -46,7 +46,8 @@ class GymExerciseRecordService
     }
 
     /**
-     * Store a gym's whole record: as its diff on a standard id, whole otherwise. A removed row comes back.
+     * Store a gym's whole record: as its diff on a standard id, whole otherwise. A removed or retired row
+     * comes back, a retired one with its lift logs (#97).
      * When the gym's own record changes, an `add` (the row was new or removed) or `update` change row is
      * written from `$source`, `$user` and `$reason`.
      *
@@ -107,6 +108,7 @@ class GymExerciseRecordService
         }
 
         $row->deleted_at = null;
+        $row->retired_at = null;
         $row->updated_at = $at;
         $row->save();
         $this->syncAliases($row, $fields['aliases']);
@@ -157,8 +159,43 @@ class GymExerciseRecordService
     }
 
     /**
+     * Retire a gym's exercise that athletes have logged on, instead of removing it (#97): the row stays
+     * live with its spellings for its logs, `retired_at` is set and `updated_at` touched, so the feed sends
+     * the id as removed on Prism's next pull. Retiring a live row writes a `remove` change row whose
+     * `before` and `after` are the retired record, as `remove()` does. A row that is not live, or is already
+     * retired, is left as it is and writes nothing.
+     */
+    public function retire(
+        string $gymId,
+        string $exerciseId,
+        Carbon $at,
+        ?ExerciseLibraryChangeSource $source = null,
+        ?User $user = null,
+    ): Exercise {
+        return DB::transaction(function () use ($gymId, $exerciseId, $at, $source, $user): Exercise {
+            $row = $this->rowFor($gymId, $exerciseId);
+            if (! $row->exists || $row->trashed() || $row->retired_at !== null) {
+                return $row;
+            }
+
+            $before = $this->feedRecord($row);
+
+            $row->retired_at = $at;
+            $row->updated_at = $at;
+            $row->save();
+
+            if ($source !== null && $before !== null) {
+                $this->history->write('remove', $exerciseId, $before, $before, null, null, $source, $user, $gymId);
+            }
+
+            return $row;
+        });
+    }
+
+    /**
      * Remove one of a gym row's spellings outside a save, as the `aliases:remove` command does. The gym's
-     * own record changes, so an `update` change row is written from `$source`, with no user or reason.
+     * own record changes, so an `update` change row is written from `$source`, with no user or reason. A
+     * row the feed doesn't send, such as a retired one, writes no change row.
      */
     public function removeSpelling(Exercise $row, ExerciseAlias $alias, ExerciseLibraryChangeSource $source): void
     {
@@ -168,23 +205,36 @@ class GymExerciseRecordService
 
             $alias->delete();
 
-            $this->history->write('update', $row->canonical_name, $before, $this->feedRecord($row), null, null, $source, null, $row->gym_id);
+            if ($before !== null) {
+                $this->history->write('update', $row->canonical_name, $before, $this->feedRecord($row), null, null, $source, null, $row->gym_id);
+            }
         });
     }
 
     /**
      * The feed's record for a gym row: `id`, then the row's non-null record fields under their record
-     * names in the record's order, with `aliases` holding the gym's spellings. A removed row has none.
-     * Reads the row's loaded aliases when they are loaded.
+     * names in the record's order, with `aliases` holding the gym's spellings. A removed or retired row
+     * has none. Reads the row's loaded aliases when they are loaded.
      *
      * @return array<string, mixed>|null
      */
     public function feedRecord(Exercise $row): ?array
     {
-        if ($row->trashed()) {
+        if ($row->trashed() || $row->retired_at !== null) {
             return null;
         }
 
+        return $this->storedRecord($row);
+    }
+
+    /**
+     * The record a gym row holds, in the feed's shape, whether or not the feed sends it: what a retired
+     * row's logs still read (#97).
+     *
+     * @return array<string, mixed>
+     */
+    public function storedRecord(Exercise $row): array
+    {
         $aliases = $row->relationLoaded('aliases') ? $row->aliases->sortBy('id') : $row->aliases()->orderBy('id')->get();
         $record = ['id' => $row->canonical_name];
 
