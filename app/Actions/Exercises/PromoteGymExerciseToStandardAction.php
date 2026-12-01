@@ -63,7 +63,7 @@ class PromoteGymExerciseToStandardAction
             throw ValidationException::withMessages(['library' => "Exercise '{$exercise->name}' is not a gym's exercise."]);
         }
 
-        if (Exercise::standardNameTaken($exercise->name, $exercise->id)) {
+        if ($exercise->name !== null && Exercise::standardNameTaken($exercise->name, $exercise->id)) {
             throw ValidationException::withMessages(['library' => "A global exercise with the name '{$exercise->name}' already exists."]);
         }
 

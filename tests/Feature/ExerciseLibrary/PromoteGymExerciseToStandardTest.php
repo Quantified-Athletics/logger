@@ -416,4 +416,21 @@ class PromoteGymExerciseToStandardTest extends TestCase
         $this->assertSame($changes, ExerciseLibraryChange::count());
         $this->assertSame($since, ExerciseLibraryChange::currentVersion());
     }
+
+    #[Test]
+    public function an_unnamed_gym_edit_whose_standard_exercise_is_gone_is_refused_and_changes_nothing(): void
+    {
+        $standard = Exercise::factory()->create(['canonical_name' => 'sled_drag', 'name' => 'Sled Drag', 'user_id' => null]);
+        $records = app(GymExerciseRecordService::class);
+        $standardRecord = $records->standardRecordsFor(['sled_drag'])['sled_drag'];
+        $row = $records->save('flagship', 'sled_drag', [...$standardRecord, 'video' => 'https://example.test/drag'], $standardRecord, Carbon::now(), ExerciseLibraryChangeSource::Prism);
+        $standard->delete();
+        $this->assertNull($row->fresh()->name);
+        $since = ExerciseLibraryChange::currentVersion();
+
+        $this->promote($row)->assertSessionHasErrors('library');
+
+        $this->assertSame('flagship', $row->fresh()->gym_id);
+        $this->assertSame($since, ExerciseLibraryChange::currentVersion());
+    }
 }
