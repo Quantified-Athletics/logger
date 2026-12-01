@@ -194,7 +194,8 @@ class GymExerciseRecordService
 
     /**
      * Remove one of a gym row's spellings outside a save, as the `aliases:remove` command does. The gym's
-     * own record changes, so an `update` change row is written from `$source`, with no user or reason.
+     * own record changes, so an `update` change row is written from `$source`, with no user or reason. A
+     * row the feed doesn't send, such as a retired one, writes no change row.
      */
     public function removeSpelling(Exercise $row, ExerciseAlias $alias, ExerciseLibraryChangeSource $source): void
     {
@@ -204,7 +205,9 @@ class GymExerciseRecordService
 
             $alias->delete();
 
-            $this->history->write('update', $row->canonical_name, $before, $this->feedRecord($row), null, null, $source, null, $row->gym_id);
+            if ($before !== null) {
+                $this->history->write('update', $row->canonical_name, $before, $this->feedRecord($row), null, null, $source, null, $row->gym_id);
+            }
         });
     }
 
@@ -221,6 +224,17 @@ class GymExerciseRecordService
             return null;
         }
 
+        return $this->storedRecord($row);
+    }
+
+    /**
+     * The record a gym row holds, in the feed's shape, whether or not the feed sends it: what a retired
+     * row's logs still read (#97).
+     *
+     * @return array<string, mixed>
+     */
+    public function storedRecord(Exercise $row): array
+    {
         $aliases = $row->relationLoaded('aliases') ? $row->aliases->sortBy('id') : $row->aliases()->orderBy('id')->get();
         $record = ['id' => $row->canonical_name];
 
