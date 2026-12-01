@@ -71,6 +71,7 @@ Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, 'throttle:prism
     Route::post('/prism/{gym}/programs/{program_uuid}/coach-publications/revoke', [PrismCoachPublicationController::class, 'revoke']);
     Route::post('/prism/{gym}/programs/{program_uuid}/comments', [PrismCommentController::class, 'store']);
     Route::post('/prism/{gym}/exercises', [PrismExerciseController::class, 'store']);
+    Route::post('/prism/{gym}/exercises/{exerciseId}/promote', [PrismExerciseController::class, 'promote']);
     Route::post('/prism/{gym}/preferences', [PrismPreferencesController::class, 'store']);
     Route::post('/prism/{gym}/interference-dismissals', [PrismInterferenceDismissalController::class, 'store']);
     Route::post('/prism/{gym}/exercise-limits', [PrismExerciseLimitsController::class, 'store']);

@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Takes a gym-only exercise into the standard library in place (#100). The same row becomes standard
- * through one `add` op in `ExerciseLibraryOpsService`, source `admin`, with every record field it holds
+ * through one `add` op in `ExerciseLibraryOpsService`, source `admin` (`prism` from the Sync API, #104), with every record field it holds
  * and its aliases; its lift logs stay on it, and its log type is whatever the save resolves for it as a
  * standard row.
  *
@@ -57,7 +57,7 @@ class PromoteGymExerciseToStandardAction
         ]);
     }
 
-    public function execute(Exercise $exercise, string $reason, User $user): Exercise
+    public function execute(Exercise $exercise, string $reason, User $user, ExerciseLibraryChangeSource $source = ExerciseLibraryChangeSource::Admin): Exercise
     {
         if (! $exercise->isGymOwned()) {
             throw ValidationException::withMessages(['library' => "Exercise '{$exercise->name}' is not a gym's exercise."]);
@@ -71,15 +71,15 @@ class PromoteGymExerciseToStandardAction
         $canonicalName = $exercise->canonical_name;
         $gymRecordBefore = $this->gymRecords->feedRecord($exercise);
 
-        return DB::transaction(function () use ($exercise, $reason, $user, $gymId, $canonicalName, $gymRecordBefore): Exercise {
+        return DB::transaction(function () use ($exercise, $reason, $user, $source, $gymId, $canonicalName, $gymRecordBefore): Exercise {
             try {
-                $this->opsService->promote($exercise, $reason, ExerciseLibraryChangeSource::Admin, $user);
+                $this->opsService->promote($exercise, $reason, $source, $user);
             } catch (ExerciseLibraryOpsRefusedException $exception) {
                 throw ValidationException::withMessages(['library' => $exception->refusals]);
             }
 
             if ($gymRecordBefore !== null) {
-                $this->history->write('remove', $canonicalName, $gymRecordBefore, $gymRecordBefore, null, $reason, ExerciseLibraryChangeSource::Admin, $user, $gymId);
+                $this->history->write('remove', $canonicalName, $gymRecordBefore, $gymRecordBefore, null, $reason, $source, $user, $gymId);
             }
             $this->gymRecords->remove($gymId, $canonicalName, now());
 
