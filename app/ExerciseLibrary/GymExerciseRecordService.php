@@ -46,7 +46,8 @@ class GymExerciseRecordService
     }
 
     /**
-     * Store a gym's whole record: as its diff on a standard id, whole otherwise. A removed row comes back.
+     * Store a gym's whole record: as its diff on a standard id, whole otherwise. A removed or retired row
+     * comes back, a retired one with its lift logs (#97).
      * When the gym's own record changes, an `add` (the row was new or removed) or `update` change row is
      * written from `$source`, `$user` and `$reason`.
      *
@@ -107,6 +108,7 @@ class GymExerciseRecordService
         }
 
         $row->deleted_at = null;
+        $row->retired_at = null;
         $row->updated_at = $at;
         $row->save();
         $this->syncAliases($row, $fields['aliases']);
@@ -160,7 +162,8 @@ class GymExerciseRecordService
      * Retire a gym's exercise that athletes have logged on, instead of removing it (#97): the row stays
      * live with its spellings for its logs, `retired_at` is set and `updated_at` touched, so the feed sends
      * the id as removed on Prism's next pull. Retiring a live row writes a `remove` change row whose
-     * `before` and `after` are the retired record, as `remove()` does. A row that is not live is left as it is.
+     * `before` and `after` are the retired record, as `remove()` does. A row that is not live, or is already
+     * retired, is left as it is and writes nothing.
      */
     public function retire(
         string $gymId,
@@ -171,7 +174,7 @@ class GymExerciseRecordService
     ): Exercise {
         return DB::transaction(function () use ($gymId, $exerciseId, $at, $source, $user): Exercise {
             $row = $this->rowFor($gymId, $exerciseId);
-            if (! $row->exists || $row->trashed()) {
+            if (! $row->exists || $row->trashed() || $row->retired_at !== null) {
                 return $row;
             }
 
