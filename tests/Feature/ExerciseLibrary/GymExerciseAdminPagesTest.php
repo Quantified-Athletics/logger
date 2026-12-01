@@ -257,7 +257,8 @@ class GymExerciseAdminPagesTest extends TestCase
 
         $response->assertSee('Edit Exercise · Flagship');
         $this->assertContains('summary', $this->componentTypes($response), 'A gym row shows its usage summary (#80).');
-        $this->assertNotContains('quick_actions', $this->componentTypes($response), 'A gym row has no quick actions.');
+        $quickActions = collect($response->viewData('data')['components'])->firstWhere('type', 'quick_actions');
+        $this->assertSame(['Merge into standard'], array_column($quickActions['data']['actions'], 'text'), 'A gym row has only the button that takes it into the standard library (#100).');
 
         $sections = $this->formSections($response);
         $this->assertSame(['Set by Flagship', 'From the standard library', 'Reason'], array_keys($sections));
