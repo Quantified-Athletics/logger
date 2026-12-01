@@ -314,8 +314,11 @@ class PrismPromoteGymExerciseTest extends TestCase
         $this->gymOnly();
         $before = $this->state();
 
-        $this->promote('flagship', 'sandbag_shoulder', [])->assertUnprocessable()->assertJsonValidationErrors('reason');
-        $this->promote('flagship', 'sandbag_shoulder', ['reason' => '   '])->assertUnprocessable()->assertJsonValidationErrors('reason');
+        foreach ([[], ['reason' => '   ']] as $body) {
+            $this->promote('flagship', 'sandbag_shoulder', $body)
+                ->assertUnprocessable()
+                ->assertExactJson(['status' => 'error', 'message' => 'Give a reason for the change history.']);
+        }
 
         $this->assertSame($before, $this->state());
     }

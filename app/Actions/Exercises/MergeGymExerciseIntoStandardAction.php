@@ -26,7 +26,7 @@ use Illuminate\Validation\ValidationException;
  * id of the target. A gym that pushes a merged id again has a gym-only row on a former id; it merges into
  * the exercise holding that id, and into no other.
  *
- * The target gets one `update` op in `ExerciseLibraryOpsService`, source `admin`, with the editor and the
+ * The target gets one `update` op in `ExerciseLibraryOpsService`, source `admin` (`prism` from the Sync API, #104), with the editor and the
  * reason: the gym exercise's name and gym aliases join the target's aliases (once each, compared without
  * case, never the target's own name), and the gym id joins its `formerIds`, so a log synced later on the
  * old id lands on the target. Its other fields are unchanged.
@@ -53,7 +53,7 @@ class MergeGymExerciseIntoStandardAction
     /**
      * @return Collection<int, Exercise> the athletes' own exercises on the gym id left as they are
      */
-    public function execute(Exercise $gymExercise, Exercise $target, string $reason, User $user): Collection
+    public function execute(Exercise $gymExercise, Exercise $target, string $reason, User $user, ExerciseLibraryChangeSource $source = ExerciseLibraryChangeSource::Admin): Collection
     {
         $this->refuseUnlessMergeable($gymExercise, $target);
 
@@ -69,12 +69,12 @@ class MergeGymExerciseIntoStandardAction
             'formerIds' => array_values(array_unique([...($target->former_ids ?? []), $exerciseId])),
         ];
 
-        return DB::transaction(function () use ($gymExercise, $target, $reason, $user, $gymId, $exerciseId, $set): Collection {
+        return DB::transaction(function () use ($gymExercise, $target, $reason, $user, $source, $gymId, $exerciseId, $set): Collection {
             try {
                 $this->opsService->apply(
                     ['ops' => [['op' => 'update', 'id' => $target->canonical_name, 'set' => $set, 'reason' => $reason]]],
                     false,
-                    ExerciseLibraryChangeSource::Admin,
+                    $source,
                     $user,
                 );
             } catch (ExerciseLibraryOpsRefusedException $exception) {
@@ -97,7 +97,7 @@ class MergeGymExerciseIntoStandardAction
                 $athleteIds[] = (int) $copy->user_id;
             }
 
-            $this->gymRecords->remove($gymId, $exerciseId, now(), null, ExerciseLibraryChangeSource::Admin, $user, $reason);
+            $this->gymRecords->remove($gymId, $exerciseId, now(), null, $source, $user, $reason);
 
             foreach (array_unique($athleteIds) as $athleteId) {
                 $this->prRecalculation->recalculateAllPRsForExercise($athleteId, $target->id);

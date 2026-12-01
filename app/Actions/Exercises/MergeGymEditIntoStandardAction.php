@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Merges a gym's edit of a standard exercise into that standard exercise (#100). One `update` op in
- * `ExerciseLibraryOpsService`, source `admin`, sets every record field the gym row holds, as the gym has
+ * `ExerciseLibraryOpsService`, source `admin` (`prism` from the Sync API, #104), sets every record field the gym row holds, as the gym has
  * it, `logType` included. The aliases become the standard's plus the gym's, compared case-insensitively;
  * a gym edit that renames the exercise gives the standard its name, and the old standard name joins the
  * aliases.
@@ -47,7 +47,7 @@ class MergeGymEditIntoStandardAction
         return Exercise::query()->standard()->where('canonical_name', $gymRow->canonical_name)->first();
     }
 
-    public function execute(Exercise $exercise, string $reason, User $user): Exercise
+    public function execute(Exercise $exercise, string $reason, User $user, ExerciseLibraryChangeSource $source = ExerciseLibraryChangeSource::Admin): Exercise
     {
         $standard = $exercise->isGymOwned() ? $this->standardExerciseFor($exercise) : null;
         if ($standard === null) {
@@ -68,12 +68,12 @@ class MergeGymEditIntoStandardAction
         $gymId = $exercise->gym_id;
         $canonicalName = $exercise->canonical_name;
 
-        return DB::transaction(function () use ($exercise, $standard, $set, $reason, $user, $gymId, $canonicalName): Exercise {
+        return DB::transaction(function () use ($exercise, $standard, $set, $reason, $user, $source, $gymId, $canonicalName): Exercise {
             try {
                 $this->opsService->apply(
                     ['ops' => [['op' => 'update', 'id' => $canonicalName, 'set' => $set, 'reason' => $reason]]],
                     false,
-                    ExerciseLibraryChangeSource::Admin,
+                    $source,
                     $user,
                 );
             } catch (ExerciseLibraryOpsRefusedException $exception) {
@@ -82,7 +82,7 @@ class MergeGymEditIntoStandardAction
 
             $athleteIds = $this->moveLogs($exercise, $standard);
 
-            $this->gymRecords->remove($gymId, $canonicalName, now(), null, ExerciseLibraryChangeSource::Admin, $user, $reason);
+            $this->gymRecords->remove($gymId, $canonicalName, now(), null, $source, $user, $reason);
 
             foreach ($athleteIds as $athleteId) {
                 $this->prRecalculation->recalculateAllPRsForExercise($athleteId, $standard->id);
