@@ -274,7 +274,7 @@ class StandardExerciseEditFormTest extends TestCase
     public function a_user_exercise_still_saves_as_before_without_a_reason_or_history(): void
     {
         $user = User::factory()->create();
-        $exercise = Exercise::factory()->create(['user_id' => $user->id, 'name' => 'My Lift', 'log_type' => 'barbell']);
+        $exercise = Exercise::factory()->create(['user_id' => $user->id, 'name' => 'My Lift', 'log_type' => null, 'equipment' => ['barbell']]);
 
         $page = $this->actingAs($user)->get(route('exercises.edit', $exercise));
         $page->assertOk();
@@ -283,7 +283,7 @@ class StandardExerciseEditFormTest extends TestCase
         $this->actingAs($user)->put(route('exercises.update', $exercise), [
             'name' => 'My Better Lift',
             'description' => 'Mine',
-            'log_type' => 'kettlebell',
+            'equipment_choice' => 'kettlebell',
             'show_in_feed' => '1',
         ])->assertRedirect(route('exercises.edit', $exercise));
 

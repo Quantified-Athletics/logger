@@ -2,15 +2,25 @@
 
 namespace App\Actions\Exercises;
 
+use App\ExerciseLibrary\EquipmentChoices;
+use App\ExerciseLibrary\ExerciseFactsWriter;
 use App\Models\Exercise;
 use App\Models\User;
-use App\Services\ExerciseTypes\ExerciseTypeFactory;
-use App\Services\ExerciseTypes\LogTypeTable;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
+/**
+ * Updates an athlete's own exercise from the web form. An equipment choice swaps the implements in its
+ * equipment and keeps the rest (`EquipmentChoices`, #128 S3); without one its facts are left as they are.
+ * A `log_type` the request still sends is ignored, and an override the exercise holds is left alone.
+ */
 class UpdateExerciseAction
 {
+    public function __construct(
+        private EquipmentChoices $equipmentChoices,
+        private ExerciseFactsWriter $factsWriter,
+    ) {}
+
     public function execute(Request $request, Exercise $exercise, User $user): Exercise
     {
         // Validate the request
@@ -19,23 +29,17 @@ class UpdateExerciseAction
         // Check for name conflicts (excluding current exercise)
         $this->validateExerciseNameForUpdate($exercise, $validated['name'], $user);
 
-        $logType = $validated['log_type'];
-
-        // Create a temporary exercise with new values to determine the strategy
-        $tempExercise = new Exercise([
-            'log_type' => $logType,
-        ]);
-
-        // Use exercise type strategy to process exercise data
-        $exerciseTypeStrategy = ExerciseTypeFactory::create($tempExercise);
-        $processedData = $exerciseTypeStrategy->processExerciseData($validated);
-
-        $exercise->update([
-            'name' => $processedData['name'],
-            'description' => $processedData['description'] ?? null,
-            'log_type' => $logType,
+        $exercise->fill([
+            'name' => $validated['name'],
+            'description' => $validated['description'] ?? null,
             'show_in_feed' => $validated['show_in_feed'] ?? false,
         ]);
+        if (isset($validated['equipment_choice'])) {
+            $this->factsWriter->write($exercise, [
+                'equipment' => $this->equipmentChoices->equipmentWith($validated['equipment_choice'], $exercise->equipment),
+            ]);
+        }
+        $exercise->save();
 
         return $exercise->fresh();
     }
@@ -45,7 +49,7 @@ class UpdateExerciseAction
         $rules = [
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'log_type' => ['required', Rule::in(LogTypeTable::logTypes())],
+            'equipment_choice' => ['sometimes', 'required', Rule::in($this->equipmentChoices->keys())],
             'show_in_feed' => 'nullable|boolean',
         ];
 

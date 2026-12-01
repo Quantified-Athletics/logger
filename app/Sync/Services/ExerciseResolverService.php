@@ -2,6 +2,7 @@
 
 namespace App\Sync\Services;
 
+use App\ExerciseLibrary\ExerciseFactsWriter;
 use App\Models\Exercise;
 use App\Services\ExerciseTypes\LogTypeTable;
 use App\Models\ExerciseAlias;
@@ -14,6 +15,8 @@ use Illuminate\Support\Str;
 
 class ExerciseResolverService
 {
+    public function __construct(private ?ExerciseFactsWriter $factsWriter = null) {}
+
     /**
      * Resolve a synced log's exercise to an Exercise, ids before names. In order: a standard exercise by
      * id (then former id); the athlete's own by id; a gym-only exercise by id (a retired one only for an
@@ -23,8 +26,9 @@ class ExerciseResolverService
      * own soft-deleted exercise that was merged away resolves to the merge's live target and stays
      * deleted (#110); one never merged is restored.
      * The athlete's own exercise takes the name sent, never the log type: a log never decides an
-     * exercise's log type (#96), which `POST /api/sync/exercises` sets. Another user's exercise is never
-     * read or changed.
+     * exercise's log type (#96), which `POST /api/sync/exercises` sets. A new one takes the log's log type
+     * (else the default) as facts, never as the override unless no facts reach it (#128 S3). Another
+     * user's exercise is never read or changed.
      */
     public function resolve(string $exerciseName, User $user, ?string $logType = null, ?string $canonicalName = null): Exercise
     {
@@ -85,13 +89,17 @@ class ExerciseResolverService
             return $namesake;
         }
 
-        return Exercise::create([
+        $exercise = new Exercise([
             'name' => $exerciseName,
             'canonical_name' => $canonical,
-            'log_type' => $logType ?: LogTypeTable::DEFAULT_LOG_TYPE,
             'user_id' => $user->id,
             'show_in_feed' => true,
         ]);
+        ($this->factsWriter ?? app(ExerciseFactsWriter::class))
+            ->write($exercise, logType: $logType ?: LogTypeTable::DEFAULT_LOG_TYPE);
+        $exercise->save();
+
+        return $exercise;
     }
 
     /**

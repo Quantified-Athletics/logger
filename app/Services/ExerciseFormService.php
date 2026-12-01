@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\ExerciseLibrary\EquipmentChoices;
 use App\ExerciseLibrary\ExerciseLibraryEditors;
 use App\ExerciseLibrary\ExerciseLibraryExportService;
 use App\ExerciseLibrary\GymExerciseRecordService;
@@ -30,6 +31,7 @@ class ExerciseFormService
     public function __construct(
         private ExerciseLibraryExportService $exportService,
         private GymExerciseRecordService $gymRecords,
+        private EquipmentChoices $equipmentChoices,
     ) {}
 
     /**
@@ -71,12 +73,11 @@ class ExerciseFormService
             'Optional description of the exercise'
         );
         
-        // Log type field
         $form->selectField(
-            'log_type',
-            'Log Type',
-            $this->getLogTypeOptions(),
-            old('log_type', $exercise->exists ? ($exercise->log_type ?? '') : '')
+            'equipment_choice',
+            'Equipment',
+            $this->getEquipmentChoiceOptions(),
+            old('equipment_choice', $exercise->exists ? $this->equipmentChoices->choiceFor($exercise->equipment) : '')
         );
         
         // Show in feed checkbox
@@ -259,6 +260,16 @@ class ExerciseFormService
     }
 
     /**
+     * The equipment choices for an athlete's own exercise (#128 S3), which replace its log type select.
+     *
+     * @return list<array{value: string, label: string}>
+     */
+    private function getEquipmentChoiceOptions(): array
+    {
+        return [['value' => '', 'label' => 'Select Equipment'], ...$this->equipmentChoices->options()];
+    }
+
+    /**
      * Add validation error messages to the form
      */
     private function addValidationErrors($form): void
@@ -272,6 +283,9 @@ class ExerciseFormService
             }
             if ($errors->has('log_type')) {
                 $form->message('error', $errors->first('log_type'));
+            }
+            if ($errors->has('equipment_choice')) {
+                $form->message('error', $errors->first('equipment_choice'));
             }
             if ($errors->has('show_in_feed')) {
                 $form->message('error', $errors->first('show_in_feed'));

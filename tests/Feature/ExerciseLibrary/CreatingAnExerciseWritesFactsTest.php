@@ -7,6 +7,7 @@ use App\Models\Exercise;
 use App\Models\User;
 use App\Services\ExerciseTypes\LogTypeTable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -99,36 +100,32 @@ class CreatingAnExerciseWritesFactsTest extends TestCase
         $this->assertSame('bodyweight', $exercise->log_type);
     }
 
-    /**
-     * @return array<string, array{string}>
-     */
-    public static function logTypesWithFacts(): array
+    #[Test]
+    public function a_sync_create_with_any_log_type_that_has_facts_stores_no_override(): void
     {
+        $this->withoutMiddleware(ThrottleRequests::class);
         $logTypeFacts = new LogTypeFacts;
-        $rows = [];
+        $checked = 0;
 
         foreach (LogTypeTable::logTypes() as $logType) {
-            if ($logTypeFacts->hasFactsFor($logType)) {
-                $rows[$logType] = [$logType];
+            if (! $logTypeFacts->hasFactsFor($logType)) {
+                continue;
             }
+            $canonicalName = 'lift_'.str_replace('-', '_', $logType);
+
+            $this->withHeaders($this->syncHeaders)->postJson('/api/sync/exercises', [
+                'title' => 'Lift '.$logType,
+                'canonical_name' => $canonicalName,
+                'log_type' => $logType,
+            ])->assertStatus(201);
+
+            $exercise = Exercise::where('canonical_name', $canonicalName)->firstOrFail();
+            $this->assertNull($exercise->log_type_override, $logType);
+            $this->assertSame($logType, $exercise->log_type, $logType);
+            $checked++;
         }
 
-        return $rows;
-    }
-
-    #[Test]
-    #[DataProvider('logTypesWithFacts')]
-    public function a_sync_create_with_any_log_type_that_has_facts_stores_no_override(string $logType): void
-    {
-        $this->withHeaders($this->syncHeaders)->postJson('/api/sync/exercises', [
-            'title' => 'Lift '.$logType,
-            'canonical_name' => 'lift_'.str_replace('-', '_', $logType),
-            'log_type' => $logType,
-        ])->assertStatus(201);
-
-        $exercise = Exercise::where('canonical_name', 'lift_'.str_replace('-', '_', $logType))->firstOrFail();
-        $this->assertNull($exercise->log_type_override);
-        $this->assertSame($logType, $exercise->log_type);
+        $this->assertSame(22, $checked);
     }
 
     #[Test]

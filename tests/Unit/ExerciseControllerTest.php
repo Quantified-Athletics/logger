@@ -361,7 +361,7 @@ class ExerciseControllerTest extends TestCase
         $response = $this->post(route('exercises.store'), [
             'name' => 'New Exercise',
             'description' => 'Test description',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
             'show_in_feed' => true,
         ]);
 
@@ -381,7 +381,7 @@ class ExerciseControllerTest extends TestCase
         $response = $this->post(route('exercises.store'), [
             'name' => 'New Exercise',
             'description' => 'Test description',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
             'show_in_feed' => false,
         ]);
 
@@ -401,7 +401,7 @@ class ExerciseControllerTest extends TestCase
         $response = $this->post(route('exercises.store'), [
             'name' => 'New Exercise',
             'description' => 'Test description',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
             // show_in_feed not provided
         ]);
 
@@ -427,7 +427,7 @@ class ExerciseControllerTest extends TestCase
         $response = $this->put(route('exercises.update', $exercise), [
             'name' => 'Test Exercise',
             'description' => 'Test description',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
             'show_in_feed' => true,
         ]);
 
@@ -452,7 +452,7 @@ class ExerciseControllerTest extends TestCase
         $response = $this->put(route('exercises.update', $exercise), [
             'name' => 'Test Exercise',
             'description' => 'Test description',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
             'show_in_feed' => false,
         ]);
 
@@ -477,7 +477,7 @@ class ExerciseControllerTest extends TestCase
         $response = $this->put(route('exercises.update', $exercise), [
             'name' => 'Test Exercise Updated',
             'description' => 'Test description',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
             // show_in_feed not provided
         ]);
 

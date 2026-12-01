@@ -275,7 +275,7 @@ class MaterialisedLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function the_sync_exercise_create_writes_its_log_type_as_the_override(): void
+    public function the_sync_exercise_create_writes_its_log_type_as_facts_not_the_override(): void
     {
         $athlete = User::factory()->create();
         Sanctum::actingAs($athlete, ['*']);
@@ -285,7 +285,8 @@ class MaterialisedLogTypeTest extends TestCase
 
         $row = Exercise::query()->where('user_id', $athlete->id)->where('canonical_name', 'my_hold')->sole();
         $this->assertSame('static-hold', $row->log_type);
-        $this->assertSame('static-hold', $row->log_type_override);
+        $this->assertSame('isometric', $row->motion);
+        $this->assertNull($row->log_type_override);
     }
 
     #[Test]

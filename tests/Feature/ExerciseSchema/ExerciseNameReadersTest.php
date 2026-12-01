@@ -288,7 +288,7 @@ class ExerciseNameReadersTest extends TestCase
     {
         $this->actingAs($this->user)->post(route('exercises.store'), [
             'name' => 'Zercher Squat',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ])->assertSessionHasNoErrors();
 
         $this->assertSame('Zercher Squat', Exercise::where('user_id', $this->user->id)->sole()->name);
@@ -301,7 +301,7 @@ class ExerciseNameReadersTest extends TestCase
 
         $this->actingAs($this->user)->post(route('exercises.store'), [
             'name' => 'Zercher Squat',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ])->assertSessionHasErrors(['name' => 'An exercise with this name already exists.']);
     }
 
@@ -309,7 +309,7 @@ class ExerciseNameReadersTest extends TestCase
     public function the_web_create_form_without_a_name_keeps_the_required_message_words(): void
     {
         $this->actingAs($this->user)->post(route('exercises.store'), [
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ])->assertSessionHasErrors(['name' => 'The title field is required.']);
     }
 

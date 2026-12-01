@@ -43,7 +43,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $exerciseData = [
             'name' => 'Bench Press',
             'description' => 'Standard bench press exercise',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ];
 
         $storeResponse = $this->post(route('exercises.store'), $exerciseData);
@@ -135,7 +135,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $conflictData = [
             'name' => 'Squat', // Same as global exercise
             'description' => 'My personal squat variation',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ];
 
         $conflictResponse = $this->post(route('exercises.store'), $conflictData);
@@ -150,7 +150,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $personalExerciseData = [
             'name' => 'My Custom Deadlift',
             'description' => 'Personal deadlift variation',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ];
 
         $storeResponse = $this->post(route('exercises.store'), $personalExerciseData);
@@ -173,7 +173,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $updatedData = [
             'name' => 'Updated Custom Deadlift',
             'description' => 'Updated personal exercise',
-            'log_type' => 'bodyweight',
+            'equipment_choice' => 'bodyweight',
         ];
 
         $updateResponse = $this->put(route('exercises.update', $personalExercise), $updatedData);
@@ -277,7 +277,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $globalAttempt = [
             'name' => 'Attempted Global Exercise',
             'description' => 'Should not be allowed',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ];
 
         $globalResponse = $this->post(route('exercises.store'), $globalAttempt);
@@ -451,14 +451,14 @@ class ExerciseManagementWorkflowTest extends TestCase
         $benchPressResponse = $this->post(route('exercises.store'), [
             'name' => 'Bench Press',
             'description' => 'Global bench press',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ]);
         $benchPressResponse->assertRedirect(route('exercises.index'));
         
         $squatResponse = $this->post(route('exercises.store'), [
             'name' => 'Squat',
             'description' => 'Global squat',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ]);
         $squatResponse->assertRedirect(route('exercises.index'));
         
@@ -478,7 +478,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $conflictResponse1 = $this->post(route('exercises.store'), [
             'name' => 'Bench Press',
             'description' => 'User1 bench press',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ]);
         $conflictResponse1->assertSessionHasErrors('name');
 
@@ -486,7 +486,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $this->post(route('exercises.store'), [
             'name' => 'Incline Bench Press',
             'description' => 'User1 incline bench',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ]);
 
         // User2 attempts to create exercise with same name as User1's exercise (should succeed - different users)
@@ -494,7 +494,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $user2Response = $this->post(route('exercises.store'), [
             'name' => 'Incline Bench Press',
             'description' => 'User2 incline bench',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ]);
         $user2Response->assertRedirect(route('exercises.index'));
 
@@ -502,7 +502,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $conflictResponse2 = $this->post(route('exercises.store'), [
             'name' => 'Squat',
             'description' => 'User2 squat',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ]);
         $conflictResponse2->assertSessionHasErrors('name');
 
@@ -562,7 +562,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $this->post(route('exercises.store'), [
             'name' => 'Deadlift',
             'description' => 'Global deadlift exercise',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ]);
         
         $deadlift = Exercise::where('name', 'Deadlift')->first();
@@ -572,7 +572,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $duplicateResponse = $this->post(route('exercises.store'), [
             'name' => 'Deadlift',
             'description' => 'Duplicate deadlift',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ]);
         
         // The creation should fail due to name conflict with global exercise
@@ -590,7 +590,7 @@ class ExerciseManagementWorkflowTest extends TestCase
         $personalResponse = $this->post(route('exercises.store'), [
             'name' => 'Romanian Deadlift',
             'description' => 'Admin personal exercise',
-            'log_type' => 'barbell',
+            'equipment_choice' => 'barbell',
         ]);
         
         $personalResponse->assertRedirect(route('exercises.index'));
