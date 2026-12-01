@@ -19,7 +19,9 @@ class GymExerciseRecordService
     public function __construct(private ExerciseLibraryExportService $exportService) {}
 
     /**
-     * The standard records among the given ids, keyed by id, in one query.
+     * The standard records among the given ids, keyed by id, in one query. Their `logType` is the
+     * standard's resolved log type, not its override (#88): a gym's diff and the gym form compare against
+     * what the standard resolves to, so a gym repeating it stores no override of its own.
      *
      * @param  list<string>  $exerciseIds
      * @return array<string, array<string, mixed>>
@@ -27,7 +29,7 @@ class GymExerciseRecordService
     public function standardRecordsFor(array $exerciseIds): array
     {
         $records = [];
-        foreach ($this->exportService->standardRecords(array_values(array_unique($exerciseIds))) as $record) {
+        foreach ($this->exportService->resolvedStandardRecords(array_values(array_unique($exerciseIds))) as $record) {
             $records[$record['id']] = $record;
         }
 

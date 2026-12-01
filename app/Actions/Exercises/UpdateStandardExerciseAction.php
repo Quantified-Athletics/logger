@@ -3,7 +3,7 @@
 namespace App\Actions\Exercises;
 
 use App\ExerciseLibrary\ExerciseLibraryChangeSource;
-use App\ExerciseLibrary\ExerciseLibraryHistoryService;
+use App\ExerciseLibrary\ExerciseLibraryExportService;
 use App\ExerciseLibrary\ExerciseLibraryOpsRefusedException;
 use App\ExerciseLibrary\ExerciseLibraryOpsService;
 use App\ExerciseLibrary\RecordFields;
@@ -22,7 +22,7 @@ class UpdateStandardExerciseAction
 {
     public function __construct(
         private ExerciseLibraryOpsService $opsService,
-        private ExerciseLibraryHistoryService $history,
+        private ExerciseLibraryExportService $exportService,
     ) {}
 
     /**
@@ -57,14 +57,15 @@ class UpdateStandardExerciseAction
 
     /**
      * The record fields whose submitted value differs from the record's, under their record names.
-     * A field the form didn't send stays as it is.
+     * A field the form didn't send stays as it is. `log_type` is compared against the resolved log type
+     * the form showed, not the override (#88), so an untouched save adds no override.
      *
      * @param  array<string, mixed>  $validated
      * @return array<string, mixed>
      */
     private function changedFields(Exercise $exercise, array $validated): array
     {
-        $record = $this->history->record($exercise);
+        $record = $this->exportService->resolvedRecord($exercise);
         $set = [];
 
         foreach (RecordFields::SETTABLE as $field => $definition) {

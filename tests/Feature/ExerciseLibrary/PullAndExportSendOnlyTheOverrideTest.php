@@ -8,6 +8,7 @@ use App\ExerciseLibrary\ExerciseLibraryOpsService;
 use App\ExerciseLibrary\GymExerciseRecordService;
 use App\Models\Exercise;
 use App\Models\User;
+use App\Sync\Models\Gym;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -158,6 +159,7 @@ class PullAndExportSendOnlyTheOverrideTest extends TestCase
     public function the_gym_comparison_reads_the_standards_resolved_log_type(): void
     {
         $this->derivedAndOverridden();
+        Gym::create(['id' => 'flagship', 'name' => 'Flagship']);
         $records = app(GymExerciseRecordService::class);
 
         $standardRecord = $records->standardRecordsFor(['press'])['press'];

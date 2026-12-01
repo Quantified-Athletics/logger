@@ -94,7 +94,7 @@ class MaterialisedLogTypeTest extends TestCase
         $this->assertNull($row->log_type_override);
 
         $record = $this->getJson('/api/sync/library')->assertOk()->json('records.0');
-        $this->assertSame('weighted-carry-2-kb', $record['logType']);
+        $this->assertNull($record['logType']);
     }
 
     #[Test]
@@ -349,14 +349,15 @@ class MaterialisedLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function the_export_sends_the_resolved_log_type_and_never_the_override_column(): void
+    public function the_export_sends_the_override_under_log_type_and_never_the_override_column(): void
     {
         $this->derivedStandard('goblet_squat', ['kettlebell']);
+        $this->assertSame('kettlebell', $this->standardRow('goblet_squat')->log_type);
 
         $rows = app(ExerciseLibraryExportService::class)->standardExercises();
 
-        $this->assertSame('kettlebell', $rows[0]['log_type']);
+        $this->assertNull($rows[0]['log_type']);
         $this->assertArrayNotHasKey('log_type_override', $rows[0]);
-        $this->assertSame('kettlebell', app(ExerciseLibraryExportService::class)->standardRecords()[0]['logType']);
+        $this->assertNull(app(ExerciseLibraryExportService::class)->standardRecords()[0]['logType']);
     }
 }
