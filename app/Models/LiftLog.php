@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\ExerciseLibrary\ExerciseLogTypeMaterialiser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -56,10 +55,6 @@ class LiftLog extends Model
     {
         parent::boot();
 
-        static::created(function (LiftLog $liftLog) {
-            app(ExerciseLogTypeMaterialiser::class)->guardLoggedLogType($liftLog);
-        });
-
         static::deleting(function ($liftLog) {
             // Soft delete all associated LiftSet records
             $liftLog->liftSets()->each(function ($liftSet) {
@@ -71,35 +66,6 @@ class LiftLog extends Model
     public function exercise()
     {
         return $this->belongsTo(Exercise::class);
-    }
-
-    /**
-     * A log on a gym exercise holds that exercise as it carries the log's own log type (#80,
-     * `Exercise::forLogOfType`), so it is shown, validated and processed by the type it was logged with.
-     *
-     * @param  string  $relation
-     * @param  mixed  $value
-     */
-    public function setRelation($relation, $value): static
-    {
-        if ($relation === 'exercise' && $value instanceof Exercise) {
-            $value = $value->forLogOfType($this->getAttributeFromArray('log_type'));
-        }
-
-        return parent::setRelation($relation, $value);
-    }
-
-    /**
-     * Laravel's lazy load hands back what the query returned, not what `setRelation` kept, so a log's
-     * first read of its gym exercise would miss the log's own type.
-     *
-     * @param  string  $method
-     */
-    protected function getRelationshipFromMethod($method): mixed
-    {
-        parent::getRelationshipFromMethod($method);
-
-        return $this->relations[$method];
     }
 
     public function liftSets()

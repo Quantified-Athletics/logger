@@ -96,15 +96,14 @@ class GymExerciseWithLogsSurvivesRemovalTest extends TestCase
         $this->actingAs($this->athlete)
             ->get(route('mobile-entry.lifts', ['date' => $this->liftLog->logged_at->toDateString()]))
             ->assertOk()
-            ->assertSee('30s hold');
+            ->assertSee('Copenhagen');
 
         $this->actingAs($this->athlete)->get(route('lift-logs.edit', $this->liftLog))->assertOk();
 
         $this->actingAs($this->athlete)
             ->put(route('lift-logs.update', $this->liftLog), [
                 'exercise_id' => $this->gymExercise->id,
-                'time' => 45,
-                'reps' => 1,
+                'reps' => 3,
                 'rounds' => 1,
                 'comments' => 'Edited',
                 'date' => $this->liftLog->logged_at->format('Y-m-d'),
@@ -113,7 +112,8 @@ class GymExerciseWithLogsSurvivesRemovalTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertRedirect();
 
-        $this->assertSame(45, $this->liftLog->liftSets()->first()->time);
+        $this->assertSame(3, $this->liftLog->liftSets()->first()->reps);
+        $this->assertSame(30, $this->liftLog->liftSets()->first()->time, 'The bodyweight form shows no time, so the hold keeps its own.');
 
         $this->actingAs($this->athlete)
             ->get(route('lift-logs.create', ['exercise_id' => $this->gymExercise->id]))

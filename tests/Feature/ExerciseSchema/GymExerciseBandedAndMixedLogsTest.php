@@ -11,8 +11,8 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * #80 review: a gym log is read by its own log type from the first time its exercise is read, lazily too,
- * and one athlete's banded and weighted logs on one gym exercise break none of their pages.
+ * #80 review, rewritten by #96 S2: a gym log reads its gym row's own log type, lazily too, and one
+ * athlete's banded and weighted logs on one gym exercise break none of their pages.
  */
 class GymExerciseBandedAndMixedLogsTest extends TestCase
 {
@@ -43,14 +43,15 @@ class GymExerciseBandedAndMixedLogsTest extends TestCase
     }
 
     #[Test]
-    public function the_first_lazy_read_of_a_logs_gym_exercise_carries_the_logs_type(): void
+    public function the_first_lazy_read_of_a_logs_gym_exercise_carries_the_gym_rows_type(): void
     {
         $gymLogType = $this->gymExercise->fresh()->log_type;
         $this->assertNotSame('banded', $gymLogType);
 
         $logId = $this->syncLog('banded', 1);
 
-        $this->assertSame('banded', LiftLog::findOrFail($logId)->exercise->log_type);
+        $this->assertSame($gymLogType, LiftLog::findOrFail($logId)->exercise->log_type);
+        $this->assertSame('banded', LiftLog::findOrFail($logId)->log_type);
         $this->assertSame($gymLogType, $this->gymExercise->fresh()->log_type);
     }
 
@@ -62,7 +63,7 @@ class GymExerciseBandedAndMixedLogsTest extends TestCase
 
         $this->openPage(route('exercises.show-logs', $this->gymExercise));
         $this->openPage(route('lift-logs.create', ['exercise_id' => $this->gymExercise->id]))
-            ->assertSee('name="band_color"', false);
+            ->assertDontSee('name="band_color"', false);
     }
 
     #[Test]

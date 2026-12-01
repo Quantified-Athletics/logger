@@ -61,10 +61,6 @@ class ApplyExerciseLibraryOps extends Command
             $report['unchanged'],
         ));
 
-        foreach ($report['log_types_kept'] as $kept) {
-            $this->warn("{$kept['id']} keeps {$kept['kept']} as its log type override: the rules now give {$kept['derived']}, another PR family, and it has lift logs.");
-        }
-
         return self::SUCCESS;
     }
 }

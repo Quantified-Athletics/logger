@@ -256,4 +256,9 @@ class LoadOutputExerciseType extends BaseExerciseType
 
         return "{$minutes}m {$remainingSeconds}s";
     }
+
+    protected function setCarriesThisTypesEffort(LiftSet $set): bool
+    {
+        return (float) $set->distance > 0 || (int) $set->time > 0;
+    }
 }

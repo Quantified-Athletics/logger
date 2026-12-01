@@ -22,8 +22,8 @@ use Tests\TestCase;
  * #81 S3: `exercises.log_type` holds the resolved log type, materialised on every save: the override in
  * `log_type_override` when there is one, else the first log type rule that holds for the row. Library
  * ops write the override; a writer that sets `log_type` itself writes it as the override. A derivation
- * change that would move a row with lift logs into another PR family keeps the old log type as the
- * override, and the save reports it. A gym's row is resolved too (#83; `GymLogTypeResolutionTest`).
+ * change applies on a row with lift logs too, in any PR family (#96). A gym's row is resolved too (#83;
+ * `GymLogTypeResolutionTest`).
  */
 class MaterialisedLogTypeTest extends TestCase
 {
@@ -131,7 +131,7 @@ class MaterialisedLogTypeTest extends TestCase
         $this->assertSame('kettlebell', $row->log_type);
         $this->assertNull($row->log_type_override);
         $this->assertSame(1, $report['updated']);
-        $this->assertSame([], $report['log_types_kept']);
+        $this->assertArrayNotHasKey('log_types_kept', $report);
 
         $activity = Activity::query()->where('subject_id', $row->id)->where('description', 'kettlebell now')->sole();
         $this->assertSame('barbell', $activity->properties['old']['log_type']);
@@ -151,7 +151,7 @@ class MaterialisedLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function a_derivation_moving_a_row_with_logs_into_another_pr_family_keeps_the_old_log_type_as_the_override(): void
+    public function a_derivation_moving_a_row_with_logs_into_another_pr_family_takes_the_new_log_type(): void
     {
         $row = $this->derivedStandard('pause_squat', ['barbell']);
         $this->logOn($row);
@@ -163,7 +163,7 @@ class MaterialisedLogTypeTest extends TestCase
 
         try {
             $this->artisan('exercise-library:apply', ['--ops' => $file])
-                ->expectsOutputToContain('pause_squat keeps barbell')
+                ->doesntExpectOutputToContain('keeps barbell')
                 ->assertExitCode(0);
         } finally {
             @unlink($file);
@@ -171,22 +171,20 @@ class MaterialisedLogTypeTest extends TestCase
 
         $row->refresh();
         $this->assertSame('isometric', $row->motion);
-        $this->assertSame('barbell', $row->log_type);
-        $this->assertSame('barbell', $row->log_type_override);
+        $this->assertSame('static-hold', $row->log_type);
+        $this->assertNull($row->log_type_override);
     }
 
     #[Test]
-    public function the_ops_report_names_each_log_type_the_guard_kept(): void
+    public function the_ops_report_names_no_kept_log_type(): void
     {
         $row = $this->derivedStandard('pause_squat', ['barbell']);
         $this->logOn($row);
 
         $report = $this->apply([['op' => 'update', 'id' => 'pause_squat', 'set' => ['motion' => 'isometric'], 'reason' => 'held']]);
 
-        $this->assertSame(
-            [['id' => 'pause_squat', 'kept' => 'barbell', 'derived' => 'static-hold']],
-            $report['log_types_kept'],
-        );
+        $this->assertArrayNotHasKey('log_types_kept', $report);
+        $this->assertSame('static-hold', $row->fresh()->log_type);
     }
 
     #[Test]
@@ -199,7 +197,7 @@ class MaterialisedLogTypeTest extends TestCase
         $row = $this->standardRow('pause_squat');
         $this->assertSame('static-hold', $row->log_type);
         $this->assertNull($row->log_type_override);
-        $this->assertSame([], $report['log_types_kept']);
+        $this->assertArrayNotHasKey('log_types_kept', $report);
     }
 
     #[Test]
@@ -226,7 +224,7 @@ class MaterialisedLogTypeTest extends TestCase
         $row->refresh();
         $this->assertSame('static-hold', $row->log_type);
         $this->assertSame('static-hold', $row->log_type_override);
-        $this->assertSame([], $report['log_types_kept']);
+        $this->assertArrayNotHasKey('log_types_kept', $report);
     }
 
     #[Test]
@@ -245,7 +243,7 @@ class MaterialisedLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function a_derivation_change_outside_the_ops_is_guarded_and_logged(): void
+    public function a_derivation_change_outside_the_ops_applies_on_a_row_with_logs(): void
     {
         $row = $this->derivedStandard('pause_squat', ['barbell']);
         $this->logOn($row);
@@ -254,11 +252,9 @@ class MaterialisedLogTypeTest extends TestCase
         $row->update(['motion' => 'isometric']);
 
         $row->refresh();
-        $this->assertSame('barbell', $row->log_type);
-        $this->assertSame('barbell', $row->log_type_override);
-        Log::shouldHaveReceived('warning')->withArgs(
-            fn (string $message): bool => str_contains($message, 'pause_squat') && str_contains($message, 'barbell') && str_contains($message, 'static-hold'),
-        )->once();
+        $this->assertSame('static-hold', $row->log_type);
+        $this->assertNull($row->log_type_override);
+        Log::shouldNotHaveReceived('warning');
     }
 
     #[Test]

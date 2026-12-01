@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use App\ExerciseLibrary\ExerciseLogTypeMaterialiser;
+use App\ExerciseLibrary\LogTypeChangePrRebuilder;
 use App\ExerciseLibrary\UtcMillisecondDateTime;
 use App\Sync\Models\Gym;
 use App\Services\ExerciseTypes\ExerciseTypeFactory;
@@ -75,20 +76,6 @@ class Exercise extends Model
         ...self::RECORD_FIELD_COLUMNS,
     ];
 
-    /**
-     * Set by a save whose PR family guard kept the stored log type as the override (#81), for the
-     * library ops' report; null otherwise.
-     *
-     * @var array{id: string, kept: string, derived: string}|null
-     */
-    public ?array $keptLogType = null;
-
-    /**
-     * True on an in-memory copy of a gym row that carries one log's log type (`forLogOfType`, #80). Such a
-     * copy is never saved or deleted: the gym row is never changed by a log.
-     */
-    public bool $carriesALogsLogType = false;
-
     protected $casts = [
         'log_type' => 'string',
         'log_type_override' => 'string',
@@ -126,9 +113,14 @@ class Exercise extends Model
         });
 
         static::saving(function (Exercise $exercise) {
-            static::refuseACopyCarryingALogsLogType($exercise);
             static::refuseTwoOwners($exercise);
             app(ExerciseLogTypeMaterialiser::class)->materialise($exercise);
+        });
+
+        static::updated(function (Exercise $exercise) {
+            if ($exercise->wasChanged('log_type')) {
+                app(LogTypeChangePrRebuilder::class)->logTypeChanged($exercise->id);
+            }
         });
 
         static::saved(function (Exercise $exercise) {
@@ -140,8 +132,6 @@ class Exercise extends Model
         });
 
         static::deleting(function ($exercise) {
-            static::refuseACopyCarryingALogsLogType($exercise);
-
             // Soft delete all associated ExerciseAlias records
             $exercise->aliases()->each(function ($alias) {
                 $alias->delete();
@@ -158,55 +148,6 @@ class Exercise extends Model
         if ($exercise->user_id !== null && $exercise->gym_id !== null) {
             throw new \InvalidArgumentException('An exercise belongs to a user or to a gym, never to both.');
         }
-    }
-
-    protected static function refuseACopyCarryingALogsLogType(Exercise $exercise): void
-    {
-        if ($exercise->carriesALogsLogType) {
-            throw new \LogicException("Exercise #{$exercise->id} carries a log's log type and is never written.");
-        }
-    }
-
-    /**
-     * This exercise as one of its logs is shown and edited (#80). A log on a gym row is read by its own
-     * `lift_logs.log_type`, as the gym row has none of its own or one the log wasn't made with: the copy
-     * carries the log's type in memory only and is never saved. Any other row, or a log with no type,
-     * gets the exercise itself.
-     */
-    public function forLogOfType(?string $logType): self
-    {
-        if ($this->gym_id === null || $logType === null || $logType === '' || $logType === $this->log_type) {
-            return $this;
-        }
-
-        $copy = clone $this;
-        $copy->setAttribute('log_type', $logType);
-        $copy->syncOriginalAttribute('log_type');
-        $copy->carriesALogsLogType = true;
-
-        return $copy;
-    }
-
-    /**
-     * This exercise as a user's new log on it is shown, validated and saved (#80 S4). A gym row goes by that
-     * user's most recently logged (`logged_at`) non-empty `lift_logs.log_type` on it, as an in-memory copy
-     * (`forLogOfType`); with none, or on any other row, it is the exercise itself.
-     */
-    public function forNewLogBy(int $userId): self
-    {
-        if ($this->gym_id === null) {
-            return $this;
-        }
-
-        $latestLogType = $this->liftLogs()
-            ->where('user_id', $userId)
-            ->whereNotNull('log_type')
-            ->where('log_type', '!=', '')
-            ->orderByDesc('logged_at')
-            ->orderByDesc('id')
-            ->value('log_type');
-
-        return $this->forLogOfType($latestLogType);
     }
 
     public function liftLogs()

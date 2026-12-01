@@ -12,8 +12,8 @@ use Throwable;
  * saved again, so `ExerciseLogTypeMaterialiser` resolves it, and the change is written to
  * `exercise_library_changes` with a version bump: the export, pull and `since=` clients see it.
  *
- * The materialiser's PR family guard applies: a row with lift logs whose new log type is in another PR
- * family keeps its stored log type as the override, recorded the same way, and reported as kept.
+ * A row with lift logs takes its new log type too, in any PR family (#96); its PRs are rebuilt once
+ * the run commits, once per changed row (`LogTypeChangePrRebuilder`).
  *
  * With `$check` every write is rolled back, so the report is exactly what the real run would do.
  */
@@ -28,14 +28,11 @@ class LogTypeResolutionService
     ) {}
 
     /**
-     * @return array{
-     *     resolved: list<array{id: string, from: ?string, to: string}>,
-     *     kept: list<array{id: string, kept: string, derived: string}>
-     * }
+     * @return array{resolved: list<array{id: string, from: ?string, to: string}>}
      */
     public function resolve(bool $check = false): array
     {
-        $report = ['resolved' => [], 'kept' => []];
+        $report = ['resolved' => []];
 
         DB::beginTransaction();
 
@@ -52,11 +49,7 @@ class LogTypeResolutionService
                     continue;
                 }
 
-                if ($exercise->keptLogType !== null) {
-                    $report['kept'][] = $exercise->keptLogType;
-                } else {
-                    $report['resolved'][] = ['id' => $exercise->canonical_name, 'from' => $from, 'to' => $exercise->log_type];
-                }
+                $report['resolved'][] = ['id' => $exercise->canonical_name, 'from' => $from, 'to' => $exercise->log_type];
 
                 activity()
                     ->performedOn($exercise)

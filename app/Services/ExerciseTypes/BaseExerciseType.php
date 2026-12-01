@@ -383,6 +383,10 @@ abstract class BaseExerciseType implements ExerciseTypeInterface
             return ['weight' => '', 'repsSets' => '', 'showWeight' => false];
         }
 
+        if (! $sets->every(fn (LiftSet $set): bool => $this->setCarriesThisTypesEffort($set) && $this->setBandFitsThisType($set))) {
+            return $this->formatSetFieldsSummary($sets);
+        }
+
         $user = $liftLog->relationLoaded('user') ? $liftLog->user : $liftLog->user()->first();
 
         // Non-uniform path: group consecutive identical sets into badges
@@ -410,6 +414,83 @@ abstract class BaseExerciseType implements ExerciseTypeInterface
             'repsSets' => $repsSets,
             'showWeight' => $showWeight,
         ];
+    }
+
+    /**
+     * Whether a set holds what this type counts as its effort. A log entered with another log type (a hold
+     * synced onto a lift, a rest; #96) may not, and is then shown by the fields its sets have.
+     */
+    protected function setCarriesThisTypesEffort(LiftSet $set): bool
+    {
+        return (int) $set->reps > 0;
+    }
+
+    /**
+     * Whether a set's band matches this type: only a banded type's set has one. A set that doesn't match
+     * would lose its band color, or on a banded type its weight, so it is shown by the fields it has.
+     */
+    protected function setBandFitsThisType(LiftSet $set): bool
+    {
+        return empty($set->band_color);
+    }
+
+    /**
+     * A summary of sets that don't fit this type: each set as the fields it has.
+     *
+     * @param  \Illuminate\Support\Collection<int, LiftSet>  $sets
+     * @return array{weight: string|null, repsSets: string|null, showWeight: bool, multiSetBadges?: list<string>}
+     */
+    protected function formatSetFieldsSummary($sets): array
+    {
+        $labels = $sets->map(fn (LiftSet $set): string => $this->formatSetFields($set))->values();
+        $count = $labels->count();
+
+        if ($labels->unique()->count() > 1) {
+            return [
+                'weight' => null,
+                'repsSets' => null,
+                'showWeight' => false,
+                'multiSetBadges' => $labels->map(fn (string $label): string => $label === '' ? '1 set' : $label)->all(),
+            ];
+        }
+
+        $label = $labels->first();
+
+        return [
+            'weight' => $label,
+            'repsSets' => $count === 1 ? '1 set' : "{$count} sets",
+            'showWeight' => $label !== '',
+        ];
+    }
+
+    /**
+     * A set's non-empty fields, e.g. "30s", "Red band · 10 reps", "90 lbs · 20 m".
+     */
+    protected function formatSetFields(LiftSet $set): string
+    {
+        $parts = [];
+        $number = fn (float $value): string => $value == (int) $value ? (string) (int) $value : (string) $value;
+
+        if ((float) $set->weight > 0) {
+            $parts[] = $number((float) $set->weight).' '.($set->unit ?: 'lbs');
+        }
+        if (! empty($set->band_color)) {
+            $parts[] = ucfirst((string) $set->band_color).' band';
+        }
+        if ((int) $set->reps > 0) {
+            $parts[] = (int) $set->reps.' reps';
+        }
+        if ((int) $set->time > 0) {
+            $parts[] = (int) $set->time.'s';
+        }
+        if ((float) $set->distance > 0) {
+            $parts[] = $number((float) $set->distance).' '.($set->distance_unit ?: 'm');
+        }
+        if ((float) $set->calories > 0) {
+            $parts[] = $number((float) $set->calories).' cal';
+        }
+
+        return implode(' · ', $parts);
     }
 
     /**

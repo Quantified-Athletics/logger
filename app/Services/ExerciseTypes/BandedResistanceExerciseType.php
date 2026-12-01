@@ -200,6 +200,11 @@ class BandedResistanceExerciseType extends BaseExerciseType
         return ucfirst($bandColor) . ' band';
     }
 
+    protected function setBandFitsThisType(LiftSet $set): bool
+    {
+        return ! empty($set->band_color);
+    }
+
     /**
      * Format success message description for banded resistance exercises
      * Shows band color instead of weight
@@ -234,7 +239,9 @@ class BandedResistanceExerciseType extends BaseExerciseType
         
         // If reps are at threshold, suggest progressing to harder band
         $bandService = app(\App\Services\BandService::class);
-        $nextHarderBand = $bandService->getNextHarderBand($lastLoggedBandColor, 'resistance');
+        $nextHarderBand = $lastLoggedBandColor === null
+            ? null
+            : $bandService->getNextHarderBand($lastLoggedBandColor, 'resistance');
         
         if ($nextHarderBand) {
             return (object)[

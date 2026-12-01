@@ -128,9 +128,7 @@ class CardioExerciseType extends BaseExerciseType
      */
     public function formatWeightDisplay(LiftLog $liftLog): string
     {
-        // Check if this is a calories-based cardio exercise
-        $logType = $liftLog->log_type ?: ($liftLog->exercise->log_type ?? null);
-        if ($logType === 'cardio-calories') {
+        if ($this->showsCalories($liftLog)) {
             $firstSet = $liftLog->relationLoaded('liftSets')
                 ? $liftLog->liftSets->first()
                 : $liftLog->liftSets()->first();
@@ -159,6 +157,24 @@ class CardioExerciseType extends BaseExerciseType
     }
     
     /**
+     * Calories or distance goes by the exercise's log type (#96), or by the other one when the first set
+     * holds only that.
+     */
+    private function showsCalories(LiftLog $liftLog): bool
+    {
+        $firstSet = $liftLog->relationLoaded('liftSets')
+            ? $liftLog->liftSets->first()
+            : $liftLog->liftSets()->first();
+        $caloriesExercise = ($liftLog->exercise->log_type ?? null) === 'cardio-calories';
+
+        if ((float) ($firstSet?->distance ?? 0) > 0) {
+            return $caloriesExercise && (float) $firstSet->calories > 0;
+        }
+
+        return $caloriesExercise || (float) ($firstSet?->calories ?? 0) > 0;
+    }
+
+    /**
      * Format complete cardio display showing distance/calories and rounds
      * 
      * Returns a formatted string like "500m × 7 rounds" for distance-based cardio,
@@ -166,9 +182,7 @@ class CardioExerciseType extends BaseExerciseType
      */
     public function formatCompleteDisplay(LiftLog $liftLog): string
     {
-        // Check if this is a calories-based cardio exercise
-        $logType = $liftLog->log_type ?: ($liftLog->exercise->log_type ?? null);
-        if ($logType === 'cardio-calories') {
+        if ($this->showsCalories($liftLog)) {
             $rounds = $liftLog->display_rounds;
             if (!is_numeric($rounds) || $rounds <= 0) {
                 $rounds = 1;
@@ -459,5 +473,9 @@ class CardioExerciseType extends BaseExerciseType
             'band_color' => null, // not applicable for cardio
         ];
     }
-    
+
+    protected function setCarriesThisTypesEffort(LiftSet $set): bool
+    {
+        return (float) $set->distance > 0 || (int) $set->time > 0 || (float) $set->calories > 0;
+    }
 }

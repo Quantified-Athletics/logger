@@ -4,8 +4,6 @@ namespace App\ExerciseLibrary;
 
 use App\Models\Exercise;
 use App\Models\LiftLog;
-use App\Services\PR\PrEngine;
-use Illuminate\Support\Facades\Log;
 
 /**
  * Materialises an exercise's resolved log type into `log_type` as it is saved (#81). The override is
@@ -22,13 +20,9 @@ use Illuminate\Support\Facades\Log;
  * standard row is gym-only and resolves on its own record. `log_type_override` keeps holding only the
  * gym's own override, which is what the gym feed reads.
  *
- * The PR family guard (Cue L2, L3.3): when no override is written in the save, a gym row's log type
- * isn't the standard's override, the row has lift logs and the newly derived log type is in another PR family than the
- * stored one, the stored one is kept by writing it as the override. A gym row with no stored log type
- * compares with the log type its logs fit instead (`logTypeTheLogsFit`). The kept log type is put on the
- * row (`Exercise::$keptLogType`) for the library ops' report, and logged. A lift log stored in another
- * PR family than its exercise's log type runs the same rule on an athlete's row (`guardLoggedLogType`);
- * a lift log never changes a gym's row (#80).
+ * An exercise's lift logs never decide its log type (#96): a save takes the resolved log type whatever
+ * PR family its logs are in, and a lift log never changes its exercise. When a save changes an existing
+ * row's `log_type`, the `Exercise` model rebuilds its PRs (`LogTypeChangePrRebuilder`).
  *
  * A standard row and its gym rows stay consistent (#83 S2, Logger principle 33): saving or deleting a
  * standard row re-resolves the live gym rows on its `canonical_name`, in any gym (`reresolveGymRowsOn`),
@@ -38,13 +32,10 @@ class ExerciseLogTypeMaterialiser
 {
     public function __construct(
         private LogTypeRules $rules,
-        private PrEngine $prEngine,
     ) {}
 
     public function materialise(Exercise $exercise): void
     {
-        $exercise->keptLogType = null;
-
         if ($exercise->exists && ! $this->holdsBothLogTypeColumns($exercise)) {
             return;
         }
@@ -54,24 +45,7 @@ class ExerciseLogTypeMaterialiser
         }
 
         $exercise->log_type_override = $this->presentOrNull($exercise->log_type_override);
-        $record = $this->resolvableRecord($exercise);
-        $resolved = $this->rules->resolve($record);
-
-        $standardOverrideDecides = $exercise->gym_id !== null && $this->presentOrNull($record['logType']) !== null;
-        if ($exercise->exists && ! $exercise->isDirty('log_type_override') && ! $standardOverrideDecides) {
-            $stored = $this->presentOrNull($exercise->getOriginal('log_type'));
-            if ($stored === null && $exercise->gym_id !== null) {
-                $stored = $this->logTypeTheLogsFit($exercise);
-            }
-
-            if ($stored !== null && $this->crossesPrFamily($stored, $resolved) && $this->hasLiftLogs($exercise)) {
-                $this->keep($exercise, $stored, $resolved, 'the rules now derive');
-
-                return;
-            }
-        }
-
-        $exercise->log_type = $resolved;
+        $exercise->log_type = $this->rules->resolve($this->resolvableRecord($exercise));
     }
 
     /**
@@ -101,47 +75,6 @@ class ExerciseLogTypeMaterialiser
         foreach ($gymRows as $gymRow) {
             $gymRow->save();
         }
-    }
-
-    /**
-     * A lift log stored in another PR family than its exercise's log type, on an athlete's exercise
-     * without an override: the log type the exercise's logs fit becomes its override when it is in another
-     * PR family too. A gym's row is never changed by a log (#80): its log type comes from its record, and
-     * each log on it is read by its own `log_type`. A standard row changes only through its history, never
-     * through a log: there the mismatch is only logged, and the log-type report shows the log type its logs
-     * fit.
-     */
-    public function guardLoggedLogType(LiftLog $liftLog): void
-    {
-        $logType = $this->presentOrNull($liftLog->log_type);
-        if ($logType === null) {
-            return;
-        }
-
-        $exercise = Exercise::withTrashed()->find($liftLog->exercise_id);
-        if ($exercise === null || $exercise->gym_id !== null || $this->presentOrNull($exercise->log_type_override) !== null) {
-            return;
-        }
-
-        $resolved = $this->presentOrNull($exercise->log_type) ?? $this->rules->resolve($this->resolvableRecord($exercise));
-        if (! $this->crossesPrFamily($logType, $resolved)) {
-            return;
-        }
-
-        if ($exercise->isStandard()) {
-            Log::warning("Standard exercise {$exercise->canonical_name} (#{$exercise->id}) resolves to log type {$resolved}, "
-                ."but lift log #{$liftLog->id} was stored as {$logType}, another PR family. Fix it through library ops if needed.");
-
-            return;
-        }
-
-        $kept = $this->logTypeTheLogsFit($exercise);
-        if ($kept === null || ! $this->crossesPrFamily($kept, $resolved)) {
-            return;
-        }
-
-        $this->keep($exercise, $kept, $resolved, 'it resolves to');
-        $exercise->save();
     }
 
     /**
@@ -183,21 +116,9 @@ class ExerciseLogTypeMaterialiser
     }
 
     /**
-     * The most frequent log type among the row's lift logs (ties: the most recent log's), soft-deleted
-     * logs included; null when no log holds one (Cue L3.3).
-     */
-    public function logTypeTheLogsFit(Exercise $exercise): ?string
-    {
-        if (! $exercise->exists) {
-            return null;
-        }
-
-        return $this->logTypesTheLogsFit([$exercise->id])[$exercise->id] ?? null;
-    }
-
-    /**
-     * `logTypeTheLogsFit` for many rows in one query, keyed by exercise id; a row whose logs hold no log
-     * type is left out.
+     * The most frequent log type among each row's lift logs (ties: the most recent log's), soft-deleted
+     * logs included, in one query, keyed by exercise id; a row whose logs hold no log type is left out.
+     * Only the log type report reads it: it never decides a row's log type (#96).
      *
      * @param  list<int>  $exerciseIds
      * @return array<int, string>
@@ -282,30 +203,6 @@ class ExerciseLogTypeMaterialiser
         }
 
         return [...$this->record($standard), 'logType' => $this->presentOrNull($standard->log_type_override)];
-    }
-
-    private function keep(Exercise $exercise, string $kept, string $resolved, string $reason): void
-    {
-        $exercise->log_type_override = $kept;
-        $exercise->log_type = $kept;
-        $exercise->keptLogType = ['id' => $exercise->canonical_name, 'kept' => $kept, 'derived' => $resolved];
-
-        Log::warning("Exercise {$exercise->canonical_name} (#{$exercise->id}) keeps log type {$kept} as its override: "
-            ."{$reason} {$resolved}, another PR family, and it has lift logs.");
-    }
-
-    private function crossesPrFamily(string $stored, string $resolved): bool
-    {
-        return $stored !== $resolved
-            && $this->prEngine->resolveFamilyForLogType($stored) !== $this->prEngine->resolveFamilyForLogType($resolved);
-    }
-
-    /**
-     * Soft-deleted logs count: one restored later is still in the family it was logged in.
-     */
-    private function hasLiftLogs(Exercise $exercise): bool
-    {
-        return LiftLog::withTrashed()->where('exercise_id', $exercise->id)->exists();
     }
 
     private function presentOrNull(mixed $logType): ?string
