@@ -402,13 +402,14 @@ class GymExerciseAdminPagesTest extends TestCase
     }
 
     #[Test]
-    public function a_gym_row_has_no_delete_promote_or_merge(): void
+    public function a_gym_row_has_no_delete_or_merge_but_an_editor_may_promote_it(): void
     {
         $row = $this->flagshipOnly();
         $admin = $this->admin();
 
         $this->actingAs($admin)->delete(route('exercises.destroy', $row))->assertForbidden();
-        $this->assertFalse($admin->can('promoteToGlobal', $row));
+        $this->assertTrue($admin->can('promoteToGlobal', $row), 'An editor takes a gym exercise into the standard library (#100).');
+        $this->assertFalse($this->admin(false)->can('promoteToGlobal', $row));
         $this->assertFalse($admin->can('merge', $row));
         $this->assertNotNull($row->fresh());
     }
