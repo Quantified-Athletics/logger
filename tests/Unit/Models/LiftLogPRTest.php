@@ -34,13 +34,13 @@ class LiftLogPRTest extends TestCase
             'exercise_id' => $this->exercise->id,
         ]);
 
-        $pr1 = PersonalRecord::factory()->create([
+        $pr1 = PersonalRecord::factory()->oneRepMax()->create([
             'lift_log_id' => $liftLog->id,
             'user_id' => $this->user->id,
             'exercise_id' => $this->exercise->id,
         ]);
 
-        $pr2 = PersonalRecord::factory()->create([
+        $pr2 = PersonalRecord::factory()->volume()->create([
             'lift_log_id' => $liftLog->id,
             'user_id' => $this->user->id,
             'exercise_id' => $this->exercise->id,

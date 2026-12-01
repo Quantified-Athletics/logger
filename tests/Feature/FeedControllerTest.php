@@ -45,7 +45,7 @@ class FeedControllerTest extends TestCase
         $this->user->follow($this->otherUser);
 
         // Recent PR (within 7 days)
-        $recentPR = PersonalRecord::factory()->create([
+        $recentPR = PersonalRecord::factory()->oneRepMax()->create([
             'user_id' => $this->otherUser->id,
             'exercise_id' => $exercise->id,
             'lift_log_id' => $liftLog->id,
@@ -53,7 +53,7 @@ class FeedControllerTest extends TestCase
         ]);
 
         // Old PR (more than 7 days ago)
-        $oldPR = PersonalRecord::factory()->create([
+        $oldPR = PersonalRecord::factory()->volume()->create([
             'user_id' => $this->otherUser->id,
             'exercise_id' => $exercise->id,
             'lift_log_id' => $liftLog->id,
@@ -267,7 +267,7 @@ class FeedControllerTest extends TestCase
         $exercise = Exercise::factory()->create(['user_id' => null, 'show_in_feed' => true]);
         $liftLog = LiftLog::factory()->create(['user_id' => $this->otherUser->id]);
 
-        PersonalRecord::factory()->count(3)->create([
+        PersonalRecord::factory()->count(3)->sequence(['pr_type' => 'one_rm'], ['pr_type' => 'volume'], ['pr_type' => 'hypertrophy'])->create([
             'user_id' => $this->otherUser->id,
             'exercise_id' => $exercise->id,
             'lift_log_id' => $liftLog->id,

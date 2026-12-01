@@ -24,6 +24,15 @@ class PersonalRecord extends Model
         'achieved_at',
     ];
 
+    /**
+     * The generated natural-key column (#111) stays out of serialized PRs.
+     *
+     * @var array<int, string>
+     */
+    protected $hidden = [
+        'pr_natural_key',
+    ];
+
     protected $casts = [
         'value' => 'decimal:2',
         'previous_value' => 'decimal:2',

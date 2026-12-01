@@ -9,10 +9,8 @@ use DateTimeInterface;
  * that still holds keeps its row and id, and the high-fives, comments, read marks and notifications
  * that point at it (#111). Pure: no Eloquent and no database; the caller loads and writes.
  *
- * The natural key is (user_id, exercise_id, lift_log_id, pr_type, rep_count). A PR without a
- * rep_count adds its weight to the key: load-keyed PRs (density and hypertrophy at a weight, speed)
- * can hold several rows of one type on one log, told apart only by weight. A PR with a rep_count
- * keeps weight out of the key, because there the weight is the PR's value and a correction updates it.
+ * Rows match on their natural key (PrNaturalKey), the same key the `pr_natural_key` unique index
+ * enforces on live rows.
  */
 class PrReconciler
 {
@@ -87,26 +85,13 @@ class PrReconciler
     }
 
     /**
-     * The natural key of a stored or computed row.
+     * The natural key of a stored or computed row (PrNaturalKey::forRow()).
      *
      * @param  array<string, mixed>  $row
      */
     public static function naturalKey(array $row): string
     {
-        $repCount = $row['rep_count'] ?? null;
-        $key = implode('|', [
-            (int) $row['user_id'],
-            (int) $row['exercise_id'],
-            (int) $row['lift_log_id'],
-            (string) $row['pr_type'],
-            $repCount === null ? '' : (string) (int) $repCount,
-        ]);
-
-        if ($repCount === null) {
-            $key .= '|w='.self::decimal($row['weight'] ?? null);
-        }
-
-        return $key;
+        return PrNaturalKey::forRow($row);
     }
 
     /**

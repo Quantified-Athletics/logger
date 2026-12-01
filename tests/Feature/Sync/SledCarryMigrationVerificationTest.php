@@ -68,6 +68,10 @@ class SledCarryMigrationVerificationTest extends TestCase
         ]);
 
         // Run Migration A to allow sled_* pr_type values during transitional window
+        // The natural-key column (#111) is generated from pr_type, which Migration A rebuilds on SQLite;
+        // in production Migration A ran long before the column existed.
+        (include database_path('migrations/2026_12_01_180000_add_natural_key_index_to_personal_records_table.php'))->down();
+
         $migrationA = include database_path('migrations/2026_08_30_142425_add_load_output_pr_types_to_personal_records.php');
         $migrationA->up();
 
@@ -136,6 +140,10 @@ class SledCarryMigrationVerificationTest extends TestCase
             'lift_log_id' => $sledLog->id, 'weight' => 135, 'unit' => 'lbs',
             'distance' => 40, 'distance_unit' => 'm', 'time' => 20,
         ]);
+
+        // The natural-key column (#111) is generated from pr_type, which Migration A rebuilds on SQLite;
+        // in production Migration A ran long before the column existed.
+        (include database_path('migrations/2026_12_01_180000_add_natural_key_index_to_personal_records_table.php'))->down();
 
         $migrationA = include database_path('migrations/2026_08_30_142425_add_load_output_pr_types_to_personal_records.php');
         $migrationA->up();
