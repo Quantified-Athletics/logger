@@ -32,9 +32,9 @@ use Illuminate\Validation\ValidationException;
  * old id lands on the target. Its other fields are unchanged.
  *
  * The gym row's lift logs (with its PRs, PR detection logs and workout entries) move to the target.
- * Athletes' own exercises on the gym id that `isCompatibleForMerge` accepts are merged in through
- * `ExerciseMergeService::mergeExercises`; the others stay as they are and are returned. Every athlete
- * whose logs moved gets their PRs on the target rebuilt on the soft-delete path. The gym row is removed
+ * Every athlete's own exercise on the gym id is merged in through `ExerciseMergeService::mergeExercises`,
+ * whatever its log type (#109); that merge moves the athlete's PRs along and rebuilds them. Every athlete
+ * whose logs moved off the gym row gets their PRs on the target rebuilt on the soft-delete path. The gym row is removed
  * through `GymExerciseRecordService::remove`, which writes the gym's `remove` change row (none for a
  * retired row) and leaves the tombstone Prism's feed sends.
  *
@@ -50,10 +50,7 @@ class MergeGymExerciseIntoStandardAction
         private ExerciseResolverService $resolver,
     ) {}
 
-    /**
-     * @return Collection<int, Exercise> the athletes' own exercises on the gym id left as they are
-     */
-    public function execute(Exercise $gymExercise, Exercise $target, string $reason, User $user, ExerciseLibraryChangeSource $source = ExerciseLibraryChangeSource::Admin): Collection
+    public function execute(Exercise $gymExercise, Exercise $target, string $reason, User $user, ExerciseLibraryChangeSource $source = ExerciseLibraryChangeSource::Admin): void
     {
         $this->refuseUnlessMergeable($gymExercise, $target);
 
@@ -69,7 +66,7 @@ class MergeGymExerciseIntoStandardAction
             'formerIds' => array_values(array_unique([...($target->former_ids ?? []), $exerciseId])),
         ];
 
-        return DB::transaction(function () use ($gymExercise, $target, $reason, $user, $source, $gymId, $exerciseId, $set): Collection {
+        DB::transaction(function () use ($gymExercise, $target, $reason, $user, $source, $gymId, $exerciseId, $set): void {
             try {
                 $this->opsService->apply(
                     ['ops' => [['op' => 'update', 'id' => $target->canonical_name, 'set' => $set, 'reason' => $reason]]],
@@ -84,17 +81,8 @@ class MergeGymExerciseIntoStandardAction
             $target = $target->fresh();
             $athleteIds = $this->moveLogs($gymExercise, $target);
 
-            $copiesLeft = new Collection;
             foreach ($this->athletesCopies($exerciseId) as $copy) {
-                if (! $copy->isCompatibleForMerge($target)) {
-                    $copiesLeft->push($copy);
-
-                    continue;
-                }
-
                 $this->mergeService->mergeExercises($copy, $target, $user);
-                PersonalRecord::query()->where('exercise_id', $copy->id)->update(['exercise_id' => $target->id]);
-                $athleteIds[] = (int) $copy->user_id;
             }
 
             $this->gymRecords->remove($gymId, $exerciseId, now(), null, $source, $user, $reason);
@@ -102,8 +90,6 @@ class MergeGymExerciseIntoStandardAction
             foreach (array_unique($athleteIds) as $athleteId) {
                 $this->prRecalculation->recalculateAllPRsForExercise($athleteId, $target->id);
             }
-
-            return $copiesLeft;
         });
     }
 

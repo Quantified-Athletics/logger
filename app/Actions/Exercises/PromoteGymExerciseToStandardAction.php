@@ -10,10 +10,8 @@ use App\ExerciseLibrary\ExerciseLogTypeMaterialiser;
 use App\ExerciseLibrary\GymExerciseRecordService;
 use App\ExerciseLibrary\LogTypeRules;
 use App\Models\Exercise;
-use App\Models\PersonalRecord;
 use App\Models\User;
 use App\Services\ExerciseMergeService;
-use App\Services\PRRecalculationService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -26,10 +24,10 @@ use Illuminate\Validation\ValidationException;
  *
  * The gym gets a `remove` change row (before = the gym's record as its feed sent it; none for a retired
  * row, whose removal was already written) and a tombstone, so the library pull's gym part and Prism's
- * changes feed send the id as removed. Athletes' own copies on the same id that `isCompatibleForMerge`
- * accepts are folded in with no alias, their PRs moved along and rebuilt on the soft-delete path; the
- * others stay as they are (`copiesLeftAsTheyAre`). Another gym's row on the id is left alone. It all runs
- * in one transaction, and a refusal comes back as the `library` errors and changes nothing.
+ * changes feed send the id as removed. Every athlete's own copy on the same id is folded in with no alias,
+ * whatever its log type (#109): `ExerciseMergeService::mergeExercises` moves its PRs along and rebuilds
+ * them on the soft-delete path. Another gym's row on the id is left alone. It all runs in one
+ * transaction, and a refusal comes back as the `library` errors and changes nothing.
  */
 class PromoteGymExerciseToStandardAction
 {
@@ -38,7 +36,6 @@ class PromoteGymExerciseToStandardAction
         private ExerciseLibraryHistoryService $history,
         private GymExerciseRecordService $gymRecords,
         private ExerciseMergeService $mergeService,
-        private PRRecalculationService $prRecalculation,
         private ExerciseLogTypeMaterialiser $logTypeMaterialiser,
         private LogTypeRules $logTypeRules,
     ) {}
@@ -84,38 +81,16 @@ class PromoteGymExerciseToStandardAction
             $this->gymRecords->remove($gymId, $canonicalName, now());
 
             $standard = $exercise->fresh();
-            $this->foldCompatibleCopies($standard, $user);
+            $this->foldCopies($standard, $user);
 
             return $standard;
         });
     }
 
-    /**
-     * Athletes' own exercises on the standard exercise's id that could not be folded in, with their owners.
-     *
-     * @return Collection<int, Exercise>
-     */
-    public function copiesLeftAsTheyAre(Exercise $standard): Collection
+    private function foldCopies(Exercise $standard, User $user): void
     {
-        return $this->athletesCopies($standard);
-    }
-
-    private function foldCompatibleCopies(Exercise $standard, User $user): void
-    {
-        $athleteIds = [];
-
         foreach ($this->athletesCopies($standard) as $copy) {
-            if (! $copy->isCompatibleForMerge($standard)) {
-                continue;
-            }
-
             $this->mergeService->mergeExercises($copy, $standard, $user, false);
-            PersonalRecord::query()->where('exercise_id', $copy->id)->update(['exercise_id' => $standard->id]);
-            $athleteIds[$copy->user_id] = $copy->user_id;
-        }
-
-        foreach ($athleteIds as $athleteId) {
-            $this->prRecalculation->recalculateAllPRsForExercise($athleteId, $standard->id);
         }
     }
 
