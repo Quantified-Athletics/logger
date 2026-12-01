@@ -20,6 +20,7 @@ use Tests\TestCase;
 class CheckPrNaturalKeyDuplicatesTest extends TestCase
 {
     use RefreshDatabase;
+    use WithoutPrNaturalKeyIndex;
 
     private const COMMAND = 'prs:check-natural-key-duplicates';
 
@@ -32,6 +33,7 @@ class CheckPrNaturalKeyDuplicatesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->dropPrNaturalKeyIndex();
 
         $this->athlete = User::factory()->create();
         $this->exercise = Exercise::factory()->create(['user_id' => null, 'log_type' => 'barbell']);

@@ -76,7 +76,7 @@ class FillPrSlotsTest extends TestCase
             ->mapWithKeys(function (object $row): array {
                 $columns = (array) $row;
                 $slot = $columns['pr_slot'];
-                unset($columns['pr_slot']);
+                unset($columns['pr_slot'], $columns['pr_natural_key']);
 
                 return [$row->id => ['slot' => $slot, 'rest' => $columns]];
             })

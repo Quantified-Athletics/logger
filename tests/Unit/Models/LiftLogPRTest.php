@@ -38,12 +38,14 @@ class LiftLogPRTest extends TestCase
             'lift_log_id' => $liftLog->id,
             'user_id' => $this->user->id,
             'exercise_id' => $this->exercise->id,
+            'pr_type' => 'one_rm',
         ]);
 
         $pr2 = PersonalRecord::factory()->create([
             'lift_log_id' => $liftLog->id,
             'user_id' => $this->user->id,
             'exercise_id' => $this->exercise->id,
+            'pr_type' => 'volume',
         ]);
 
         $this->assertCount(2, $liftLog->personalRecords);

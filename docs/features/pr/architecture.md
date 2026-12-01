@@ -91,6 +91,12 @@ Schema::table('lift_logs', function (Blueprint $table) {
   activity re-attacher, `prs:check-natural-key-duplicates` and `prs:fold-duplicate-prs`. None reads
   `rep_count` or `weight` to identify a PR, and none branches on a PR type: speed PRs at one load over
   several distances are told apart by their slot, like any other keyed PR.
+- **The database enforces the key (#120).** `personal_records.pr_natural_key` is a virtual generated column
+  holding `PrNaturalKey::sqlExpression()`, with a unique index on it, so a second live PR with the same key
+  is refused, for every type. Trashed rows and rows without a slot are null there and out of the index. The
+  migration refuses, creating nothing, while a live row has no slot (`prs:fill-slots --rebuild`) or two live
+  rows share a key (`prs:check-natural-key-duplicates`, then `prs:fold-duplicate-prs`). The column is hidden
+  from serialization, so no response carries it.
 
 **What a new PR type declares:** its descriptor in `config/pr_families.php`. If it keys its record by
 anything (a distance, a side, a time window, a box height, a band level), it lists those fields in

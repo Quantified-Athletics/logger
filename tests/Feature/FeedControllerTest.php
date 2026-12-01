@@ -49,6 +49,7 @@ class FeedControllerTest extends TestCase
             'user_id' => $this->otherUser->id,
             'exercise_id' => $exercise->id,
             'lift_log_id' => $liftLog->id,
+            'pr_type' => 'one_rm',
             'achieved_at' => now()->subDays(3),
         ]);
 
@@ -57,6 +58,7 @@ class FeedControllerTest extends TestCase
             'user_id' => $this->otherUser->id,
             'exercise_id' => $exercise->id,
             'lift_log_id' => $liftLog->id,
+            'pr_type' => 'volume',
             'achieved_at' => now()->subDays(10),
         ]);
 
@@ -267,7 +269,11 @@ class FeedControllerTest extends TestCase
         $exercise = Exercise::factory()->create(['user_id' => null, 'show_in_feed' => true]);
         $liftLog = LiftLog::factory()->create(['user_id' => $this->otherUser->id]);
 
-        PersonalRecord::factory()->count(3)->create([
+        PersonalRecord::factory()->count(3)->sequence(
+            ['pr_type' => 'one_rm'],
+            ['pr_type' => 'volume'],
+            ['pr_type' => 'hypertrophy'],
+        )->create([
             'user_id' => $this->otherUser->id,
             'exercise_id' => $exercise->id,
             'lift_log_id' => $liftLog->id,

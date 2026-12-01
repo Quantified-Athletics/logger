@@ -24,6 +24,7 @@ use Tests\TestCase;
 class ReattachTrashedPrActivityTest extends TestCase
 {
     use RefreshDatabase;
+    use WithoutPrNaturalKeyIndex;
 
     private const COMMAND = 'prs:reattach-trashed-pr-activity';
 
@@ -190,6 +191,7 @@ class ReattachTrashedPrActivityTest extends TestCase
     #[Test]
     public function a_trashed_pr_with_several_live_twins_is_skipped_and_the_dry_run_lists_it(): void
     {
+        $this->dropPrNaturalKeyIndex();
         $speed = [
             'user_id' => $this->athlete->id,
             'exercise_id' => $this->live->exercise_id,

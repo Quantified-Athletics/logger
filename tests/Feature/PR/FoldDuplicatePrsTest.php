@@ -25,6 +25,7 @@ use Tests\TestCase;
 class FoldDuplicatePrsTest extends TestCase
 {
     use RefreshDatabase;
+    use WithoutPrNaturalKeyIndex;
 
     private const COMMAND = 'prs:fold-duplicate-prs';
 
@@ -41,6 +42,7 @@ class FoldDuplicatePrsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->dropPrNaturalKeyIndex();
 
         $this->athlete = User::factory()->create();
         $this->friend = User::factory()->create();

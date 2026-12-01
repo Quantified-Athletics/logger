@@ -9,11 +9,13 @@ use App\Models\User;
 use App\Sync\Services\SetFieldMapper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Tests\Feature\PR\WithoutPrNaturalKeyIndex;
 use Tests\TestCase;
 
 class SledCarryMigrationVerificationTest extends TestCase
 {
     use RefreshDatabase;
+    use WithoutPrNaturalKeyIndex;
 
     public function test_migration_b_retypes_exercise_preserves_log_type_and_cleans_sled_prs(): void
     {
@@ -68,6 +70,7 @@ class SledCarryMigrationVerificationTest extends TestCase
         ]);
 
         // Run Migration A to allow sled_* pr_type values during transitional window
+        $this->dropPrNaturalKeyIndex();
         $migrationA = include database_path('migrations/2026_08_30_142425_add_load_output_pr_types_to_personal_records.php');
         $migrationA->up();
 
@@ -137,6 +140,7 @@ class SledCarryMigrationVerificationTest extends TestCase
             'distance' => 40, 'distance_unit' => 'm', 'time' => 20,
         ]);
 
+        $this->dropPrNaturalKeyIndex();
         $migrationA = include database_path('migrations/2026_08_30_142425_add_load_output_pr_types_to_personal_records.php');
         $migrationA->up();
 
