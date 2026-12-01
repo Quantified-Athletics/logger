@@ -23,7 +23,7 @@ use Tests\TestCase;
  * `log_type_override` when there is one, else the first log type rule that holds for the row. Library
  * ops write the override; a writer that sets `log_type` itself writes it as the override. A derivation
  * change that would move a row with lift logs into another PR family keeps the old log type as the
- * override, and the save reports it. A gym's row is not resolved.
+ * override, and the save reports it. A gym's row is resolved too (#83; `GymLogTypeResolutionTest`).
  */
 class MaterialisedLogTypeTest extends TestCase
 {
@@ -311,7 +311,7 @@ class MaterialisedLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function a_gyms_row_keeps_its_log_type_in_the_override_and_is_not_resolved(): void
+    public function a_gyms_row_keeps_its_log_type_in_the_override_and_is_resolved_too(): void
     {
         Gym::create(['id' => 'flagship', 'name' => 'Flagship']);
         $records = app(GymExerciseRecordService::class);
@@ -321,7 +321,7 @@ class MaterialisedLogTypeTest extends TestCase
         ], null, Carbon::now());
 
         $carry->refresh();
-        $this->assertNull($carry->log_type);
+        $this->assertSame('weighted-carry-2-kb', $carry->log_type);
         $this->assertNull($carry->log_type_override);
         $this->assertArrayNotHasKey('logType', $records->feedRecord($carry));
 
