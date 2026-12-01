@@ -33,6 +33,10 @@ An external front-end application (a React app, not part of this codebase) needs
 
 Operations and monitoring are documented in `docs/sync/sync-api-operations-and-monitoring.md`.
 
+### The library pull's gym part
+
+`GET /api/sync/library?since=<version>&gym=<gym>` (public, `device-id`, `throttle:library`) answers the standard library as without `gym`, then one more key, `"gym": {"id", "full", "records", "removed"}` (#94). `records` holds the gym's own record (`GymExerciseRecordService::feedRecord()`: sparse on a standard id, whole on a gym-only one) for every gym exercise changed after `since`, by id; `removed` the ids it removed after `since`. When the standard part is full, so is the gym part: every live gym record, nothing removed. The records aren't layered: Athlete layers them over its standard records itself. One `version` covers both parts, and the ETag hashes the gym too. An unknown gym is a 404. Without `gym` the body is the standard pull alone. Only Athlete reads the gym part; never serve anything from the Prism changes feed through it.
+
 ## Key architectural rules
 
 1. **All sync code lives in `app/Sync/`** — controllers, actions, services, models, middleware, commands. Do not scatter sync-related files into `app/Http/Controllers/`, `app/Services/`, etc.

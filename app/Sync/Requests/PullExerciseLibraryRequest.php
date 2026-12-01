@@ -18,6 +18,7 @@ class PullExerciseLibraryRequest extends FormRequest
     {
         return [
             'since' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'gym' => ['sometimes', 'nullable', 'string', 'max:255'],
         ];
     }
 
@@ -29,6 +30,8 @@ class PullExerciseLibraryRequest extends FormRequest
         return [
             'since.integer' => 'since must be a library version.',
             'since.min' => 'since must be a library version.',
+            'gym.string' => 'gym must be a gym id.',
+            'gym.max' => 'gym must be a gym id.',
         ];
     }
 
@@ -37,5 +40,15 @@ class PullExerciseLibraryRequest extends FormRequest
         $since = $this->validated('since');
 
         return $since === null ? null : (int) $since;
+    }
+
+    /**
+     * The gym whose own exercise records to add to the pull, or null for the standard library alone.
+     */
+    public function gymId(): ?string
+    {
+        $gym = $this->validated('gym');
+
+        return $gym === null ? null : (string) $gym;
     }
 }
