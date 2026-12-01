@@ -110,6 +110,7 @@ class FoldDuplicatePrsTest extends TestCase
         $commentOnFirst = $this->comment($this->friend, $oneRm[0]);
         $highFiveOnSecondVolume = $this->highFive($this->coach, $volume[1]);
         $readOnSecondVolume = $this->read($this->friend, $volume[1]);
+        $readOnFoldedVolume = $this->read($this->athlete, $volume[0]);
 
         $exitCode = Artisan::call(self::COMMAND);
         $output = Artisan::output();
@@ -128,6 +129,7 @@ class FoldDuplicatePrsTest extends TestCase
         $this->assertSame($keptOneRm, $commentOnFirst->fresh()->personal_record_id);
         $this->assertSame($keptVolume, $highFiveOnSecondVolume->fresh()->personal_record_id);
         $this->assertSame($keptVolume, $readOnSecondVolume->fresh()->personal_record_id);
+        $this->assertSame($keptVolume, $readOnFoldedVolume->fresh()->personal_record_id);
 
         $notificationPrIds = Notification::query()->orderBy('id')->get()
             ->map(fn (Notification $notification): int => (int) $notification->data['personal_record_id'])
@@ -136,7 +138,7 @@ class FoldDuplicatePrsTest extends TestCase
         $this->assertEqualsCanonicalizing([$keptOneRm, $keptOneRm, $keptOneRm, $keptVolume], $notificationPrIds);
 
         $this->assertStringContainsString('Folded 2 group(s): 3 row(s) soft-deleted.', $output);
-        $this->assertStringContainsString('Moved: 1 high-five(s), 1 comment(s), 0 read mark(s), 2 notification(s), 0 previous_pr_id', $output);
+        $this->assertStringContainsString('Moved: 1 high-five(s), 1 comment(s), 1 read mark(s), 2 notification(s), 0 previous_pr_id', $output);
     }
 
     #[Test]
