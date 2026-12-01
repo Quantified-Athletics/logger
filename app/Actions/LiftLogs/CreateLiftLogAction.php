@@ -15,6 +15,7 @@ use App\Services\PRDetectionService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 use Illuminate\Support\Facades\Auth;
 
 class CreateLiftLogAction
@@ -26,7 +27,7 @@ class CreateLiftLogAction
 
     public function execute(Request $request, User $user): array
     {
-        $exercise = Exercise::find($request->input('exercise_id'));
+        $exercise = Exercise::find($request->input('exercise_id'))?->forNewLogBy($user->id);
         
         // Validate the request
         $this->validateRequest($request, $exercise, $user);
@@ -70,7 +71,7 @@ class CreateLiftLogAction
     {
         // Base validation rules
         $rules = [
-            'exercise_id' => ['required', Rule::exists('exercises', 'id')->whereNull('gym_id')],
+            'exercise_id' => ['required', $this->loggableExerciseRule($user)],
             'comments' => 'nullable|string',
             'date' => 'nullable|date', // Make date optional - will default to today if not provided
             'logged_at' => 'nullable|date_format:H:i',
@@ -92,6 +93,20 @@ class CreateLiftLogAction
         $request->validate($rules);
     }
     
+    /**
+     * Any exercise that isn't a gym's, as before, or a gym's exercise available to the user: to an admin, or to
+     * an athlete who has logged on it (#80 S4).
+     */
+    private function loggableExerciseRule(User $user): Exists
+    {
+        return Rule::exists('exercises', 'id')->where(function ($query) use ($user) {
+            $query->whereNull('gym_id')->orWhereIn(
+                'id',
+                Exercise::query()->availableToUser($user->id)->whereNotNull('gym_id')->reorder()->select('id')
+            );
+        });
+    }
+
     private function processLoggedTime(Request $request): Carbon
     {
         // If no date provided, default to today (this handles the stale page fix)
@@ -133,6 +148,7 @@ class CreateLiftLogAction
     
     /**
      * The log snapshots its exercise's resolved log type, so a later change to the exercise leaves it as logged.
+     * On a gym exercise that is the user's latest log type there (`Exercise::forNewLogBy`).
      */
     private function createLiftLog(Request $request, User $user, Carbon $loggedAt, Exercise $exercise): LiftLog
     {

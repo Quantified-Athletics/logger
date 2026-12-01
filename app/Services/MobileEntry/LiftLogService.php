@@ -69,8 +69,8 @@ class LiftLogService extends MobileEntryBaseService
         } else {
             $exercise = Exercise::where('id', $exerciseId)
                 ->availableToUser($userId)
-                ->notGymOwned()
-                ->first();
+                ->first()
+                ?->forNewLogBy($userId);
             
             if (!$exercise) {
                 throw new \Exception('Exercise not found or not accessible');

@@ -59,7 +59,7 @@ class GymExerciseLogAgainTest extends TestCase
         $fields = $this->logNowFields($this->athlete);
 
         $this->assertArrayHasKey('time', $fields);
-        $this->assertArrayNotHasKey('weight', $fields);
+        $this->assertArrayNotHasKey('reps', $fields);
         $this->assertGymRowUnchanged();
     }
 

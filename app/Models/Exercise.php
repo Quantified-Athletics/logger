@@ -177,6 +177,28 @@ class Exercise extends Model
         return $copy;
     }
 
+    /**
+     * This exercise as a user's new log on it is shown, validated and saved (#80 S4). A gym row goes by that
+     * user's most recently logged (`logged_at`) non-empty `lift_logs.log_type` on it, as an in-memory copy
+     * (`forLogOfType`); with none, or on any other row, it is the exercise itself.
+     */
+    public function forNewLogBy(int $userId): self
+    {
+        if ($this->gym_id === null) {
+            return $this;
+        }
+
+        $latestLogType = $this->liftLogs()
+            ->where('user_id', $userId)
+            ->whereNotNull('log_type')
+            ->where('log_type', '!=', '')
+            ->orderByDesc('logged_at')
+            ->orderByDesc('id')
+            ->value('log_type');
+
+        return $this->forLogOfType($latestLogType);
+    }
+
     public function liftLogs()
     {
         return $this->hasMany(LiftLog::class);
