@@ -5,19 +5,25 @@ namespace App\Services;
 use App\Models\LiftLog;
 use App\Models\PersonalRecord;
 use App\Services\PR\PrEngine;
+use App\Services\PR\PrReconciler;
 use Illuminate\Support\Facades\DB;
 
 class PRRecalculationService
 {
     public function __construct(
         protected PRDetectionService $prDetectionService,
-        protected PrEngine $prEngine
+        protected PrEngine $prEngine,
+        protected PrReconciler $prReconciler = new PrReconciler(),
     ) {}
     
     /**
      * Recalculate ALL PRs for an exercise
      * This is called when a lift is updated, backdated, or deleted
-     * 
+     *
+     * The rebuilt PRs are reconciled against the stored rows (#111): a PR that still holds keeps its row
+     * and id, so its high-fives, comments and read marks stay attached; a PR no longer computed is
+     * soft-deleted, never hard-deleted.
+     *
      * @param int $userId User ID
      * @param int $exerciseId Exercise ID
      * @return void
@@ -25,11 +31,6 @@ class PRRecalculationService
     public function recalculateAllPRsForExercise(int $userId, int $exerciseId): void
     {
         DB::transaction(function () use ($userId, $exerciseId) {
-            // Delete ALL existing PR records for this exercise
-            PersonalRecord::where('user_id', $userId)
-                ->where('exercise_id', $exerciseId)
-                ->delete();
-
             // Get ALL lift logs for this exercise, ordered chronologically
             $logs = LiftLog::where('user_id', $userId)
                 ->where('exercise_id', $exerciseId)
@@ -39,65 +40,94 @@ class PRRecalculationService
                 ->get();
 
             if ($logs->isEmpty()) {
-                return; // No logs → nothing to rebuild (the delete above cleared any orphans).
+                // No logs → no PRs; the reconcile soft-deletes any orphans.
+                $this->reconcileStoredPrs($userId, $exerciseId, [], []);
+                return;
             }
 
-            // SINGLE-PASS rebuild. The former loop called detectPRsWithDetails() per log, which
-            // re-queried and re-computed ALL previous logs every time (O(n²) queries + compute) plus a
-            // per-PR previous_pr_id lookup, then a SECOND relink pass that re-loaded every row and
-            // saved each one individually (an N+1 writer). Instead: resolve the family once, walk the
-            // logs chronologically accumulating history IN MEMORY, shape PRs from metrics we already
-            // have, BATCH-insert, then link previous_pr_id chains in memory + ONE CASE update. Output
-            // is identical (same history fold, same chronological chains); only the cost changes. The
-            // per-save detectPRsWithDetails path is untouched.
+            // SINGLE-PASS rebuild: resolve the family once, walk the logs chronologically accumulating
+            // history IN MEMORY, shape PRs from metrics we already have, then reconcile them against
+            // the stored rows. The per-save detectPRsWithDetails path is untouched.
             $exercise = $logs->first()->exercise;
             $family = $exercise
                 ? $this->prEngine->resolveFamilyForLogType($exercise->log_type)
                 : null;
 
             if (!$family) {
-                // Family unresolvable / no PRs (e.g. banded) — nothing to build; delete already ran.
+                // Family unresolvable / no PRs (e.g. banded) — nothing to build.
                 LiftLog::whereIn('id', $logs->pluck('id'))->update(['is_pr' => false, 'pr_count' => 0]);
+                $this->reconcileStoredPrs($userId, $exerciseId, [], []);
                 return;
             }
 
             // Build all PR rows for this exercise's logs in memory (chronological pass, no DB).
-            [$rowsToInsert, $chainKeys, $prCounts] = $this->buildRowsForLogs($logs, $family);
+            [$rows, $chainKeys, $prCounts] = $this->buildRowsForLogs($logs, $family);
 
             // Flag updates in TWO queries regardless of log count: reset all, then one CASE update
             // for the logs that scored ≥1 PR.
             LiftLog::whereIn('id', $logs->pluck('id'))->update(['is_pr' => false, 'pr_count' => 0]);
             $this->applyPrCountFlags(array_filter($prCounts, fn ($c) => $c > 0));
 
-            if (empty($rowsToInsert)) {
-                return;
-            }
-
-            // Insert, then read back ids in the SAME (achieved_at, id) order the rows were built so
-            // we can map inserted ids positionally and link previous_pr_id chains in memory.
-            PersonalRecord::insert($rowsToInsert);
-
-            $insertedIds = PersonalRecord::where('user_id', $userId)
-                ->where('exercise_id', $exerciseId)
-                ->orderBy('achieved_at', 'asc')
-                ->orderBy('id', 'asc')
-                ->pluck('id')
-                ->all();
-
-            $this->applyChainLinks($this->linkChains($rowsToInsert, $chainKeys, $insertedIds));
+            $this->reconcileStoredPrs($userId, $exerciseId, $rows, $chainKeys);
         });
     }
 
     /**
-     * Set-wide, TRANSACTION-FREE batch recalc for the historical/migration path (prs:calculate-historical
-     * and data migrations). Never for a change of an exercise's log type (#96): its bulk delete is a hard
-     * delete, which cascades the high-fives, comments and read marks on old PRs. PRs are a derived cache, not a blocking feature — a mid-run crash is safe to
-     * simply re-run — so we skip the per-pair transaction and instead do the whole matrix in a handful of
-     * set-wide queries: ONE load of every target log+set, group + compute in memory, ONE bulk delete,
-     * CHUNKED bulk insert (to stay under max_allowed_packet), then set-wide flag + chain-link updates.
-     * The per-pair recalculateAllPRsForExercise stays transactional for the LIVE paths (lift save/edit/
-     * delete, and a change of an exercise's log type through `LogTypeChangePrRebuilder`) that run in a
-     * user request and must be atomic.
+     * Write one athlete's rebuilt PRs for one exercise through PrReconciler (#111): kept rows are
+     * updated in place, trashed matches restored, unmatched computed rows inserted and unmatched live
+     * rows soft-deleted. Writes nothing when nothing changed. The caller holds the transaction.
+     *
+     * @param array<int, array<string, mixed>> $rows The computed rows, in chronological build order.
+     * @param array<int, string> $chainKeys Parallel to $rows: the supersession chain of each row.
+     */
+    private function reconcileStoredPrs(int $userId, int $exerciseId, array $rows, array $chainKeys): void
+    {
+        $stored = PersonalRecord::withTrashed()
+            ->where('user_id', $userId)
+            ->where('exercise_id', $exerciseId)
+            ->orderBy('id')
+            ->toBase()
+            ->get([
+                'id', 'user_id', 'exercise_id', 'lift_log_id', 'pr_type', 'rep_count', 'weight', 'unit',
+                'value', 'previous_pr_id', 'previous_value', 'achieved_at', 'deleted_at',
+            ])
+            ->map(fn ($row): array => (array) $row)
+            ->all();
+
+        $plan = $this->prReconciler->reconcile($stored, array_values($rows), array_values($chainKeys));
+
+        if (!$plan->changesAnything()) {
+            return;
+        }
+
+        if ($plan->softDeletes !== []) {
+            PersonalRecord::query()->whereKey($plan->softDeletes)->delete();
+        }
+
+        if ($plan->restores !== []) {
+            PersonalRecord::onlyTrashed()->whereKey($plan->restores)->restore();
+        }
+
+        foreach ($plan->updates as $id => $changes) {
+            PersonalRecord::query()->whereKey($id)->update($changes);
+        }
+
+        $insertedIds = [];
+        foreach ($plan->inserts as $index => $row) {
+            $insertedIds[$index] = (int) PersonalRecord::query()->insertGetId($row);
+        }
+
+        foreach ($plan->previousIdWrites($insertedIds) as $id => $previousId) {
+            PersonalRecord::query()->whereKey($id)->update(['previous_pr_id' => $previousId]);
+        }
+    }
+
+    /**
+     * Batch recalc for the historical/migration path (prs:calculate-historical and data migrations).
+     * Reads plain rows with the query builder, computes in memory, and reconciles each athlete's PRs on
+     * each exercise against the stored rows in its own transaction (#111), as the live path does: a PR
+     * that still holds keeps its row and id, a PR no longer computed is soft-deleted, nothing is
+     * hard-deleted, and new rows take the ids the database gives them.
      *
      * @param int[]|null $userIds     Restrict to these users (null = all).
      * @param int[]|null $exerciseIds Restrict to these exercises (null = all).
@@ -105,21 +135,16 @@ class PRRecalculationService
      */
     public function recalculateAllPRsBatch(?array $userIds = null, ?array $exerciseIds = null, ?callable $onProgress = null): void
     {
-        // NO ELOQUENT on the hot path. Hydrating LiftLog/LiftSet models (attribute casting, mutators,
-        // relations, magic __get) dominated the CPU (~1.5s over ~1700 logs). Instead we read plain rows
-        // with the query builder, compute over native arrays, and write with the query builder. The
-        // engine (computeMetrics/detectPRs/Reductions) already reads set fields via array access
-        // (extractValue's is_array branch), so it consumes native rows unchanged.
+        // NO ELOQUENT HYDRATION on the hot path. Hydrating LiftLog/LiftSet models (attribute casting,
+        // mutators, relations, magic __get) dominated the CPU. Instead we read plain rows with the
+        // query builder and compute over native arrays. The engine (computeMetrics/detectPRs/Reductions)
+        // reads set fields via array access (extractValue's is_array branch), so it consumes native rows.
 
-        // STREAM BY USER-BATCH so peak memory stays flat regardless of user count (at 800 users ×
-        // ~100 logs the load-everything-at-once approach would hold ~300MB+ of native rows and OOM a
-        // hobby box). PR chains never cross users, so a user is a clean processing boundary: we load
-        // only one batch of users' logs+sets at a time, compute, flush, release. The set-wide null +
-        // delete run ONCE up front (single bulk statements, no memory cost); ids are pre-assigned from
-        // a running counter so the insert stays dumb (previous_pr_id baked in, no read-back/CASE).
+        // STREAM BY USER-BATCH so peak memory stays flat regardless of user count. PR chains never
+        // cross users, so a user is a clean processing boundary.
 
         // Resolve the target user id list once (small — one int per user). Union of users that have
-        // logs and users that have PR rows (the latter catches orphan pairs to clear).
+        // logs and users that have live PR rows (the latter catches orphan pairs to soft-delete).
         $userQuery = DB::table('lift_logs')->whereNull('deleted_at')->distinct();
         if ($userIds !== null) {
             $userQuery->whereIn('user_id', $userIds);
@@ -129,7 +154,7 @@ class PRRecalculationService
         }
         $targetUserIds = $userQuery->pluck('user_id');
 
-        $prUserQuery = DB::table('personal_records')->distinct();
+        $prUserQuery = PersonalRecord::query()->toBase()->distinct();
         if ($userIds !== null) {
             $prUserQuery->whereIn('user_id', $userIds);
         }
@@ -142,21 +167,13 @@ class PRRecalculationService
             return;
         }
 
-        // Set-wide null-self-FK + delete, ONCE. (Self-FK: nulling references before delete avoids the
-        // constraint violation; includes soft-deleted rows since the delete is physical.)
-        $this->clearTargetPRs($userIds, $exerciseIds);
-
-        // Running id counter for the dumb insert: ids from MAX(id)+1 upward are free (we just deleted
-        // the target rows; other users' rows are untouched but keep their existing ids, so MAX+1 is
-        // safe across the whole run). Advances per inserted row, across batches.
-        $nextId = ((int) DB::table('personal_records')->max('id')) + 1;
         $now = now();
         $done = 0;
         $total = count($targetUserIds);
 
         // Process ~USER_BATCH users at a time. Memory is bounded by one batch's logs+sets.
         foreach (array_chunk($targetUserIds, self::USER_BATCH) as $userBatch) {
-            $nextId = $this->recalcUserBatch($userBatch, $exerciseIds, $nextId, $now);
+            $this->recalcUserBatch($userBatch, $exerciseIds, $now);
             $done += count($userBatch);
             if ($onProgress) {
                 $onProgress(min($done, $total), $total);
@@ -165,15 +182,14 @@ class PRRecalculationService
     }
 
     /**
-     * Rebuild PRs for one batch of users. Loads only these users' logs+sets, computes, flushes writes,
-     * and returns the advanced id counter. Peak memory is bounded by this batch. Assumes the target PR
-     * rows were already deleted by the caller.
+     * Rebuild PRs for one batch of users. Loads only these users' logs+sets, computes, sets the log
+     * flags, then reconciles each (user, exercise) pair in its own transaction. Pairs that only have
+     * live PR rows left (every log deleted) reconcile against nothing, which soft-deletes them.
      *
      * @param int[]    $userBatch
      * @param int[]|null $exerciseIds
-     * @return int the next free id after this batch's inserts
      */
-    private function recalcUserBatch(array $userBatch, ?array $exerciseIds, int $nextId, \Illuminate\Support\Carbon $now): int
+    private function recalcUserBatch(array $userBatch, ?array $exerciseIds, \Illuminate\Support\Carbon $now): void
     {
         // Logs for these users, joined to exercises for family resolution, ordered so a linear scan
         // yields chronological logs per (user, exercise).
@@ -194,24 +210,34 @@ class PRRecalculationService
         }
         $logRows = $logQuery->get()->all();
 
-        if (empty($logRows)) {
-            return $nextId;
-        }
-
         // This batch's sets, grouped by lift_log_id.
         $logIds = array_map(fn ($l) => $l->id, $logRows);
         $setsByLog = [];
-        foreach (DB::table('lift_sets')
-            ->whereNull('deleted_at')
-            ->whereIn('lift_log_id', $logIds)
-            ->orderBy('id')
-            ->get(['lift_log_id', 'weight', 'unit', 'reps', 'time', 'distance', 'distance_unit', 'calories', 'band_color']) as $s) {
-            $setsByLog[$s->lift_log_id][] = (array) $s;
+        foreach (array_chunk($logIds, self::CHUNK) as $chunk) {
+            foreach (DB::table('lift_sets')
+                ->whereNull('deleted_at')
+                ->whereIn('lift_log_id', $chunk)
+                ->orderBy('id')
+                ->get(['lift_log_id', 'weight', 'unit', 'reps', 'time', 'distance', 'distance_unit', 'calories', 'band_color']) as $s) {
+                $setsByLog[$s->lift_log_id][] = (array) $s;
+            }
         }
 
-        $rowsToInsert = [];
+        // (user|exercise) => [userId, exerciseId, rows, chainKeys]. Seeded with every pair that has
+        // live PR rows, so a pair whose logs are all gone still reconciles (to nothing).
+        $pairs = [];
+        $prPairQuery = PersonalRecord::query()->toBase()
+            ->whereIn('user_id', $userBatch)
+            ->distinct()
+            ->select(['user_id', 'exercise_id']);
+        if ($exerciseIds !== null) {
+            $prPairQuery->whereIn('exercise_id', $exerciseIds);
+        }
+        foreach ($prPairQuery->get() as $pair) {
+            $pairs[$pair->user_id.'|'.$pair->exercise_id] = [(int) $pair->user_id, (int) $pair->exercise_id, [], []];
+        }
+
         $prCounts = [];       // logId => count (only >0)
-        $lastIdInChain = [];  // chainKey => assigned id of the previous row (per user, reset below)
 
         $i = 0;
         $n = count($logRows);
@@ -228,22 +254,13 @@ class PRRecalculationService
             }
 
             if (!$family) {
+                $pairs[$userId.'|'.$exerciseId] = [(int) $userId, (int) $exerciseId, [], []];
                 continue;
             }
 
             [$rows, $chainKeys, $counts] = $this->buildRowsForNativeLogs($group, $setsByLog, $family, $now);
+            $pairs[$userId.'|'.$exerciseId] = [(int) $userId, (int) $exerciseId, $rows, $chainKeys];
 
-            // Pre-assign ids + bake previous_pr_id from the running counter (chains are per-pair, so a
-            // fresh chain map per group is correct; the counter is global so ids never collide).
-            $chainState = [];
-            foreach ($rows as $j => $row) {
-                $id = $nextId++;
-                $row['id'] = $id;
-                $key = $chainKeys[$j];
-                $row['previous_pr_id'] = $chainState[$key] ?? null;
-                $chainState[$key] = $id;
-                $rowsToInsert[] = $row;
-            }
             foreach ($counts as $logId => $c) {
                 if ($c > 0) {
                     $prCounts[$logId] = $c;
@@ -251,44 +268,17 @@ class PRRecalculationService
             }
         }
 
-        // Flush this batch: reset flags for all its logs, set counts for scorers, dumb-insert the rows.
+        // Flags: reset all this batch's logs, then set counts for scorers.
         foreach (array_chunk($logIds, self::CHUNK) as $chunk) {
             DB::table('lift_logs')->whereIn('id', $chunk)->update(['is_pr' => false, 'pr_count' => 0]);
         }
         foreach (array_chunk($prCounts, self::CHUNK, true) as $chunk) {
             $this->applyPrCountFlags($chunk);
         }
-        foreach (array_chunk($rowsToInsert, self::CHUNK) as $chunk) {
-            DB::table('personal_records')->insert($chunk);
-        }
 
-        return $nextId;
-    }
-
-    /**
-     * Null the self-referential previous_pr_id links for the target scope, then physically delete the
-     * target PR rows. Two set-wide statements, no memory cost. Nulling first avoids the self-FK
-     * violation a bulk parent delete would otherwise trigger.
-     */
-    private function clearTargetPRs(?array $userIds, ?array $exerciseIds): void
-    {
-        $nullQuery = DB::table('personal_records')->whereNotNull('previous_pr_id');
-        if ($userIds !== null) {
-            $nullQuery->whereIn('user_id', $userIds);
+        foreach ($pairs as [$userId, $exerciseId, $rows, $chainKeys]) {
+            DB::transaction(fn () => $this->reconcileStoredPrs($userId, $exerciseId, $rows, $chainKeys));
         }
-        if ($exerciseIds !== null) {
-            $nullQuery->whereIn('exercise_id', $exerciseIds);
-        }
-        $nullQuery->update(['previous_pr_id' => null]);
-
-        $deleteQuery = DB::table('personal_records');
-        if ($userIds !== null) {
-            $deleteQuery->whereIn('user_id', $userIds);
-        }
-        if ($exerciseIds !== null) {
-            $deleteQuery->whereIn('exercise_id', $exerciseIds);
-        }
-        $deleteQuery->delete();
     }
 
     /**
@@ -414,31 +404,6 @@ class PRRecalculationService
     }
 
     /**
-     * Map inserted ids back to their in-memory rows positionally and compute each row's chain link.
-     * $insertedIds[i] corresponds to $rows[i] (both in the same build/read-back order). Each row points
-     * at the previous inserted row sharing its chain key; the head of each chain links to null.
-     *
-     * @return array<int, array{previous_pr_id: ?int, previous_value: ?float}> prId => link
-     */
-    private function linkChains(array $rows, array $chainKeys, array $insertedIds): array
-    {
-        $lastInChain = []; // chainKey => ['id' => int, 'value' => float]
-        $links = [];
-        foreach ($rows as $i => $row) {
-            $prId = $insertedIds[$i];
-            $key = $chainKeys[$i];
-            $prev = $lastInChain[$key] ?? null;
-            $links[$prId] = [
-                'previous_pr_id' => $prev['id'] ?? null,
-                'previous_value' => $prev['value'] ?? null,
-            ];
-            $lastInChain[$key] = ['id' => $prId, 'value' => $row['value']];
-        }
-
-        return $links;
-    }
-
-    /**
      * Set is_pr=true + pr_count for the given logs (logId => count, all counts > 0) in ONE UPDATE
      * using a CASE expression for pr_count. Logs not in this map were already reset to 0/false.
      *
@@ -465,49 +430,6 @@ class PRRecalculationService
         $table = (new LiftLog())->getTable();
         $sql = "UPDATE {$table} SET is_pr = 1, pr_count = {$case}, updated_at = ? WHERE id IN ({$placeholders})";
         $bindings = array_merge($caseBindings, [now()], $ids);
-
-        DB::update($sql, $bindings);
-    }
-
-    /**
-     * Set previous_pr_id + previous_value for many PR rows in a single UPDATE using CASE expressions,
-     * replacing the former per-row ->save() loop (the recalc's remaining N+1 writer).
-     *
-     * @param array<int, array{previous_pr_id: ?int, previous_value: ?float}> $links prId => link
-     */
-    private function applyChainLinks(array $links): void
-    {
-        // Only rows whose link is non-null need updating (rows were inserted with null/null, which is
-        // already correct for a chain head).
-        $changed = array_filter($links, fn ($l) => $l['previous_pr_id'] !== null);
-        if (empty($changed)) {
-            return;
-        }
-
-        // Build a single UPDATE ... SET previous_pr_id = CASE id WHEN ? THEN ? ... END, likewise for
-        // previous_value, over exactly the changed ids. All values are bound (no interpolation).
-        $ids = array_keys($changed);
-        $placeholders = implode(',', array_fill(0, count($ids), '?'));
-
-        $prevIdCase = 'CASE id';
-        $prevValCase = 'CASE id';
-        $prevIdBindings = [];
-        $prevValBindings = [];
-        foreach ($changed as $id => $link) {
-            $prevIdCase .= ' WHEN ? THEN ?';
-            $prevIdBindings[] = $id;
-            $prevIdBindings[] = $link['previous_pr_id'];
-
-            $prevValCase .= ' WHEN ? THEN ?';
-            $prevValBindings[] = $id;
-            $prevValBindings[] = $link['previous_value'];
-        }
-        $prevIdCase .= ' END';
-        $prevValCase .= ' END';
-
-        $table = (new PersonalRecord())->getTable();
-        $sql = "UPDATE {$table} SET previous_pr_id = {$prevIdCase}, previous_value = {$prevValCase} WHERE id IN ({$placeholders})";
-        $bindings = array_merge($prevIdBindings, $prevValBindings, $ids);
 
         DB::update($sql, $bindings);
     }

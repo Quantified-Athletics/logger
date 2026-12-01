@@ -52,8 +52,8 @@ class CalculateHistoricalPRs extends Command
             ->distinct();
 
         // Also include pairs that have PersonalRecord rows but NO (active) lift logs. When every log
-        // for an exercise has been deleted, its PRs are orphaned — recalculateAllPRsForExercise()
-        // deletes-then-rebuilds, so recalcing a log-less pair produces zero PRs and clears the
+        // for an exercise has been deleted, its PRs are orphaned — the rebuild reconciles against what
+        // it computes, so recalcing a log-less pair produces zero PRs and soft-deletes the
         // orphans. Sourcing combinations only from lift_logs used to skip these pairs entirely,
         // leaving stale (and sometimes duplicated) "current" PRs behind. Recalc now auto-cleans them.
         $prQuery = \App\Models\PersonalRecord::query()
@@ -122,8 +122,8 @@ class CalculateHistoricalPRs extends Command
             }
         }
 
-        // Set-wide batch recalc (transaction-free, chunked) — PRs are a derived cache, so we rebuild
-        // the whole matrix in a handful of set-wide queries rather than one transaction per pair.
+        // Batch recalc: computed in memory per user batch, then reconciled against the stored PRs one
+        // (user, exercise) pair per transaction, so PRs that still hold keep their ids (#111).
         $progressBar = $this->output->createProgressBar($totalCombinations);
         $progressBar->setFormat('verbose');
         $progressBar->start();

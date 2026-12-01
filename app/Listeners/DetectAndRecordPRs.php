@@ -28,8 +28,13 @@ class DetectAndRecordPRs
             ->where('logged_at', '>', $liftLog->logged_at)
             ->exists();
         
+        // A log that already has PRs, trashed ones included, is completing again (a sync upsert of the same
+        // slot), so they are reconciled rather than detected afresh: live ones are never inserted a second
+        // time, and trashed ones that hold again are restored (#111).
+        $hasStoredPrs = PersonalRecord::withTrashed()->where('lift_log_id', $liftLog->id)->exists();
+
         // If this is an UPDATE or a BACKDATED lift, recalculate all PRs for this exercise
-        if ($event->isUpdate || $hasSubsequentLogs) {
+        if ($event->isUpdate || $hasSubsequentLogs || $hasStoredPrs) {
             $this->prRecalculationService->recalculateAllPRsForExercise(
                 $liftLog->user_id,
                 $liftLog->exercise_id
