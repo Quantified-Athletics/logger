@@ -224,6 +224,33 @@ class FillPrSlotsTest extends TestCase
     }
 
     #[Test]
+    public function a_row_matching_more_than_one_computed_pr_is_left_null_and_listed(): void
+    {
+        $bench = $this->bench();
+        $this->saveLog($bench, '2026-11-01 09:00', [['weight' => 200, 'reps' => 5], ['weight' => 210, 'reps' => 3]]);
+        $log = $this->saveLog($bench, '2026-11-08 09:00', [
+            ['weight' => 200, 'reps' => 5],
+            ['weight' => 200, 'reps' => 5],
+            ['weight' => 210, 'reps' => 3],
+            ['weight' => 210, 'reps' => 3],
+        ]);
+        $this->clearSlots();
+        $density = PersonalRecord::query()->where('lift_log_id', $log->id)->where('pr_type', 'density')
+            ->orderBy('id')->get();
+        $this->assertCount(2, $density);
+
+        $command = $this->artisan(self::COMMAND, ['--no-interaction' => true]);
+        foreach ($density as $row) {
+            $command->expectsOutputToContain("PR {$row->id} (density on log {$log->id}, value 2.00): 2 computed PRs match");
+        }
+        $command->assertSuccessful()->run();
+
+        foreach ($density as $row) {
+            $this->assertNull($row->fresh()->pr_slot);
+        }
+    }
+
+    #[Test]
     public function a_row_that_already_has_a_slot_is_left_as_it_is(): void
     {
         $bench = $this->bench();
