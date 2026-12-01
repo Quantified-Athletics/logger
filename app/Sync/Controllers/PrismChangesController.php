@@ -82,10 +82,12 @@ class PrismChangesController
         if ($since !== null) {
             $exercisesQuery->where('updated_at', '>=', $since);
         }
-        $exercises = $exercisesQuery->orderBy('id')->get()->map(function (Exercise $row) {
+        $exerciseRows = $exercisesQuery->orderBy('id')->get();
+        $standardIds = $this->gymExercises->idsOverLiveStandard($exerciseRows);
+        $exercises = $exerciseRows->map(function (Exercise $row) use ($standardIds) {
             return [
                 'exercise_id' => $row->canonical_name,
-                'record' => $this->gymExercises->feedRecord($row),
+                'record' => $this->gymExercises->feedRecord($row, isset($standardIds[$row->canonical_name])),
                 'deleted_at' => ($row->deleted_at ?? $row->retired_at)?->toIso8601String(),
                 'updated_at' => $row->updated_at->toIso8601String(),
             ];

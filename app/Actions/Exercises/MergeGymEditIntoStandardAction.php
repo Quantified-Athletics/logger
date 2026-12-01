@@ -93,15 +93,17 @@ class MergeGymEditIntoStandardAction
     }
 
     /**
-     * The gym row's record fields for the standard's `update` op, with the merged aliases. A renamed gym
-     * edit keeps the standard's old name as an alias; the new name is no alias of itself.
+     * The gym row's record fields for the standard's `update` op, with the merged aliases. A list field
+     * the gym row stores as empty means the standard value and is left out (#108), so it never empties
+     * the standard's list. A renamed gym edit keeps the standard's old name as an alias; the new name is
+     * no alias of itself.
      *
      * @param  array<string, mixed>  $gymRecord
      * @return array<string, mixed>
      */
     private function mergedFields(array $gymRecord, Exercise $standard): array
     {
-        $set = $gymRecord;
+        $set = GymExerciseRecordService::withoutEmptyLists($gymRecord);
         unset($set['id']);
 
         $name = $set['name'] ?? $standard->name;
