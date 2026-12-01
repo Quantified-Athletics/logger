@@ -55,7 +55,7 @@ class GymExerciseBandedAndMixedLogsTest extends TestCase
     }
 
     #[Test]
-    public function banded_logs_on_a_gym_exercise_with_no_log_type_leave_its_pages_and_log_now_working(): void
+    public function banded_logs_on_a_thin_gym_exercise_leave_its_pages_and_log_now_working(): void
     {
         $this->syncLog('banded', 2);
         $this->syncLog('banded', 1);
