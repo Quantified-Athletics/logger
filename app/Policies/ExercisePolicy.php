@@ -105,11 +105,21 @@ class ExercisePolicy
     }
 
     /**
-     * Determine whether the user can merge the exercise. A gym's exercise is never merged.
+     * Determine whether the user can merge the exercise. An admin merges an athlete's exercise; a gym-only
+     * exercise, retired ones included, takes an admin who is also an exercise-library editor (#102). A
+     * gym's edit of a standard exercise is never a merge source here: it merges into its own standard
+     * exercise through the promote.
      */
     public function merge(User $user, Exercise $exercise): bool
     {
-        // Only admins can merge exercises
-        return $user->hasRole('Admin') && !$exercise->isGymOwned();
+        if (! $user->hasRole('Admin')) {
+            return false;
+        }
+
+        if ($exercise->isGymOwned()) {
+            return ExerciseLibraryEditors::includes($user) && $exercise->isGymOnly();
+        }
+
+        return true;
     }
 }

@@ -372,13 +372,14 @@ class ExerciseMergeService
     /**
      * Create a global alias for the target exercise using the source exercise's canonical name if not redundant.
      * A source on the target's own id, such as an athlete's copy folded into a promoted gym exercise (#100),
-     * gets none.
+     * gets none, nor does a source whose id the target holds as a former id, such as an athlete's copy of a
+     * gym-only exercise merged into it (#102).
      */
     private function createCanonicalNameAlias(Exercise $source, Exercise $target): void
     {
         $canonical = $source->canonical_name;
 
-        if ($canonical === $target->canonical_name) {
+        if ($canonical === $target->canonical_name || in_array($canonical, $target->former_ids ?? [], true)) {
             return;
         }
 

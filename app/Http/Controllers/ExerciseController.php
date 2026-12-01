@@ -13,6 +13,8 @@ use App\Actions\Exercises\PromoteExerciseToStandardAction;
 use App\Actions\Exercises\PromoteGymExerciseToStandardAction;
 use App\Actions\Exercises\MergeGymEditIntoStandardAction;
 use App\Actions\Exercises\MergeExerciseAction;
+use App\Actions\Exercises\MergeGymExerciseIntoStandardAction;
+use App\Http\Requests\MergeGymExerciseRequest;
 use App\ExerciseLibrary\GymExerciseListService;
 use App\Models\Exercise;
 use App\Models\User;
@@ -527,11 +529,31 @@ class ExerciseController extends Controller
             return $message;
         }
 
-        $copies = $copiesLeft
+        return "{$message} These athletes' own copies have a log type it can't take and were left as they are: {$this->copiesList($copiesLeft)}.";
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, Exercise>  $copiesLeft
+     */
+    private function gymMergeMessage(Exercise $gymExercise, Exercise $target, \Illuminate\Support\Collection $copiesLeft): string
+    {
+        $message = "The gym exercise '".($gymExercise->name ?? $gymExercise->canonical_name)."' was merged into '{$target->name}'.";
+
+        if ($copiesLeft->isEmpty()) {
+            return $message;
+        }
+
+        return "{$message} These athletes' own copies have a log type it can't take and were left as they are: {$this->copiesList($copiesLeft)}.";
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, Exercise>  $copies
+     */
+    private function copiesList(\Illuminate\Support\Collection $copies): string
+    {
+        return $copies
             ->map(fn (Exercise $copy): string => ($copy->user?->name ?? "user #{$copy->user_id}")." ({$copy->log_type})")
             ->implode(', ');
-
-        return "{$message} These athletes' own copies have a log type it can't take and were left as they are: {$copies}.";
     }
 
     /**
@@ -601,9 +623,18 @@ class ExerciseController extends Controller
     /**
      * Execute the merge operation.
      */
-    public function merge(Request $request, Exercise $exercise)
+    public function merge(Request $request, Exercise $exercise, MergeGymExerciseIntoStandardAction $mergeGymExerciseIntoStandardAction)
     {
         $this->authorize('merge', $exercise);
+
+        if ($exercise->isGymOwned()) {
+            $validated = app(MergeGymExerciseRequest::class)->validated();
+            $target = Exercise::findOrFail($validated['target_exercise_id']);
+            $copiesLeft = $mergeGymExerciseIntoStandardAction->execute($exercise, $target, $validated['reason'], Auth::user());
+
+            return redirect()->route('exercises.edit', $target)
+                ->with('success', $this->gymMergeMessage($exercise, $target, $copiesLeft));
+        }
 
         try {
             $result = $this->mergeExerciseAction->execute($request, $exercise, Auth::user());

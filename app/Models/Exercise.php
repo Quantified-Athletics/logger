@@ -405,6 +405,16 @@ class Exercise extends Model
         return $this->gym_id !== null;
     }
 
+    /**
+     * Whether this is a gym's own exercise rather than a gym's edit of a standard one: a gym row whose
+     * `canonical_name` no live standard exercise holds.
+     */
+    public function isGymOnly(): bool
+    {
+        return $this->isGymOwned()
+            && ! static::query()->standard()->where('canonical_name', $this->canonical_name)->exists();
+    }
+
     public function isUserOwned(): bool
     {
         return $this->user_id !== null;

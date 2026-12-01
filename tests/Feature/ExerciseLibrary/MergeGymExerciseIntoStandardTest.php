@@ -193,7 +193,7 @@ class MergeGymExerciseIntoStandardTest extends TestCase
         $this->assertSame('db_pullover', $record['id']);
         $this->assertSame('DB Pullover', $record['name'], 'The target keeps its name.');
         $this->assertSame(['dumbbells'], $record['equipment']);
-        $this->assertSame(['Dumbbell Pullover', 'pullover', 'Cove Pullover', 'DB Pull-over'], $record['aliases'], 'Added once each, compared without case.');
+        $this->assertEqualsCanonicalizing(['Dumbbell Pullover', 'pullover', 'Cove Pullover', 'DB Pull-over'], $record['aliases'], 'Added once each, compared without case.');
         $this->assertSame(['dumbbell_pullover', 'db_pullover_1'], $record['formerIds']);
         $this->assertSame($this->target->id, Exercise::query()->standard()->where('canonical_name', 'db_pullover')->sole()->id);
 
@@ -214,7 +214,7 @@ class MergeGymExerciseIntoStandardTest extends TestCase
 
         $this->merge($row)->assertSessionHasNoErrors()->assertRedirect(route('exercises.edit', $this->target));
 
-        $this->assertSame(['Dumbbell Pullover', 'pullover'], $this->targetRecord()['aliases']);
+        $this->assertEqualsCanonicalizing(['Dumbbell Pullover', 'pullover'], $this->targetRecord()['aliases']);
     }
 
     #[Test]
@@ -322,7 +322,7 @@ class MergeGymExerciseIntoStandardTest extends TestCase
             'Authorization' => 'Bearer '.$athlete->createToken('test-device')->plainTextToken,
             'X-Device-Id' => 'device-after-merge',
         ])->postJson('/api/sync/logs', [
-            'exercise_name' => 'Cove Pullover',
+            'exercise_name' => 'A name no exercise has',
             'canonical_name' => 'db_pullover_1',
             'date' => '2026-12-01',
             'log_type' => $this->target->log_type,

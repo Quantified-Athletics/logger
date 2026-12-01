@@ -410,9 +410,10 @@ class GymExerciseAdminPagesTest extends TestCase
 
         $this->actingAs($admin)->delete(route('exercises.destroy', $row))->assertForbidden();
         $this->assertTrue($admin->can('promoteToGlobal', $row), 'An editor takes a gym exercise into the standard library (#100).');
-        $this->assertFalse($this->admin(false)->can('promoteToGlobal', $row));
         $this->assertTrue($admin->can('merge', $row), 'An editor merges a gym-only exercise into another standard exercise (#102).');
-        $this->assertFalse($this->admin(false)->can('merge', $row));
+        $nonEditor = $this->admin(false);
+        $this->assertFalse($nonEditor->can('promoteToGlobal', $row));
+        $this->assertFalse($nonEditor->can('merge', $row));
         $this->assertNotNull($row->fresh());
     }
 
