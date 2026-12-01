@@ -6,8 +6,8 @@ use App\Models\PersonalRecord;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Finds live PR rows that share a natural key (#111 S3). Read-only: it only selects. The duplicate check
- * command lists what it finds, and the natural-key index migration refuses to run while it finds any.
+ * Finds live PR rows that share a natural key (#111). Read-only: it only selects. The duplicate check
+ * command lists what it finds.
  */
 class PrNaturalKeyDuplicates
 {

@@ -14,8 +14,9 @@ use Illuminate\Support\Facades\DB;
  * PRs were reconciled, every rebuild trashed and recreated them, leaving high-fives, comments, read marks
  * and notifications on rows the feed no longer shows.
  *
- * plan() only reads. apply() carries a plan out in one transaction, without touching timestamps. A trashed
- * PR moves its activity only when exactly one live row shares its key. A high-five or read mark stays
+ * plan() and skipped() only read. apply() carries a plan out in one transaction, without touching
+ * timestamps. A trashed PR moves its activity only when exactly one live row shares its key; one that
+ * several live rows share (speed PRs at one load over several distances) is skipped and left as it is. A high-five or read mark stays
  * where it is when its user already has one on the live row (both tables are unique per user and PR), and
  * a notification stays with the high-five it announces when that high-five stays.
  */
@@ -43,7 +44,10 @@ class TrashedPrActivityReattacher
             ->unique()
             ->values();
 
-        $liveTwinOf = $this->liveTwins($referencedPrIds->all());
+        $liveTwinOf = array_map(
+            fn (array $liveIds): int => $liveIds[0],
+            array_filter($this->liveRowsSharingKey($referencedPrIds->all()), fn (array $liveIds): bool => count($liveIds) === 1),
+        );
         if ($liveTwinOf === []) {
             return [];
         }
@@ -104,6 +108,29 @@ class TrashedPrActivityReattacher
     }
 
     /**
+     * Trashed PRs that hold activity and share their key with more than one live row, so nothing of theirs
+     * moves: trashed PR id => the live ids sharing its key, ascending.
+     *
+     * @return array<int, array<int, int>>
+     */
+    public function skipped(): array
+    {
+        $referencedPrIds = collect()
+            ->merge(PRHighFive::query()->pluck('personal_record_id'))
+            ->merge(PRComment::query()->pluck('personal_record_id'))
+            ->merge(PersonalRecordRead::query()->pluck('personal_record_id'))
+            ->merge(Notification::query()->whereNotNull('data->personal_record_id')->get()
+                ->map(fn (Notification $notification): int => (int) $notification->data['personal_record_id']))
+            ->unique()
+            ->values();
+
+        return array_filter(
+            $this->liveRowsSharingKey($referencedPrIds->all()),
+            fn (array $liveIds): bool => count($liveIds) > 1,
+        );
+    }
+
+    /**
      * Carries out a plan in one transaction and returns how many rows of each kind moved.
      *
      * @param  array<int, array{kind: string, id: int, from: int, to: int}>  $moves
@@ -150,19 +177,19 @@ class TrashedPrActivityReattacher
     }
 
     /**
-     * For each of the given PR ids that is trashed and has exactly one live row with its natural key, the
-     * id of that live row.
+     * For each of the given PR ids that is trashed and shares its natural key with at least one live row,
+     * the ids of those live rows, ascending; keyed by the trashed id, ascending.
      *
      * @param  array<int, int>  $prIds
-     * @return array<int, int>
+     * @return array<int, array<int, int>>
      */
-    private function liveTwins(array $prIds): array
+    private function liveRowsSharingKey(array $prIds): array
     {
         if ($prIds === []) {
             return [];
         }
 
-        $trashed = PersonalRecord::onlyTrashed()->whereIn('id', $prIds)->get();
+        $trashed = PersonalRecord::onlyTrashed()->whereIn('id', $prIds)->orderBy('id')->get();
         if ($trashed->isEmpty()) {
             return [];
         }
@@ -170,19 +197,20 @@ class TrashedPrActivityReattacher
         $liveIdsByKey = [];
         PersonalRecord::query()
             ->whereIn('lift_log_id', $trashed->pluck('lift_log_id')->unique()->all())
+            ->orderBy('id')
             ->get()
             ->each(function (PersonalRecord $live) use (&$liveIdsByKey): void {
                 $liveIdsByKey[PrNaturalKey::forRow($live->getAttributes())][] = $live->id;
             });
 
-        $twins = [];
+        $liveRows = [];
         foreach ($trashed as $pr) {
             $liveIds = $liveIdsByKey[PrNaturalKey::forRow($pr->getAttributes())] ?? [];
-            if (count($liveIds) === 1) {
-                $twins[$pr->id] = $liveIds[0];
+            if ($liveIds !== []) {
+                $liveRows[$pr->id] = $liveIds;
             }
         }
 
-        return $twins;
+        return $liveRows;
     }
 }

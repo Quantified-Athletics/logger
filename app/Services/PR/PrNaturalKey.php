@@ -9,14 +9,15 @@ namespace App\Services\PR;
  * weight out, because there the weight is the PR's value and a correction updates it in place.
  *
  * Weight is written with two decimal places, as `personal_records.weight` (decimal 8,2) stores it, so
- * `100`, `100.0` and `100.00` give one key. forRow() is the PHP form the reconciler matches on;
- * sqlExpression() is the same key in SQL, used by the generated column `pr_natural_key`, the duplicate
- * check and the migration's refusal. On trashed rows the SQL form is null.
+ * `100`, `100.0` and `100.00` give one key. forRow() is the PHP form the reconciler and the re-attach
+ * match on; sqlExpression() is the same key in SQL, used by the duplicate check. On trashed rows the SQL
+ * form is null.
+ *
+ * Speed PRs at one load over several distances share a key (the row holds no distance), so the reconciler
+ * tells them apart by their time.
  */
 final class PrNaturalKey
 {
-    public const COLUMN = 'pr_natural_key';
-
     /**
      * The natural key of a stored or computed row.
      *

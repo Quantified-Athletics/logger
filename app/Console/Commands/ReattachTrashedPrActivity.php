@@ -8,7 +8,8 @@ use Illuminate\Console\Command;
 /**
  * One-time repair (#111 S4): moves high-fives, comments, read marks and notifications from trashed PR rows
  * to the live row with the same natural key. Run it with --dry-run first, which lists every move and writes
- * nothing. Nothing runs this automatically.
+ * nothing. A trashed PR that several live rows share a key with is skipped, and listed. Nothing runs this
+ * automatically.
  */
 class ReattachTrashedPrActivity extends Command
 {
@@ -26,6 +27,11 @@ class ReattachTrashedPrActivity extends Command
             $this->line("{$move['kind']} {$move['id']}: PR {$move['from']} -> PR {$move['to']}");
         }
 
+        $skipped = $reattacher->skipped();
+        foreach ($skipped as $trashedId => $liveIds) {
+            $this->line(sprintf('Skipped PR %d: %d live PRs share its key (%s)', $trashedId, count($liveIds), implode(', ', $liveIds)));
+        }
+
         $counts = $dryRun ? TrashedPrActivityReattacher::count($moves) : $reattacher->apply($moves);
         $summary = sprintf(
             '%d high-five(s), %d comment(s), %d read mark(s), %d notification(s).',
@@ -34,6 +40,10 @@ class ReattachTrashedPrActivity extends Command
             $counts['read mark'],
             $counts['notification'],
         );
+
+        if ($skipped !== []) {
+            $this->line('Skipped: '.count($skipped).' trashed PR(s) with more than one live twin.');
+        }
 
         if ($dryRun) {
             $this->info("Would move: {$summary}");

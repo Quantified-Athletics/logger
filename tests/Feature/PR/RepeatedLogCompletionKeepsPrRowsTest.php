@@ -16,7 +16,7 @@ use Tests\TestCase;
 /**
  * #111 S3: a log that already has live PRs and completes again (a sync upsert of the same slot sends
  * `LiftLogCompleted` as a new log) is reconciled, not detected afresh, so its PRs are never inserted a
- * second time and the natural-key index never refuses the write.
+ * second time.
  */
 class RepeatedLogCompletionKeepsPrRowsTest extends TestCase
 {

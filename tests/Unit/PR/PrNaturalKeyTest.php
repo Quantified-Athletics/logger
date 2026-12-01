@@ -8,9 +8,9 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The PR natural key (#111 S3) has one definition: `user|exercise|lift_log|pr_type|rep_count`, with
+ * The PR natural key (#111) has one definition: `user|exercise|lift_log|pr_type|rep_count`, with
  * `|weight` (two decimal places, as the column stores it) appended only when `rep_count` is null.
- * The reconciler, the duplicate check and the generated column all use it.
+ * The reconciler, the re-attach and the duplicate check all use it.
  */
 class PrNaturalKeyTest extends TestCase
 {
