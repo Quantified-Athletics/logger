@@ -208,7 +208,7 @@ class GymExercisesPageTest extends TestCase
 
         $actions = $this->quickActions($this->actingAs($this->admin())->get(route('exercises.edit', $row))->assertOk());
 
-        $this->assertCount(1, $actions, 'A gym exercise has only the one action: no Delete, no Merge.');
+        $this->assertSame(['Add to standard library', 'Merge into another exercise'], array_column($actions, 'text'), 'No Delete; the merge link is #102.');
         $this->assertSame('form', $actions[0]['type']);
         $this->assertSame('Add to standard library', $actions[0]['text']);
         $this->assertSame(route('exercises.promote', $row), $actions[0]['action']);
@@ -237,7 +237,7 @@ class GymExercisesPageTest extends TestCase
 
         $actions = $this->quickActions($this->actingAs($this->admin())->get(route('exercises.edit', $row->fresh()))->assertOk());
 
-        $this->assertSame(['Add to standard library'], array_column($actions, 'text'));
+        $this->assertSame(['Add to standard library', 'Merge into another exercise'], array_column($actions, 'text'));
     }
 
     #[Test]
