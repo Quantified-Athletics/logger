@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\ExerciseLibrary;
 
+use App\ExerciseLibrary\LogTypeRegistry;
 use App\ExerciseLibrary\LogTypeRules;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -14,7 +15,9 @@ use PHPUnit\Framework\TestCase;
  */
 class LogTypeRulesTest extends TestCase
 {
-    private const RULES_SHA256 = '750949cae4787a9ea39d706a19385fa0c49a01eb2be3eb911c8a60c40e92e9cf';
+    private const RULES_SHA256 = 'f3b0c57daba79b189cc54a9b4648ba65e83b3410a76fa2def21aa6628917eb87';
+
+    private const LOG_TYPES_SHA256 = 'd4afb54744a4f8fe55142bdde0a3efdeac4b6a2bc4da9654b42b537db35523b1';
 
     private const VECTORS = <<<'JSONL'
 {"id": "L-001", "record": {"motion": "carry", "equipment": ["sled-push"]}, "logType": "sled"}
@@ -101,8 +104,56 @@ JSONL;
         $path = dirname(__DIR__, 3).'/'.LogTypeRules::RULES_PATH;
 
         $this->assertFileExists($path);
-        $this->assertSame(3322, filesize($path));
+        $this->assertSame(4333, filesize($path));
         $this->assertSame(self::RULES_SHA256, hash_file('sha256', $path));
+    }
+
+    #[Test]
+    public function the_log_types_file_is_byte_equal_to_the_cue_registry(): void
+    {
+        $path = dirname(__DIR__, 3).'/'.LogTypeRegistry::REGISTRY_PATH;
+
+        $this->assertFileExists($path);
+        $this->assertSame(2817, filesize($path));
+        $this->assertSame(self::LOG_TYPES_SHA256, hash_file('sha256', $path));
+    }
+
+    /**
+     * Cue 2.2: one case per new rule, each beating the rule it is ordered ahead of.
+     *
+     * @return array<string, array{array<string, mixed>, string}>
+     */
+    public static function cue22Rules(): array
+    {
+        return [
+            'rest is none, whatever else it names' => [['kinds' => ['rest'], 'members' => ['power_clean'], 'equipment' => ['barbell']], 'none'],
+            'members is a barbell complex' => [['members' => ['clean_pull', 'power_clean'], 'equipment' => ['barbell']], 'barbell-complex'],
+            'empty members is not a complex' => [['members' => [], 'equipment' => ['barbell']], 'barbell'],
+            'a cyclical calories machine' => [['motion' => 'cyclical', 'kinds' => ['calories'], 'equipment' => ['rower']], 'cardio-calories'],
+            'a cardio calories machine' => [['kinds' => ['cardio', 'calories'], 'equipment' => [['bike', 'cardio-machine']]], 'cardio-calories'],
+            'calories off a machine is not cardio-calories' => [['motion' => 'cyclical', 'kinds' => ['calories'], 'equipment' => ['open-space']], 'cardio-distance'],
+            'timed beats static hold' => [['kinds' => ['timed'], 'motion' => 'isometric'], 'timed-reps'],
+            'timed beats the implement rules' => [['kinds' => ['timed'], 'equipment' => ['kettlebell']], 'timed-reps'],
+            'static hold beats reps only' => [['kinds' => ['reps_only'], 'motion' => 'isometric'], 'static-hold'],
+            'reps only is bodyweight reps' => [['kinds' => ['reps_only'], 'equipment' => ['pull-up-bar']], 'bodyweight-reps'],
+            'reps only beats the implement rules' => [['kinds' => ['reps_only'], 'equipment' => ['dumbbells']], 'bodyweight-reps'],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $record
+     */
+    #[Test]
+    #[DataProvider('cue22Rules')]
+    public function it_resolves_the_cue_2_2_rules(array $record, string $expected): void
+    {
+        $this->assertSame($expected, (new LogTypeRules)->resolve($record));
+    }
+
+    #[Test]
+    public function no_rule_produces_added_weight(): void
+    {
+        $this->assertNotContains('added-weight', array_column((new LogTypeRules)->rules(), 'logType'));
     }
 
     #[Test]
