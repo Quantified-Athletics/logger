@@ -594,13 +594,13 @@ class ExerciseController extends Controller
         $sourceStats = $this->exerciseMergeService->getMergeStatistics($exercise);
         
         // Get statistics and compatibility info for each target
-        $targetsWithInfo = $potentialTargets->map(function ($target) use ($exercise) {
-            $stats = $this->exerciseMergeService->getMergeStatistics($target);
+        $statistics = $this->exerciseMergeService->getMergeStatisticsForMany($potentialTargets);
+        $targetsWithInfo = $potentialTargets->map(function ($target) use ($exercise, $statistics) {
             $compatibility = $this->exerciseMergeService->validateMergeCompatibility($exercise, $target);
             
             return [
                 'exercise' => $target,
-                'stats' => $stats,
+                'stats' => $statistics[$target->id],
                 'compatibility' => $compatibility
             ];
         });

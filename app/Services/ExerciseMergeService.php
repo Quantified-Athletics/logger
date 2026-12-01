@@ -99,8 +99,8 @@ class ExerciseMergeService
     /**
      * Perform the exercise merge operation. The standard target's change is written to the library's
      * change history (#53) as a `merge` row on the target itself, since no standard record goes away.
-     * The moved logs are read by the target's log type, so the owner's PRs move along and are rebuilt
-     * on the target on the soft-delete path (#109).
+     * The moved logs are read by the target's log type, so the source's PRs move along, and every user
+     * whose logs moved gets their PRs on the target rebuilt on the soft-delete path (#109).
      */
     public function mergeExercises(Exercise $source, Exercise $target, User $admin, bool $createAlias = true): bool
     {
@@ -112,6 +112,7 @@ class ExerciseMergeService
 
         // Collect lift log IDs before transfer
         $liftLogIds = LiftLog::where('exercise_id', $source->id)->pluck('id')->toArray();
+        $athleteIds = LiftLog::where('exercise_id', $source->id)->distinct()->pluck('user_id');
 
         try {
             DB::beginTransaction();
@@ -121,8 +122,8 @@ class ExerciseMergeService
             // Transfer lift logs
             $this->transferLiftLogs($source, $target);
             PersonalRecord::query()->where('exercise_id', $source->id)->update(['exercise_id' => $target->id]);
-            if ($source->user_id !== null) {
-                $this->prRecalculation->recalculateAllPRsForExercise((int) $source->user_id, $target->id);
+            foreach ($athleteIds as $athleteId) {
+                $this->prRecalculation->recalculateAllPRsForExercise((int) $athleteId, $target->id);
             }
 
             // Create alias for the source exercise owner if requested
