@@ -66,8 +66,13 @@ class StandardExerciseEditFormTest extends TestCase
 
         $response->assertOk();
         foreach (RecordFields::SETTABLE as $field => $definition) {
+            if ($field === 'logType') {
+                continue;
+            }
             $response->assertSee('name="'.($definition['column'] ?? 'aliases').'"', false);
         }
+        $response->assertDontSee('name="log_type"', false);
+        $response->assertSee('Logs as: Barbell', false);
         $response->assertSee('name="reason"', false);
         $response->assertSee('name="description"', false);
         $response->assertSee('name="show_in_feed"', false);

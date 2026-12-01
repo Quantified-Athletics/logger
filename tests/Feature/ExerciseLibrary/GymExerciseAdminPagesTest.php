@@ -265,7 +265,7 @@ class GymExerciseAdminPagesTest extends TestCase
         $this->assertSame(['aliases', 'equipment', 'use_standard_equipment'], $sections['Set by Flagship']);
         $this->assertContains('name', $sections['From the standard library']);
         $this->assertContains('video', $sections['From the standard library']);
-        $this->assertContains('log_type', $sections['From the standard library']);
+        $this->assertNotContains('log_type', $sections['From the standard library'], 'The log type is a read-only "Logs as" line (#128 S4).');
         $this->assertNotContains('equipment', $sections['From the standard library']);
         $this->assertNotContains('reason', [...$sections['Set by Flagship'], ...$sections['From the standard library']]);
         $this->assertSame(['reason'], $sections['Reason'], 'The reason is optional and kept apart from the record (#91).');

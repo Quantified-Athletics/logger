@@ -112,14 +112,14 @@ class PullAndExportSendOnlyTheOverrideTest extends TestCase
     }
 
     #[Test]
-    public function the_standard_edit_form_selects_the_resolved_log_type(): void
+    public function the_standard_edit_form_shows_the_resolved_log_type(): void
     {
         $this->derivedAndOverridden();
 
         $this->actingAs($this->editor())
             ->get(route('exercises.edit', $this->standardRow('press')))
             ->assertOk()
-            ->assertSee('<option value="barbell" selected>', false);
+            ->assertSee('Logs as: Barbell');
     }
 
     #[Test]
@@ -139,20 +139,19 @@ class PullAndExportSendOnlyTheOverrideTest extends TestCase
     }
 
     #[Test]
-    public function a_standard_form_save_that_changes_the_log_type_adds_the_override(): void
+    public function a_standard_form_save_that_sends_another_log_type_adds_no_override(): void
     {
         $this->derivedAndOverridden();
+        $version = ExerciseLibraryChange::currentVersion();
         $press = $this->standardRow('press');
 
         $this->actingAs($this->editor())
             ->put(route('exercises.update', $press), ['name' => 'Press', 'log_type' => 'static-hold', 'reason' => 'held'])
             ->assertSessionHasNoErrors();
 
-        $this->assertSame('static-hold', $press->fresh()->log_type_override);
-        $this->assertSame('static-hold', $press->fresh()->log_type);
-        $row = ExerciseLibraryChange::query()->latest('id')->first();
-        $this->assertNull($row->before['logType']);
-        $this->assertSame('static-hold', $row->after['logType']);
+        $this->assertNull($press->fresh()->log_type_override, 'The form no longer writes a log type (#128 S4).');
+        $this->assertSame('barbell', $press->fresh()->log_type);
+        $this->assertSame($version, ExerciseLibraryChange::currentVersion());
     }
 
     #[Test]

@@ -5,7 +5,6 @@ namespace App\Actions\Exercises;
 use App\ExerciseLibrary\CategoryRegistry;
 use App\ExerciseLibrary\ExerciseLibraryChangeSource;
 use App\ExerciseLibrary\GymExerciseRecordService;
-use App\ExerciseLibrary\LogTypeRegistry;
 use App\ExerciseLibrary\RecordFields;
 use App\ExerciseLibrary\RecordFieldText;
 use App\Models\Exercise;
@@ -21,13 +20,13 @@ use Illuminate\Validation\ValidationException;
  * id the whole record. The `aliases` field holds the gym's own spellings. The save moves the row's
  * `updated_at`, so the changes feed sends the new record to Prism. A save that changes the gym's record
  * writes one change row from `admin`, with the form's optional reason (#91). A retired exercise is
- * refused: only a new save from the gym brings it back (#97).
+ * refused: only a new save from the gym brings it back (#97). The log type is never taken from the form
+ * (#128 S4, M7b): it is kept as it was, and `clear_log_type_override` drops the gym's override.
  */
 class UpdateGymExerciseAction
 {
     public function __construct(
         private GymExerciseRecordService $records,
-        private LogTypeRegistry $logTypes,
         private CategoryRegistry $categories,
     ) {}
 
@@ -82,6 +81,14 @@ class UpdateGymExerciseAction
                 ? ($gymRecord['aliases'] ?? [])
                 : ($gymRecord[$field] ?? $standardRecord[$field] ?? null);
 
+            if ($field === 'logType') {
+                if (empty($validated['clear_log_type_override']) && $current !== null) {
+                    $record[$field] = $current;
+                }
+
+                continue;
+            }
+
             if (! array_key_exists($input, $validated) || RecordFieldText::unchanged($kind, $current, $validated[$input])) {
                 $value = $current;
             } else {
@@ -110,7 +117,6 @@ class UpdateGymExerciseAction
     private function fits(string $field, string $kind, mixed $value): bool
     {
         return match (true) {
-            $field === 'logType' => is_string($value) && $this->logTypes->contains($value),
             $field === 'category' => is_string($value) && $this->categories->contains($value),
             $kind === RecordFields::KIND_INTEGER => is_int($value),
             $kind === RecordFields::KIND_BOOLEAN => is_bool($value),
