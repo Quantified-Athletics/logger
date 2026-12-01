@@ -147,6 +147,10 @@ class ExerciseLibraryOpsService
             $held[] = "a standard exercise already has canonical_name {$id}.";
         }
 
+        if (Exercise::onlyTrashed()->standard()->where('canonical_name', $id)->exists()) {
+            $held[] = "a removed standard exercise still holds canonical_name {$id}.";
+        }
+
         $formerHolder = $this->resolver->findStandardExerciseByFormerId($id);
         if ($formerHolder !== null) {
             $held[] = "{$formerHolder->canonical_name} already holds {$id} as a former id.";

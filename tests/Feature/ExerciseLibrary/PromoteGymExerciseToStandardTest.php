@@ -379,4 +379,19 @@ class PromoteGymExerciseToStandardTest extends TestCase
         $this->assertSame($since, ExerciseLibraryChange::currentVersion());
         $this->assertSame(0, Exercise::onlyTrashed()->count());
     }
+
+    #[Test]
+    public function a_promote_onto_an_id_a_removed_standard_exercise_still_holds_is_refused_and_changes_nothing(): void
+    {
+        Exercise::factory()->create(['canonical_name' => 'sandbag_shoulder', 'name' => 'Old Sandbag Shoulder', 'user_id' => null])->delete();
+        $row = $this->gymOnly();
+        $since = ExerciseLibraryChange::currentVersion();
+
+        $this->promote($row)->assertSessionHasErrors('library');
+
+        $this->assertStringContainsString('removed standard exercise', session('errors')->first('library'));
+        $this->assertSame('flagship', $row->fresh()->gym_id);
+        $this->assertSame($since, ExerciseLibraryChange::currentVersion());
+        $this->assertSame(1, Exercise::onlyTrashed()->count());
+    }
 }
