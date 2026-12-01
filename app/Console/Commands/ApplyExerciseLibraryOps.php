@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\ExerciseLibrary\ExerciseLibraryChangeSource;
+use App\ExerciseLibrary\ExerciseLibraryOpsAppliedException;
 use App\ExerciseLibrary\ExerciseLibraryOpsRefusedException;
 use App\ExerciseLibrary\ExerciseLibraryOpsService;
 use Illuminate\Console\Command;
@@ -43,6 +44,16 @@ class ApplyExerciseLibraryOps extends Command
                 $this->error($refusal);
             }
             $this->error(count($refused->refusals).' refusal(s); nothing was written.');
+
+            return self::FAILURE;
+        } catch (ExerciseLibraryOpsAppliedException $applied) {
+            $this->error(sprintf(
+                'The ops were applied (%d added, %d updated, %d merged); rebuilding personal records failed: %s',
+                $applied->report['added'],
+                $applied->report['updated'],
+                $applied->report['merged'],
+                $applied->getPrevious()?->getMessage(),
+            ));
 
             return self::FAILURE;
         } catch (Throwable $exception) {

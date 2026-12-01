@@ -54,7 +54,9 @@ class ExerciseLibraryOpsService
     /**
      * Apply the ops, or with `$check` prove they would apply and roll every write back. The history
      * rows carry `$source` and `$user`. The source defaults to `migration` because the #42 data
-     * migration calls this without one; every other caller passes its own.
+     * migration calls this without one; every other caller passes its own. When work that runs once the
+     * ops commit fails (the PR rebuild of #96), the ops stay written and
+     * `ExerciseLibraryOpsAppliedException` says so.
      *
      * @param  array<mixed>  $document
      * @return array{added: int, updated: int, merged: int, already_merged: int, unchanged: int}
@@ -76,6 +78,7 @@ class ExerciseLibraryOpsService
         }
 
         DB::beginTransaction();
+        $level = DB::transactionLevel();
 
         try {
             $report = $this->applyOps($ops, $source, $user);
@@ -85,7 +88,21 @@ class ExerciseLibraryOpsService
             throw $exception;
         }
 
-        $check ? DB::rollBack() : DB::commit();
+        if ($check) {
+            DB::rollBack();
+
+            return $report;
+        }
+
+        try {
+            DB::commit();
+        } catch (Throwable $exception) {
+            if (DB::transactionLevel() >= $level) {
+                throw $exception;
+            }
+
+            throw new ExerciseLibraryOpsAppliedException($report, $exception);
+        }
 
         return $report;
     }
