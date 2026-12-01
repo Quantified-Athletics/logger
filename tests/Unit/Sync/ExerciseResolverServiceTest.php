@@ -153,7 +153,7 @@ class ExerciseResolverServiceTest extends TestCase
         $fresh = $own->fresh();
         $this->assertNull($fresh->deleted_at);
         $this->assertSame('Zercher Squats', $fresh->name);
-        $this->assertSame('barbell-complex', $fresh->log_type);
+        $this->assertSame('barbell', $fresh->log_type, 'A log never decides its exercise\'s log type (#96).');
         $this->assertSame(1, Exercise::withTrashed()->count());
     }
 

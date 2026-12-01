@@ -18,7 +18,9 @@ class ExerciseResolverService
      * id (then former id); the athlete's own by id; a gym-only exercise by id; a standard exercise by name
      * (then alias); a gym-only exercise by name or gym alias; the athlete's own by name; else a new one of
      * the athlete's own. A standard or gym exercise it matches is used as it is: a log never changes it.
-     * Another user's exercise is never read or changed.
+     * The athlete's own exercise takes the name sent, never the log type: a log never decides an
+     * exercise's log type (#96), which `POST /api/sync/exercises` sets. Another user's exercise is never
+     * read or changed.
      */
     public function resolve(string $exerciseName, User $user, ?string $logType = null, ?string $canonicalName = null): Exercise
     {
@@ -44,7 +46,6 @@ class ExerciseResolverService
 
             $own->update([
                 'name' => $namesake && ! $namesake->is($own) ? $own->name : $exerciseName,
-                'log_type' => $logType ?: ($own->log_type ?: LogTypeTable::DEFAULT_LOG_TYPE),
             ]);
 
             return $own;

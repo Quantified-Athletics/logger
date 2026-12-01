@@ -57,10 +57,7 @@ class ExerciseLibraryOpsService
      * migration calls this without one; every other caller passes its own.
      *
      * @param  array<mixed>  $document
-     * `log_types_kept` names each row whose PR family guard kept its stored log type as the override
-     * (#81), with the log type the rules derive instead.
-     *
-     * @return array{added: int, updated: int, merged: int, already_merged: int, unchanged: int, log_types_kept: list<array{id: string, kept: string, derived: string}>}
+     * @return array{added: int, updated: int, merged: int, already_merged: int, unchanged: int}
      */
     public function apply(
         array $document,
@@ -411,11 +408,11 @@ class ExerciseLibraryOpsService
      * `$promoted` is the user's row an `add` of its `canonical_name` lands on, in place of a new row.
      *
      * @param  list<array<mixed>>  $ops
-     * @return array{added: int, updated: int, merged: int, already_merged: int, unchanged: int, log_types_kept: list<array{id: string, kept: string, derived: string}>}
+     * @return array{added: int, updated: int, merged: int, already_merged: int, unchanged: int}
      */
     private function applyOps(array $ops, ExerciseLibraryChangeSource $changeSource, ?User $user, ?Exercise $promoted = null): array
     {
-        $report = ['added' => 0, 'updated' => 0, 'merged' => 0, 'already_merged' => 0, 'unchanged' => 0, 'log_types_kept' => []];
+        $report = ['added' => 0, 'updated' => 0, 'merged' => 0, 'already_merged' => 0, 'unchanged' => 0];
 
         $mergedInto = [];
         foreach ($ops as $op) {
@@ -443,9 +440,6 @@ class ExerciseLibraryOpsService
 
             $changed = $this->applySet($exercise, $set, $op['reason']);
             $report[$isNew ? 'added' : ($changed ? 'updated' : 'unchanged')]++;
-            if ($exercise->keptLogType !== null) {
-                $report['log_types_kept'][] = $exercise->keptLogType;
-            }
 
             if ($changed) {
                 $this->history->write(
@@ -489,9 +483,6 @@ class ExerciseLibraryOpsService
                 $formerIds[] = $source->canonical_name;
             }
             $this->applySet($target, ['formerIds' => $formerIds], $op['reason']);
-            if ($target->keptLogType !== null) {
-                $report['log_types_kept'][] = $target->keptLogType;
-            }
 
             activity()
                 ->performedOn($target)

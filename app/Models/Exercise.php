@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use App\ExerciseLibrary\ExerciseLogTypeMaterialiser;
+use App\ExerciseLibrary\LogTypeChangePrRebuilder;
 use App\ExerciseLibrary\UtcMillisecondDateTime;
 use App\Sync\Models\Gym;
 use App\Services\ExerciseTypes\ExerciseTypeFactory;
@@ -75,14 +76,6 @@ class Exercise extends Model
     ];
 
     /**
-     * Set by a save whose PR family guard kept the stored log type as the override (#81), for the
-     * library ops' report; null otherwise.
-     *
-     * @var array{id: string, kept: string, derived: string}|null
-     */
-    public ?array $keptLogType = null;
-
-    /**
      * True on an in-memory copy of a gym row that carries one log's log type (`forLogOfType`, #80). Such a
      * copy is never saved or deleted: the gym row is never changed by a log.
      */
@@ -127,6 +120,12 @@ class Exercise extends Model
             static::refuseACopyCarryingALogsLogType($exercise);
             static::refuseTwoOwners($exercise);
             app(ExerciseLogTypeMaterialiser::class)->materialise($exercise);
+        });
+
+        static::updated(function (Exercise $exercise) {
+            if ($exercise->wasChanged('log_type')) {
+                app(LogTypeChangePrRebuilder::class)->logTypeChanged($exercise->id);
+            }
         });
 
         static::saved(function (Exercise $exercise) {
