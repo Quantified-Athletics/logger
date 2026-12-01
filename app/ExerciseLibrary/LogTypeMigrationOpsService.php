@@ -15,8 +15,9 @@ use App\Models\Exercise;
  * `weighted-carry-2-kb` rows `kettlebell` to `kettlebells`. Then the trims: each row whose override equals
  * what the rules derive from its renamed record gets `logType: null` (Cue L0).
  *
- * No row's resolved log type may change: a rename that would change it (only possible on a row without an
- * override) is left out and reported as skipped.
+ * No row's resolved log type, the stored `log_type`, may change. The renames are decided from it, and a
+ * rename after which the row would resolve to anything else is left out and reported as skipped: possible on
+ * a row without an override, such as one not yet re-resolved after a rules change.
  */
 class LogTypeMigrationOpsService
 {
@@ -63,12 +64,12 @@ class LogTypeMigrationOpsService
         foreach ($exercises as $exercise) {
             $override = $this->presentOrNull($exercise->log_type_override);
             $record = $this->materialiser->record($exercise);
-            $resolved = $this->rules->resolve([...$record, 'logType' => $override]);
+            $stored = (string) $exercise->log_type;
 
-            $equipment = $this->renamed($record['equipment'] ?? null, $resolved);
+            $equipment = $this->renamed($record['equipment'] ?? null, $stored);
             if ($equipment !== ($record['equipment'] ?? null)) {
                 $renamedRecord = [...$record, 'equipment' => $equipment];
-                if ($this->rules->resolve([...$renamedRecord, 'logType' => $override]) === $resolved) {
+                if ($this->rules->resolve([...$renamedRecord, 'logType' => $override]) === $stored) {
                     $renames[] = $this->op($exercise->canonical_name, ['equipment' => $equipment], self::RENAME_REASON);
                     $record = $renamedRecord;
                 } else {
@@ -80,7 +81,7 @@ class LogTypeMigrationOpsService
                 continue;
             }
 
-            if ($this->rules->derive($record) === $override) {
+            if ($override === $stored && $this->rules->derive($record) === $override) {
                 $trims[] = $this->op($exercise->canonical_name, ['logType' => null], self::TRIM_REASON);
             } else {
                 $kept++;
@@ -98,13 +99,13 @@ class LogTypeMigrationOpsService
      * The equipment with the row's implement value renamed in every item, either-or groups included; a
      * value the rename doubles within one list is kept once. Unchanged when the log type renames nothing.
      */
-    private function renamed(mixed $equipment, string $resolved): mixed
+    private function renamed(mixed $equipment, string $logType): mixed
     {
-        if (! is_array($equipment) || ! isset(self::RENAMES[$resolved])) {
+        if (! is_array($equipment) || ! isset(self::RENAMES[$logType])) {
             return $equipment;
         }
 
-        [$from, $to] = self::RENAMES[$resolved];
+        [$from, $to] = self::RENAMES[$logType];
         if (! $this->holds($equipment, $from)) {
             return $equipment;
         }

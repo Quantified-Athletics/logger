@@ -230,4 +230,17 @@ class LogTypeMigrationOpsTest extends TestCase
         $document = json_decode((string) file_get_contents($this->opsPath), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame([], $document['ops']);
     }
+
+    #[Test]
+    public function a_row_whose_stored_log_type_is_behind_the_rules_keeps_it(): void
+    {
+        Exercise::create(['name' => 'KB Swing', 'canonical_name' => 'kb_swing', 'equipment' => ['kettlebells'], 'motion' => 'hinge']);
+        Exercise::query()->where('canonical_name', 'kb_swing')->toBase()->update(['log_type' => 'barbell']);
+        $before = $this->rows();
+
+        $this->assertSame([], $this->writeOps()['ops']);
+        $this->assertSame(0, Artisan::call('exercise-library:apply', ['--ops' => $this->opsPath, '--no-interaction' => true]));
+
+        $this->assertSame($before, $this->rows());
+    }
 }
