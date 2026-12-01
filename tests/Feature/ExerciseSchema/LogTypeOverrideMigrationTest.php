@@ -16,6 +16,8 @@ use Tests\TestCase;
  * owner, so every row's resolved log type (the override when present) equals its `log_type` before the
  * migration. A lift log without a log type takes its exercise's. The rows are written with the query
  * builder so the model's saving hook plays no part in what the migration sees.
+ *
+ * #132 S3 drops the column; each test first rolls that drop back, so the column is there again, empty.
  */
 class LogTypeOverrideMigrationTest extends TestCase
 {
@@ -28,6 +30,8 @@ class LogTypeOverrideMigrationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        (require base_path('database/migrations/2026_12_02_100000_drop_log_type_override_from_exercises_table.php'))->down();
 
         $this->athlete = User::factory()->create();
         Gym::create(['id' => 'flagship', 'name' => 'Flagship']);

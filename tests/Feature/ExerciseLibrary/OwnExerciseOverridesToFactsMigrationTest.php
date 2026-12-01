@@ -21,6 +21,8 @@ use Tests\TestCase;
  *
  * The migration has run; since #132 nothing in `app/` reads the override, so the fixtures write it with
  * the query builder, and a save takes the rules' answer whatever the override holds.
+ *
+ * #132 S3 drops the column; each test first rolls that drop back, so the column is there again, empty.
  */
 class OwnExerciseOverridesToFactsMigrationTest extends TestCase
 {
@@ -45,6 +47,8 @@ class OwnExerciseOverridesToFactsMigrationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        (require base_path('database/migrations/2026_12_02_100000_drop_log_type_override_from_exercises_table.php'))->down();
 
         $this->athlete = User::factory()->create();
         $this->output = new BufferedOutput;

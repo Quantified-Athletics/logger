@@ -113,8 +113,6 @@ class NoLogTypeOverrideTest extends TestCase
         $this->standard('back_squat', ['equipment' => ['barbell']]);
         $this->standard('farmer_carry', ['equipment' => ['dumbbells'], 'motion' => 'carry']);
         $this->standard('plank', ['motion' => 'isometric']);
-        Exercise::query()->standard()->where('canonical_name', 'plank')->toBase()->update(['log_type_override' => 'barbell']);
-        Exercise::query()->standard()->where('canonical_name', 'plank')->sole()->save();
 
         $records = app(GymExerciseRecordService::class);
         $now = Carbon::now();
