@@ -11,8 +11,9 @@ use DateTimeInterface;
  *
  * Rows match on their natural key (PrNaturalKey). Several rows can share a key (speed PRs at one load
  * over several distances), so within a key the computed rows whose value equals a live row's are paired
- * first, across the whole group; the rest then take the remaining rows, live before trashed, newest id
- * first.
+ * first, across the whole group. Where the live rows left are too few for the rest, that many of them are
+ * paired with trashed rows of equal value. The others then take the remaining rows, live before trashed,
+ * newest id first.
  */
 class PrReconciler
 {
@@ -43,7 +44,10 @@ class PrReconciler
         $matches = [];
         foreach ($computedByKey as $key => $rows) {
             $candidates[$key] ??= [];
-            $matches += $this->matchSameTimeOnLiveRows($rows, $candidates[$key]);
+            $matches += $this->matchSameTime($rows, $candidates[$key], false, count($rows));
+            $liveLeft = count(array_filter($candidates[$key], fn (array $row): bool => $row['deleted_at'] === null));
+            $unmatched = array_diff_key($rows, $matches);
+            $matches += $this->matchSameTime($unmatched, $candidates[$key], true, count($unmatched) - $liveLeft);
             foreach (array_diff_key($rows, $matches) as $index => $row) {
                 $match = array_shift($candidates[$key]);
                 if ($match !== null) {
@@ -113,20 +117,25 @@ class PrReconciler
     }
 
     /**
-     * Pairs each computed row of one key with a live stored row of the same key whose value it equals,
-     * before any other row of the key is matched, so rows sharing a key (speed PRs at one load over
-     * several distances) keep their own rows. Paired candidates are taken out of $candidates.
+     * Pairs computed rows of one key with stored rows of the same key whose value they equal, before any
+     * other row of the key is matched, so rows sharing a key (speed PRs at one load over several
+     * distances) keep their own rows. Paired candidates are taken out of $candidates.
      *
      * @param  array<int, array<string, mixed>>  $rows  Computed index => row, all on one key.
      * @param  array<int, array<string, mixed>>  $candidates  The key's stored rows, best match first.
+     * @param  bool  $trashed  Whether to pair with trashed rows rather than live ones.
+     * @param  int  $limit  The most pairs to make; none when zero or less.
      * @return array<int, array<string, mixed>> Computed index => the stored row it keeps.
      */
-    private function matchSameTimeOnLiveRows(array $rows, array &$candidates): array
+    private function matchSameTime(array $rows, array &$candidates, bool $trashed, int $limit): array
     {
         $matches = [];
         foreach ($rows as $index => $row) {
+            if (count($matches) >= $limit) {
+                break;
+            }
             foreach ($candidates as $position => $candidate) {
-                if ($candidate['deleted_at'] === null && self::decimal($candidate['value']) === self::decimal($row['value'])) {
+                if (($candidate['deleted_at'] !== null) === $trashed && self::decimal($candidate['value']) === self::decimal($row['value'])) {
                     $matches[$index] = $candidate;
                     unset($candidates[$position]);
 

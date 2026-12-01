@@ -86,4 +86,22 @@ class SharedKeyPrsMatchByTimeTest extends TestCase
         $service->recalculateAllPRsBatch(null, [$exercise->id]);
         $this->assertSame($saved, $this->speedRows($second), 'The batch rebuild keeps both ids and their times');
     }
+
+    #[Test]
+    public function speed_prs_restored_after_both_were_trashed_each_come_back_with_their_own_time(): void
+    {
+        $athlete = User::factory()->create();
+        $exercise = Exercise::factory()->create(['user_id' => null, 'log_type' => 'sled']);
+        $this->sledLog($exercise, $athlete, Carbon::parse('2026-11-01 09:00'), [[40, 20], [80, 50]]);
+        $second = $this->sledLog($exercise, $athlete, Carbon::parse('2026-11-08 09:00'), [[40, 18], [80, 45]]);
+        $saved = $this->speedRows($second);
+
+        $backdated = $this->sledLog($exercise, $athlete, Carbon::parse('2026-11-04 09:00'), [[40, 15], [80, 40]]);
+        $this->assertSame([], $this->speedRows($second), 'The faster backdated log takes both speed PRs away');
+
+        $backdated->delete();
+        app(PRRecalculationService::class)->recalculateAllPRsForExercise($athlete->id, $exercise->id);
+
+        $this->assertSame($saved, $this->speedRows($second));
+    }
 }

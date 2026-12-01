@@ -319,6 +319,45 @@ class PrReconcilerTest extends TestCase
         $this->assertSame([], $plan->softDeletes);
     }
 
+    public function test_trashed_rows_sharing_a_key_are_restored_by_their_time(): void
+    {
+        $speed = fn (float $time): array => ['weight' => 220.0, 'value' => $time];
+        $trashed = ['weight' => '220.00', 'deleted_at' => '2026-01-09 10:00:00'];
+        $computed = [
+            $this->computed(10, 'speed', null, 18.0, '2026-01-08 10:00:00', $speed(18.0)),
+            $this->computed(10, 'speed', null, 45.0, '2026-01-08 10:00:00', $speed(45.0)),
+        ];
+        $stored = [
+            $this->stored(100, 10, 'speed', null, 18.0, '2026-01-08 10:00:00', $trashed),
+            $this->stored(101, 10, 'speed', null, 45.0, '2026-01-08 10:00:00', $trashed),
+        ];
+
+        $plan = (new PrReconciler())->reconcile($stored, $computed, ['speed|load=220|distance=40', 'speed|load=220|distance=80']);
+
+        $this->assertSame([0 => 100, 1 => 101], $plan->keep);
+        $this->assertSame([], $plan->updates);
+    }
+
+    public function test_a_trashed_row_needed_beside_a_live_one_is_chosen_by_its_time(): void
+    {
+        $speed = fn (float $time): array => ['weight' => 220.0, 'value' => $time];
+        $computed = [
+            $this->computed(10, 'speed', null, 18.0, '2026-01-08 10:00:00', $speed(18.0)),
+            $this->computed(10, 'speed', null, 44.0, '2026-01-08 10:00:00', $speed(44.0)),
+        ];
+        $stored = [
+            $this->stored(100, 10, 'speed', null, 18.0, '2026-01-08 10:00:00', ['weight' => '220.00', 'deleted_at' => '2026-01-09 10:00:00']),
+            $this->stored(101, 10, 'speed', null, 45.0, '2026-01-08 10:00:00', ['weight' => '220.00']),
+        ];
+
+        $plan = (new PrReconciler())->reconcile($stored, $computed, ['speed|load=220|distance=40', 'speed|load=220|distance=80']);
+
+        $this->assertSame([0 => 100, 1 => 101], $plan->keep);
+        $this->assertSame([100], $plan->restores);
+        $this->assertSame([101 => ['value' => 44.0]], array_map(fn (array $changes): array => array_intersect_key($changes, ['value' => true]), array_intersect_key($plan->updates, [101 => true])));
+        $this->assertSame([], $plan->inserts);
+    }
+
     public function test_values_are_compared_at_the_stored_precision(): void
     {
         $computed = [$this->computed(10, 'one_rm', null, 233.3333333, '2026-01-01 10:00:00')];
