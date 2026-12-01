@@ -1,7 +1,11 @@
 {
-  "_comment": "The log type rules (docs/cue.md §15.6 L0, squirby#137). A record's resolved log type is its logType when it has one (an override), else the logType of the first rule whose when conditions all hold. A rule is { logType, when }, in the language of patterns.json (§15.3 M3): a condition names one record field and one test, any, has, anyOf or lacks; a single-valued field counts as a list of one, an absent field as none. A rule may name equipment as well as the movement fields, and an item of equipment that is an either-or list counts all its values. Equipment carries the implement count: dumbbell and kettlebell are one, dumbbells and kettlebells two. The order matters: carries before the plain implements, and the last rule has no conditions, so every record gets a log type. Log types no rule names (barbell-complex, bodyweight-reps, added-weight, timed-reps, cardio-calories, none) are reached only by an override.",
+  "_comment": "The log type rules (docs/cue.md §15.6 L0, squirby#137). A record's resolved log type is its logType when it has one (an override), else the logType of the first rule whose when conditions all hold. A rule is { logType, when }, in the language of patterns.json (§15.3 M3): a condition names one record field and one test, any, has, anyOf or lacks; a single-valued field counts as a list of one, an absent field as none. A rule may name equipment as well as the movement fields, and an item of equipment that is an either-or list counts all its values. Equipment carries the implement count: dumbbell and kettlebell are one, dumbbells and kettlebells two. The order matters (§15.6 L0c): rest (none) first, since a rest is not logged whatever else it names; then members (barbell-complex); then the sled; cardio-calories before the two cardio rules; the carries; timed (timed-reps) before static-hold; static-hold before reps_only (bodyweight-reps); reps_only before the implement rules; the last rule has no conditions, so every record gets a log type. Every log type but added-weight has a rule (Cue 2.2); added-weight is read only and folds into bodyweight (log_types.json, §15.6 L0d): no rule produces it.",
   "rules": [
+    {"logType": "none", "when": [{"field": "kinds", "has": "rest"}]},
+    {"logType": "barbell-complex", "when": [{"field": "members", "any": true}]},
     {"logType": "sled", "when": [{"field": "equipment", "anyOf": ["sled-push", "sled-pull"]}]},
+    {"logType": "cardio-calories", "when": [{"field": "motion", "has": "cyclical"}, {"field": "kinds", "has": "calories"}, {"field": "equipment", "anyOf": ["rower", "bike", "ski-erg", "cardio-machine"]}]},
+    {"logType": "cardio-calories", "when": [{"field": "kinds", "has": "cardio"}, {"field": "kinds", "has": "calories"}, {"field": "equipment", "anyOf": ["rower", "bike", "ski-erg", "cardio-machine"]}]},
     {"logType": "cardio", "when": [{"field": "motion", "has": "cyclical"}, {"field": "equipment", "anyOf": ["rower", "bike", "ski-erg", "cardio-machine"]}]},
     {"logType": "cardio", "when": [{"field": "kinds", "has": "cardio"}, {"field": "equipment", "anyOf": ["rower", "bike", "ski-erg", "cardio-machine"]}]},
     {"logType": "cardio-distance", "when": [{"field": "motion", "has": "cyclical"}, {"field": "equipment", "has": "open-space"}]},
@@ -12,7 +16,9 @@
     {"logType": "weighted-carry-1-db", "when": [{"field": "motion", "has": "carry"}, {"field": "equipment", "has": "dumbbell"}]},
     {"logType": "weighted-carry-ball", "when": [{"field": "motion", "has": "carry"}, {"field": "equipment", "anyOf": ["d-ball", "slam-ball", "wall-ball"]}]},
     {"logType": "weighted-carry", "when": [{"field": "motion", "has": "carry"}]},
+    {"logType": "timed-reps", "when": [{"field": "kinds", "has": "timed"}]},
     {"logType": "static-hold", "when": [{"field": "motion", "has": "isometric"}]},
+    {"logType": "bodyweight-reps", "when": [{"field": "kinds", "has": "reps_only"}]},
     {"logType": "barbell", "when": [{"field": "equipment", "anyOf": ["barbell", "safety-squat-bar"]}]},
     {"logType": "kettlebell", "when": [{"field": "equipment", "anyOf": ["kettlebell", "kettlebells"]}]},
     {"logType": "dual-dumbbell", "when": [{"field": "equipment", "has": "dumbbells"}]},
