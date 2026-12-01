@@ -46,4 +46,13 @@ class PrNaturalKeyDuplicates
 
         return $duplicates;
     }
+
+    /**
+     * Whether a natural key belongs to speed PRs, whose rows at one load over several distances share it,
+     * so a group of them may be real rather than copies.
+     */
+    public static function isSpeedKey(string $naturalKey): bool
+    {
+        return explode('|', $naturalKey)[3] === 'speed';
+    }
 }

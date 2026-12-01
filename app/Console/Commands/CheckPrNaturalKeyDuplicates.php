@@ -46,6 +46,6 @@ class CheckPrNaturalKeyDuplicates extends Command
 
     private static function kindOf(string $naturalKey): string
     {
-        return explode('|', $naturalKey)[3] === 'speed' ? self::SPEED_GROUP : self::OTHER_GROUP;
+        return PrNaturalKeyDuplicates::isSpeedKey($naturalKey) ? self::SPEED_GROUP : self::OTHER_GROUP;
     }
 }
