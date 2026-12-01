@@ -11,7 +11,8 @@ namespace App\Services\PR;
  * Weight is written with two decimal places, as `personal_records.weight` (decimal 8,2) stores it, so
  * `100`, `100.0` and `100.00` give one key. forRow() is the PHP form the reconciler and the re-attach
  * match on; sqlExpression() is the same key in SQL, used by the duplicate check. On trashed rows the SQL
- * form is null.
+ * form is null. indexedSqlExpression() builds the `pr_natural_key` generated column (#117), which holds
+ * the same key under a unique index, null on speed rows as well.
  *
  * Speed PRs at one load over several distances share a key (the row holds no distance), so the reconciler
  * tells them apart by their time.
@@ -60,5 +61,14 @@ final class PrNaturalKey
             ."user_id, '|', exercise_id, '|', lift_log_id, '|', pr_type, '|', COALESCE(rep_count, ''), "
             ."IF(rep_count IS NULL, CONCAT('|', COALESCE(CAST(weight AS DECIMAL(8,2)), '')), '')"
             .'), NULL)';
+    }
+
+    /**
+     * The expression of the `pr_natural_key` generated column: sqlExpression(), null on speed rows too, so
+     * the unique index on it skips trashed rows and speed PRs (one load over several distances).
+     */
+    public static function indexedSqlExpression(string $driver): string
+    {
+        return "CASE WHEN pr_type = 'speed' THEN NULL ELSE ".self::sqlExpression($driver).' END';
     }
 }

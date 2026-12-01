@@ -68,6 +68,7 @@ class SledCarryMigrationVerificationTest extends TestCase
         ]);
 
         // Run Migration A to allow sled_* pr_type values during transitional window
+        (include database_path('migrations/2026_12_01_180000_add_pr_natural_key_unique_index_to_personal_records.php'))->down();
         $migrationA = include database_path('migrations/2026_08_30_142425_add_load_output_pr_types_to_personal_records.php');
         $migrationA->up();
 
@@ -137,6 +138,7 @@ class SledCarryMigrationVerificationTest extends TestCase
             'distance' => 40, 'distance_unit' => 'm', 'time' => 20,
         ]);
 
+        (include database_path('migrations/2026_12_01_180000_add_pr_natural_key_unique_index_to_personal_records.php'))->down();
         $migrationA = include database_path('migrations/2026_08_30_142425_add_load_output_pr_types_to_personal_records.php');
         $migrationA->up();
 

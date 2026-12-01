@@ -36,6 +36,8 @@ class CheckPrNaturalKeyDuplicatesTest extends TestCase
         $this->athlete = User::factory()->create();
         $this->exercise = Exercise::factory()->create(['user_id' => null, 'log_type' => 'barbell']);
         $this->log = LiftLog::factory()->create(['user_id' => $this->athlete->id, 'exercise_id' => $this->exercise->id]);
+
+        (include database_path('migrations/2026_12_01_180000_add_pr_natural_key_unique_index_to_personal_records.php'))->down();
     }
 
     /**

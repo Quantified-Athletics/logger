@@ -13,6 +13,14 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class PersonalRecordFactory extends Factory
 {
     /**
+     * The default PR types, handed out in turn: rows made one after another on one lift log get different
+     * natural keys, which the unique index on `pr_natural_key` (#117) requires of live rows.
+     */
+    private const DEFAULT_PR_TYPES = ['one_rm', 'volume', 'rep_specific', 'hypertrophy'];
+
+    private static int $defaultPrTypeTurn = 0;
+
+    /**
      * Define the model's default state.
      *
      * @return array<string, mixed>
@@ -23,7 +31,7 @@ class PersonalRecordFactory extends Factory
             'user_id' => User::factory(),
             'exercise_id' => Exercise::factory(),
             'lift_log_id' => LiftLog::factory(),
-            'pr_type' => fake()->randomElement(['one_rm', 'volume', 'rep_specific', 'hypertrophy']),
+            'pr_type' => self::DEFAULT_PR_TYPES[self::$defaultPrTypeTurn++ % count(self::DEFAULT_PR_TYPES)],
             'rep_count' => null,
             'weight' => null,
             'value' => fake()->randomFloat(2, 100, 500),
