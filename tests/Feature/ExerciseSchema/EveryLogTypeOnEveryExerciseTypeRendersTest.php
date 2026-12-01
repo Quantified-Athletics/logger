@@ -1,0 +1,122 @@
+<?php
+
+namespace Tests\Feature\ExerciseSchema;
+
+use App\Models\Exercise;
+use App\Models\LiftLog;
+use App\Models\User;
+use App\Services\ExerciseTypes\LogTypeTable;
+use App\Services\PRRecalculationService;
+use App\Sync\Services\SetFieldMapper;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * #96 S2: logger#90's review matrix, kept as a test. For every ordered pair of log types (the exercise's ×
+ * the log's), a log of that type on an exercise of that type leaves the history pages, the exercise's logs
+ * page and Log Now working. Each case puts one log of every log type on one exercise on one day, so a page
+ * renders all the pairs for that exercise type at once.
+ */
+class EveryLogTypeOnEveryExerciseTypeRendersTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * One set, as Athlete would sync it, for each log type.
+     *
+     * @var array<string, array<string, mixed>>
+     */
+    private const WIRE_SETS = [
+        'barbell' => ['weight' => 100, 'reps' => 5],
+        'barbell-complex' => ['weight' => 95, 'reps' => 3],
+        'dual-dumbbell' => ['weight' => 40, 'reps' => 8],
+        'single-dumbbell' => ['weight' => 35, 'reps' => 10],
+        'kettlebell' => ['kbWeight' => 53, 'reps' => 12],
+        'ball' => ['ballWeight' => 20, 'reps' => 15],
+        'machine' => ['weight' => 150, 'reps' => 10],
+        'bodyweight' => ['reps' => 10],
+        'bodyweight-reps' => ['reps' => 20],
+        'added-weight' => ['addedWeight' => 25, 'reps' => 6],
+        'banded' => ['bandColor' => 'red', 'reps' => 10],
+        'cardio' => ['distance' => 500, 'distanceUnit' => 'm', 'time' => 120],
+        'cardio-calories' => ['calories' => 15],
+        'cardio-distance' => ['distance' => 1000, 'distanceUnit' => 'm', 'time' => 240],
+        'static-hold' => ['duration' => 30],
+        'timed-reps' => ['duration' => 60, 'reps' => 12],
+        'sled' => ['weight' => 90, 'distance' => 20, 'distanceUnit' => 'm'],
+        'weighted-carry' => ['weight' => 50, 'distance' => 40, 'distanceUnit' => 'm'],
+        'weighted-carry-1-db' => ['weight' => 50, 'distance' => 40, 'distanceUnit' => 'm'],
+        'weighted-carry-1-kb' => ['kbWeight' => 53, 'distance' => 40, 'distanceUnit' => 'm'],
+        'weighted-carry-2-db' => ['weight' => 45, 'duration' => 60],
+        'weighted-carry-2-kb' => ['kbWeight' => 35, 'distance' => 40, 'distanceUnit' => 'm'],
+        'weighted-carry-ball' => ['ballWeight' => 30, 'distance' => 40, 'distanceUnit' => 'm'],
+        'none' => [],
+    ];
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function exerciseLogTypes(): array
+    {
+        return collect(array_keys(self::WIRE_SETS))
+            ->mapWithKeys(fn (string $logType): array => [$logType => [$logType]])
+            ->all();
+    }
+
+    #[Test]
+    public function every_log_type_in_the_set_table_has_a_set_here(): void
+    {
+        $this->assertEqualsCanonicalizing(LogTypeTable::logTypes(), array_keys(self::WIRE_SETS));
+    }
+
+    #[Test]
+    #[DataProvider('exerciseLogTypes')]
+    public function a_log_of_every_type_on_an_exercise_of_this_type_breaks_no_page(string $exerciseLogType): void
+    {
+        $athlete = User::factory()->create();
+        $exercise = Exercise::factory()->create([
+            'name' => 'Matrix Lift',
+            'user_id' => $athlete->id,
+            'log_type' => $exerciseLogType,
+            'log_type_override' => $exerciseLogType,
+        ]);
+        $this->assertSame($exerciseLogType, $exercise->fresh()->log_type);
+
+        $day = now()->subDay()->setTime(9, 0);
+        $mapper = app(SetFieldMapper::class);
+
+        foreach (self::WIRE_SETS as $logType => $wireSet) {
+            $log = LiftLog::create([
+                'user_id' => $athlete->id,
+                'exercise_id' => $exercise->id,
+                'log_type' => $logType,
+                'logged_at' => $day->copy(),
+            ]);
+            $log->liftSets()->create($mapper->mapToColumns($logType, $wireSet, 'lbs'));
+            $day->addMinute();
+        }
+
+        app(PRRecalculationService::class)->recalculateAllPRsBatch(null, [$exercise->id]);
+
+        foreach ([
+            route('mobile-entry.lifts', ['date' => $day->toDateString()]),
+            route('exercises.show-logs', $exercise),
+            route('lift-logs.index'),
+            route('lift-logs.create', ['exercise_id' => $exercise->id]),
+        ] as $url) {
+            $this->openPage($athlete, $url);
+        }
+
+        $this->assertSame($exerciseLogType, $exercise->fresh()->log_type);
+    }
+
+    private function openPage(User $athlete, string $url): TestResponse
+    {
+        return $this->actingAs($athlete)->get($url)
+            ->assertOk()
+            ->assertDontSee('Unable to load the logging form');
+    }
+}
