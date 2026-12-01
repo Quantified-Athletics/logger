@@ -20,8 +20,7 @@ use Tests\TestCase;
  * through its history. Each standard row without an override whose stored `log_type` differs from what
  * the rules now derive is saved again, with an `exercise_library_changes` row (reason "log type rules
  * changed") and a version bump, so the export, pull and `since=` clients see it. A row with lift logs
- * that would cross a PR family keeps its stored log type as an override, recorded the same way, and is
- * reported. `--check` lists the same and writes nothing.
+ * takes the new log type too, in any PR family (#96). `--check` lists the same and writes nothing.
  */
 class ResolveLogTypesTest extends TestCase
 {
@@ -171,22 +170,22 @@ class ResolveLogTypesTest extends TestCase
     }
 
     #[Test]
-    public function a_row_with_lift_logs_across_families_gets_the_override_instead(): void
+    public function a_row_with_lift_logs_across_families_takes_the_new_log_type(): void
     {
         $this->seedLibrary();
         $this->squatsBecomeStaticHolds();
         $versionBefore = ExerciseLibraryChange::currentVersion();
 
         $this->artisan('exercise-library:resolve-log-types', ['--no-interaction' => true])
-            ->expectsOutputToContain('back_squat keeps barbell')
+            ->expectsOutputToContain('back_squat: barbell → static-hold')
             ->expectsOutputToContain('box_squat: barbell → static-hold')
-            ->expectsOutputToContain('Re-resolved: 1')
-            ->expectsOutputToContain('Kept as an override: 1')
+            ->expectsOutputToContain('Re-resolved: 2')
+            ->doesntExpectOutputToContain('Kept as an override')
             ->assertExitCode(0);
 
         $backSquat = $this->standardRow('back_squat');
-        $this->assertSame('barbell', $backSquat->log_type);
-        $this->assertSame('barbell', $backSquat->log_type_override);
+        $this->assertSame('static-hold', $backSquat->log_type);
+        $this->assertNull($backSquat->log_type_override);
 
         $boxSquat = $this->standardRow('box_squat');
         $this->assertSame('static-hold', $boxSquat->log_type);
@@ -199,7 +198,7 @@ class ResolveLogTypesTest extends TestCase
     }
 
     #[Test]
-    public function check_reports_the_kept_override_too_and_writes_nothing(): void
+    public function check_lists_a_row_with_lift_logs_across_families_too_and_writes_nothing(): void
     {
         $this->seedLibrary();
         $this->squatsBecomeStaticHolds();
@@ -207,7 +206,7 @@ class ResolveLogTypesTest extends TestCase
         $versionBefore = ExerciseLibraryChange::currentVersion();
 
         $this->artisan('exercise-library:resolve-log-types', ['--check' => true, '--no-interaction' => true])
-            ->expectsOutputToContain('back_squat keeps barbell')
+            ->expectsOutputToContain('back_squat: barbell → static-hold')
             ->expectsOutputToContain('box_squat: barbell → static-hold')
             ->assertExitCode(0);
 

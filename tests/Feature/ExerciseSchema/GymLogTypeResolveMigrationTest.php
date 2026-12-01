@@ -12,8 +12,8 @@ use Tests\TestCase;
 
 /**
  * #83 S3: every gym row's `log_type` is resolved through the materialiser, on its layered record,
- * so none is left holding only the mirror of its override. Nothing else moves: no override (except the
- * PR family guard's), no `updated_at`, no activity entry. A removed gym row is resolved too and stays
+ * so none is left holding only the mirror of its override. Nothing else moves: no override, no
+ * `updated_at`, no activity entry. A removed gym row is resolved too and stays
  * removed. Rolling back puts `log_type` back to the override, the old mirror.
  *
  * The rows are written with the query builder, as the gym rows of before #83 S1 were left: a gym row's
@@ -134,7 +134,7 @@ class GymLogTypeResolveMigrationTest extends TestCase
     }
 
     #[Test]
-    public function a_thin_gym_row_with_weighted_logs_keeps_the_log_type_they_fit(): void
+    public function a_thin_gym_row_with_weighted_logs_resolves_on_its_record_not_its_logs(): void
     {
         $thin = $this->exercise(['name' => 'DB Press', 'canonical_name' => 'db_press', 'gym_id' => 'flagship', 'equipment' => []]);
         $this->liftLog($thin, 'dual-dumbbell', '2026-11-14 07:30:00');
@@ -142,8 +142,8 @@ class GymLogTypeResolveMigrationTest extends TestCase
 
         $this->migration()->up();
 
-        $this->assertSame('dual-dumbbell', $this->row($thin)->log_type);
-        $this->assertSame('dual-dumbbell', $this->row($thin)->log_type_override, 'The guard keeps it as the override.');
+        $this->assertSame('bodyweight', $this->row($thin)->log_type);
+        $this->assertNull($this->row($thin)->log_type_override, 'Its logs write no override.');
     }
 
     #[Test]
