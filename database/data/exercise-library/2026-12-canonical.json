@@ -130,7 +130,6 @@
         "formerIds": [
           "air_squats"
         ],
-        "logType": "bodyweight",
         "primaryMuscles": [
           "quads",
           "glutes"
@@ -637,7 +636,6 @@
           "muscle_up",
           "muscle_ups"
         ],
-        "logType": "bodyweight",
         "equipment": [
           "pull-up-bar"
         ],
@@ -702,7 +700,6 @@
           "empty_barbell_bicep_curls",
           "empty_bicep_curls_barbell"
         ],
-        "logType": "barbell",
         "equipment": [
           "barbell"
         ],
@@ -1144,7 +1141,6 @@
         "formerIds": [
           "box_jumps"
         ],
-        "logType": "bodyweight",
         "equipment": [
           "box"
         ],
@@ -1410,7 +1406,6 @@
           "bulgarian_split_squat_2_db",
           "split_squat_hungarian_2_db"
         ],
-        "logType": "dual-dumbbell",
         "equipment": [
           "dumbbells"
         ],
@@ -1443,7 +1438,6 @@
       "op": "update",
       "id": "burpee_broad_jump",
       "set": {
-        "logType": "bodyweight",
         "primaryMuscles": [
           "quads",
           "glutes",
@@ -1511,7 +1505,6 @@
         "formerIds": [
           "bur_r_pees"
         ],
-        "logType": "bodyweight",
         "primaryMuscles": [
           "chest",
           "quads",
@@ -2273,7 +2266,6 @@
       "op": "update",
       "id": "clean_complex",
       "set": {
-        "logType": "barbell",
         "equipment": [
           "barbell"
         ],
@@ -2969,7 +2961,6 @@
           "clusters",
           "clusters_2_db"
         ],
-        "logType": "dual-dumbbell",
         "equipment": [
           "dumbbells"
         ],
@@ -3054,7 +3045,6 @@
         "formerIds": [
           "crush_press_2_db"
         ],
-        "logType": "dual-dumbbell",
         "equipment": [
           "dumbbells"
         ],
@@ -3154,7 +3144,6 @@
           "glute_bridges",
           "single_db_glute_bridge"
         ],
-        "logType": "single-dumbbell",
         "equipment": [
           "dumbbells"
         ],
@@ -3529,7 +3518,6 @@
           "preacher_curl_db",
           "preacher_curls_db"
         ],
-        "logType": "single-dumbbell",
         "equipment": [
           "dumbbells"
         ],
@@ -3825,7 +3813,6 @@
           "split_squat_2_db",
           "split_squats"
         ],
-        "logType": "dual-dumbbell",
         "equipment": [
           "dumbbells"
         ],
@@ -3886,7 +3873,6 @@
           "step_back_lunges_2_db",
           "two_db_step_back_lunge"
         ],
-        "logType": "dual-dumbbell",
         "equipment": [
           "dumbbells"
         ],
@@ -4059,7 +4045,6 @@
           "tripod_row",
           "tripod_row_db_kb"
         ],
-        "logType": "single-dumbbell",
         "equipment": [
           "dumbbells",
           "kettlebells"
@@ -4118,7 +4103,6 @@
           "walking_db_lunges",
           "walking_lunges_2_db"
         ],
-        "logType": "dual-dumbbell",
         "equipment": [
           "dumbbells"
         ],
@@ -4170,7 +4154,6 @@
           "z_press_2_db",
           "z_press_hold"
         ],
-        "logType": "dual-dumbbell",
         "equipment": [
           "dumbbells"
         ],
@@ -4499,7 +4482,6 @@
           "deficit_push_up",
           "push_up_deficit_paralelites"
         ],
-        "logType": "bodyweight",
         "primaryMuscles": [
           "chest",
           "triceps"
@@ -4542,7 +4524,6 @@
           "matador_ring_bench_dips",
           "pulsing_dips"
         ],
-        "logType": "bodyweight",
         "equipment": [
           "matador"
         ],
@@ -4651,7 +4632,6 @@
           "dumbbell_bench_press_1",
           "single_arm_db_bench_press"
         ],
-        "logType": "dual-dumbbell",
         "equipment": [
           "dumbbells",
           "bench"
@@ -5218,7 +5198,6 @@
         "formerIds": [
           "ghd_sit_ups"
         ],
-        "logType": "bodyweight",
         "equipment": [
           "ghd"
         ],
@@ -5246,7 +5225,6 @@
       "op": "update",
       "id": "glute_bridge_1_db",
       "set": {
-        "logType": "single-dumbbell",
         "equipment": [
           "dumbbells"
         ],
@@ -5416,7 +5394,6 @@
           "goblet_squats",
           "kb_goblet_squat"
         ],
-        "logType": "single-dumbbell",
         "equipment": [
           "dumbbells"
         ],
@@ -5676,7 +5653,6 @@
           "hammer_curls",
           "hammerhead_curl"
         ],
-        "logType": "dual-dumbbell",
         "equipment": [
           "dumbbells"
         ],
@@ -5736,7 +5712,6 @@
           "handstand",
           "hs_hold"
         ],
-        "logType": "static-hold",
         "equipment": [
           "wall"
         ],
@@ -5921,7 +5896,6 @@
           "strict_hanging_leg",
           "strict_hanging_leg_raise"
         ],
-        "logType": "bodyweight",
         "equipment": [
           "pull-up-bar"
         ],
@@ -6000,7 +5974,6 @@
         "aliases": [
           "Hip Abduction Machine"
         ],
-        "logType": "machine",
         "equipment": [
           "machine"
         ],
@@ -6312,7 +6285,6 @@
           "handstand_push_up_wall",
           "strict_hspu"
         ],
-        "logType": "bodyweight",
         "equipment": [
           "wall"
         ],
@@ -6489,7 +6461,6 @@
           "jumping_squats",
           "squat_jumps"
         ],
-        "logType": "bodyweight",
         "primaryMuscles": [
           "quads",
           "glutes"
@@ -6528,7 +6499,6 @@
           "bent_over_row_1_kb",
           "bent_over_row_kb"
         ],
-        "logType": "kettlebell",
         "equipment": [
           "kettlebell"
         ],
@@ -6574,7 +6544,6 @@
           "half_kneeling_db_press",
           "half_kneeling_press_kb"
         ],
-        "logType": "kettlebell",
         "equipment": [
           "kettlebell"
         ],
@@ -6802,7 +6771,6 @@
       "op": "update",
       "id": "kipping_hspu_wall",
       "set": {
-        "logType": "bodyweight-reps",
         "equipment": [
           "wall"
         ],
@@ -6894,7 +6862,6 @@
         "formerIds": [
           "kipping_pull_up"
         ],
-        "logType": "bodyweight",
         "equipment": [
           "pull-up-bar"
         ],
@@ -6986,7 +6953,6 @@
         "formerIds": [
           "l_sit_tucked_floor"
         ],
-        "logType": "static-hold",
         "coreMuscles": [
           "rectus_abdominis"
         ],
@@ -7079,7 +7045,6 @@
         "formerIds": [
           "l_sit_tucked_parallelites"
         ],
-        "logType": "static-hold",
         "equipment": [
           "parallettes"
         ],
@@ -7557,7 +7522,6 @@
       "op": "update",
       "id": "leg_extension_machine",
       "set": {
-        "logType": "machine",
         "equipment": [
           "machine"
         ],
@@ -8657,7 +8621,6 @@
           "unweighted_push_ups",
           "weighted_or_banded_push_ups"
         ],
-        "logType": "bodyweight",
         "primaryMuscles": [
           "chest",
           "triceps",
@@ -8720,7 +8683,6 @@
           "bb_rdl",
           "romanian_deadlift"
         ],
-        "logType": "barbell",
         "equipment": [
           "barbell"
         ],
@@ -8807,7 +8769,6 @@
       "op": "update",
       "id": "rest",
       "set": {
-        "logType": "none",
         "category": "Recovery",
         "maxPerWeek": 7,
         "generatorEligible": false,
@@ -8906,7 +8867,6 @@
         "formerIds": [
           "ring_dips"
         ],
-        "logType": "bodyweight",
         "equipment": [
           "rings"
         ],
@@ -9014,7 +8974,6 @@
           "ring_rows",
           "trx_row"
         ],
-        "logType": "bodyweight",
         "equipment": [
           "rings"
         ],
@@ -9225,7 +9184,6 @@
           "partner_run",
           "running"
         ],
-        "logType": "cardio-distance",
         "equipment": [
           "open-space"
         ],
@@ -9365,7 +9323,6 @@
           "box_squat_safety_bar",
           "ssb_box_squat"
         ],
-        "logType": "barbell",
         "equipment": [
           "box",
           "safety-squat-bar",
@@ -10023,7 +9980,6 @@
           "sit_up",
           "sit_ups"
         ],
-        "logType": "bodyweight",
         "coreMuscles": [
           "rectus_abdominis"
         ],
@@ -10899,7 +10855,6 @@
         "formerIds": [
           "chin_over_bar_hold_supinated"
         ],
-        "logType": "static-hold",
         "equipment": [
           "pull-up-bar"
         ],
@@ -11084,7 +11039,6 @@
           "kipping_ttb",
           "toes_to_bars"
         ],
-        "logType": "bodyweight",
         "equipment": [
           "pull-up-bar"
         ],
@@ -11421,7 +11375,6 @@
           "db_pec_fly",
           "dumbbell_bench_fly"
         ],
-        "logType": "dual-dumbbell",
         "equipment": [
           "dumbbells"
         ],
