@@ -31,7 +31,10 @@ class LinearProgression implements ProgressionModel
             ->where('logged_at', '>=', $forDate->copy()->subWeeks(self::LOOKBACK_WEEKS))
             ->orderBy('logged_at', 'desc')
             ->select('lift_logs.*')
-            ->get();
+            ->get()
+            // A banded log, which a gym exercise can hold beside weighted ones, has no weight
+            ->filter(fn (LiftLog $liftLog) => is_numeric($liftLog->display_weight))
+            ->values();
 
         if ($recentLiftLogs->isEmpty()) {
             return null;

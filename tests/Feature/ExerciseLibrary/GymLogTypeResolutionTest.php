@@ -23,7 +23,8 @@ use Tests\TestCase;
  * else the rules. `log_type_override` keeps holding only the gym's override, so the gym feed is
  * unchanged. The PR family guard applies to gym rows; with no stored log type it compares with the log
  * type its logs fit (Cue L3.3). A lift log landing in another PR family than its exercise's resolved
- * log type re-resolves an exercise without an override the same way.
+ * log type re-resolves an athlete's exercise without an override the same way; it never changes a gym
+ * row (#80).
  */
 class GymLogTypeResolutionTest extends TestCase
 {
@@ -242,26 +243,32 @@ class GymLogTypeResolutionTest extends TestCase
     }
 
     #[Test]
-    public function a_weighted_log_on_a_row_that_derives_bodyweight_makes_its_log_type_the_override(): void
+    public function a_weighted_log_on_a_gym_row_that_derives_bodyweight_leaves_the_row_unchanged(): void
     {
+        $this->travelTo(now()->subDay());
         $row = $this->saveGym('gym_db_press', ['name' => 'DB Press', 'equipment' => []]);
+        $this->travelBack();
         $this->assertSame('bodyweight', $row->log_type);
+        $before = $row->fresh()->getAttributes();
+        $feedRecord = $this->records()->feedRecord($row->fresh());
         Log::spy();
 
         $this->logOn($row, 'dual-dumbbell');
 
         $row->refresh();
-        $this->assertSame('dual-dumbbell', $row->log_type);
-        $this->assertSame('dual-dumbbell', $row->log_type_override);
-        Log::shouldHaveReceived('warning')->withArgs(
-            fn (string $message): bool => str_contains($message, 'gym_db_press') && str_contains($message, 'dual-dumbbell'),
-        )->once();
+        $this->assertSame('bodyweight', $row->log_type);
+        $this->assertNull($row->log_type_override);
+        $this->assertEquals($before, $row->getAttributes(), 'Nothing on the gym row, updated_at included, changes.');
+        $this->assertSame($feedRecord, $this->records()->feedRecord($row));
+        Log::shouldNotHaveReceived('warning');
     }
 
     #[Test]
     public function a_log_in_the_rows_own_family_changes_nothing(): void
     {
-        $row = $this->saveGym('gym_push_up', ['name' => 'Push-Up', 'equipment' => []]);
+        $row = Exercise::create(['name' => 'My Push-Up', 'canonical_name' => 'my_push_up',
+            'user_id' => User::factory()->create()->id, 'equipment' => []]);
+        $this->assertSame('bodyweight', $row->log_type);
 
         $this->logOn($row, 'bodyweight');
 
@@ -273,7 +280,9 @@ class GymLogTypeResolutionTest extends TestCase
     #[Test]
     public function a_log_on_a_row_with_an_override_changes_nothing(): void
     {
-        $row = $this->saveGym('gym_sled', ['name' => 'Sled', 'logType' => 'sled']);
+        $row = Exercise::create(['name' => 'My Sled', 'canonical_name' => 'my_sled',
+            'user_id' => User::factory()->create()->id, 'log_type' => 'sled']);
+        $this->assertSame('sled', $row->log_type_override);
 
         $this->logOn($row, 'dual-dumbbell');
 

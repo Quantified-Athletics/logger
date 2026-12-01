@@ -82,6 +82,12 @@ class Exercise extends Model
      */
     public ?array $keptLogType = null;
 
+    /**
+     * True on an in-memory copy of a gym row that carries one log's log type (`forLogOfType`, #80). Such a
+     * copy is never saved or deleted: the gym row is never changed by a log.
+     */
+    public bool $carriesALogsLogType = false;
+
     protected $casts = [
         'log_type' => 'string',
         'log_type_override' => 'string',
@@ -118,6 +124,7 @@ class Exercise extends Model
         });
 
         static::saving(function (Exercise $exercise) {
+            static::refuseACopyCarryingALogsLogType($exercise);
             static::refuseTwoOwners($exercise);
             app(ExerciseLogTypeMaterialiser::class)->materialise($exercise);
         });
@@ -131,6 +138,8 @@ class Exercise extends Model
         });
 
         static::deleting(function ($exercise) {
+            static::refuseACopyCarryingALogsLogType($exercise);
+
             // Soft delete all associated ExerciseAlias records
             $exercise->aliases()->each(function ($alias) {
                 $alias->delete();
@@ -147,6 +156,55 @@ class Exercise extends Model
         if ($exercise->user_id !== null && $exercise->gym_id !== null) {
             throw new \InvalidArgumentException('An exercise belongs to a user or to a gym, never to both.');
         }
+    }
+
+    protected static function refuseACopyCarryingALogsLogType(Exercise $exercise): void
+    {
+        if ($exercise->carriesALogsLogType) {
+            throw new \LogicException("Exercise #{$exercise->id} carries a log's log type and is never written.");
+        }
+    }
+
+    /**
+     * This exercise as one of its logs is shown and edited (#80). A log on a gym row is read by its own
+     * `lift_logs.log_type`, as the gym row has none of its own or one the log wasn't made with: the copy
+     * carries the log's type in memory only and is never saved. Any other row, or a log with no type,
+     * gets the exercise itself.
+     */
+    public function forLogOfType(?string $logType): self
+    {
+        if ($this->gym_id === null || $logType === null || $logType === '' || $logType === $this->log_type) {
+            return $this;
+        }
+
+        $copy = clone $this;
+        $copy->setAttribute('log_type', $logType);
+        $copy->syncOriginalAttribute('log_type');
+        $copy->carriesALogsLogType = true;
+
+        return $copy;
+    }
+
+    /**
+     * This exercise as a user's new log on it is shown, validated and saved (#80 S4). A gym row goes by that
+     * user's most recently logged (`logged_at`) non-empty `lift_logs.log_type` on it, as an in-memory copy
+     * (`forLogOfType`); with none, or on any other row, it is the exercise itself.
+     */
+    public function forNewLogBy(int $userId): self
+    {
+        if ($this->gym_id === null) {
+            return $this;
+        }
+
+        $latestLogType = $this->liftLogs()
+            ->where('user_id', $userId)
+            ->whereNotNull('log_type')
+            ->where('log_type', '!=', '')
+            ->orderByDesc('logged_at')
+            ->orderByDesc('id')
+            ->value('log_type');
+
+        return $this->forLogOfType($latestLogType);
     }
 
     public function liftLogs()
@@ -192,12 +250,24 @@ class Exercise extends Model
     }
 
     /**
-     * Every row a lift can be logged on: all but the gyms'. `availableToUser` gives an admin the gyms'
-     * rows too, for the admin exercise list; whatever picks, matches or logs an exercise adds this.
+     * Every row a new lift can be logged on: all but the gyms'. `availableToUser` gives an admin the gyms'
+     * rows too, for the admin exercise list, and an athlete the gym rows a synced log of theirs landed on;
+     * whatever picks, matches or names an exercise for something new adds this.
      */
     public function scopeNotGymOwned(Builder $query): Builder
     {
         return $query->whereNull('gym_id');
+    }
+
+    /**
+     * Exercises whose PRs reach the feed: those with `show_in_feed` on, and every gym row. A gym row has
+     * no way to turn the flag on, and a synced log never changes it.
+     */
+    public function scopeShownInFeed(Builder $query): Builder
+    {
+        return $query->where(function (Builder $shown) {
+            $shown->where('show_in_feed', true)->orWhereNotNull('gym_id');
+        });
     }
 
     /**
@@ -249,13 +319,23 @@ class Exercise extends Model
         // Use provided showGlobal parameter or fall back to user preference
         $shouldShowGlobal = $showGlobal !== null ? $showGlobal : $user->shouldShowGlobalExercises();
         
+        // A gym's row reaches a non-admin only when they have logged on it
+        $gymRowTheyLogged = function ($gymQuery) use ($userId) {
+            $gymQuery->whereNotNull('gym_id')
+                     ->whereHas('liftLogs', function ($logQuery) use ($userId) {
+                         $logQuery->where('user_id', $userId);
+                     });
+        };
+
         if ($shouldShowGlobal) {
-            // Show standard + own exercises; a gym's rows never reach a non-admin
-            return $query->standardOrOwnedBy($userId)->orderByRaw('user_id IS NULL ASC');
+            // Show standard + own exercises + gym exercises they have lift logs for
+            return $query->where(function ($q) use ($userId, $gymRowTheyLogged) {
+                $q->standardOrOwnedBy($userId)->orWhere($gymRowTheyLogged);
+            })->orderByRaw('user_id IS NULL ASC');
         } else {
-            // Show only user's own exercises + global exercises they have lift logs for
+            // Show only user's own exercises + standard and gym exercises they have lift logs for
             // This ensures exercises that were promoted to global remain visible
-            return $query->where(function ($q) use ($userId) {
+            return $query->where(function ($q) use ($userId, $gymRowTheyLogged) {
                 $q->where('user_id', $userId) // User's own exercises
                   ->orWhere(function ($subQuery) use ($userId) {
                       // Standard exercises that user has lift logs for
@@ -263,7 +343,8 @@ class Exercise extends Model
                                ->whereHas('liftLogs', function ($logQuery) use ($userId) {
                                    $logQuery->where('user_id', $userId);
                                });
-                  });
+                  })
+                  ->orWhere($gymRowTheyLogged);
             })->orderBy('name', 'asc');
         }
     }

@@ -6,24 +6,28 @@ use App\Models\Exercise;
 use App\Services\ExerciseTypes\LogTypeTable;
 use App\Models\ExerciseAlias;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class ExerciseResolverService
 {
     /**
-     * Resolve a synced log's exercise name to an Exercise. A standard exercise it matches is used as it
-     * is: the standard library changes only through its history, never through a log. A name Logger
-     * doesn't know becomes the athlete's own exercise; another user's exercise is never read or changed.
+     * Resolve a synced log's exercise to an Exercise, ids before names. In order: a standard exercise by
+     * id (then former id); the athlete's own by id; a gym-only exercise by id; a standard exercise by name
+     * (then alias); a gym-only exercise by name or gym alias; the athlete's own by name; else a new one of
+     * the athlete's own. A standard or gym exercise it matches is used as it is: a log never changes it.
+     * Another user's exercise is never read or changed.
      */
     public function resolve(string $exerciseName, User $user, ?string $logType = null, ?string $canonicalName = null): Exercise
     {
         $canonical = $canonicalName ?: Str::snake($exerciseName);
 
-        $standard = $this->findStandardExercise($exerciseName, $canonical);
+        $standardById = $this->findStandardExerciseById($canonical);
 
-        if ($standard) {
-            return $standard;
+        if ($standardById) {
+            return $standardById;
         }
 
         $own = Exercise::withTrashed()
@@ -44,6 +48,14 @@ class ExerciseResolverService
             ]);
 
             return $own;
+        }
+
+        $gymOnly = $this->findGymOnlyExerciseById($canonical)
+            ?? $this->findStandardExerciseByName($exerciseName)
+            ?? $this->findGymOnlyExerciseByName($exerciseName);
+
+        if ($gymOnly) {
+            return $gymOnly;
         }
 
         $namesake = $this->findOwnExerciseByName($exerciseName, $user);
@@ -79,31 +91,82 @@ class ExerciseResolverService
     }
 
     /**
-     * Find a standard exercise by canonical name, then by former id, then by name and then by alias
-     * (both case-insensitive).
+     * Find a standard exercise by canonical name, then by former id.
      */
-    private function findStandardExercise(string $exerciseName, string $canonical): ?Exercise
+    private function findStandardExerciseById(string $canonical): ?Exercise
     {
-        $exercise = Exercise::query()
+        return Exercise::query()
             ->standard()
             ->where('canonical_name', $canonical)
             ->first()
-            ?? $this->findStandardExerciseByFormerId($canonical)
-            ?? Exercise::query()
-                ->standard()
-                ->whereRaw('LOWER(name) = ?', [strtolower($exerciseName)])
-                ->first();
+            ?? $this->findStandardExerciseByFormerId($canonical);
+    }
 
-        if ($exercise) {
-            return $exercise;
-        }
-
-        return ExerciseAlias::query()
-            ->whereNull('user_id')
-            ->whereRaw('LOWER(alias_name) = ?', [strtolower($exerciseName)])
-            ->whereHas('exercise', fn ($query) => $query->standard())
+    /**
+     * Find a standard exercise by name, then by standard alias (both case-insensitive).
+     */
+    private function findStandardExerciseByName(string $exerciseName): ?Exercise
+    {
+        return Exercise::query()
+            ->standard()
+            ->whereRaw('LOWER(name) = ?', [strtolower($exerciseName)])
             ->first()
-            ?->exercise;
+            ?? ExerciseAlias::query()
+                ->whereNull('user_id')
+                ->whereRaw('LOWER(alias_name) = ?', [strtolower($exerciseName)])
+                ->whereHas('exercise', fn ($query) => $query->standard())
+                ->first()
+                ?->exercise;
+    }
+
+    /**
+     * The live gym-only exercise holding this canonical name, when exactly one gym holds it. An id two
+     * gyms hold matches nothing.
+     */
+    private function findGymOnlyExerciseById(string $canonical): ?Exercise
+    {
+        return $this->soleOrNull(
+            $this->gymOnlyExercises()->where('canonical_name', $canonical)->get()
+        );
+    }
+
+    /**
+     * The live gym-only exercise holding this name or gym alias (case-insensitive), when exactly one
+     * exercise holds it. A name two gyms hold matches nothing.
+     */
+    private function findGymOnlyExerciseByName(string $exerciseName): ?Exercise
+    {
+        $lowerName = strtolower($exerciseName);
+
+        return $this->soleOrNull(
+            $this->gymOnlyExercises()
+                ->where(function (Builder $query) use ($lowerName) {
+                    $query->whereRaw('LOWER(name) = ?', [$lowerName])
+                        ->orWhereHas('aliases', fn (Builder $alias) => $alias
+                            ->whereNull('user_id')
+                            ->whereRaw('LOWER(alias_name) = ?', [$lowerName]));
+                })
+                ->get()
+        );
+    }
+
+    /**
+     * Live gym rows whose canonical name no live standard exercise holds. A gym's edit of a standard
+     * exercise is the standard movement, so it is never one of these.
+     */
+    private function gymOnlyExercises(): Builder
+    {
+        return Exercise::query()
+            ->whereNotNull('gym_id')
+            ->whereNotIn('canonical_name', Exercise::query()->standard()->whereNotNull('canonical_name')->select('canonical_name'));
+    }
+
+    /**
+     * @param  Collection<int, Exercise>  $matches
+     */
+    private function soleOrNull(Collection $matches): ?Exercise
+    {
+        return $matches->count() === 1 ? $matches->first() : null;
     }
 
     /**

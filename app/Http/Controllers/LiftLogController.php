@@ -41,7 +41,6 @@ class LiftLogController extends Controller
         
         $exercise = Exercise::where('id', $request->input('exercise_id'))
             ->availableToUser(Auth::id())
-            ->notGymOwned()
             ->first();
             
         if (!$exercise) {

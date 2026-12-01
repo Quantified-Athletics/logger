@@ -192,9 +192,9 @@ class ExerciseController extends Controller
             $components[] = $sessionMessages;
         }
 
-        // A gym's exercise has no logs, and promote and merge are standard-row operations
+        // Promote and merge are standard-row operations, so a gym's exercise shows its usage only
+        $components[] = $this->buildExerciseUsageSummary($exercise);
         if (! $exercise->isGymOwned()) {
-            $components[] = $this->buildExerciseUsageSummary($exercise);
             $components[] = $this->buildExerciseQuickActions($exercise, $user);
         }
 
@@ -420,7 +420,7 @@ class ExerciseController extends Controller
     public function showLogs(Request $request, Exercise $exercise)
     {
         // Only allow viewing logs for exercises available to the user
-        $availableExercise = Exercise::availableToUser()->notGymOwned()->find($exercise->id);
+        $availableExercise = Exercise::availableToUser()->find($exercise->id);
         if (!$availableExercise) {
             abort(403, 'Unauthorized action.');
         }

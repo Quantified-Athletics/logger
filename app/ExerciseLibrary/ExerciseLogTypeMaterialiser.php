@@ -27,7 +27,8 @@ use Illuminate\Support\Facades\Log;
  * stored one, the stored one is kept by writing it as the override. A gym row with no stored log type
  * compares with the log type its logs fit instead (`logTypeTheLogsFit`). The kept log type is put on the
  * row (`Exercise::$keptLogType`) for the library ops' report, and logged. A lift log stored in another
- * PR family than its exercise's log type runs the same rule (`guardLoggedLogType`).
+ * PR family than its exercise's log type runs the same rule on an athlete's row (`guardLoggedLogType`);
+ * a lift log never changes a gym's row (#80).
  *
  * A standard row and its gym rows stay consistent (#83 S2, Logger principle 33): saving or deleting a
  * standard row re-resolves the live gym rows on its `canonical_name`, in any gym, without history
@@ -104,11 +105,12 @@ class ExerciseLogTypeMaterialiser
     }
 
     /**
-     * A lift log stored in another PR family than its exercise's log type, on an exercise without an
-     * override: the log type the exercise's logs fit becomes its override when it is in another PR family
-     * too. A gym's row is saved without history, as `GymExerciseRecordService` saves it. A standard row
-     * changes only through its history, never through a log: there the mismatch is only logged, and the
-     * log-type report shows the log type its logs fit.
+     * A lift log stored in another PR family than its exercise's log type, on an athlete's exercise
+     * without an override: the log type the exercise's logs fit becomes its override when it is in another
+     * PR family too. A gym's row is never changed by a log (#80): its log type comes from its record, and
+     * each log on it is read by its own `log_type`. A standard row changes only through its history, never
+     * through a log: there the mismatch is only logged, and the log-type report shows the log type its logs
+     * fit.
      */
     public function guardLoggedLogType(LiftLog $liftLog): void
     {
@@ -118,7 +120,7 @@ class ExerciseLogTypeMaterialiser
         }
 
         $exercise = Exercise::withTrashed()->find($liftLog->exercise_id);
-        if ($exercise === null || $this->presentOrNull($exercise->log_type_override) !== null) {
+        if ($exercise === null || $exercise->gym_id !== null || $this->presentOrNull($exercise->log_type_override) !== null) {
             return;
         }
 
@@ -140,16 +142,7 @@ class ExerciseLogTypeMaterialiser
         }
 
         $this->keep($exercise, $kept, $resolved, 'it resolves to');
-
-        if ($exercise->isUserOwned()) {
-            $exercise->save();
-
-            return;
-        }
-
-        $exercise->disableLogging();
         $exercise->save();
-        $exercise->enableLogging();
     }
 
     /**

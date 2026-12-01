@@ -17,7 +17,8 @@ use Tests\TestCase;
 
 /**
  * M1 S1 (#74): a gym's rows and a user's rows never reach a read of the standard library (the export
- * and the pull), a non-admin's exercise list, the log resolver or a merge. An admin's list holds
+ * and the pull), a non-admin's exercise list, the log resolver or a merge. Since #80 the log resolver
+ * takes a gym-only row one gym holds (by id, name or gym alias), never a gym's edit of a standard row. An admin's list holds
  * standard rows, every user's rows and every gym's rows.
  */
 class GymRowsStayOutOfStandardReadsTest extends TestCase
@@ -137,7 +138,7 @@ class GymRowsStayOutOfStandardReadsTest extends TestCase
     }
 
     #[Test]
-    public function the_log_resolver_takes_the_standard_row_and_never_a_gym_row(): void
+    public function the_log_resolver_takes_the_standard_row_and_never_a_gym_edit(): void
     {
         $athlete = User::factory()->create();
         $resolver = app(ExerciseResolverService::class);
@@ -145,9 +146,11 @@ class GymRowsStayOutOfStandardReadsTest extends TestCase
         $this->assertTrue($resolver->resolve('Banded Push-Up', $athlete, null, 'banded_push_up')->is($this->standard));
         $this->assertTrue($resolver->resolve('Band Push-Up', $athlete, null, 'band_push_up')->is($this->standard));
 
+        // #80: a gym-only exercise one gym holds is matched by id, name or gym alias.
+        $this->assertTrue($resolver->resolve('Flagship Sled Drag', $athlete, null, 'flagship_sled_drag')->is($this->gymOnly));
+        $this->assertTrue($resolver->resolve('Sled Pull', $athlete, null, 'sled_pull')->is($this->gymOnly));
+
         foreach ([
-            ['Flagship Sled Drag', 'flagship_sled_drag'],
-            ['Sled Pull', 'sled_pull'],
             ['Flagship Band Push', 'flagship_band_push'],
             ['Old Sled Drag', 'old_sled_drag'],
         ] as [$name, $canonical]) {

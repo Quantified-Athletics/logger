@@ -14,9 +14,10 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * #74 review: gym rows have no logs. No path that picks, matches, creates or logs an exercise takes a
- * gym row, for an admin either (only the admin exercise list and the edit page show them), and a gym
- * row changes nothing about how a user's own exercise is created.
+ * #74 review: no path that picks, matches or creates an exercise takes a gym row, for an admin either, and a
+ * gym row changes nothing about how a user's own exercise is created. Since #80 a synced log can land on a
+ * gym row, so the pages that read existing logs let gym rows through, and a new web log can go on a gym row
+ * only when it is available to the user: to an admin, or to an athlete who has logged on it.
  */
 class GymRowsStayOutOfLoggingTest extends TestCase
 {
@@ -111,19 +112,19 @@ class GymRowsStayOutOfLoggingTest extends TestCase
     }
 
     #[Test]
-    public function an_admin_cannot_open_the_log_form_or_the_log_page_of_a_gym_row(): void
+    public function an_admin_can_open_the_log_form_of_a_gym_row_and_read_its_log_page(): void
     {
         $this->actingAs($this->admin)
             ->get(route('lift-logs.create', ['exercise_id' => $this->gymOnly->id]))
-            ->assertRedirect(route('mobile-entry.lifts'));
+            ->assertOk();
 
         $this->actingAs($this->admin)
             ->get(route('exercises.show-logs', $this->gymOnly))
-            ->assertForbidden();
+            ->assertOk();
     }
 
     #[Test]
-    public function nobody_can_log_a_lift_on_a_gym_row(): void
+    public function an_athlete_with_no_logs_on_a_gym_row_cannot_log_a_lift_on_it(): void
     {
         $this->actingAs($this->athlete)
             ->post(route('lift-logs.store'), [

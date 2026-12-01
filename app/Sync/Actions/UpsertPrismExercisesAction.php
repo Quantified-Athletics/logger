@@ -4,6 +4,7 @@ namespace App\Sync\Actions;
 
 use App\ExerciseLibrary\GymExerciseRecordService;
 use App\Models\Exercise;
+use App\Models\LiftLog;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -13,7 +14,8 @@ class UpsertPrismExercisesAction
 
     /**
      * Store a gym's pushed exercise records as the gym's rows of `exercises`, and soft-delete the removed
-     * ones. Returns the newest `updated_at` or `deleted_at` among the rows it touched.
+     * ones. A removed row that has lift logs, soft-deleted ones included, is left as it is, following
+     * `Exercise::canBeDeletedBy`. Returns the newest `updated_at` or `deleted_at` among the rows it touched.
      *
      * @param  array<int, array{exercise_id: string, record: array<string, mixed>}>  $upserts
      * @param  array<int, array{exercise_id: string}>  $removals
@@ -41,6 +43,9 @@ class UpsertPrismExercisesAction
 
             foreach ($removals as $item) {
                 $exerciseId = (string) $item['exercise_id'];
+                if ($this->hasLiftLogs($gymId, $exerciseId)) {
+                    continue;
+                }
                 $touchedExerciseIds[] = $exerciseId;
                 $this->gymExercises->remove($gymId, $exerciseId, $now);
             }
@@ -57,5 +62,19 @@ class UpsertPrismExercisesAction
         }
 
         return max(array_map(fn ($timestamp) => Carbon::parse($timestamp), $timestamps));
+    }
+
+    /**
+     * Whether the gym's row for this exercise id has any lift log, soft-deleted ones included: a deleted
+     * log can be restored and must not come back onto a removed exercise.
+     */
+    private function hasLiftLogs(string $gymId, string $exerciseId): bool
+    {
+        return LiftLog::withTrashed()
+            ->whereIn('exercise_id', Exercise::withTrashed()
+                ->where('gym_id', $gymId)
+                ->where('canonical_name', $exerciseId)
+                ->select('id'))
+            ->exists();
     }
 }
