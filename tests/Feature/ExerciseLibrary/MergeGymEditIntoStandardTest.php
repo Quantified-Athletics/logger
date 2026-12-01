@@ -376,4 +376,29 @@ class MergeGymEditIntoStandardTest extends TestCase
         $this->assertSame($standardBefore, $this->standardRecord());
         $this->assertSame($since, ExerciseLibraryChange::currentVersion());
     }
+
+    #[Test]
+    public function a_merge_renaming_the_standard_to_another_standard_exercises_name_is_refused_and_changes_nothing(): void
+    {
+        $this->standard();
+        $holder = Exercise::factory()->create(['canonical_name' => 'farmer_carry', 'name' => 'Farmer Carry', 'user_id' => null]);
+        $row = $this->gymEdit('flagship', ['name' => 'Farmer Carry']);
+        $log = $this->logOn($row, User::factory()->create(), '2026-11-20 10:00:00');
+        $standardBefore = $this->standardRecord();
+        $since = ExerciseLibraryChange::currentVersion();
+        $changes = ExerciseLibraryChange::count();
+        $aliases = ExerciseAlias::withTrashed()->orderBy('id')->get()->toArray();
+
+        $this->merge($row)->assertSessionHasErrors('library');
+
+        $this->assertSame("A global exercise with the name 'Farmer Carry' already exists.", session('errors')->first('library'));
+        $this->assertNotNull(Exercise::find($row->id));
+        $this->assertSame('Farmer Carry', $holder->fresh()->name);
+        $this->assertSame(3, Exercise::withTrashed()->count());
+        $this->assertSame($standardBefore, $this->standardRecord());
+        $this->assertSame($aliases, ExerciseAlias::withTrashed()->orderBy('id')->get()->toArray());
+        $this->assertSame($row->id, $log->fresh()->exercise_id);
+        $this->assertSame($changes, ExerciseLibraryChange::count());
+        $this->assertSame($since, ExerciseLibraryChange::currentVersion());
+    }
 }

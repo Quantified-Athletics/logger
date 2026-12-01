@@ -56,6 +56,10 @@ class MergeGymEditIntoStandardAction
 
         $set = $this->mergedFields($this->gymRecords->storedRecord($exercise), $standard);
 
+        if ($this->renamesStandard($set, $standard) && Exercise::standardNameTaken($set['name'], $standard->id)) {
+            throw ValidationException::withMessages(['library' => "A global exercise with the name '{$set['name']}' already exists."]);
+        }
+
         $heldElsewhere = $this->aliasesHeldByOtherStandardExercises($set['aliases'], $standard);
         if ($heldElsewhere !== []) {
             throw ValidationException::withMessages(['library' => $heldElsewhere]);
@@ -101,7 +105,7 @@ class MergeGymEditIntoStandardAction
         unset($set['id']);
 
         $name = $set['name'] ?? $standard->name;
-        $renamed = isset($set['name']) && mb_strtolower(trim($set['name'])) !== mb_strtolower(trim($standard->name));
+        $renamed = $this->renamesStandard($set, $standard);
 
         $standardAliases = ExerciseAlias::query()
             ->where('exercise_id', $standard->id)
@@ -127,6 +131,16 @@ class MergeGymEditIntoStandardAction
         $set['aliases'] = $aliases;
 
         return $set;
+    }
+
+    /**
+     * Whether the gym's record fields give the standard exercise a different name.
+     *
+     * @param  array<string, mixed>  $set
+     */
+    private function renamesStandard(array $set, Exercise $standard): bool
+    {
+        return isset($set['name']) && mb_strtolower(trim($set['name'])) !== mb_strtolower(trim($standard->name));
     }
 
     /**

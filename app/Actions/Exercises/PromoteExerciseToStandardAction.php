@@ -25,7 +25,7 @@ class PromoteExerciseToStandardAction
             throw ValidationException::withMessages(['error' => "Exercise '{$exercise->name}' is already global."]);
         }
 
-        if (Exercise::global()->where('name', $exercise->name)->exists()) {
+        if (Exercise::standardNameTaken($exercise->name, $exercise->id)) {
             throw ValidationException::withMessages(['error' => "A global exercise with the name '{$exercise->name}' already exists."]);
         }
 

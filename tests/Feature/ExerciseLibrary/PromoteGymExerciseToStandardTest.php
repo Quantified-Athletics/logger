@@ -394,4 +394,26 @@ class PromoteGymExerciseToStandardTest extends TestCase
         $this->assertSame($since, ExerciseLibraryChange::currentVersion());
         $this->assertSame(1, Exercise::onlyTrashed()->count());
     }
+
+    #[Test]
+    public function a_promote_onto_a_name_another_standard_exercise_has_is_refused_and_changes_nothing(): void
+    {
+        $holder = Exercise::factory()->create(['canonical_name' => 'shoulder_carry', 'name' => 'Sandbag Shoulder', 'user_id' => null]);
+        $row = $this->gymOnly();
+        $log = $this->logOn($row, User::factory()->create(), '2026-11-20 10:00:00');
+        $since = ExerciseLibraryChange::currentVersion();
+        $changes = ExerciseLibraryChange::count();
+        $aliases = ExerciseAlias::withTrashed()->orderBy('id')->get()->toArray();
+
+        $this->promote($row)->assertSessionHasErrors('library');
+
+        $this->assertSame("A global exercise with the name 'Sandbag Shoulder' already exists.", session('errors')->first('library'));
+        $this->assertSame('flagship', $row->fresh()->gym_id);
+        $this->assertSame('Sandbag Shoulder', $holder->fresh()->name);
+        $this->assertSame(2, Exercise::withTrashed()->count());
+        $this->assertSame($aliases, ExerciseAlias::withTrashed()->orderBy('id')->get()->toArray());
+        $this->assertSame($row->id, $log->fresh()->exercise_id);
+        $this->assertSame($changes, ExerciseLibraryChange::count());
+        $this->assertSame($since, ExerciseLibraryChange::currentVersion());
+    }
 }

@@ -86,7 +86,7 @@ class UpdateStandardExerciseAction
 
     private function refuseNameTakenByAnotherStandardExercise(Exercise $exercise, string $name): void
     {
-        if (Exercise::global()->where('name', $name)->where('id', '!=', $exercise->id)->exists()) {
+        if (Exercise::standardNameTaken($name, $exercise->id)) {
             throw ValidationException::withMessages([
                 'name' => 'A global exercise with this name already exists.',
             ]);

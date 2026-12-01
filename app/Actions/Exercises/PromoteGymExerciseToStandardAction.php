@@ -63,6 +63,10 @@ class PromoteGymExerciseToStandardAction
             throw ValidationException::withMessages(['library' => "Exercise '{$exercise->name}' is not a gym's exercise."]);
         }
 
+        if (Exercise::standardNameTaken($exercise->name, $exercise->id)) {
+            throw ValidationException::withMessages(['library' => "A global exercise with the name '{$exercise->name}' already exists."]);
+        }
+
         $gymId = $exercise->gym_id;
         $canonicalName = $exercise->canonical_name;
         $gymRecordBefore = $this->gymRecords->feedRecord($exercise);

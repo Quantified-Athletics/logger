@@ -214,6 +214,16 @@ class Exercise extends Model
     }
 
     /**
+     * Whether a live standard exercise other than the given one already has this name. The one name check
+     * the standard library shares: the standard edit form, promoting an athlete's exercise and taking a
+     * gym exercise into the library all refuse on it.
+     */
+    public static function standardNameTaken(string $name, int $exceptId): bool
+    {
+        return static::query()->standard()->where('name', $name)->where('id', '!=', $exceptId)->exists();
+    }
+
+    /**
      * The old name of `scopeStandard`.
      */
     public function scopeGlobal(Builder $query): Builder
