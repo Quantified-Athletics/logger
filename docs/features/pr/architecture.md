@@ -80,6 +80,10 @@ Schema::table('lift_logs', function (Blueprint $table) {
   each stored row the slot of the one computed PR on its log with its type and value. A row matching none,
   or more than one, stays null and is listed. It writes only `pr_slot`, never creates or deletes a row, and
   leaves ids, activity and `updated_at` as they were.
+  A soft-deleted exercise's rows are computed too. Two PRs of one type with equal values on one log (density
+  at two loads, two sets each) match two computed PRs, so both stay null; a rebuild of that athlete and
+  exercise writes their slots, because it still matches rows on `rep_count`/`weight`. A row on a deleted
+  log has no computed PR and stays null.
 - **Not read yet.** The reconciler, `PrNaturalKey`, the duplicate check and the fold still match on
   `rep_count`/`weight`. A later issue makes the slot the PR's key everywhere and adds the unique index.
 
