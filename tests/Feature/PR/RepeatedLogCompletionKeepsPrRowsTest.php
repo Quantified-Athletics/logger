@@ -67,4 +67,32 @@ class RepeatedLogCompletionKeepsPrRowsTest extends TestCase
         $this->assertSame($oneRm->id, $live->first()->id);
         $this->assertGreaterThan((float) $oneRm->value, (float) $live->first()->value);
     }
+
+    #[Test]
+    public function a_log_completing_again_with_only_trashed_prs_restores_them(): void
+    {
+        $athlete = User::factory()->create();
+        $exercise = Exercise::factory()->create(['user_id' => null, 'log_type' => 'barbell']);
+        $log = LiftLog::factory()->create([
+            'user_id' => $athlete->id,
+            'exercise_id' => $exercise->id,
+            'logged_at' => Carbon::today()->setTime(9, 0),
+        ]);
+        LiftSet::create(['lift_log_id' => $log->id, 'weight' => 100, 'reps' => 5, 'unit' => 'lbs']);
+        LiftLogCompleted::dispatch($log->fresh(), false);
+        $before = PersonalRecord::query()->where('lift_log_id', $log->id)->orderBy('id')->pluck('id')->all();
+        $this->assertNotEmpty($before);
+
+        $log->liftSets()->forceDelete();
+        LiftSet::create(['lift_log_id' => $log->id, 'weight' => 0, 'reps' => 0, 'unit' => 'lbs']);
+        LiftLogCompleted::dispatch($log->fresh(), false);
+        $this->assertSame(0, PersonalRecord::query()->where('lift_log_id', $log->id)->count());
+
+        $log->liftSets()->forceDelete();
+        LiftSet::create(['lift_log_id' => $log->id, 'weight' => 100, 'reps' => 5, 'unit' => 'lbs']);
+        LiftLogCompleted::dispatch($log->fresh(), false);
+
+        $this->assertSame($before, PersonalRecord::query()->where('lift_log_id', $log->id)->orderBy('id')->pluck('id')->all());
+        $this->assertSame(count($before), PersonalRecord::withTrashed()->count());
+    }
 }
