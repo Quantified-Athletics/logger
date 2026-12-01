@@ -9,18 +9,17 @@ use DateTimeInterface;
  * that still holds keeps its row and id, and the high-fives, comments, read marks and notifications
  * that point at it (#111). Pure: no Eloquent and no database; the caller loads and writes.
  *
- * Rows match on their natural key (PrNaturalKey). Several rows can share a key (speed PRs at one load
- * over several distances), so within a key the computed rows whose value equals a live row's are paired
- * first, across the whole group. Where the live rows left are too few for the rest, that many of them are
- * paired with trashed rows of equal value. The others then take the remaining rows, live before trashed,
- * newest id first.
+ * Rows match on their natural key (PrNaturalKey), the same for every PR type. Within a key, the computed
+ * rows take the stored rows live before trashed, newest id first. A stored row without a slot has no key
+ * and is never matched: a live one is soft-deleted.
  */
 class PrReconciler
 {
     /**
-     * Fields a kept row takes from its computed PR, compared at the stored precision.
+     * Fields a kept row takes from its computed PR, compared at the stored precision. None of them is part
+     * of the key.
      */
-    private const VALUE_FIELDS = ['weight', 'unit', 'value'];
+    private const VALUE_FIELDS = ['rep_count', 'weight', 'unit', 'value'];
 
     /**
      * @param  array<int, array<string, mixed>>  $stored  Every stored row in the scope, trashed ones
@@ -38,17 +37,16 @@ class PrReconciler
 
         $computedByKey = [];
         foreach (array_values($computed) as $index => $row) {
-            $computedByKey[self::naturalKey($row)][$index] = $row;
+            $key = self::naturalKey($row);
+            if ($key !== null) {
+                $computedByKey[$key][$index] = $row;
+            }
         }
 
         $matches = [];
         foreach ($computedByKey as $key => $rows) {
             $candidates[$key] ??= [];
-            $matches += $this->matchSameTime($rows, $candidates[$key], false, count($rows));
-            $liveLeft = count(array_filter($candidates[$key], fn (array $row): bool => $row['deleted_at'] === null));
-            $unmatched = array_diff_key($rows, $matches);
-            $matches += $this->matchSameTime($unmatched, $candidates[$key], true, count($unmatched) - $liveLeft);
-            foreach (array_diff_key($rows, $matches) as $index => $row) {
+            foreach ($rows as $index => $row) {
                 $match = array_shift($candidates[$key]);
                 if ($match !== null) {
                     $matches[$index] = $match;
@@ -107,50 +105,19 @@ class PrReconciler
     }
 
     /**
-     * The natural key of a stored or computed row (PrNaturalKey::forRow()).
+     * The natural key of a stored or computed row (PrNaturalKey::forRow()), null without a slot.
      *
      * @param  array<string, mixed>  $row
      */
-    public static function naturalKey(array $row): string
+    public static function naturalKey(array $row): ?string
     {
         return PrNaturalKey::forRow($row);
     }
 
     /**
-     * Pairs computed rows of one key with stored rows of the same key whose value they equal, before any
-     * other row of the key is matched, so rows sharing a key (speed PRs at one load over several
-     * distances) keep their own rows. Paired candidates are taken out of $candidates.
-     *
-     * @param  array<int, array<string, mixed>>  $rows  Computed index => row, all on one key.
-     * @param  array<int, array<string, mixed>>  $candidates  The key's stored rows, best match first.
-     * @param  bool  $trashed  Whether to pair with trashed rows rather than live ones.
-     * @param  int  $limit  The most pairs to make; none when zero or less.
-     * @return array<int, array<string, mixed>> Computed index => the stored row it keeps.
-     */
-    private function matchSameTime(array $rows, array &$candidates, bool $trashed, int $limit): array
-    {
-        $matches = [];
-        foreach ($rows as $index => $row) {
-            if (count($matches) >= $limit) {
-                break;
-            }
-            foreach ($candidates as $position => $candidate) {
-                if (($candidate['deleted_at'] !== null) === $trashed && self::decimal($candidate['value']) === self::decimal($row['value'])) {
-                    $matches[$index] = $candidate;
-                    unset($candidates[$position]);
-
-                    break;
-                }
-            }
-        }
-        $candidates = array_values($candidates);
-
-        return $matches;
-    }
-
-    /**
      * Stored rows grouped by natural key, best match first: live rows before trashed ones, newest id
-     * first within each.
+     * first within each. Rows without a key are grouped under null's array key, '', which no computed
+     * row has, so none of them is matched.
      *
      * @param  array<int, array<string, mixed>>  $stored
      * @return array<string, array<int, array<string, mixed>>>
@@ -159,7 +126,7 @@ class PrReconciler
     {
         $byKey = [];
         foreach ($stored as $row) {
-            $byKey[self::naturalKey($row)][] = $row;
+            $byKey[self::naturalKey($row) ?? ''][] = $row;
         }
 
         foreach ($byKey as $key => $rows) {
@@ -232,10 +199,6 @@ class PrReconciler
             if ($differs) {
                 $changes[$field] = $new;
             }
-        }
-
-        if (array_key_exists('pr_slot', $row) && ($stored['pr_slot'] ?? null) !== $row['pr_slot']) {
-            $changes['pr_slot'] = $row['pr_slot'];
         }
 
         $predecessor = $predecessors[$index];

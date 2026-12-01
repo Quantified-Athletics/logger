@@ -259,7 +259,7 @@ class FoldDuplicatePrsTest extends TestCase
 
         $this->assertSame(0, $exitCode, $output);
         $this->assertEquals($before, $this->snapshot(), 'The dry run wrote something.');
-        $key = "{$this->athlete->id}|{$this->exercise->id}|{$this->log->id}|one_rm||";
+        $key = "{$this->athlete->id}|{$this->exercise->id}|{$this->log->id}|one_rm|";
         $this->assertStringContainsString("{$key}: keep PR {$third->id}, fold PR {$first->id}, {$second->id}", $output);
         $this->assertStringContainsString('1 high-five(s), 0 comment(s), 0 read mark(s), 1 notification(s), 1 previous_pr_id', $output);
         $this->assertStringContainsString('Would fold 1 group(s): 2 row(s) soft-deleted.', $output);

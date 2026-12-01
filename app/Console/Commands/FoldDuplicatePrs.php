@@ -9,8 +9,8 @@ use Illuminate\Console\Command;
 /**
  * One-time repair (#116): folds each group of live PR rows sharing a natural key into one row, moving the
  * others' high-fives, comments, read marks and notifications onto it and soft-deleting them. Run it with
- * --dry-run first, which lists every group and writes nothing. Speed groups may be real and are skipped,
- * and listed. Nothing runs this automatically.
+ * --dry-run first, which lists every group and writes nothing. Every PR type is folded alike (#120).
+ * Nothing runs this automatically.
  */
 class FoldDuplicatePrs extends Command
 {
@@ -27,7 +27,7 @@ class FoldDuplicatePrs extends Command
         $totals = array_fill_keys([...TrashedPrActivityReattacher::KINDS, 'previous_pr_id'], 0);
         $folded = 0;
 
-        foreach ($plan['groups'] as $group) {
+        foreach ($plan as $group) {
             $counts = TrashedPrActivityReattacher::count($group['moves']) + ['previous_pr_id' => count($group['previous'])];
             $this->line(sprintf('%s: keep PR %d, fold PR %s; %s', $group['key'], $group['keep'], implode(', ', $group['fold']), self::summary($counts)));
 
@@ -41,11 +41,7 @@ class FoldDuplicatePrs extends Command
             $folded += count($group['fold']);
         }
 
-        foreach ($plan['skipped'] as $key => $ids) {
-            $this->line(sprintf('Skipped %s: speed PRs %s may be real (several distances)', $key, implode(', ', $ids)));
-        }
-
-        $groups = count($plan['groups']);
+        $groups = count($plan);
 
         if ($dryRun) {
             $this->info("Would fold {$groups} group(s): {$folded} row(s) soft-deleted.");

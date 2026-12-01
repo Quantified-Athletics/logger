@@ -286,7 +286,7 @@ class FillPrSlotsTest extends TestCase
     }
 
     #[Test]
-    public function with_rebuild_a_live_row_left_null_gets_its_slot_and_keeps_its_id_and_high_five(): void
+    public function with_rebuild_a_live_row_left_null_is_replaced_by_a_row_with_its_slot(): void
     {
         $bench = $this->bench();
         $log = $this->saveLog($bench, '2026-11-01 09:00', [['weight' => 200, 'reps' => 5]]);
@@ -295,20 +295,19 @@ class FillPrSlotsTest extends TestCase
         PersonalRecord::query()->whereKey($stale->id)->toBase()->update(['value' => 999]);
         $friend = User::factory()->create();
         $highFive = PRHighFive::create(['user_id' => $friend->id, 'personal_record_id' => $stale->id]);
-        $ids = PersonalRecord::withTrashed()->orderBy('id')->pluck('id')->all();
 
         $this->artisan(self::COMMAND, ['--rebuild' => true, '--no-interaction' => true])
             ->expectsOutputToContain("PR {$stale->id} (one_rm on log {$log->id}, value 999.00): no computed PR matches")
             ->expectsOutputToContain("Rebuilt the PRs of user {$this->athlete->id} on exercise {$bench->id}.")
-            ->expectsOutputToContain('Without a slot: 0 live row(s), 0 trashed row(s).')
+            ->expectsOutputToContain('Without a slot: 0 live row(s), 1 trashed row(s).')
             ->assertSuccessful();
 
-        $this->assertSame($ids, PersonalRecord::withTrashed()->orderBy('id')->pluck('id')->all(), 'No row is created or deleted');
-        $kept = PersonalRecord::query()->findOrFail($stale->id);
-        $this->assertSame($written[$stale->id], $kept->pr_slot);
-        $this->assertNotEquals(999.0, (float) $kept->value);
-        $this->assertSame($stale->id, $highFive->fresh()->personal_record_id);
-        $this->assertSame(0, PersonalRecord::withTrashed()->whereNull('pr_slot')->count());
+        $this->assertSoftDeleted($stale->fresh(), [], 'personal_records', 'deleted_at');
+        $replacement = PersonalRecord::query()->where('lift_log_id', $log->id)->where('pr_type', 'one_rm')->sole();
+        $this->assertSame($written[$stale->id], $replacement->pr_slot, 'The slot is the key, so a row without one is never kept (#120)');
+        $this->assertNotEquals(999.0, (float) $replacement->value);
+        $this->assertSame($stale->id, $highFive->fresh()->personal_record_id, 'Its activity stays on the trashed row');
+        $this->assertSame(0, PersonalRecord::query()->whereNull('pr_slot')->count());
     }
 
     #[Test]
@@ -322,10 +321,13 @@ class FillPrSlotsTest extends TestCase
         $bench->delete();
 
         $this->artisan(self::COMMAND, ['--rebuild' => true, '--no-interaction' => true])
-            ->expectsOutputToContain('Without a slot: 0 live row(s), 0 trashed row(s).')
+            ->expectsOutputToContain('Without a slot: 0 live row(s), 1 trashed row(s).')
             ->assertSuccessful();
 
-        $this->assertSame($written, PersonalRecord::query()->orderBy('id')->pluck('pr_slot', 'id')->all(), 'Every row stays live');
+        $liveSlots = PersonalRecord::query()->orderBy('pr_slot')->pluck('pr_slot')->all();
+        $writtenSlots = array_values($written);
+        sort($writtenSlots);
+        $this->assertSame($writtenSlots, $liveSlots, 'Every PR stays live');
         $this->assertTrue((bool) $log->fresh()->is_pr);
         $this->assertSame(count($written), (int) $log->fresh()->pr_count);
     }

@@ -168,25 +168,20 @@ class PRDetectionService
         // Shape the engine output into persistence-ready items (kg de-normalization + column mapping).
         $detailedPrs = $this->shapeDetailedPRs($result['prs'], $logUnit, $liftLog->liftSets->count());
 
-        // Enrich previous_pr_id for the single-log-at-save path (recalc does NOT use this — it rebuilds
-        // chains via relinkPreviousPrChains — so this per-PR lookup lives only here, not in shapeDetailedPRs).
-        foreach ($result['prs'] as $i => $pr) {
-            if ($pr['previous_value'] === null) {
+        // Enrich previous_pr_id for the single-log-at-save path (recalc does NOT use this — its reconcile
+        // links the chains — so this per-PR lookup lives only here, not in shapeDetailedPRs). The previous
+        // PR is the latest live one with the same type and slot (#120).
+        foreach ($detailedPrs as $i => $prItem) {
+            if ($prItem['previous_value'] === null) {
                 continue;
             }
-            $prItem = $detailedPrs[$i];
-            $prevPrQuery = PersonalRecord::where('user_id', $userId)
+
+            $prevRecord = PersonalRecord::where('user_id', $userId)
                 ->where('exercise_id', $exercise->id)
-                ->where('pr_type', $pr['type']);
-
-            if (isset($prItem['rep_count'])) {
-                $prevPrQuery->where('rep_count', $prItem['rep_count']);
-            }
-            if (isset($prItem['weight'])) {
-                $prevPrQuery->where('weight', $prItem['weight']);
-            }
-
-            $prevRecord = $prevPrQuery->latest('id')->first();
+                ->where('pr_type', $prItem['type'])
+                ->where('pr_slot', $prItem['slot'])
+                ->latest('id')
+                ->first();
             if ($prevRecord) {
                 $detailedPrs[$i]['previous_pr_id'] = $prevRecord->id;
             }
