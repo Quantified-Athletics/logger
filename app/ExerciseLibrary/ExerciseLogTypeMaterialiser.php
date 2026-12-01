@@ -105,7 +105,9 @@ class ExerciseLogTypeMaterialiser
     /**
      * A lift log stored in another PR family than its exercise's log type, on an exercise without an
      * override: the log type the exercise's logs fit becomes its override when it is in another PR family
-     * too. A gym's row is saved without history, as `GymExerciseRecordService` saves it.
+     * too. A gym's row is saved without history, as `GymExerciseRecordService` saves it. A standard row
+     * changes only through its history, never through a log: there the mismatch is only logged, and the
+     * log-type report shows the log type its logs fit.
      */
     public function guardLoggedLogType(LiftLog $liftLog): void
     {
@@ -124,6 +126,13 @@ class ExerciseLogTypeMaterialiser
             return;
         }
 
+        if ($exercise->isStandard()) {
+            Log::warning("Standard exercise {$exercise->canonical_name} (#{$exercise->id}) resolves to log type {$resolved}, "
+                ."but lift log #{$liftLog->id} was stored as {$logType}, another PR family. Fix it through library ops if needed.");
+
+            return;
+        }
+
         $kept = $this->logTypeTheLogsFit($exercise);
         if ($kept === null || ! $this->crossesPrFamily($kept, $resolved)) {
             return;
@@ -131,7 +140,7 @@ class ExerciseLogTypeMaterialiser
 
         $this->keep($exercise, $kept, $resolved, 'it resolves to');
 
-        if ($exercise->gym_id === null) {
+        if ($exercise->isUserOwned()) {
             $exercise->save();
 
             return;
@@ -190,17 +199,40 @@ class ExerciseLogTypeMaterialiser
             return null;
         }
 
-        return LiftLog::withTrashed()
-            ->where('exercise_id', $exercise->id)
+        return $this->logTypesTheLogsFit([$exercise->id])[$exercise->id] ?? null;
+    }
+
+    /**
+     * `logTypeTheLogsFit` for many rows in one query, keyed by exercise id; a row whose logs hold no log
+     * type is left out.
+     *
+     * @param  list<int>  $exerciseIds
+     * @return array<int, string>
+     */
+    public function logTypesTheLogsFit(array $exerciseIds): array
+    {
+        if ($exerciseIds === []) {
+            return [];
+        }
+
+        $groups = LiftLog::withTrashed()
+            ->whereIn('exercise_id', $exerciseIds)
             ->whereNotNull('log_type')
             ->where('log_type', '!=', '')
-            ->selectRaw('log_type, count(*) as log_count, max(logged_at) as latest_logged_at, max(id) as latest_id')
-            ->groupBy('log_type')
+            ->selectRaw('exercise_id, log_type, count(*) as log_count, max(logged_at) as latest_logged_at, max(id) as latest_id')
+            ->groupBy('exercise_id', 'log_type')
             ->orderByDesc('log_count')
             ->orderByDesc('latest_logged_at')
             ->orderByDesc('latest_id')
             ->toBase()
-            ->value('log_type');
+            ->get();
+
+        $fit = [];
+        foreach ($groups as $group) {
+            $fit[(int) $group->exercise_id] ??= (string) $group->log_type;
+        }
+
+        return $fit;
     }
 
     /**
