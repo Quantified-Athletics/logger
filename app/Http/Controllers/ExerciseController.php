@@ -509,7 +509,7 @@ class ExerciseController extends Controller
     /**
      * Take an athlete's or a gym's exercise into the standard library, through its change history (#100).
      * A gym's edit of a standard exercise is merged into it; a gym-only exercise is promoted in place, and
-     * the message names the athletes' copies left as they are.
+     * every athlete's copy on its id is folded in.
      */
     public function promote(
         PromoteExerciseRequest $request,
@@ -531,51 +531,13 @@ class ExerciseController extends Controller
             $standard = $promoteGymExerciseToStandardAction->execute($exercise, $reason, Auth::user());
 
             return redirect()->route('exercises.edit', $standard)
-                ->with('success', $this->gymPromotionMessage($standard, $promoteGymExerciseToStandardAction->copiesLeftAsTheyAre($standard)));
+                ->with('success', "Exercise '{$standard->name}' added to the standard library.");
         }
 
         $promoteExerciseToStandardAction->execute($exercise, $reason, Auth::user());
 
         return redirect()->route('exercises.edit', $exercise)
             ->with('success', "Exercise '{$exercise->name}' promoted to global status successfully.");
-    }
-
-    /**
-     * @param  \Illuminate\Support\Collection<int, Exercise>  $copiesLeft
-     */
-    private function gymPromotionMessage(Exercise $standard, \Illuminate\Support\Collection $copiesLeft): string
-    {
-        $message = "Exercise '{$standard->name}' added to the standard library.";
-
-        if ($copiesLeft->isEmpty()) {
-            return $message;
-        }
-
-        return "{$message} These athletes' own copies have a log type it can't take and were left as they are: {$this->copiesList($copiesLeft)}.";
-    }
-
-    /**
-     * @param  \Illuminate\Support\Collection<int, Exercise>  $copiesLeft
-     */
-    private function gymMergeMessage(Exercise $gymExercise, Exercise $target, \Illuminate\Support\Collection $copiesLeft): string
-    {
-        $message = "The gym exercise '".($gymExercise->name ?? $gymExercise->canonical_name)."' was merged into '{$target->name}'.";
-
-        if ($copiesLeft->isEmpty()) {
-            return $message;
-        }
-
-        return "{$message} These athletes' own copies have a log type it can't take and were left as they are: {$this->copiesList($copiesLeft)}.";
-    }
-
-    /**
-     * @param  \Illuminate\Support\Collection<int, Exercise>  $copies
-     */
-    private function copiesList(\Illuminate\Support\Collection $copies): string
-    {
-        return $copies
-            ->map(fn (Exercise $copy): string => ($copy->user?->name ?? "user #{$copy->user_id}")." ({$copy->log_type})")
-            ->implode(', ');
     }
 
     /**
@@ -622,7 +584,7 @@ class ExerciseController extends Controller
 
         // Check if exercise can be merged
         if (!$this->exerciseMergeService->canBeMerged($exercise)) {
-            return back()->withErrors(['error' => "Exercise '{$exercise->name}' cannot be merged. It must be a user exercise with compatible global targets available."]);
+            return back()->withErrors(['error' => "Exercise '{$exercise->name}' cannot be merged. It must be a user exercise with standard exercises available to merge into."]);
         }
 
         // Get potential target exercises
@@ -676,10 +638,10 @@ class ExerciseController extends Controller
         if ($exercise->isGymOwned()) {
             $validated = app(MergeGymExerciseRequest::class)->validated();
             $target = Exercise::findOrFail($validated['target_exercise_id']);
-            $copiesLeft = $mergeGymExerciseIntoStandardAction->execute($exercise, $target, $validated['reason'], Auth::user());
+            $mergeGymExerciseIntoStandardAction->execute($exercise, $target, $validated['reason'], Auth::user());
 
             return redirect()->route('exercises.edit', $target)
-                ->with('success', $this->gymMergeMessage($exercise, $target, $copiesLeft));
+                ->with('success', "The gym exercise '".($exercise->name ?? $exercise->canonical_name)."' was merged into '{$target->name}'.");
         }
 
         try {

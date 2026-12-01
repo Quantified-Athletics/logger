@@ -42,7 +42,7 @@
 
             @if($targetsWithInfo->isEmpty())
                 <div class="error-message-box">
-                    <p>No compatible global exercises found for merging. The source exercise must have compatible global exercises with the same bodyweight setting and compatible band types.</p>
+                    <p>No standard exercises found to merge into.</p>
                 </div>
                 <a href="{{ route('exercises.index') }}" class="button back-button">Back to Exercises</a>
             @else

@@ -29,9 +29,8 @@ use Tests\TestCase;
 /**
  * #100 S1: an editor's promote of a gym-only exercise makes the same row standard, through one `add` op
  * with source `admin` and the reason. The gym gets a `remove` change row and a tombstone, so the library
- * pull's gym part and Prism's changes feed send the id as removed. Athletes' compatible copies with the
- * same id are folded in, with their PRs rebuilt on the soft-delete path; incompatible ones stay and are
- * named in the success message.
+ * pull's gym part and Prism's changes feed send the id as removed. Every athlete's copy with the same id
+ * is folded in, whatever its log type (#109), with their PRs rebuilt on the soft-delete path.
  */
 class PromoteGymExerciseToStandardTest extends TestCase
 {
@@ -248,7 +247,7 @@ class PromoteGymExerciseToStandardTest extends TestCase
     }
 
     #[Test]
-    public function an_incompatible_copy_is_left_as_it_is_and_named_in_the_message(): void
+    public function a_copy_of_another_log_type_is_folded_in_too(): void
     {
         $row = $this->gymOnly(['logType' => 'barbell']);
         $athlete = User::factory()->create(['name' => 'Bea Bodyweight']);
@@ -259,16 +258,18 @@ class PromoteGymExerciseToStandardTest extends TestCase
             'log_type' => 'bodyweight',
         ]);
         $log = $this->logOn($copy, $athlete, '2026-11-01 09:00:00');
-        $copyBefore = $copy->fresh()->getAttributes();
+        app(PRRecalculationService::class)->recalculateAllPRsForExercise($athlete->id, $copy->id);
 
-        $response = $this->promote($row)->assertSessionHasNoErrors();
+        $this->promote($row)->assertSessionHasNoErrors();
 
-        $this->assertNull(Exercise::findOrFail($row->id)->gym_id);
-        $this->assertEquals($copyBefore, Exercise::findOrFail($copy->id)->getAttributes());
-        $this->assertSame($copy->id, $log->fresh()->exercise_id);
-        $message = session('success');
-        $this->assertStringContainsString('Bea Bodyweight', $message);
-        $this->assertStringContainsString('bodyweight', $message);
+        $promoted = Exercise::findOrFail($row->id);
+        $this->assertNull($promoted->gym_id);
+        $this->assertNotSame('bodyweight', $promoted->log_type);
+        $this->assertNull(Exercise::find($copy->id), 'The copy is folded in.');
+        $this->assertSame($row->id, $log->fresh()->exercise_id);
+        $this->assertSame(0, PersonalRecord::query()->where('exercise_id', $copy->id)->count());
+        $this->assertTrue(PersonalRecord::query()->where('exercise_id', $row->id)->where('user_id', $athlete->id)->exists());
+        $this->assertSame("Exercise 'Sandbag Shoulder' added to the standard library.", session('success'));
     }
 
     #[Test]

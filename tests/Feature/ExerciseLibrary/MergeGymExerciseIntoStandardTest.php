@@ -241,7 +241,7 @@ class MergeGymExerciseIntoStandardTest extends TestCase
     }
 
     #[Test]
-    public function an_athletes_own_exercise_on_the_gym_id_is_merged_in_and_an_incompatible_one_is_named(): void
+    public function every_athletes_own_exercise_on_the_gym_id_is_merged_in_whatever_its_log_type(): void
     {
         $row = $this->gymOnly();
         $athlete = User::factory()->create(['name' => 'Al Athlete']);
@@ -253,15 +253,14 @@ class MergeGymExerciseIntoStandardTest extends TestCase
         ]);
         $copyLog = $this->logOn($copy, $athlete, '2026-11-03 09:00:00');
         $other = User::factory()->create(['name' => 'Bea Bodyweight']);
-        $incompatible = Exercise::create([
+        $otherType = Exercise::create([
             'name' => 'Pullover',
             'canonical_name' => 'db_pullover_1',
             'user_id' => $other->id,
             'log_type' => 'bodyweight',
         ]);
         $this->assertNotSame('bodyweight', $this->target->log_type);
-        $incompatibleLog = $this->logOn($incompatible, $other, '2026-11-03 09:00:00');
-        $incompatibleBefore = $incompatible->fresh()->getAttributes();
+        $otherTypeLog = $this->logOn($otherType, $other, '2026-11-03 09:00:00');
 
         $this->merge($row)->assertSessionHasNoErrors();
 
@@ -270,11 +269,11 @@ class MergeGymExerciseIntoStandardTest extends TestCase
         $this->assertTrue(PersonalRecord::query()->where('exercise_id', $this->target->id)->where('user_id', $athlete->id)->exists());
         $this->assertSame(0, ExerciseAlias::query()->where('exercise_id', $this->target->id)->where('alias_name', 'db_pullover_1')->count(), 'The gym id is a former id, not an alias.');
 
-        $this->assertEquals($incompatibleBefore, Exercise::findOrFail($incompatible->id)->getAttributes());
-        $this->assertSame($incompatible->id, $incompatibleLog->fresh()->exercise_id);
+        $this->assertSame($this->target->id, $otherTypeLog->fresh()->exercise_id);
+        $this->assertNull(Exercise::find($otherType->id), 'An own exercise of another log type is merged away too.');
+        $this->assertTrue(PersonalRecord::query()->where('exercise_id', $this->target->id)->where('user_id', $other->id)->exists());
         $message = session('success');
-        $this->assertStringContainsString('Bea Bodyweight', $message);
-        $this->assertStringContainsString('bodyweight', $message);
+        $this->assertStringNotContainsString('Bea Bodyweight', $message);
         $this->assertStringNotContainsString('Al Athlete', $message);
     }
 
