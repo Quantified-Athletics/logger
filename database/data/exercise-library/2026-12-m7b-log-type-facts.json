@@ -1,0 +1,729 @@
+{
+ "source": "M7b: the 74 standard log type overrides retired (squirby#136, owner-reviewed list)",
+ "ops": [
+  {
+   "op": "update",
+   "id": "ab_twists",
+   "set": {
+    "equipment": [
+     "plate"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): added-weight override retired; plate only, so bodyweight form with added weight (same as added-weight); resolves to bodyweight"
+  },
+  {
+   "op": "update",
+   "id": "adductor_smash",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; foam-roller pressure held still; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "anterior_shoulder_smash",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; foam-roller pressure held still; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "arch_hollow_hold",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; a hold; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "arch_ups",
+   "set": {
+    "kinds": [
+     "gymnastics",
+     "reps_only"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight-reps override retired; reps, never loaded; resolves to bodyweight-reps"
+  },
+  {
+   "op": "update",
+   "id": "ball_hip_thrust",
+   "set": {
+    "equipment": [],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight override retired; ball is under the feet, not a load (like the burpees); resolves to bodyweight"
+  },
+  {
+   "op": "update",
+   "id": "banded_ankle_stretch",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight override retired; a held stretch; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "banded_fire_hydrant",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight override retired; band resistance; banded form; resolves to banded"
+  },
+  {
+   "op": "update",
+   "id": "banded_good_morning",
+   "set": {
+    "equipment": [
+     "band"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): banded override retired; missing equipment; resolves to banded"
+  },
+  {
+   "op": "update",
+   "id": "banded_push_up",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight override retired; band resistance; banded form; resolves to banded"
+  },
+  {
+   "op": "update",
+   "id": "bear_hug_lunge",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight override retired; stale override (plan): loaded by the ball; resolves to ball"
+  },
+  {
+   "op": "update",
+   "id": "bear_hug_march",
+   "set": {
+    "motion": "carry",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): weighted-carry-ball override retired; a carry; resolves to weighted-carry-ball"
+  },
+  {
+   "op": "update",
+   "id": "bear_hug_squat",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight override retired; stale override (plan): loaded by the ball; resolves to ball"
+  },
+  {
+   "op": "update",
+   "id": "bearhug_hold",
+   "set": {
+    "motion": "carry",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): weighted-carry override retired; a ball hold logged like a carry (weight, distance or time); resolves to weighted-carry-ball"
+  },
+  {
+   "op": "update",
+   "id": "bicep_smash",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; foam-roller pressure held still; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "bike_cals",
+   "set": {
+    "kinds": [
+     "cardio",
+     "calories"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): cardio-calories override retired; scored in calories; resolves to cardio-calories"
+  },
+  {
+   "op": "update",
+   "id": "bike_sprint",
+   "set": {
+    "kinds": [
+     "cardio",
+     "calories"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): cardio-calories override retired; scored in calories; resolves to cardio-calories"
+  },
+  {
+   "op": "update",
+   "id": "bottom_up_front_squat",
+   "set": {
+    "equipment": [
+     "barbell"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): barbell override retired; missing equipment; resolves to barbell"
+  },
+  {
+   "op": "update",
+   "id": "broad_jump_to_tall_box_jump",
+   "set": {
+    "kinds": [
+     "reps_only"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight-reps override retired; reps, never loaded; resolves to bodyweight-reps"
+  },
+  {
+   "op": "update",
+   "id": "burpee_over_db",
+   "set": {
+    "equipment": [],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight override retired; the dumbbell is an obstacle (owner); resolves to bodyweight"
+  },
+  {
+   "op": "update",
+   "id": "cable_row",
+   "set": {
+    "equipment": [
+     "cable-machine"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): machine override retired; cable only (the band option made it banded); resolves to machine"
+  },
+  {
+   "op": "update",
+   "id": "cal_row",
+   "set": {
+    "kinds": [
+     "cardio",
+     "calories"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): cardio-calories override retired; scored in calories; resolves to cardio-calories"
+  },
+  {
+   "op": "update",
+   "id": "cal_ski",
+   "set": {
+    "kinds": [
+     "cardio",
+     "calories"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): cardio-calories override retired; scored in calories; resolves to cardio-calories"
+  },
+  {
+   "op": "update",
+   "id": "calf_smash",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; foam-roller pressure held still; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "cardio",
+   "set": {
+    "kinds": [
+     "cardio",
+     "calories"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): cardio-calories override retired; scored in calories; resolves to cardio-calories"
+  },
+  {
+   "op": "update",
+   "id": "cluster_barbell",
+   "set": {
+    "equipment": [
+     "barbell"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): barbell override retired; missing equipment; resolves to barbell"
+  },
+  {
+   "op": "update",
+   "id": "copenhagen_plank",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight override retired; a plank is a hold; static-hold; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "db_tripod_row",
+   "set": {
+    "equipment": [
+     "dumbbell"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): single-dumbbell override retired; one dumbbell (the kettlebells were an all-of mistake); resolves to single-dumbbell"
+  },
+  {
+   "op": "update",
+   "id": "deficit_kipping_hspu",
+   "set": {
+    "kinds": [
+     "gymnastics",
+     "reps_only"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight-reps override retired; reps, never loaded; resolves to bodyweight-reps"
+  },
+  {
+   "op": "update",
+   "id": "deltoid_smash",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; foam-roller pressure held still; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "glute_bridge_march",
+   "set": {
+    "kinds": [
+     "timed"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): timed-reps override retired; reps against a clock; resolves to timed-reps"
+  },
+  {
+   "op": "update",
+   "id": "glute_bridge_single_leg",
+   "set": {
+    "kinds": [
+     "reps_only"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight-reps override retired; reps, never loaded; resolves to bodyweight-reps"
+  },
+  {
+   "op": "update",
+   "id": "glute_smash",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; foam-roller pressure held still; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "goblet_lunge",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight override retired; stale override (plan); resolves to kettlebell"
+  },
+  {
+   "op": "update",
+   "id": "goblet_reverse_lunge",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight override retired; stale override (plan); resolves to kettlebell"
+  },
+  {
+   "op": "update",
+   "id": "hack_squat",
+   "set": {
+    "equipment": [
+     "machine"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): machine override retired; missing equipment; resolves to machine"
+  },
+  {
+   "op": "update",
+   "id": "half_kneeling_plate_or_db_chop",
+   "set": {
+    "equipment": [
+     [
+      "dumbbell",
+      "plate"
+     ]
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight override retired; one dumbbell or a plate; resolves to single-dumbbell"
+  },
+  {
+   "op": "update",
+   "id": "hamstring_curl",
+   "set": {
+    "equipment": [
+     "machine"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): machine override retired; missing equipment; resolves to machine"
+  },
+  {
+   "op": "update",
+   "id": "hamstring_smash",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; foam-roller pressure held still; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "hip_to_halo",
+   "set": {
+    "equipment": [
+     [
+      "dumbbell",
+      "plate"
+     ]
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): single-dumbbell override retired; one dumbbell or a plate; resolves to single-dumbbell"
+  },
+  {
+   "op": "update",
+   "id": "hollow_body_pullover",
+   "set": {
+    "equipment": [
+     "dumbbell"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): banded override retired; one dumbbell; not banded; resolves to single-dumbbell"
+  },
+  {
+   "op": "update",
+   "id": "kb_bottoms_up_hold_walk",
+   "set": {
+    "motion": "carry",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): weighted-carry-1-kb override retired; a carry; resolves to weighted-carry-1-kb"
+  },
+  {
+   "op": "update",
+   "id": "kb_horn_grip_press_out",
+   "set": {
+    "motion": "isometric",
+    "equipment": [
+     "kettlebell"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; a hold, one kettlebell; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "kb_horns_up_march",
+   "set": {
+    "motion": "carry",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): weighted-carry-1-kb override retired; a carry; resolves to weighted-carry-1-kb"
+  },
+  {
+   "op": "update",
+   "id": "kipping_hspu_wall",
+   "set": {
+    "kinds": [
+     "gymnastics",
+     "reps_only"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight-reps override retired; reps, never loaded; resolves to bodyweight-reps"
+  },
+  {
+   "op": "update",
+   "id": "l_hang",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; a hold; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "lat_smash",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; foam-roller pressure held still; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "lateral_burpee_over_db",
+   "set": {
+    "equipment": [],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight override retired; the dumbbell is an obstacle (owner); resolves to bodyweight"
+  },
+  {
+   "op": "update",
+   "id": "max_bike_rpm",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): none override retired; not a rest; logs as cardio (time, distance, calories); resolves to cardio"
+  },
+  {
+   "op": "update",
+   "id": "plate_chop",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): machine override retired; plate-loaded, not a machine; bodyweight form records the plate as added weight; resolves to bodyweight"
+  },
+  {
+   "op": "update",
+   "id": "posterior_shoulder_smash",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; foam-roller pressure held still; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "psoas_smash",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; foam-roller pressure held still; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "quad_smash",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; foam-roller pressure held still; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "rest",
+   "set": {
+    "kinds": [
+     "rest"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): none override retired; not logged; resolves to none"
+  },
+  {
+   "op": "update",
+   "id": "ring_or_cable_row",
+   "set": {
+    "equipment": [
+     "rings"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight override retired; rings only (the cable option made it machine); resolves to bodyweight"
+  },
+  {
+   "op": "update",
+   "id": "row",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): cardio-distance override retired; machine cardio form (distance, time, calories); resolves to cardio"
+  },
+  {
+   "op": "update",
+   "id": "shuttle_run",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): cardio override retired; open-space run; cardio-distance (distance, time); resolves to cardio-distance"
+  },
+  {
+   "op": "update",
+   "id": "single_leg_balance",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight override retired; a balance is a hold; static-hold; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "single_leg_plank",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight override retired; a plank is a hold; static-hold; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "single_unders",
+   "set": {
+    "kinds": [
+     "cardio",
+     "reps_only"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): bodyweight-reps override retired; reps, never loaded; resolves to bodyweight-reps"
+  },
+  {
+   "op": "update",
+   "id": "ski",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): cardio-distance override retired; machine cardio form (distance, time, calories); resolves to cardio"
+  },
+  {
+   "op": "update",
+   "id": "skull_crusher",
+   "set": {
+    "equipment": [
+     "dumbbell"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): single-dumbbell override retired; keep single-dumbbell (its logs) by listing one dumbbell; the alternative is barbell; resolves to single-dumbbell"
+  },
+  {
+   "op": "update",
+   "id": "suitcase_march_db",
+   "set": {
+    "motion": "carry",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): weighted-carry-1-db override retired; a carry; resolves to weighted-carry-1-db"
+  },
+  {
+   "op": "update",
+   "id": "suitcase_march_kb",
+   "set": {
+    "motion": "carry",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): weighted-carry-1-kb override retired; a carry; resolves to weighted-carry-1-kb"
+  },
+  {
+   "op": "update",
+   "id": "svend_press",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): weighted-carry override retired; a plate press, not a carry; bodyweight form records the plate as added weight; resolves to bodyweight"
+  },
+  {
+   "op": "update",
+   "id": "tempo_box_front_squat",
+   "set": {
+    "equipment": [
+     "barbell",
+     "box"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): barbell override retired; missing equipment; resolves to barbell"
+  },
+  {
+   "op": "update",
+   "id": "three_position_power_clean",
+   "set": {
+    "equipment": [
+     "barbell"
+    ],
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): barbell override retired; missing equipment; resolves to barbell"
+  },
+  {
+   "op": "update",
+   "id": "trap_smash",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; foam-roller pressure held still; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "tricep_smash",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; foam-roller pressure held still; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "two_db_front_rack_walking_lunges",
+   "set": {
+    "motion": "carry",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): weighted-carry-2-db override retired; logged as a carry; resolves to weighted-carry-2-db"
+  },
+  {
+   "op": "update",
+   "id": "wall_assisted_handstand_balance",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; a hold; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "wall_walk_handstand_float",
+   "set": {
+    "motion": "isometric",
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): static-hold override retired; a hold; resolves to static-hold"
+  },
+  {
+   "op": "update",
+   "id": "weighted_ring_dip",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): added-weight override retired; added-weight folds into bodyweight (same form); resolves to bodyweight"
+  },
+  {
+   "op": "update",
+   "id": "weighted_run",
+   "set": {
+    "logType": null
+   },
+   "reason": "M7b (owner-reviewed 2026-12-01): cardio override retired; open-space run; cardio-distance (distance, time); resolves to cardio-distance"
+  }
+ ]
+}
