@@ -13,7 +13,7 @@ use App\Services\PRRecalculationService;
  * null. A row matching no computed PR, or more than one, is left out and listed. apply() writes only
  * `pr_slot`, only where it is still null, and never creates, deletes or touches anything else on a row, so
  * its id, activity and timestamps stay as they are. rebuild() runs the soft rebuild on one athlete and
- * exercise, which keeps matched rows in place and writes their slot.
+ * exercise, which soft-deletes a row without a slot (it has no key, #120) and writes the PR afresh.
  */
 class PrSlotFiller
 {
@@ -113,8 +113,8 @@ class PrSlotFiller
     }
 
     /**
-     * Rebuilds one athlete's PRs on one exercise on the soft path, which updates matched rows in place,
-     * slot included, and soft-deletes the rest; nothing is hard-deleted. A soft-deleted exercise keeps its
+     * Rebuilds one athlete's PRs on one exercise on the soft path, which updates matched rows in place and
+     * soft-deletes the rest, rows without a slot among them; nothing is hard-deleted. A soft-deleted exercise keeps its
      * family, as in plan().
      */
     public function rebuild(int $userId, int $exerciseId): void

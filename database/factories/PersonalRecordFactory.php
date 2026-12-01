@@ -26,6 +26,7 @@ class PersonalRecordFactory extends Factory
             'pr_type' => fake()->randomElement(['one_rm', 'volume', 'rep_specific', 'hypertrophy']),
             'rep_count' => null,
             'weight' => null,
+            'pr_slot' => '',
             'value' => fake()->randomFloat(2, 100, 500),
             'previous_pr_id' => null,
             'previous_value' => null,
@@ -42,6 +43,7 @@ class PersonalRecordFactory extends Factory
             'pr_type' => 'one_rm',
             'rep_count' => null,
             'weight' => null,
+            'pr_slot' => '',
         ]);
     }
 
@@ -54,6 +56,7 @@ class PersonalRecordFactory extends Factory
             'pr_type' => 'volume',
             'rep_count' => null,
             'weight' => null,
+            'pr_slot' => '',
             'value' => fake()->randomFloat(2, 1000, 10000),
         ]);
     }
@@ -67,6 +70,7 @@ class PersonalRecordFactory extends Factory
             'pr_type' => 'rep_specific',
             'rep_count' => $reps,
             'weight' => null,
+            'pr_slot' => "reps={$reps}",
         ]);
     }
 
@@ -79,6 +83,7 @@ class PersonalRecordFactory extends Factory
             'pr_type' => 'hypertrophy',
             'rep_count' => null,
             'weight' => $weight,
+            'pr_slot' => 'load='.(int) round($weight),
             'value' => fake()->numberBetween(8, 15), // Reps achieved at that weight
         ]);
     }

@@ -132,8 +132,8 @@ class PrRebuildKeepsRowsTest extends TestCase
             'rep_count' => null,
             'weight' => 999,
             'value' => 999,
+            'deleted_at' => now(),
         ]);
-        $stale->delete();
         $orphanExercise = Exercise::factory()->create(['log_type' => 'barbell']);
         $orphan = PersonalRecord::factory()->create([
             'user_id' => $athlete->id,

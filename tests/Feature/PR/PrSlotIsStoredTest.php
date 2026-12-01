@@ -185,7 +185,7 @@ class PrSlotIsStoredTest extends TestCase
     }
 
     #[Test]
-    public function a_rebuild_fills_the_slot_on_a_kept_row_that_has_none(): void
+    public function a_rebuild_replaces_a_row_that_has_no_slot_with_one_that_has_it(): void
     {
         $bench = Exercise::factory()->create(['user_id' => null, 'log_type' => 'barbell']);
         $log = $this->saveLog($bench, '2026-11-01 09:00', [['weight' => 200, 'reps' => 5]]);
@@ -195,7 +195,8 @@ class PrSlotIsStoredTest extends TestCase
 
         app(PRRecalculationService::class)->recalculateAllPRsForExercise($this->athlete->id, $bench->id);
 
-        $this->assertSame($saved, $this->rows($log));
-        $this->assertSame($ids, PersonalRecord::query()->where('lift_log_id', $log->id)->orderBy('id')->pluck('id')->all());
+        $this->assertSame($saved, $this->rows($log), 'The live rows have their slots');
+        $this->assertSame([], array_intersect($ids, PersonalRecord::query()->where('lift_log_id', $log->id)->pluck('id')->all()), 'A row without a slot has no key, so none is kept (#120)');
+        $this->assertSame($ids, PersonalRecord::onlyTrashed()->where('lift_log_id', $log->id)->orderBy('id')->pluck('id')->all(), 'They are soft-deleted, never hard-deleted');
     }
 }

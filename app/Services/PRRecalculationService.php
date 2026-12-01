@@ -324,8 +324,6 @@ class PRRecalculationService
      */
     private function buildRowsForNativeLogs(array $logRows, array $setsByLog, string $family, \Illuminate\Support\Carbon $now): array
     {
-        $descriptorMap = array_column(config("pr_families.families.{$family}", []), null, 'type');
-
         $history = [];
         $rows = [];
         $chainKeys = [];
@@ -356,7 +354,7 @@ class PRRecalculationService
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
-                $chainKeys[] = $this->chainKeyForPr($pr, $descriptorMap[$pr['type']] ?? null);
+                $chainKeys[] = $this->chainKeyForPr($pr);
             }
 
             $prCounts[$log->id] = count($prs);
@@ -391,7 +389,6 @@ class PRRecalculationService
     private function buildRowsForLogs(\Illuminate\Support\Collection|\Illuminate\Database\Eloquent\Collection $logs, string $family, ?\Illuminate\Support\Carbon $now = null): array
     {
         $now ??= now();
-        $descriptorMap = array_column(config("pr_families.families.{$family}", []), null, 'type');
 
         $history = [];
         $rows = [];
@@ -426,7 +423,7 @@ class PRRecalculationService
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
-                $chainKeys[] = $this->chainKeyForPr($pr, $descriptorMap[$pr['type']] ?? null);
+                $chainKeys[] = $this->chainKeyForPr($pr);
             }
 
             $prCounts[$log->id] = count($prs);
@@ -470,28 +467,10 @@ class PRRecalculationService
     }
 
     /**
-     * Chain-grouping key computed directly from a shaped PR item + its descriptor (no PersonalRecord
-     * model needed). Mirror of the former chainKey(PersonalRecord) — rep-max/rounds chains key by
-     * rep_count, weight-keyed chains by weight, consistency by set count, scalars one chain per type.
+     * The supersession chain of a shaped PR item: its type and slot (#120), the same for every PR type.
      */
-    private function chainKeyForPr(array $pr, ?array $descriptor): string
+    private function chainKeyForPr(array $pr): string
     {
-        $type = $pr['type'];
-        $store = $descriptor['store'] ?? '';
-        $keyField = $descriptor['keyFields'][0] ?? null;
-
-        if ($store === 'keyedByReps' || $keyField === 'reps' || $keyField === 'rounds') {
-            return $type . '|reps=' . (string) ($pr['rep_count'] ?? '');
-        }
-
-        if ($store === 'keyedByKey' || $keyField === 'weight') {
-            return $type . '|weight=' . (string) ($pr['weight'] ?? '');
-        }
-
-        if ($type === 'consistency') {
-            return $type . '|reps=' . (string) ($pr['rep_count'] ?? '');
-        }
-
-        return $type;
+        return $pr['type'] . '|' . $pr['slot'];
     }
 }

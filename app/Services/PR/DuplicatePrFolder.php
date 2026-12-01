@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\DB;
  * Folds each group of live PR rows sharing a natural key into one row (#116). Before #111, re-syncing a
  * log slot ran PR detection afresh and inserted the log's PRs again, so production holds copies.
  *
- * plan() only reads. The groups are the ones the duplicate check finds (PrNaturalKeyDuplicates), less
- * speed groups, which may be real and are skipped. In each group the row with the most activity
+ * plan() only reads. The groups are the ones the duplicate check finds (PrNaturalKeyDuplicates), whatever
+ * their PR type: the key holds the slot (#120), so every group is a set of copies. In each group the row with the most activity
  * (high-fives, comments, read marks and notifications) stays, then the lowest id. The others' activity
  * moves onto it by the same rules as the trashed-PR re-attach: a high-five or read mark whose user already
  * has one on the kept row stays where it is, with the notification of a high-five that stays.
@@ -31,21 +31,16 @@ class DuplicatePrFolder
     ) {}
 
     /**
-     * Every group a real run would fold, and every speed group it skips.
+     * Every group a real run would fold.
      *
-     * @return array{
-     *     groups: array<int, array{key: string, keep: int, fold: array<int, int>, moves: array<int, array{kind: string, id: int, from: int, to: int}>, previous: array<int, ?int>}>,
-     *     skipped: array<string, array<int, int>>
-     * }
+     * @return array<int, array{key: string, keep: int, fold: array<int, int>, moves: array<int, array{kind: string, id: int, from: int, to: int}>, previous: array<int, ?int>}>
      */
     public function plan(): array
     {
-        $found = $this->duplicates->find();
-        $skipped = array_filter($found, fn (array $ids, string $key): bool => PrNaturalKeyDuplicates::isSpeedKey($key), ARRAY_FILTER_USE_BOTH);
-        $toFold = array_diff_key($found, $skipped);
+        $toFold = $this->duplicates->find();
 
         if ($toFold === []) {
-            return ['groups' => [], 'skipped' => $skipped];
+            return [];
         }
 
         $prIds = array_merge(...array_values($toFold));
@@ -101,7 +96,7 @@ class DuplicatePrFolder
             }
         }
 
-        return ['groups' => $groups, 'skipped' => $skipped];
+        return $groups;
     }
 
     /**
