@@ -383,7 +383,7 @@ abstract class BaseExerciseType implements ExerciseTypeInterface
             return ['weight' => '', 'repsSets' => '', 'showWeight' => false];
         }
 
-        if (! $sets->every(fn (LiftSet $set): bool => $this->setCarriesThisTypesEffort($set))) {
+        if (! $sets->every(fn (LiftSet $set): bool => $this->setCarriesThisTypesEffort($set) && $this->setBandFitsThisType($set))) {
             return $this->formatSetFieldsSummary($sets);
         }
 
@@ -426,7 +426,16 @@ abstract class BaseExerciseType implements ExerciseTypeInterface
     }
 
     /**
-     * A summary of sets that don't hold this type's effort: each set as the fields it has.
+     * Whether a set's band matches this type: only a banded type's set has one. A set that doesn't match
+     * would lose its band color, or on a banded type its weight, so it is shown by the fields it has.
+     */
+    protected function setBandFitsThisType(LiftSet $set): bool
+    {
+        return empty($set->band_color);
+    }
+
+    /**
+     * A summary of sets that don't fit this type: each set as the fields it has.
      *
      * @param  \Illuminate\Support\Collection<int, LiftSet>  $sets
      * @return array{weight: string|null, repsSets: string|null, showWeight: bool, multiSetBadges?: list<string>}

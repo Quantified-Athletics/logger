@@ -17,8 +17,10 @@ use Tests\TestCase;
 /**
  * #96 S2: logger#90's review matrix, kept as a test. For every ordered pair of log types (the exercise's ×
  * the log's), a log of that type on an exercise of that type leaves the history pages, the exercise's logs
- * page and Log Now working. Each case puts one log of every log type on one exercise on one day, so a page
- * renders all the pairs for that exercise type at once.
+ * page and Log Now working. One case puts one log of every log type on one exercise on one day, so a history
+ * page renders all the pairs for that exercise type at once. Log Now and the logs page build their form and
+ * suggestion from the latest log, so the other puts each pair on its own exercise, with enough reps to reach
+ * the progression suggestions' thresholds.
  */
 class EveryLogTypeOnEveryExerciseTypeRendersTest extends TestCase
 {
@@ -111,6 +113,34 @@ class EveryLogTypeOnEveryExerciseTypeRendersTest extends TestCase
         }
 
         $this->assertSame($exerciseLogType, $exercise->fresh()->log_type);
+    }
+
+    #[Test]
+    #[DataProvider('exerciseLogTypes')]
+    public function the_latest_log_of_any_type_breaks_neither_log_now_nor_the_logs_page(string $exerciseLogType): void
+    {
+        $athlete = User::factory()->create();
+        $mapper = app(SetFieldMapper::class);
+
+        foreach (self::WIRE_SETS as $logType => $wireSet) {
+            $exercise = Exercise::factory()->create([
+                'name' => "Latest {$logType}",
+                'user_id' => $athlete->id,
+                'log_type' => $exerciseLogType,
+                'log_type_override' => $exerciseLogType,
+            ]);
+            $log = LiftLog::create([
+                'user_id' => $athlete->id,
+                'exercise_id' => $exercise->id,
+                'log_type' => $logType,
+                'logged_at' => now()->subDay(),
+            ]);
+            $columns = $mapper->mapToColumns($logType, $wireSet, 'lbs');
+            $log->liftSets()->create(isset($columns['reps']) ? [...$columns, 'reps' => 20] : $columns);
+
+            $this->openPage($athlete, route('lift-logs.create', ['exercise_id' => $exercise->id]));
+            $this->openPage($athlete, route('exercises.show-logs', $exercise));
+        }
     }
 
     private function openPage(User $athlete, string $url): TestResponse

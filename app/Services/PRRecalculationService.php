@@ -90,7 +90,7 @@ class PRRecalculationService
 
     /**
      * Set-wide, TRANSACTION-FREE batch recalc for the historical/migration path (prs:calculate-historical
-     * and data migrations). PRs are a derived cache, not a blocking feature — a mid-run crash is safe to
+     * and data migrations) and for a change of an exercise's log type (`LogTypeChangePrRebuilder`, #96). PRs are a derived cache, not a blocking feature — a mid-run crash is safe to
      * simply re-run — so we skip the per-pair transaction and instead do the whole matrix in a handful of
      * set-wide queries: ONE load of every target log+set, group + compute in memory, ONE bulk delete,
      * CHUNKED bulk insert (to stay under max_allowed_packet), then set-wide flag + chain-link updates.

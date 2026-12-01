@@ -234,6 +234,47 @@ class EveryLogReadsItsExerciseLogTypeTest extends TestCase
         $this->openPage(route('lift-logs.create', ['exercise_id' => $own->id]));
     }
 
+    #[Test]
+    public function a_banded_set_on_a_lift_shows_its_band_color(): void
+    {
+        $own = Exercise::factory()->create(['user_id' => $this->athlete->id, 'log_type' => 'barbell']);
+        $log = $this->logOn($own, 'banded', '2026-11-01 09:00:00', ['band_color' => 'red', 'reps' => 10, 'weight' => 0]);
+
+        $summary = $own->fresh()->getTypeStrategy()->formatMobileSummaryDisplay($log->fresh());
+
+        $this->assertSame('Red band · 10 reps', $summary['weight']);
+        $this->assertSame('1 set', $summary['repsSets']);
+    }
+
+    #[Test]
+    public function a_weighted_set_on_a_banded_exercise_shows_its_weight(): void
+    {
+        $own = Exercise::factory()->create(['user_id' => $this->athlete->id, 'log_type' => 'banded']);
+        $log = $this->logOn($own, 'barbell', '2026-11-01 09:00:00', ['weight' => 100, 'reps' => 5]);
+
+        $summary = $own->fresh()->getTypeStrategy()->formatMobileSummaryDisplay($log->fresh());
+
+        $this->assertSame('100 lbs · 5 reps', $summary['weight']);
+    }
+
+    #[Test]
+    public function a_cardio_exercises_table_cell_goes_by_its_type_and_the_sets_fields_not_the_logs_type(): void
+    {
+        $calories = Exercise::factory()->create(['user_id' => $this->athlete->id, 'log_type' => 'cardio-calories']);
+        $distanceLog = $this->logOn($calories, 'cardio-distance', '2026-11-01 09:00:00', ['weight' => 0, 'distance' => 1000, 'distance_unit' => 'm']);
+        $distance = Exercise::factory()->create(['user_id' => $this->athlete->id, 'log_type' => 'cardio-distance']);
+        $caloriesLog = $this->logOn($distance, 'cardio-distance', '2026-11-02 09:00:00', ['weight' => 0, 'calories' => 15]);
+
+        $this->assertSame(
+            '1,000m × 1 round',
+            $calories->fresh()->getTypeStrategy()->formatTableCellDisplay($distanceLog->fresh())['primary']
+        );
+        $this->assertSame(
+            '15 cal × 1 round',
+            $distance->fresh()->getTypeStrategy()->formatTableCellDisplay($caloriesLog->fresh())['primary']
+        );
+    }
+
     private function openPage(string $url): TestResponse
     {
         return $this->actingAs($this->athlete)->get($url)
