@@ -11,10 +11,10 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * #83 S3: every live gym row's `log_type` is resolved through the materialiser, on its layered record,
+ * #83 S3: every gym row's `log_type` is resolved through the materialiser, on its layered record,
  * so none is left holding only the mirror of its override. Nothing else moves: no override (except the
- * PR family guard's), no `updated_at`, no activity entry. A removed gym row is left as it is; restoring
- * it resolves it. Rolling back puts `log_type` back to the override, the old mirror.
+ * PR family guard's), no `updated_at`, no activity entry. A removed gym row is resolved too and stays
+ * removed. Rolling back puts `log_type` back to the override, the old mirror.
  *
  * The rows are written with the query builder, as the gym rows of before #83 S1 were left: a gym row's
  * `log_type` is its override, or null.
@@ -121,14 +121,16 @@ class GymLogTypeResolveMigrationTest extends TestCase
     }
 
     #[Test]
-    public function a_removed_gym_row_is_left_as_it_is(): void
+    public function a_removed_gym_row_is_resolved_and_stays_removed(): void
     {
         $removed = $this->exercise(['name' => 'Old Carry', 'canonical_name' => 'old_carry', 'gym_id' => 'flagship', 'equipment' => ['kettlebells'], 'motion' => 'carry', 'deleted_at' => '2026-11-10 09:00:00']);
 
         $this->migration()->up();
 
-        $this->assertNull($this->row($removed)->log_type);
+        $this->assertSame('weighted-carry-2-kb', $this->row($removed)->log_type);
+        $this->assertNull($this->row($removed)->log_type_override);
         $this->assertSame('2026-11-01 08:00:00', $this->row($removed)->updated_at);
+        $this->assertSame('2026-11-10 09:00:00', DB::table('exercises')->where('id', $removed)->value('deleted_at'));
     }
 
     #[Test]

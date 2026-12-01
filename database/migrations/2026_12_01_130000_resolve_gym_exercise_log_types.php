@@ -6,14 +6,14 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Every live gym row's `log_type` is resolved (#83 S3). Before #83 a gym row's `log_type` was only the
+ * Every gym row's `log_type` is resolved (#83 S3), removed ones included. Before #83 a gym row's `log_type` was only the
  * mirror of its override, so null unless the gym stored one. Each row now goes through the same
  * `ExerciseLogTypeMaterialiser` a save runs, on its layered record, PR family guard included, in chunks
  * so the small production box isn't held up.
  *
  * A row is written only when its log type changes, quietly and without touching `updated_at`: no model
  * hook runs, no activity is logged and nothing new reaches the sync feed. No column changes. A removed
- * gym row is left as it is; restoring it saves it, which resolves it.
+ * gym row stays removed.
  */
 return new class extends Migration
 {
@@ -23,7 +23,7 @@ return new class extends Migration
     {
         $materialiser = app(ExerciseLogTypeMaterialiser::class);
 
-        Exercise::query()
+        Exercise::withTrashed()
             ->whereNotNull('gym_id')
             ->chunkById(self::CHUNK, function ($gymRows) use ($materialiser) {
                 foreach ($gymRows as $gymRow) {
