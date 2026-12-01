@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\ExerciseLibrary\ExerciseLibraryEditors;
-use App\ExerciseLibrary\ExerciseLibraryHistoryService;
+use App\ExerciseLibrary\ExerciseLibraryExportService;
 use App\ExerciseLibrary\GymExerciseRecordService;
 use App\ExerciseLibrary\RecordFields;
 use App\ExerciseLibrary\RecordFieldText;
@@ -28,7 +28,7 @@ class ExerciseFormService
     ];
 
     public function __construct(
-        private ExerciseLibraryHistoryService $history,
+        private ExerciseLibraryExportService $exportService,
         private GymExerciseRecordService $gymRecords,
     ) {}
 
@@ -111,7 +111,7 @@ class ExerciseFormService
             $form->hideSubmitButton();
         }
 
-        $record = $this->history->record($exercise);
+        $record = $this->exportService->resolvedRecord($exercise);
 
         foreach (RecordFields::SETTABLE as $field => $definition) {
             $input = $definition['column'] ?? 'aliases';

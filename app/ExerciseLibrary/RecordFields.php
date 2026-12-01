@@ -61,22 +61,22 @@ class RecordFields
     ];
 
     /**
-     * The fields whose op or gym write lands in another column than the one the record is read from
-     * (#81). `logType` is written as the override; `log_type` holds the resolved log type, which the
-     * export, the pull and the forms read.
+     * The fields the record reads and writes in another column than the one `SETTABLE` names (#88).
+     * `logType` is the override: `log_type_override`, null when the row has none. `log_type` holds the
+     * resolved log type, which the forms and the sync payloads for logs read; it stays the export's key.
      *
      * @var array<string, string>
      */
-    public const WRITE_COLUMNS = [
+    public const RECORD_COLUMNS = [
         'logType' => 'log_type_override',
     ];
 
     /**
-     * The column a write of the field lands in.
+     * The column the record reads the field from and an op or a gym write lands in.
      */
-    public static function writeColumn(string $field): ?string
+    public static function recordColumn(string $field): ?string
     {
-        return self::WRITE_COLUMNS[$field] ?? self::SETTABLE[$field]['column'] ?? null;
+        return self::RECORD_COLUMNS[$field] ?? self::SETTABLE[$field]['column'] ?? null;
     }
 
     /**

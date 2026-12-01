@@ -539,7 +539,7 @@ class ExerciseLibraryOpsService
                 RecordFields::KIND_TIMESTAMP => $exercise->setAttribute($definition['column'], $value === null ? null : Carbon::parse($value)),
                 RecordFields::KIND_LIST => $exercise->setAttribute($definition['column'], $value === [] ? null : $value),
                 RecordFields::KIND_MAP => $this->setMap($exercise, $definition['column'], $value),
-                default => $exercise->setAttribute(RecordFields::writeColumn($field), $value),
+                default => $exercise->setAttribute(RecordFields::recordColumn($field), $value),
             };
         }
 

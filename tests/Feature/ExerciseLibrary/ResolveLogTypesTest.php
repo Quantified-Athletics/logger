@@ -147,8 +147,8 @@ class ResolveLogTypesTest extends TestCase
         $this->assertSame('update', $change->op);
         $this->assertSame(self::REASON, $change->reason);
         $this->assertSame(ExerciseLibraryChangeSource::Command->value, $change->source);
-        $this->assertSame('barbell', $change->before['logType']);
-        $this->assertSame('kettlebell', $change->after['logType']);
+        $this->assertNull($change->before['logType']);
+        $this->assertNull($change->after['logType']);
 
         $expected = $rowsBefore;
         $expected['press'] = ['log_type' => 'kettlebell', 'log_type_override' => null];
@@ -167,7 +167,7 @@ class ResolveLogTypesTest extends TestCase
         $pull = app(ExerciseLibraryPullService::class)->pull($versionBefore);
         $this->assertFalse($pull['full']);
         $this->assertSame(['press'], array_column($pull['records'], 'id'));
-        $this->assertSame('kettlebell', $pull['records'][0]['logType']);
+        $this->assertNull($pull['records'][0]['logType']);
     }
 
     #[Test]
@@ -238,7 +238,7 @@ class ResolveLogTypesTest extends TestCase
             }
 
             $this->assertTrue($changes->has($id), "{$id}'s log type changed without a history row");
-            $this->assertSame($row['log_type'], $changes[$id]->after['logType']);
+            $this->assertSame($row['log_type_override'], $changes[$id]->after['logType']);
             $this->assertSame(self::REASON, $changes[$id]->reason);
         }
         $this->assertSame($rowsBefore['my_press'], $rowsAfter['my_press']);

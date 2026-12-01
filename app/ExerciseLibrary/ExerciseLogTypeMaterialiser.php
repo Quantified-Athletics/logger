@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\Log;
 /**
  * Materialises an exercise's resolved log type into `log_type` as it is saved (#81). The override is
  * `log_type_override`; without one, the log type rules (`LogTypeRules`) derive it from the row's record
- * fields. Every reader keeps reading `log_type`.
+ * fields. Readers inside Logger read `log_type`; the shared record other apps read carries only the
+ * override (#88, `RecordFields::recordColumn()`).
  *
  * A writer that sets `log_type` itself, without touching `log_type_override`, writes the override: so
  * every writer from before the override column keeps working.
