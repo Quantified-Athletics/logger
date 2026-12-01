@@ -384,13 +384,18 @@ class ExerciseLibraryCommandsTest extends TestCase
     }
 
     #[Test]
-    public function clearing_a_standard_exercises_log_type_is_refused(): void
+    public function clearing_a_standard_exercises_log_type_clears_its_override(): void
     {
-        $this->standard('back_squat', 'Back Squat');
+        $exercise = $this->standard('back_squat', 'Back Squat');
+        $exercise->update(['equipment' => ['barbell']]);
 
         $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([
             ['op' => 'update', 'id' => 'back_squat', 'set' => ['logType' => null], 'reason' => 'cleared'],
-        ]), '--check' => true])->assertFailed();
+        ])])->assertExitCode(0);
+
+        $exercise->refresh();
+        $this->assertNull($exercise->log_type_override);
+        $this->assertSame('barbell', $exercise->log_type);
     }
 
     #[Test]

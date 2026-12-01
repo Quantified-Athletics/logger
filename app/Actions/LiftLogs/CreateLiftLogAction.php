@@ -35,7 +35,7 @@ class CreateLiftLogAction
         $loggedAt = $this->processLoggedTime($request);
         
         // Create the lift log
-        $liftLog = $this->createLiftLog($request, $user, $loggedAt);
+        $liftLog = $this->createLiftLog($request, $user, $loggedAt, $exercise);
         
         // Dispatch event
         LiftLogged::dispatch($liftLog);
@@ -131,10 +131,14 @@ class CreateLiftLogAction
         return $loggedAt;
     }
     
-    private function createLiftLog(Request $request, User $user, Carbon $loggedAt): LiftLog
+    /**
+     * The log snapshots its exercise's resolved log type, so a later change to the exercise leaves it as logged.
+     */
+    private function createLiftLog(Request $request, User $user, Carbon $loggedAt, Exercise $exercise): LiftLog
     {
         return LiftLog::create([
             'exercise_id' => $request->input('exercise_id'),
+            'log_type' => $exercise->log_type,
             'comments' => $request->input('comments'),
             'logged_at' => $loggedAt,
             'user_id' => $user->id,

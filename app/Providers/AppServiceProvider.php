@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\Facades\View;
+use App\ExerciseLibrary\LogTypeRules;
 use Illuminate\Support\ServiceProvider;
 use App\Models\MeasurementType;
 use Illuminate\Support\Facades\Auth;
@@ -29,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(LogTypeRules::class);
     }
 
     /**
