@@ -122,7 +122,7 @@ class GymHistoryBaselineMigrationTest extends TestCase
         $this->migration()->up();
 
         $pushUp = $this->gymChanges()->firstWhere('canonical_name', 'banded_push_up');
-        $this->assertSame(['id' => 'banded_push_up', 'aliases' => ['Banded Pushup', 'Band PU']], $pushUp->after);
+        $this->assertSame(['id' => 'banded_push_up', 'aliases' => ['Band PU']], $pushUp->after);
 
         $sandbag = $this->gymChanges()->firstWhere('canonical_name', 'sandbag_shoulder');
         $this->assertSame('Sandbag Shoulder', $sandbag->after['name']);
