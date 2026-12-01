@@ -435,6 +435,33 @@ class MergeGymExerciseIntoStandardTest extends TestCase
     }
 
     #[Test]
+    public function a_gym_id_the_target_already_holds_as_a_former_id_still_merges_into_it(): void
+    {
+        $this->merge($this->gymOnly())->assertSessionHasNoErrors();
+        $pushedAgain = $this->gymOnly();
+        $log = $this->logOn($pushedAgain, User::factory()->create(), '2026-12-01 09:00:00');
+
+        $this->merge($pushedAgain)->assertSessionHasNoErrors()->assertRedirect(route('exercises.edit', $this->target));
+
+        $this->assertSame($this->target->id, $log->fresh()->exercise_id);
+        $this->assertNull(Exercise::find($pushedAgain->id));
+        $this->assertSame(['dumbbell_pullover', 'db_pullover_1'], $this->targetRecord()['formerIds'], 'Held once.');
+    }
+
+    #[Test]
+    public function a_merge_is_refused_when_another_standard_exercise_holds_the_gym_id_as_a_former_id_and_changes_nothing(): void
+    {
+        Exercise::factory()->create(['canonical_name' => 'cable_pullover', 'name' => 'Cable Pullover', 'user_id' => null, 'former_ids' => ['db_pullover_1']]);
+        $row = $this->gymOnly();
+        $before = $this->state();
+
+        $this->merge($row)->assertSessionHasErrors('library');
+
+        $this->assertStringContainsString('cable_pullover', session('errors')->first('library'));
+        $this->assertSame($before, $this->state());
+    }
+
+    #[Test]
     public function a_merge_into_a_gym_row_is_refused_and_changes_nothing(): void
     {
         $row = $this->gymOnly();

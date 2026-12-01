@@ -23,7 +23,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * Merges a gym-only exercise into a different standard exercise an editor picks (#102), such as The
  * Cove's `db_pullover_1` into the standard `db_pullover`. No id is renamed: the gym id becomes a former
- * id of the target.
+ * id of the target. A gym that pushes a merged id again has a gym-only row on a former id; it merges into
+ * the exercise holding that id, and into no other.
  *
  * The target gets one `update` op in `ExerciseLibraryOpsService`, source `admin`, with the editor and the
  * reason: the gym exercise's name and gym aliases join the target's aliases (once each, compared without
@@ -65,7 +66,7 @@ class MergeGymExerciseIntoStandardAction
 
         $set = [
             'aliases' => $this->mergedAliases($target, $addedSpellings),
-            'formerIds' => [...($target->former_ids ?? []), $exerciseId],
+            'formerIds' => array_values(array_unique([...($target->former_ids ?? []), $exerciseId])),
         ];
 
         return DB::transaction(function () use ($gymExercise, $target, $reason, $user, $gymId, $exerciseId, $set): Collection {
@@ -175,7 +176,7 @@ class MergeGymExerciseIntoStandardAction
         }
 
         $formerHolder = $this->resolver->findStandardExerciseByFormerId($gymExercise->canonical_name);
-        if ($formerHolder !== null) {
+        if ($formerHolder !== null && ! $formerHolder->is($target)) {
             throw ValidationException::withMessages(['library' => "{$formerHolder->canonical_name} already holds {$gymExercise->canonical_name} as a former id."]);
         }
     }
