@@ -27,6 +27,10 @@ use Illuminate\Support\Facades\Log;
  * compares with the log type its logs fit instead (`logTypeTheLogsFit`). The kept log type is put on the
  * row (`Exercise::$keptLogType`) for the library ops' report, and logged. A lift log stored in another
  * PR family than its exercise's log type runs the same rule (`guardLoggedLogType`).
+ *
+ * A standard row and its gym rows stay consistent (#83 S2, Logger principle 33): saving or deleting a
+ * standard row re-resolves the live gym rows on its `canonical_name`, in any gym, without history
+ * (`reresolveGymRowsOn`).
  */
 class ExerciseLogTypeMaterialiser
 {
@@ -66,6 +70,36 @@ class ExerciseLogTypeMaterialiser
         }
 
         $exercise->log_type = $resolved;
+    }
+
+    /**
+     * Re-resolve the live gym rows layered on a standard row that was just saved or deleted, when
+     * something they read from it changed: its record fields, its override, its `canonical_name` or
+     * whether it is live. A gym row with its own override is left alone; the others are saved without
+     * history, as `GymExerciseRecordService` saves them, and only when their log type changes.
+     */
+    public function reresolveGymRowsOn(Exercise $standard): void
+    {
+        if ($standard->user_id !== null || $standard->gym_id !== null) {
+            return;
+        }
+
+        $canonicalNames = $this->canonicalNamesItsGymRowsMayHold($standard);
+        if ($canonicalNames === []) {
+            return;
+        }
+
+        $gymRows = Exercise::query()
+            ->whereNotNull('gym_id')
+            ->whereIn('canonical_name', $canonicalNames)
+            ->where(fn ($query) => $query->whereNull('log_type_override')->orWhere('log_type_override', ''))
+            ->get();
+
+        foreach ($gymRows as $gymRow) {
+            $gymRow->disableLogging();
+            $gymRow->save();
+            $gymRow->enableLogging();
+        }
     }
 
     /**
@@ -167,6 +201,35 @@ class ExerciseLogTypeMaterialiser
             ->orderByDesc('latest_id')
             ->toBase()
             ->value('log_type');
+    }
+
+    /**
+     * The `canonical_name`s whose gym rows a standard row's save or delete may re-resolve: none when
+     * nothing they read from it changed.
+     *
+     * @return list<string>
+     */
+    private function canonicalNamesItsGymRowsMayHold(Exercise $standard): array
+    {
+        $columnsTheyRead = ['log_type_override', 'canonical_name', 'deleted_at'];
+        foreach (RecordFields::SETTABLE as $field => $definition) {
+            if ($field !== 'logType' && $definition['column'] !== null
+                && in_array($definition['kind'], [RecordFields::KIND_LIST, RecordFields::KIND_STRING], true)) {
+                $columnsTheyRead[] = $definition['column'];
+            }
+        }
+
+        $deleted = $standard->trashed();
+        if (! $deleted && ! $standard->wasRecentlyCreated && ! $standard->wasChanged($columnsTheyRead)) {
+            return [];
+        }
+
+        $previousName = $standard->wasChanged('canonical_name') ? ($standard->getPrevious()['canonical_name'] ?? null) : null;
+
+        return array_values(array_unique(array_filter(
+            [$standard->canonical_name, $previousName],
+            fn (mixed $name): bool => is_string($name) && $name !== '',
+        )));
     }
 
     /**
