@@ -86,7 +86,7 @@ class PrismChangesController
             return [
                 'exercise_id' => $row->canonical_name,
                 'record' => $this->gymExercises->feedRecord($row),
-                'deleted_at' => $row->deleted_at?->toIso8601String(),
+                'deleted_at' => ($row->deleted_at ?? $row->retired_at)?->toIso8601String(),
                 'updated_at' => $row->updated_at->toIso8601String(),
             ];
         })->values()->all();

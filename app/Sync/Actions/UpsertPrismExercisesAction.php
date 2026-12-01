@@ -16,8 +16,8 @@ class UpsertPrismExercisesAction
 
     /**
      * Store a gym's pushed exercise records as the gym's rows of `exercises`, and soft-delete the removed
-     * ones. A removed row that has lift logs, soft-deleted ones included, is left as it is, following
-     * `Exercise::canBeDeletedBy`. Each add, change and removal of the gym's own record is a change row from
+     * ones. A removed row that has lift logs, soft-deleted ones included, is never soft-deleted, following
+     * `Exercise::canBeDeletedBy`: it is retired instead (#97). Each add, change and removal of the gym's own record is a change row from
      * `prism` by the pushing coach, with no reason (#91). Returns the newest `updated_at` or `deleted_at` among the rows it touched.
      *
      * @param  array<int, array{exercise_id: string, record: array<string, mixed>}>  $upserts
@@ -46,10 +46,12 @@ class UpsertPrismExercisesAction
 
             foreach ($removals as $item) {
                 $exerciseId = (string) $item['exercise_id'];
+                $touchedExerciseIds[] = $exerciseId;
                 if ($this->hasLiftLogs($gymId, $exerciseId)) {
+                    $this->gymExercises->retire($gymId, $exerciseId, $now, ExerciseLibraryChangeSource::Prism, $user);
+
                     continue;
                 }
-                $touchedExerciseIds[] = $exerciseId;
                 $this->gymExercises->remove($gymId, $exerciseId, $now, null, ExerciseLibraryChangeSource::Prism, $user);
             }
         });

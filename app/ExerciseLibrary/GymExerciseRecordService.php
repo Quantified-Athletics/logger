@@ -157,6 +157,39 @@ class GymExerciseRecordService
     }
 
     /**
+     * Retire a gym's exercise that athletes have logged on, instead of removing it (#97): the row stays
+     * live with its spellings for its logs, `retired_at` is set and `updated_at` touched, so the feed sends
+     * the id as removed on Prism's next pull. Retiring a live row writes a `remove` change row whose
+     * `before` and `after` are the retired record, as `remove()` does. A row that is not live is left as it is.
+     */
+    public function retire(
+        string $gymId,
+        string $exerciseId,
+        Carbon $at,
+        ?ExerciseLibraryChangeSource $source = null,
+        ?User $user = null,
+    ): Exercise {
+        return DB::transaction(function () use ($gymId, $exerciseId, $at, $source, $user): Exercise {
+            $row = $this->rowFor($gymId, $exerciseId);
+            if (! $row->exists || $row->trashed()) {
+                return $row;
+            }
+
+            $before = $this->feedRecord($row);
+
+            $row->retired_at = $at;
+            $row->updated_at = $at;
+            $row->save();
+
+            if ($source !== null && $before !== null) {
+                $this->history->write('remove', $exerciseId, $before, $before, null, null, $source, $user, $gymId);
+            }
+
+            return $row;
+        });
+    }
+
+    /**
      * Remove one of a gym row's spellings outside a save, as the `aliases:remove` command does. The gym's
      * own record changes, so an `update` change row is written from `$source`, with no user or reason.
      */
@@ -174,14 +207,14 @@ class GymExerciseRecordService
 
     /**
      * The feed's record for a gym row: `id`, then the row's non-null record fields under their record
-     * names in the record's order, with `aliases` holding the gym's spellings. A removed row has none.
-     * Reads the row's loaded aliases when they are loaded.
+     * names in the record's order, with `aliases` holding the gym's spellings. A removed or retired row
+     * has none. Reads the row's loaded aliases when they are loaded.
      *
      * @return array<string, mixed>|null
      */
     public function feedRecord(Exercise $row): ?array
     {
-        if ($row->trashed()) {
+        if ($row->trashed() || $row->retired_at !== null) {
             return null;
         }
 
