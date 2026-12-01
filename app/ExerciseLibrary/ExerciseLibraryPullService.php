@@ -143,7 +143,9 @@ class ExerciseLibraryPullService
      */
     private function gymRecordsOf(array $rows): array
     {
-        return array_map(fn (Exercise $row): array => $this->gymRecords->feedRecord($row), $rows);
+        $standardIds = $this->gymRecords->idsOverLiveStandard($rows);
+
+        return array_map(fn (Exercise $row): array => $this->gymRecords->feedRecord($row, isset($standardIds[$row->canonical_name])), $rows);
     }
 
     private function needsFullPull(?int $since, int $version): bool
