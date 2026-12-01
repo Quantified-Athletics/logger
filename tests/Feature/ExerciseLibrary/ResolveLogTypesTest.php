@@ -45,8 +45,9 @@ class ResolveLogTypesTest extends TestCase
             $add('back_squat', ['equipment' => ['barbell'], 'motion' => 'squat']),
             $add('box_squat', ['equipment' => ['barbell'], 'motion' => 'squat']),
             $add('kb_swing', ['equipment' => ['kettlebell'], 'motion' => 'hinge']),
-            $add('odd_press', ['equipment' => ['barbell'], 'motion' => 'push', 'logType' => 'dual-dumbbell']),
+            $add('odd_press', ['equipment' => ['barbell'], 'motion' => 'push']),
         ]], false, ExerciseLibraryChangeSource::Command);
+        $this->standardRow('odd_press')->forceFill(['log_type_override' => 'dual-dumbbell'])->save();
 
         LiftLog::create([
             'user_id' => User::factory()->create()->id,
@@ -146,8 +147,8 @@ class ResolveLogTypesTest extends TestCase
         $this->assertSame('update', $change->op);
         $this->assertSame(self::REASON, $change->reason);
         $this->assertSame(ExerciseLibraryChangeSource::Command->value, $change->source);
-        $this->assertNull($change->before['logType']);
-        $this->assertNull($change->after['logType']);
+        $this->assertArrayNotHasKey('logType', $change->before);
+        $this->assertArrayNotHasKey('logType', $change->after);
 
         $expected = $rowsBefore;
         $expected['press'] = ['log_type' => 'kettlebell', 'log_type_override' => null];
@@ -166,7 +167,7 @@ class ResolveLogTypesTest extends TestCase
         $pull = app(ExerciseLibraryPullService::class)->pull($versionBefore);
         $this->assertFalse($pull['full']);
         $this->assertSame(['press'], array_column($pull['records'], 'id'));
-        $this->assertNull($pull['records'][0]['logType']);
+        $this->assertArrayNotHasKey('logType', $pull['records'][0]);
     }
 
     #[Test]
@@ -237,7 +238,7 @@ class ResolveLogTypesTest extends TestCase
             }
 
             $this->assertTrue($changes->has($id), "{$id}'s log type changed without a history row");
-            $this->assertSame($row['log_type_override'], $changes[$id]->after['logType']);
+            $this->assertArrayNotHasKey('logType', $changes[$id]->after);
             $this->assertSame(self::REASON, $changes[$id]->reason);
         }
         $this->assertSame($rowsBefore['my_press'], $rowsAfter['my_press']);

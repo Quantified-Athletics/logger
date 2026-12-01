@@ -94,29 +94,15 @@ class MaterialisedLogTypeTest extends TestCase
         $this->assertNull($row->log_type_override);
 
         $record = $this->getJson('/api/sync/library')->assertOk()->json('records.0');
-        $this->assertNull($record['logType']);
+        $this->assertArrayNotHasKey('logType', $record);
     }
 
     #[Test]
-    public function an_add_still_refuses_a_log_type_outside_the_registry(): void
+    public function an_add_with_any_log_type_is_refused(): void
     {
         $this->expectException(\App\ExerciseLibrary\ExerciseLibraryOpsRefusedException::class);
 
         $this->apply([['op' => 'add', 'id' => 'sled_push', 'set' => ['name' => 'Sled Push', 'logType' => 'sledge'], 'reason' => 'new']]);
-    }
-
-    #[Test]
-    public function an_add_with_a_log_type_stores_it_as_the_override(): void
-    {
-        $this->apply([[
-            'op' => 'add', 'id' => 'kb_carry',
-            'set' => ['name' => 'KB Carry', 'logType' => 'weighted-carry', 'equipment' => ['kettlebells'], 'motion' => 'carry'],
-            'reason' => 'new',
-        ]]);
-
-        $row = $this->standardRow('kb_carry');
-        $this->assertSame('weighted-carry', $row->log_type);
-        $this->assertSame('weighted-carry', $row->log_type_override);
     }
 
     #[Test]
@@ -214,35 +200,6 @@ class MaterialisedLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function an_override_written_in_the_save_crosses_a_family_on_a_row_with_logs(): void
-    {
-        $row = $this->derivedStandard('pause_squat', ['barbell']);
-        $this->logOn($row);
-
-        $report = $this->apply([['op' => 'update', 'id' => 'pause_squat', 'set' => ['logType' => 'static-hold'], 'reason' => 'a hold']]);
-
-        $row->refresh();
-        $this->assertSame('static-hold', $row->log_type);
-        $this->assertSame('static-hold', $row->log_type_override);
-        $this->assertArrayNotHasKey('log_types_kept', $report);
-    }
-
-    #[Test]
-    public function setting_log_type_to_null_clears_the_override_and_resolves_from_the_rules(): void
-    {
-        Exercise::factory()->create([
-            'canonical_name' => 'carry', 'name' => 'Carry', 'user_id' => null, 'log_type' => 'barbell',
-            'equipment' => ['kettlebells'], 'motion' => 'carry',
-        ]);
-
-        $this->apply([['op' => 'update', 'id' => 'carry', 'set' => ['logType' => null], 'reason' => 'let the rules decide']]);
-
-        $row = $this->standardRow('carry');
-        $this->assertNull($row->log_type_override);
-        $this->assertSame('weighted-carry-2-kb', $row->log_type);
-    }
-
-    #[Test]
     public function a_derivation_change_outside_the_ops_applies_on_a_row_with_logs(): void
     {
         $row = $this->derivedStandard('pause_squat', ['barbell']);
@@ -322,12 +279,13 @@ class MaterialisedLogTypeTest extends TestCase
         $this->assertNull($carry->log_type_override);
         $this->assertArrayNotHasKey('logType', $records->feedRecord($carry));
 
-        $sled = $records->save('flagship', 'gym_sled', ['id' => 'gym_sled', 'name' => 'Gym Sled', 'logType' => 'sled'], null, Carbon::now());
+        $sled = $records->save('flagship', 'gym_sled', ['id' => 'gym_sled', 'name' => 'Gym Sled'], null, Carbon::now());
+        $sled->forceFill(['log_type_override' => 'sled'])->save();
 
         $sled->refresh();
         $this->assertSame('sled', $sled->log_type_override);
         $this->assertSame('sled', $sled->log_type);
-        $this->assertSame('sled', $records->feedRecord($sled)['logType']);
+        $this->assertArrayNotHasKey('logType', $records->feedRecord($sled));
     }
 
     #[Test]
@@ -346,15 +304,15 @@ class MaterialisedLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function the_export_sends_the_override_under_log_type_and_never_the_override_column(): void
+    public function the_export_sends_no_log_type(): void
     {
         $this->derivedStandard('goblet_squat', ['kettlebell']);
         $this->assertSame('kettlebell', $this->standardRow('goblet_squat')->log_type);
 
         $rows = app(ExerciseLibraryExportService::class)->standardExercises();
 
-        $this->assertNull($rows[0]['log_type']);
+        $this->assertArrayNotHasKey('log_type', $rows[0]);
         $this->assertArrayNotHasKey('log_type_override', $rows[0]);
-        $this->assertNull(app(ExerciseLibraryExportService::class)->standardRecords()[0]['logType']);
+        $this->assertArrayNotHasKey('logType', app(ExerciseLibraryExportService::class)->standardRecords()[0]);
     }
 }

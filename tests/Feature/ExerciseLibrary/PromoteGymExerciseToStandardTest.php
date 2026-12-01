@@ -249,7 +249,7 @@ class PromoteGymExerciseToStandardTest extends TestCase
     #[Test]
     public function a_copy_of_another_log_type_is_folded_in_too(): void
     {
-        $row = $this->gymOnly(['logType' => 'barbell']);
+        $row = $this->gymOnly(['equipment' => ['barbell']]);
         $athlete = User::factory()->create(['name' => 'Bea Bodyweight']);
         $copy = Exercise::create([
             'name' => 'Sandbag Shoulder',
@@ -288,19 +288,6 @@ class PromoteGymExerciseToStandardTest extends TestCase
         $this->assertNull($promoted->retired_at);
         $this->assertSame([], $this->changesAfter($since, true)->all());
         $this->assertSame(['add'], $this->changesAfter($since, false)->pluck('op')->all());
-    }
-
-    #[Test]
-    public function the_promoted_exercise_keeps_its_override_as_its_log_type(): void
-    {
-        $row = $this->gymOnly(['logType' => 'static-hold']);
-
-        $this->promote($row)->assertSessionHasNoErrors();
-
-        $promoted = Exercise::findOrFail($row->id);
-        $this->assertNull($promoted->gym_id);
-        $this->assertSame('static-hold', $promoted->log_type_override);
-        $this->assertSame('static-hold', $promoted->log_type);
     }
 
     #[Test]

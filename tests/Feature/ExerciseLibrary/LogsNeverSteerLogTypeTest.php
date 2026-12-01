@@ -424,7 +424,8 @@ class LogsNeverSteerLogTypeTest extends TestCase
         $fits = $this->standard('back_squat', ['equipment' => ['barbell']]);
         $this->logOn($fits, $athlete, 'barbell', '2026-11-01 09:00:00');
         $this->logOn($fits, $athlete, 'kettlebell', '2026-11-02 09:00:00');
-        $gymOverride = $this->saveGym('gym_row', ['name' => 'Gym Row', 'equipment' => [], 'logType' => 'dual-dumbbell']);
+        $gymOverride = $this->saveGym('gym_row', ['name' => 'Gym Row', 'equipment' => []]);
+        $gymOverride->forceFill(['log_type_override' => 'dual-dumbbell'])->save();
         $this->saveGym('gym_plank', ['name' => 'Gym Plank', 'equipment' => []]);
 
         $this->assertSame(0, Artisan::call('exercise-library:log-types', ['--drift' => true, '--json' => true, '--no-interaction' => true]));

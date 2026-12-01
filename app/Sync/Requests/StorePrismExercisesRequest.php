@@ -3,6 +3,7 @@
 namespace App\Sync\Requests;
 
 use App\ExerciseLibrary\GymRecordDiff;
+use App\ExerciseLibrary\RecordFields;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -18,7 +19,8 @@ class StorePrismExercisesRequest extends FormRequest
 
     /**
      * Get the validation rules that apply to the request. A record's keys are record fields or `id`;
-     * any other key refuses the whole batch, naming the key.
+     * any other key refuses the whole batch, naming the key. A `logType` is refused with why: the record
+     * carries no log type (Cue 3.0, #132).
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
@@ -37,6 +39,12 @@ class StorePrismExercisesRequest extends FormRequest
     private function onlyRecordFields(string $attribute, mixed $value, Closure $fail): void
     {
         if (! is_array($value)) {
+            return;
+        }
+
+        if (array_key_exists('logType', $value)) {
+            $fail("{$attribute}: ".RecordFields::LOG_TYPE_REFUSAL);
+
             return;
         }
 

@@ -316,7 +316,6 @@ class GymExerciseAdminPagesTest extends TestCase
             'primary_muscles' => 'chest',
             'primary_movements' => 'push',
             'video' => 'flagship.mp4',
-            'log_type' => 'banded_resistance',
         ]);
 
         $response->assertRedirect(route('exercises.edit', $row));

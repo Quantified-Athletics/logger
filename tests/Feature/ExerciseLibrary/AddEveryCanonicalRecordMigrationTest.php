@@ -148,7 +148,7 @@ class AddEveryCanonicalRecordMigrationTest extends TestCase
             $row = Exercise::query()->whereNull('user_id')->where('canonical_name', $op['id'])->first();
             $this->assertNotNull($row, "{$op['id']} was not added");
             $this->assertSame($op['set']['name'], $row->name);
-            $this->assertSame($op['set']['logType'], $row->log_type);
+            $this->assertNotNull($row->log_type, 'The file\'s logType is dropped and the rules decide (#132).');
         }
         $this->assertDatabaseHas('exercises', ['canonical_name' => 'my_own_lift', 'name' => 'My Own Lift', 'deleted_at' => null]);
     }

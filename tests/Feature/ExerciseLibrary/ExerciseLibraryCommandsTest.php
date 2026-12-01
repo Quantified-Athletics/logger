@@ -125,7 +125,6 @@ class ExerciseLibraryCommandsTest extends TestCase
                 'maxPerWeek' => 2,
                 'generatorEligible' => true,
                 'motion' => 'squat',
-                'logType' => 'barbell',
             ],
             'reason' => 'plan §5.2: the canonical squat',
         ]])])->assertExitCode(0);
@@ -231,7 +230,7 @@ class ExerciseLibraryCommandsTest extends TestCase
     public function an_add_creates_a_standard_exercise(): void
     {
         $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([[
-            'op' => 'add', 'id' => 'sled_push', 'set' => ['name' => 'Sled Push', 'logType' => 'bodyweight', 'kinds' => ['conditioning']],
+            'op' => 'add', 'id' => 'sled_push', 'set' => ['name' => 'Sled Push', 'kinds' => ['conditioning']],
             'reason' => 'new in the library',
         ]])])->assertExitCode(0);
 
@@ -250,7 +249,7 @@ class ExerciseLibraryCommandsTest extends TestCase
         $before = $this->databaseSnapshot();
 
         $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([
-            ['op' => 'add', 'id' => 'sled_push', 'set' => ['name' => 'Sled Push', 'logType' => 'bodyweight'], 'reason' => 'new'],
+            ['op' => 'add', 'id' => 'sled_push', 'set' => ['name' => 'Sled Push'], 'reason' => 'new'],
             ['op' => 'merge', 'id' => 'air_squats', 'into' => 'air_squat', 'reason' => 'same lift'],
             ['op' => 'update', 'id' => 'air_squat', 'set' => ['motion' => 'squat', 'aliases' => ['Squat']], 'reason' => 'motion'],
         ]), '--check' => true])->assertExitCode(0);
@@ -266,7 +265,7 @@ class ExerciseLibraryCommandsTest extends TestCase
         $this->standardAlias($source, 'Squats');
         LiftLog::factory()->create(['exercise_id' => $source->id]);
         $file = $this->opsFile([
-            ['op' => 'add', 'id' => 'sled_push', 'set' => ['name' => 'Sled Push', 'logType' => 'bodyweight'], 'reason' => 'new'],
+            ['op' => 'add', 'id' => 'sled_push', 'set' => ['name' => 'Sled Push'], 'reason' => 'new'],
             ['op' => 'merge', 'id' => 'air_squats', 'into' => 'air_squat', 'reason' => 'same lift'],
             ['op' => 'update', 'id' => 'air_squat', 'set' => [
                 'formerIds' => ['air_squats'], 'aliases' => ['Squats', 'Air Squats'], 'regionsLoaded' => ['knees' => 'light'],
@@ -343,7 +342,7 @@ class ExerciseLibraryCommandsTest extends TestCase
 
         $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([
             ['op' => 'merge', 'id' => 'air_squats', 'into' => 'b_air_squat', 'reason' => 'same lift'],
-            ['op' => 'add', 'id' => 'b_air_squat', 'set' => ['name' => 'Air Squat', 'logType' => 'bodyweight'], 'reason' => 'new'],
+            ['op' => 'add', 'id' => 'b_air_squat', 'set' => ['name' => 'Air Squat'], 'reason' => 'new'],
         ])])->assertExitCode(0);
 
         $target = Exercise::query()->global()->where('canonical_name', 'b_air_squat')->sole();
@@ -375,37 +374,22 @@ class ExerciseLibraryCommandsTest extends TestCase
     }
 
     #[Test]
-    public function a_log_type_outside_the_registry_is_refused(): void
+    public function an_op_setting_a_log_type_is_refused(): void
     {
         $exercise = $this->standard('back_squat', 'Back Squat');
 
         $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([
-            ['op' => 'update', 'id' => 'back_squat', 'set' => ['logType' => 'regular'], 'reason' => 'old strategy name'],
-        ])])->expectsOutputToContain('regular')->assertFailed();
+            ['op' => 'update', 'id' => 'back_squat', 'set' => ['logType' => 'bodyweight'], 'reason' => 'set by hand'],
+        ])])->expectsOutputToContain('logType is not a record field')->assertFailed();
 
         $this->assertSame('barbell', $exercise->refresh()->log_type);
     }
 
     #[Test]
-    public function clearing_a_standard_exercises_log_type_clears_its_override(): void
-    {
-        $exercise = $this->standard('back_squat', 'Back Squat');
-        $exercise->update(['equipment' => ['barbell']]);
-
-        $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([
-            ['op' => 'update', 'id' => 'back_squat', 'set' => ['logType' => null], 'reason' => 'cleared'],
-        ])])->assertExitCode(0);
-
-        $exercise->refresh();
-        $this->assertNull($exercise->log_type_override);
-        $this->assertSame('barbell', $exercise->log_type);
-    }
-
-    #[Test]
-    public function an_add_with_a_log_type_outside_the_registry_is_refused(): void
+    public function an_add_setting_a_log_type_is_refused(): void
     {
         $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([
-            ['op' => 'add', 'id' => 'sled_push', 'set' => ['name' => 'Sled Push', 'logType' => 'sledge'], 'reason' => 'new'],
+            ['op' => 'add', 'id' => 'sled_push', 'set' => ['name' => 'Sled Push', 'logType' => 'sled'], 'reason' => 'new'],
         ])])->assertFailed();
 
         $this->assertFalse(Exercise::query()->where('canonical_name', 'sled_push')->exists());
@@ -547,7 +531,7 @@ class ExerciseLibraryCommandsTest extends TestCase
         $this->assertSame(['air_squat', 'back_squat'], array_column($rows, 'canonical_name'));
 
         $expectedKeys = [
-            'canonical_name', 'name', 'aliases', 'former_ids', 'log_type', 'equipment', 'primary_muscles',
+            'canonical_name', 'name', 'aliases', 'former_ids', 'equipment', 'primary_muscles',
             'core_muscles', 'regions_loaded', 'primary_movements', 'core_movements', 'motion', 'modalities',
             'kinds', 'laterality', 'families', 'category', 'max_per_week', 'repeat_cooldown', 'suggestion_count',
             'suggestion_period', 'video', 'generator_eligible', 'historic_reps', 'modifier', 'record_created_at',
@@ -556,7 +540,6 @@ class ExerciseLibraryCommandsTest extends TestCase
         $this->assertEqualsCanonicalizing($expectedKeys, array_keys($rows[1]));
 
         $this->assertSame('Back Squat', $rows[1]['name']);
-        $this->assertSame('barbell', $rows[1]['log_type']);
         $this->assertSame(['Squat'], $rows[1]['aliases']);
         $this->assertSame(['quads'], $rows[1]['primary_muscles']);
         $this->assertSame(['lower-back' => 'heavy'], $rows[1]['regions_loaded']);
@@ -605,7 +588,8 @@ class ExerciseLibraryCommandsTest extends TestCase
     #[Test]
     public function a_pr_rebuild_that_fails_after_the_ops_commit_says_the_ops_were_applied(): void
     {
-        $exercise = $this->standard('back_squat', 'Back Squat');
+        $exercise = Exercise::factory()->create(['canonical_name' => 'back_squat', 'name' => 'Back Squat', 'log_type' => null, 'user_id' => null]);
+        $this->assertSame('bodyweight', $exercise->refresh()->log_type);
         LiftLog::factory()->create(['exercise_id' => $exercise->id]);
 
         $this->mock(PRRecalculationService::class)
@@ -613,13 +597,13 @@ class ExerciseLibraryCommandsTest extends TestCase
             ->andThrow(new RuntimeException('Unknown column pr_slot'));
 
         $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([[
-            'op' => 'update', 'id' => 'back_squat', 'set' => ['logType' => 'bodyweight'], 'reason' => 'a squat is bodyweight',
+            'op' => 'update', 'id' => 'back_squat', 'set' => ['equipment' => ['barbell']], 'reason' => 'a back squat takes a barbell',
         ]])])
             ->expectsOutputToContain('The ops were applied (0 added, 1 updated, 0 merged); rebuilding personal records failed: Unknown column pr_slot')
             ->doesntExpectOutputToContain('nothing was written')
             ->assertFailed();
 
-        $this->assertSame('bodyweight', $exercise->refresh()->log_type);
+        $this->assertSame('barbell', $exercise->refresh()->log_type);
         $this->assertSame(1, ExerciseLibraryChange::query()->count());
     }
 }

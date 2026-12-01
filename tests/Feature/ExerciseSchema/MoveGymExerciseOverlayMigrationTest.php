@@ -80,7 +80,6 @@ class MoveGymExerciseOverlayMigrationTest extends TestCase
             'id' => 'banded_push_up',
             'name' => 'Push-Up (Banded)',
             'aliases' => ['Banded Pushup'],
-            'logType' => 'banded_resistance',
             'equipment' => ['band'],
             'primaryMuscles' => ['chest'],
             'coreMuscles' => [],

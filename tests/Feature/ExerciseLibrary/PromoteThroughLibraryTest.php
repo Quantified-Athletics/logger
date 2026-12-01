@@ -81,7 +81,7 @@ class PromoteThroughLibraryTest extends TestCase
         $this->assertSame('a common machine', $row->reason);
         $this->assertNull($row->before);
         $this->assertSame('Bicep Curl Machine', $row->after['name']);
-        $this->assertSame('machine', $row->after['logType']);
+        $this->assertArrayNotHasKey('logType', $row->after);
         $this->assertSame(['biceps'], $row->after['primaryMuscles']);
         $this->assertSame(2, $row->after['maxPerWeek']);
         $this->assertSame($since + 1, ExerciseLibraryChange::currentVersion());

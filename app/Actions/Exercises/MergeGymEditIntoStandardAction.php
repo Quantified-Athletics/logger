@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * Merges a gym's edit of a standard exercise into that standard exercise (#100). One `update` op in
  * `ExerciseLibraryOpsService`, source `admin` (`prism` from the Sync API, #104), sets every record field the gym row holds, as the gym has
- * it, `logType` included. The aliases become the standard's plus the gym's, compared case-insensitively;
+ * it. The aliases become the standard's plus the gym's, compared case-insensitively;
  * a gym edit that renames the exercise gives the standard its name, and the old standard name joins the
  * aliases.
  *

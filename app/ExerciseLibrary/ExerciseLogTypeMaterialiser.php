@@ -8,8 +8,8 @@ use App\Models\LiftLog;
 /**
  * Materialises an exercise's resolved log type into `log_type` as it is saved (#81). The override is
  * `log_type_override`; without one, the log type rules (`LogTypeRules`) derive it from the row's record
- * fields. Readers inside Logger read `log_type`; the shared record other apps read carries only the
- * override (#88, `RecordFields::recordColumn()`).
+ * fields. Readers inside Logger read `log_type`; the shared record other apps read carries no log type
+ * (Cue 3.0, #132).
  *
  * A writer that sets `log_type` itself, without touching `log_type_override`, writes the override: so
  * every writer from before the override column keeps working.

@@ -40,7 +40,7 @@ class ExerciseLibraryPublicPullTest extends TestCase
 
     private function addFrontSquat(): void
     {
-        $this->apply([['op' => 'add', 'id' => 'front_squat', 'set' => ['name' => 'Front Squat', 'logType' => 'barbell'], 'reason' => 'a new squat']]);
+        $this->apply([['op' => 'add', 'id' => 'front_squat', 'set' => ['name' => 'Front Squat', 'equipment' => ['barbell']], 'reason' => 'a new squat']]);
     }
 
     public function test_no_token_gets_the_full_library_for_since_zero(): void

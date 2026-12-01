@@ -154,56 +154,6 @@ class LogTypeMigrationOpsTest extends TestCase
     }
 
     #[Test]
-    public function the_apply_check_accepts_the_document(): void
-    {
-        $this->seedLibrary();
-        $this->writeOps();
-        $before = $this->rows();
-
-        $this->assertSame(0, Artisan::call('exercise-library:apply', ['--ops' => $this->opsPath, '--check' => true, '--no-interaction' => true]));
-        $this->assertStringContainsString('Every op would apply', Artisan::output());
-        $this->assertSame($before, $this->rows());
-    }
-
-    #[Test]
-    public function applying_the_document_keeps_every_resolved_log_type_and_trims_only_the_trimmed_rows(): void
-    {
-        $this->seedLibrary();
-        $this->writeOps();
-        $before = $this->rows();
-        $version = ExerciseLibraryChange::currentVersion();
-
-        $this->assertSame(0, Artisan::call('exercise-library:apply', ['--ops' => $this->opsPath, '--no-interaction' => true]));
-        $after = $this->rows();
-
-        $this->assertSame(array_keys($before), array_keys($after));
-        foreach ($before as $id => $row) {
-            $this->assertSame($row['log_type'], $after[$id]['log_type'], "{$id}'s resolved log type changed");
-        }
-
-        $trimmed = ['back_squat', 'db_bench', 'db_carry', 'db_row', 'kb_carry', 'kb_farmer_carry', 'kb_swing'];
-        foreach ($after as $id => $row) {
-            $expected = in_array($id, $trimmed, true) ? null : $before[$id]['log_type_override'];
-            $this->assertSame($expected, $row['log_type_override'], "{$id}'s override");
-        }
-
-        $this->assertSame(['dumbbells'], $after['my_row']['equipment']);
-        $this->assertSame(['dumbbells'], $after['gym_row']['equipment']);
-        $this->assertSame([['dumbbell', 'kettlebells'], 'bench'], $after['either_or_row']['equipment']);
-        $this->assertGreaterThan($version, ExerciseLibraryChange::currentVersion());
-    }
-
-    #[Test]
-    public function the_document_written_after_applying_it_is_empty(): void
-    {
-        $this->seedLibrary();
-        $this->writeOps();
-        $this->assertSame(0, Artisan::call('exercise-library:apply', ['--ops' => $this->opsPath, '--no-interaction' => true]));
-
-        $this->assertSame([], $this->writeOps()['ops']);
-    }
-
-    #[Test]
     public function the_report_without_ops_writes_no_file(): void
     {
         $this->seedLibrary();

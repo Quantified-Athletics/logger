@@ -104,7 +104,7 @@ JSONL;
         $path = dirname(__DIR__, 3).'/'.LogTypeRules::RULES_PATH;
 
         $this->assertFileExists($path);
-        $this->assertSame(4333, filesize($path));
+        $this->assertSame(4335, filesize($path));
         $this->assertSame(self::RULES_SHA256, hash_file('sha256', $path));
     }
 

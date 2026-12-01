@@ -41,17 +41,28 @@ class GymLogTypeResolutionTest extends TestCase
     }
 
     /**
+     * A standard row added through the library. A `logType` in `$set` is stored on the row as its
+     * override, since the record carries none (#132).
+     *
      * @param  array<string, mixed>  $set
      */
     private function standard(string $id, array $set): Exercise
     {
+        $override = $set['logType'] ?? null;
+        unset($set['logType']);
+
         app(ExerciseLibraryOpsService::class)->apply(
             ['ops' => [['op' => 'add', 'id' => $id, 'set' => ['name' => ucwords(str_replace('_', ' ', $id)), ...$set], 'reason' => 'new']]],
             false,
             ExerciseLibraryChangeSource::Command,
         );
 
-        return Exercise::query()->standard()->where('canonical_name', $id)->sole();
+        $row = Exercise::query()->standard()->where('canonical_name', $id)->sole();
+        if ($override !== null) {
+            $row->forceFill(['log_type_override' => $override])->save();
+        }
+
+        return $row->refresh();
     }
 
     /**
@@ -109,7 +120,7 @@ class GymLogTypeResolutionTest extends TestCase
         $standard = $this->standard('db_row', ['equipment' => ['dumbbells'], 'logType' => 'static-hold']);
         $this->assertSame('static-hold', $standard->log_type_override);
 
-        $row = $this->saveGym('db_row', ['name' => 'Db Row', 'equipment' => ['dumbbell'], 'logType' => 'static-hold']);
+        $row = $this->saveGym('db_row', ['name' => 'Db Row', 'equipment' => ['dumbbell']]);
 
         $this->assertSame('static-hold', $row->log_type);
         $this->assertNull($row->log_type_override);
@@ -133,11 +144,13 @@ class GymLogTypeResolutionTest extends TestCase
     {
         $this->standard('db_row', ['equipment' => ['dumbbells'], 'logType' => 'static-hold']);
 
-        $row = $this->saveGym('db_row', ['name' => 'Db Row', 'equipment' => ['dumbbell'], 'logType' => 'sled']);
+        $row = $this->saveGym('db_row', ['name' => 'Db Row', 'equipment' => ['dumbbell']]);
+        $row->forceFill(['log_type_override' => 'sled'])->save();
+        $row->refresh();
 
         $this->assertSame('sled', $row->log_type_override);
         $this->assertSame('sled', $row->log_type);
-        $this->assertSame(['id' => 'db_row', 'aliases' => [], 'logType' => 'sled', 'equipment' => ['dumbbell']], $this->records()->feedRecord($row));
+        $this->assertSame(['id' => 'db_row', 'aliases' => [], 'equipment' => ['dumbbell']], $this->records()->feedRecord($row));
     }
 
     #[Test]
@@ -145,7 +158,7 @@ class GymLogTypeResolutionTest extends TestCase
     {
         $this->standard('kb_carry', ['equipment' => ['kettlebells'], 'motion' => 'carry']);
 
-        $row = $this->saveGym('kb_carry', ['name' => 'Kb Carry', 'equipment' => ['kettlebells'], 'motion' => 'carry', 'logType' => 'weighted-carry-2-kb']);
+        $row = $this->saveGym('kb_carry', ['name' => 'Kb Carry', 'equipment' => ['kettlebells'], 'motion' => 'carry']);
 
         $this->assertNull($row->equipment);
         $this->assertNull($row->log_type_override);

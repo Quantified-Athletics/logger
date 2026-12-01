@@ -81,8 +81,9 @@ class StandardSaveReresolvesGymRowsTest extends TestCase
     public function a_gym_diff_row_with_its_own_override_is_left_alone(): void
     {
         $this->standard('carry', ['equipment' => ['dumbbells'], 'motion' => 'carry']);
-        $row = $this->saveGym('flagship', 'carry', ['name' => 'Carry', 'equipment' => ['dumbbells'], 'motion' => 'carry', 'logType' => 'sled']);
-        $updatedAt = $row->updated_at;
+        $row = $this->saveGym('flagship', 'carry', ['name' => 'Carry', 'equipment' => ['dumbbells'], 'motion' => 'carry']);
+        $row->forceFill(['log_type_override' => 'sled'])->save();
+        $updatedAt = $row->refresh()->updated_at;
         $this->travel(5)->minutes();
 
         $this->apply([['op' => 'update', 'id' => 'carry', 'set' => ['equipment' => ['kettlebells']], 'reason' => 'kettlebells now']]);
@@ -113,7 +114,7 @@ class StandardSaveReresolvesGymRowsTest extends TestCase
         $row = $this->saveGym('flagship', 'db_row', ['name' => 'Db Row', 'equipment' => ['dumbbell']]);
         $this->assertSame('single-dumbbell', $row->log_type);
 
-        $this->apply([['op' => 'update', 'id' => 'db_row', 'set' => ['logType' => 'static-hold'], 'reason' => 'a hold']]);
+        Exercise::query()->standard()->where('canonical_name', 'db_row')->sole()->forceFill(['log_type_override' => 'static-hold'])->save();
 
         $this->assertSame('static-hold', $row->fresh()->log_type);
         $this->assertNull($row->fresh()->log_type_override);
@@ -122,9 +123,9 @@ class StandardSaveReresolvesGymRowsTest extends TestCase
     #[Test]
     public function a_gym_diff_row_follows_when_its_standard_row_is_merged_away(): void
     {
-        $this->standard('kb_carry', ['equipment' => ['dumbbells'], 'motion' => 'carry', 'logType' => 'static-hold']);
+        $this->standard('kb_carry', ['equipment' => ['dumbbells'], 'motion' => 'carry'])->forceFill(['log_type_override' => 'static-hold'])->save();
         $this->standard('farmer_carry', ['equipment' => ['dumbbells'], 'motion' => 'carry']);
-        $row = $this->saveGym('flagship', 'kb_carry', ['name' => 'Kb Carry', 'equipment' => ['kettlebells'], 'motion' => 'carry', 'logType' => 'static-hold']);
+        $row = $this->saveGym('flagship', 'kb_carry', ['name' => 'Kb Carry', 'equipment' => ['kettlebells'], 'motion' => 'carry']);
         $this->assertSame('static-hold', $row->log_type);
 
         $this->apply([['op' => 'merge', 'id' => 'kb_carry', 'into' => 'farmer_carry', 'reason' => 'one carry']]);

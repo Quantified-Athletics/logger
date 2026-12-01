@@ -157,9 +157,7 @@ class RecordCarriesNoLogTypeTest extends TestCase
         ]);
 
         $response->assertStatus(422);
-        $message = $response->json('errors')['upserts.0.record'][0];
-        $this->assertStringContainsString('logType', $message);
-        $this->assertStringContainsString('the rules derive the log type', $message);
+        $this->assertStringContainsString('logType is not a record field: the rules derive the log type', $response->getContent());
         $this->assertSame(0, Exercise::withTrashed()->where('gym_id', 'flagship')->count());
     }
 
@@ -174,6 +172,23 @@ class RecordCarriesNoLogTypeTest extends TestCase
             ->assertSessionHasErrors(['log_type' => 'The log type is not set here: the rules derive the log type from the equipment, motion and kinds.']);
 
         $this->assertSame('barbell', $row->fresh()->log_type);
+    }
+
+    #[Test]
+    public function a_standard_form_save_ignores_a_log_type_and_an_untouched_one_writes_no_history(): void
+    {
+        $press = $this->press();
+        $version = ExerciseLibraryChange::currentVersion();
+        $editor = $this->editor();
+
+        foreach (['barbell', 'static-hold'] as $sentLogType) {
+            $this->actingAs($editor)
+                ->put(route('exercises.update', $press), ['name' => 'Press', 'log_type' => $sentLogType, 'reason' => 'nothing'])
+                ->assertSessionHasNoErrors();
+
+            $this->assertSame('barbell', $press->fresh()->log_type);
+            $this->assertSame($version, ExerciseLibraryChange::currentVersion());
+        }
     }
 
     #[Test]

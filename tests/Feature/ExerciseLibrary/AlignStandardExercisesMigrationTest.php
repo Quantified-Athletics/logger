@@ -135,9 +135,7 @@ class AlignStandardExercisesMigrationTest extends TestCase
             if (array_key_exists('name', $op['set'] ?? [])) {
                 $this->assertSame($op['set']['name'], $row->name);
             }
-            if (array_key_exists('logType', $op['set'] ?? [])) {
-                $this->assertSame($op['set']['logType'], $row->log_type);
-            }
+            $this->assertNotNull($row->log_type, 'The file\'s logType is dropped and the rules decide (#132).');
         }
 
         $this->assertSame(count($this->idsOf('merge')), ExerciseMergeLog::query()->count());
