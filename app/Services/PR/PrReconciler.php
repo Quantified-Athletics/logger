@@ -234,6 +234,10 @@ class PrReconciler
             }
         }
 
+        if (array_key_exists('pr_slot', $row) && ($stored['pr_slot'] ?? null) !== $row['pr_slot']) {
+            $changes['pr_slot'] = $row['pr_slot'];
+        }
+
         $predecessor = $predecessors[$index];
         $storedPreviousId = $stored['previous_pr_id'] === null ? null : (int) $stored['previous_pr_id'];
         if ($predecessor === null && $storedPreviousId !== null) {
