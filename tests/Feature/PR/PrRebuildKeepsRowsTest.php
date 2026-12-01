@@ -163,9 +163,12 @@ class PrRebuildKeepsRowsTest extends TestCase
         app(PRRecalculationService::class)->recalculateAllPRsForExercise($athlete->id, $exercise->id);
         $keptIds = PersonalRecord::query()->orderBy('id')->pluck('id')->all();
         $later = $this->logOn($exercise, $athlete, Carbon::parse('2026-11-02 09:00'), 110, 5);
+        $spent = PersonalRecord::factory()->create(['user_id' => User::factory()->create()->id]);
+        $spent->forceDelete();
 
         $this->artisan('prs:calculate-historical', ['--force' => true])->assertExitCode(0);
 
+        $this->assertGreaterThan($spent->id, PersonalRecord::query()->where('lift_log_id', $later->id)->min('id'), 'The database gives new rows their ids; an id once used is never handed out again.');
         $this->assertSame($keptIds, PersonalRecord::query()->where('lift_log_id', '!=', $later->id)->orderBy('id')->pluck('id')->all());
         $oneRm = PersonalRecord::query()->where('lift_log_id', $later->id)->where('pr_type', 'one_rm')->sole();
         $this->assertContains($oneRm->previous_pr_id, $keptIds);
