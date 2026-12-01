@@ -6,6 +6,7 @@ use App\ExerciseLibrary\ExerciseLibraryChange;
 use App\ExerciseLibrary\ExerciseLibraryOpsRefusedException;
 use App\ExerciseLibrary\ExerciseLibraryOpsService;
 use App\ExerciseLibrary\ExerciseLibraryPullService;
+use App\Sync\Controllers\Concerns\ValidatesGym;
 use App\Sync\Requests\ApplyExerciseLibraryOpsRequest;
 use App\Sync\Requests\PullExerciseLibraryRequest;
 use Illuminate\Http\JsonResponse;
@@ -13,28 +14,36 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ExerciseLibraryController
 {
+    use ValidatesGym;
+
     public function __construct(
         private ExerciseLibraryPullService $pullService,
         private ExerciseLibraryOpsService $opsService,
     ) {}
 
     /**
-     * The standard library, in full or changed since a library version. Public: it needs no token.
-     * The ETag hashes `since` and the current library version, so a 304 is answered from one query.
+     * The standard library, in full or changed since a library version, with a `gym` part holding that
+     * gym's own records when `gym` is given (#94). Public: it needs no token. The ETag hashes `since`, the
+     * current library version and the gym, so a 304 is answered from one query; an unknown gym is a 404.
      *
-     * GET /api/sync/library?since=<version>
+     * GET /api/sync/library?since=<version>&gym=<gym>
      */
     public function index(PullExerciseLibraryRequest $request): Response
     {
         $since = $request->sinceVersion();
-        $etag = hash('sha256', 'library:'.($since ?? 'none').':'.ExerciseLibraryChange::currentVersion());
+        $gymId = $request->gymId();
+        $etag = hash('sha256', 'library:'.($since ?? 'none').':'.ExerciseLibraryChange::currentVersion().($gymId === null ? '' : ':gym:'.$gymId));
 
         $notModified = response()->noContent()->setEtag($etag);
         if ($notModified->isNotModified($request)) {
             return $notModified;
         }
 
-        return response()->json($this->pullService->pull($since))->setEtag($etag);
+        if ($gymId !== null) {
+            $this->findGymOrFail($gymId);
+        }
+
+        return response()->json($this->pullService->pull($since, $gymId))->setEtag($etag);
     }
 
     /**
