@@ -157,6 +157,6 @@ class LibraryEditorIsAnAdminOnTheListTest extends TestCase
             ->assertRedirect()
             ->assertSessionHasNoErrors();
 
-        $this->assertTrue($this->gymOnly->fresh()?->isStandard() ?? Exercise::query()->standard()->where('canonical_name', 'sandbag_shoulder')->exists());
+        $this->assertTrue($this->gymOnly->fresh()->isStandard());
     }
 }

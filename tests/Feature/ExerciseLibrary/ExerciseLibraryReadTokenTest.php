@@ -3,6 +3,7 @@
 namespace Tests\Feature\ExerciseLibrary;
 
 use App\Models\Exercise;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
@@ -26,6 +27,7 @@ class ExerciseLibraryReadTokenTest extends TestCase
     {
         parent::setUp();
         $this->owner = User::factory()->create(['email' => 'relay@example.test']);
+        $this->owner->roles()->attach(Role::firstOrCreate(['name' => 'Admin']));
         config(['exercise_library.editors' => ['relay@example.test']]);
         Exercise::factory()->create([
             'canonical_name' => 'back_squat',

@@ -10,6 +10,7 @@ use App\ExerciseLibrary\ExerciseLibraryOpsService;
 use App\ExerciseLibrary\GymExerciseRecordService;
 use App\ExerciseLibrary\RecordFields;
 use App\Models\Exercise;
+use App\Models\Role;
 use App\Models\User;
 use App\Sync\Models\Gym;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -52,6 +53,7 @@ class RecordCarriesNoLogTypeTest extends TestCase
     private function editor(): User
     {
         $user = User::factory()->create();
+        $user->roles()->attach(Role::firstOrCreate(['name' => 'Admin']));
         config(['exercise_library.editors' => [$user->email]]);
 
         return $user;

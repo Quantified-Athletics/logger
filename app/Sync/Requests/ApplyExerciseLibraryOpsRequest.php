@@ -8,7 +8,8 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * `POST /api/sync/library/ops`: only a configured editor (`exercise_library.editors`) may send it.
+ * `POST /api/sync/library/ops`: only a library editor (an Admin on
+ * `exercise_library.editors`) may send it.
  * The ops themselves are checked by `ExerciseLibraryOpsService`, which refuses them all or none.
  */
 class ApplyExerciseLibraryOpsRequest extends FormRequest

@@ -17,11 +17,11 @@ class ExercisePolicy
     }
 
     /**
-     * Determine if the user can see the gym exercises page (#100): an admin who is a library editor.
+     * Determine if the user can see the gym exercises page (#100): a library editor, who is an admin.
      */
     public function viewGymExercises(User $user): bool
     {
-        return $user->hasRole('Admin') && ExerciseLibraryEditors::includes($user);
+        return ExerciseLibraryEditors::includes($user);
     }
 
     /**
@@ -46,8 +46,8 @@ class ExercisePolicy
     }
 
     /**
-     * Determine if the user can update the exercise. Only an exercise-library editor may change a
-     * standard exercise or a gym's exercise; the Admin role alone is not enough.
+     * Determine if the user can update the exercise. Only an exercise-library editor, who is an admin, may
+     * change a standard exercise or a gym's exercise; the Admin role alone is not enough.
      */
     public function update(User $user, Exercise $exercise): bool
     {
@@ -59,8 +59,8 @@ class ExercisePolicy
     }
 
     /**
-     * Determine if the user can delete the exercise. A standard exercise takes an admin who is also an
-     * exercise-library editor; the controller then refuses it, as the library has no op that removes a record.
+     * Determine if the user can delete the exercise. A standard exercise takes an exercise-library editor,
+     * who is an admin; the controller then refuses it, as the library has no op that removes a record.
      * A gym's exercise is never deleted here: the gym removes it through Prism.
      */
     public function delete(User $user, Exercise $exercise): bool
@@ -78,11 +78,11 @@ class ExercisePolicy
 
     /**
      * Determine whether the user can promote the exercise to global. Promoting adds a record to the
-     * standard library, so it takes an admin who is also an exercise-library editor.
+     * standard library, so it takes an exercise-library editor, who is an admin.
      */
     public function promoteToGlobal(User $user, Exercise $exercise): bool
     {
-        if (!$user->hasRole('Admin') || !ExerciseLibraryEditors::includes($user)) {
+        if (!ExerciseLibraryEditors::includes($user)) {
             return false;
         }
         
@@ -91,12 +91,12 @@ class ExercisePolicy
     }
 
     /**
-     * Determine whether the user can unpromote the exercise to user exercise. It takes an admin who is also
-     * an exercise-library editor; the controller then refuses it, as the library has no op that removes a record.
+     * Determine whether the user can unpromote the exercise to user exercise. It takes an exercise-library
+     * editor, who is an admin; the controller then refuses it, as the library has no op that removes a record.
      */
     public function unpromoteToUser(User $user, Exercise $exercise): bool
     {
-        if (!$user->hasRole('Admin') || !ExerciseLibraryEditors::includes($user)) {
+        if (!ExerciseLibraryEditors::includes($user)) {
             return false;
         }
         

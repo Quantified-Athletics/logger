@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * `POST /api/sync/prism/{gym}/exercises/{exerciseId}/promote` (#104): only a library editor
- * (`exercise_library.editors`) may send it, as with `library/ops`. The reason is required, trimmed and
+ * (an Admin on `exercise_library.editors`) may send it, as with `library/ops`. The reason is required, trimmed and
  * non-empty; `into` is the id of the standard exercise to merge a gym-only exercise into.
  */
 class PromotePrismGymExerciseRequest extends FormRequest

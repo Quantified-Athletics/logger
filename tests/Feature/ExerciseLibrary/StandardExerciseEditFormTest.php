@@ -37,12 +37,13 @@ class StandardExerciseEditFormTest extends TestCase
         return $exercise;
     }
 
-    private function editor(bool $admin = false): User
+    /**
+     * A library editor: an Admin on the editor list (#138).
+     */
+    private function editor(): User
     {
         $user = User::factory()->create();
-        if ($admin) {
-            $user->roles()->attach(Role::firstOrCreate(['name' => 'Admin']));
-        }
+        $user->roles()->attach(Role::firstOrCreate(['name' => 'Admin']));
         config(['exercise_library.editors' => [$user->email]]);
 
         return $user;
@@ -187,7 +188,7 @@ class StandardExerciseEditFormTest extends TestCase
     {
         $exercise = $this->standard();
 
-        $this->actingAs($this->editor(admin: true))->put(route('exercises.update', $exercise), [
+        $this->actingAs($this->editor())->put(route('exercises.update', $exercise), [
             'name' => 'Barbell Back Squat',
             'log_type' => 'barbell',
             'reason' => 'clearer name',

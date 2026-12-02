@@ -4,6 +4,7 @@ namespace Tests\Feature\ExerciseLibrary;
 
 use App\ExerciseLibrary\ExerciseLibraryChange;
 use App\Models\Exercise;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -31,6 +32,7 @@ class ExerciseLibraryEditTest extends TestCase
     private function actingAsEditor(): User
     {
         $user = User::factory()->create();
+        $user->roles()->attach(Role::firstOrCreate(['name' => 'Admin']));
         config(['exercise_library.editors' => [$user->email]]);
         Sanctum::actingAs($user, ['*']);
 
@@ -102,6 +104,7 @@ class ExerciseLibraryEditTest extends TestCase
     {
         $this->standard('back_squat', 'Back Squat');
         $user = User::factory()->create(['email' => 'Editor@Example.test']);
+        $user->roles()->attach(Role::firstOrCreate(['name' => 'Admin']));
         config(['exercise_library.editors' => ['editor@example.test']]);
         Sanctum::actingAs($user, ['*']);
 
