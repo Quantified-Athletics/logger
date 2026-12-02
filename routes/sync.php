@@ -22,6 +22,7 @@ use App\Sync\Controllers\PrismProgramDestinationController;
 use App\Sync\Controllers\RestoreController;
 use App\Sync\Controllers\TrackProgramController;
 use App\Sync\Controllers\WhoAmIController;
+use App\Sync\Middleware\AddCapabilitiesHeader;
 use App\Sync\Middleware\EnsureAthletePublicationsReadToken;
 use App\Sync\Middleware\EnsureFullAccessToken;
 use Illuminate\Support\Facades\Route;
@@ -42,7 +43,7 @@ Route::get('/library', [ExerciseLibraryController::class, 'index'])
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 
-Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, 'throttle:sync-per-user', 'throttle:sync-global', 'device-id', 'log-sync-request'])->group(function () {
+Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, AddCapabilitiesHeader::class, 'throttle:sync-per-user', 'throttle:sync-global', 'device-id', 'log-sync-request'])->group(function () {
     Route::post('/logs', [LogController::class, 'store']);
     Route::delete('/logs/{liftLog}', [LogController::class, 'destroy']);
     Route::post('/blueprint', [BlueprintController::class, 'store']);
@@ -58,11 +59,11 @@ Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, 'throttle:sync-
     Route::delete('/queue/{id}', [AthleteQueueController::class, 'destroy']);
 });
 
-Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, 'throttle:sync-batch', 'device-id', 'log-sync-request'])->group(function () {
+Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, AddCapabilitiesHeader::class, 'throttle:sync-batch', 'device-id', 'log-sync-request'])->group(function () {
     Route::post('/logs/batch', [LogController::class, 'batch']);
 });
 
-Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, 'throttle:prism-write', 'device-id', 'log-sync-request'])->group(function () {
+Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, AddCapabilitiesHeader::class, 'throttle:prism-write', 'device-id', 'log-sync-request'])->group(function () {
     Route::post('/prism/{gym}/programs/{program_uuid}', [PrismProgramController::class, 'storeProgram']);
     Route::post('/prism/{gym}/programs/{program_uuid}/cells', [PrismProgramController::class, 'storeCells']);
     Route::post('/prism/{gym}/programs/{program_uuid}/destinations', [PrismProgramDestinationController::class, 'store']);
@@ -77,10 +78,10 @@ Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, 'throttle:prism
     Route::post('/prism/{gym}/exercise-limits', [PrismExerciseLimitsController::class, 'store']);
 });
 
-Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, 'throttle:prism-poll', 'device-id', 'log-sync-request'])->group(function () {
+Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, AddCapabilitiesHeader::class, 'throttle:prism-poll', 'device-id', 'log-sync-request'])->group(function () {
     Route::get('/prism/{gym}/changes', [PrismChangesController::class, 'index']);
 });
 
-Route::middleware(['auth:sanctum', EnsureAthletePublicationsReadToken::class, 'throttle:prism-poll', 'log-sync-request'])->group(function () {
+Route::middleware(['auth:sanctum', EnsureAthletePublicationsReadToken::class, AddCapabilitiesHeader::class, 'throttle:prism-poll', 'log-sync-request'])->group(function () {
     Route::get('/athlete-publications', [AthletePublicationFeedController::class, 'index']);
 });

@@ -28,6 +28,7 @@ class WhoAmITest extends TestCase
                 'id' => $user->id,
                 'name' => 'Owner',
                 'admin' => true,
+                'capabilities' => ['library_editor' => false, 'admin' => true],
             ]);
     }
 
@@ -42,6 +43,7 @@ class WhoAmITest extends TestCase
                 'id' => $user->id,
                 'name' => 'Athlete One',
                 'admin' => false,
+                'capabilities' => ['library_editor' => false, 'admin' => false],
             ]);
     }
 
@@ -56,7 +58,7 @@ class WhoAmITest extends TestCase
             ->assertJsonPath('admin', false);
     }
 
-    public function test_response_has_only_id_name_and_admin(): void
+    public function test_response_has_only_id_name_admin_and_capabilities(): void
     {
         $user = User::factory()->create();
         $user->roles()->attach(Role::firstOrCreate(['name' => 'Admin']));
@@ -67,10 +69,11 @@ class WhoAmITest extends TestCase
 
         $keys = array_keys($response->json());
         sort($keys);
-        $this->assertSame(['admin', 'id', 'name'], $keys);
+        $this->assertSame(['admin', 'capabilities', 'id', 'name'], $keys);
         $this->assertIsInt($response->json('id'));
         $this->assertIsString($response->json('name'));
         $this->assertIsBool($response->json('admin'));
+        $this->assertSame(['library_editor', 'admin'], array_keys($response->json('capabilities')));
         $this->assertStringNotContainsString($user->email, $response->getContent());
     }
 

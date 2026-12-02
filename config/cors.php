@@ -48,7 +48,7 @@ return [
 
     'allowed_headers' => ['Authorization', 'Content-Type', 'X-Device-Id', 'X-Idempotency-Key', 'If-None-Match'],
 
-    'exposed_headers' => ['ETag'],
+    'exposed_headers' => ['ETag', 'X-Capabilities'],
 
     'max_age' => 0,
 

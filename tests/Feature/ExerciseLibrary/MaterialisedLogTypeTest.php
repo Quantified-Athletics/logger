@@ -8,6 +8,7 @@ use App\ExerciseLibrary\ExerciseLibraryOpsService;
 use App\ExerciseLibrary\GymExerciseRecordService;
 use App\Models\Exercise;
 use App\Models\LiftLog;
+use App\Models\Role;
 use App\Models\User;
 use App\Sync\Models\Gym;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -77,6 +78,7 @@ class MaterialisedLogTypeTest extends TestCase
     public function a_prism_standard_add_without_a_log_type_gets_a_derived_one_and_no_override(): void
     {
         $editor = User::factory()->create();
+        $editor->roles()->attach(Role::firstOrCreate(['name' => 'Admin']));
         config(['exercise_library.editors' => [$editor->email]]);
         Sanctum::actingAs($editor, ['*']);
 
