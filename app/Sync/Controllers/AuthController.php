@@ -4,6 +4,7 @@ namespace App\Sync\Controllers;
 
 use App\Models\User;
 use App\Sync\Services\AppleJwtVerifier;
+use App\Sync\SignedInUser;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
@@ -130,12 +131,8 @@ class AuthController
 
         $token = $user->createToken($deviceId)->plainTextToken;
 
-        // Redirect back to athlete app with token and user info
-        $params = http_build_query([
-            'token' => $token,
-            'athlete' => $user->name,
-            'email' => $user->email,
-        ]);
+        // Redirect back to athlete app with token, user info and capabilities (JSON, URL-encoded)
+        $params = http_build_query((new SignedInUser($user))->signInRedirectQuery($token));
 
         return redirect($athleteUrl . '/auth/callback?' . $params);
     }
@@ -357,11 +354,6 @@ class AuthController
     {
         $token = $user->createToken($deviceId)->plainTextToken;
 
-        return response()->json([
-            'status' => 'ok',
-            'token' => $token,
-            'athlete' => $user->name,
-            'email' => $user->email,
-        ]);
+        return response()->json((new SignedInUser($user))->signInBody($token));
     }
 }

@@ -540,13 +540,14 @@ class PrismChangesTest extends TestCase
 
         $responseLarge->assertStatus(200);
 
-        // 3. Assert counts are equal and small (<= 32; gym exercises add 1 for their eager-loaded
+        // 3. Assert counts are equal and small (<= 33; the X-Capabilities header adds 1 for the
+        //    user's Admin role (#138); gym exercises add 1 for their eager-loaded
         //    aliases; destinations add 4 constant queries:
         //    rows, eager-loaded linked_by users, max updated_at, max deleted_at; comments add 3:
         //    rows, eager-loaded authors, max updated_at; the exercise family, member and cap
         //    tables add 9 more: rows, max updated_at, max deleted_at for each)
         $this->assertSame($smallCount, $largeCount);
-        $this->assertLessThanOrEqual(32, $smallCount);
+        $this->assertLessThanOrEqual(33, $smallCount);
     }
 
     public function test_changes_programs_carry_archived_at_and_archive_appears_in_since_delta(): void
