@@ -351,9 +351,10 @@ class ExerciseTypeFactoryTest extends TestCase
 
         $strategy = ExerciseTypeFactory::create($exercise);
 
-        // Should fall back to RegularExerciseType
-        $this->assertInstanceOf(RegularExerciseType::class, $strategy);
-        $this->assertEquals('regular', $strategy->getTypeName());
+        // The log type is never missing (#141): a row with no facts takes the rules' answer, bodyweight
+        $this->assertSame('bodyweight', $exercise->log_type);
+        $this->assertInstanceOf(BodyweightExerciseType::class, $strategy);
+        $this->assertEquals('bodyweight', $strategy->getTypeName());
     }
 
     /** @test */
@@ -365,9 +366,10 @@ class ExerciseTypeFactoryTest extends TestCase
 
         $strategy = ExerciseTypeFactory::create($exercise);
 
-        // Should fall back to RegularExerciseType
-        $this->assertInstanceOf(RegularExerciseType::class, $strategy);
-        $this->assertEquals('regular', $strategy->getTypeName());
+        // The log type is never empty (#141): a row with no facts takes the rules' answer, bodyweight
+        $this->assertSame('bodyweight', $exercise->log_type);
+        $this->assertInstanceOf(BodyweightExerciseType::class, $strategy);
+        $this->assertEquals('bodyweight', $strategy->getTypeName());
     }
 
     /** @test */

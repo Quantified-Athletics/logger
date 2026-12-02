@@ -4,12 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use App\ExerciseLibrary\ExerciseLogTypeMaterialiser;
+use App\ExerciseLibrary\ExerciseLogTypes;
 use App\ExerciseLibrary\LogTypeChangePrRebuilder;
 use App\ExerciseLibrary\UtcMillisecondDateTime;
 use App\Sync\Models\Gym;
@@ -26,7 +29,7 @@ class Exercise extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'description', 'canonical_name', 'user_id', 'gym_id', 'log_type', ...self::RECORD_FIELD_COLUMNS])
+            ->logOnly(['name', 'description', 'canonical_name', 'user_id', 'gym_id', ...self::RECORD_FIELD_COLUMNS])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }
@@ -76,7 +79,6 @@ class Exercise extends Model
     ];
 
     protected $casts = [
-        'log_type' => 'string',
         'show_in_feed' => 'boolean',
         'deleted_at' => 'datetime',
         'retired_at' => 'datetime',
@@ -116,16 +118,19 @@ class Exercise extends Model
         });
 
         static::updated(function (Exercise $exercise) {
+            app(ExerciseLogTypes::class)->forget($exercise);
             if ($exercise->wasChanged('log_type')) {
                 app(LogTypeChangePrRebuilder::class)->logTypeChanged($exercise->id);
             }
         });
 
         static::saved(function (Exercise $exercise) {
+            app(ExerciseLogTypes::class)->forget($exercise);
             app(ExerciseLogTypeMaterialiser::class)->reresolveGymRowsOn($exercise);
         });
 
         static::deleted(function (Exercise $exercise) {
+            app(ExerciseLogTypes::class)->forget($exercise);
             app(ExerciseLogTypeMaterialiser::class)->reresolveGymRowsOn($exercise);
         });
 
@@ -146,6 +151,27 @@ class Exercise extends Model
         if ($exercise->user_id !== null && $exercise->gym_id !== null) {
             throw new \InvalidArgumentException('An exercise belongs to a user or to a gym, never to both.');
         }
+    }
+
+    /**
+     * The exercise's log type, worked out from its record when it is read (#141, `ExerciseLogTypes`):
+     * the log type rules on the row's record, or on a gym row's layered record. Get-only and never null.
+     */
+    protected function logType(): Attribute
+    {
+        return Attribute::get(fn (): string => app(ExerciseLogTypes::class)->for($this));
+    }
+
+    /**
+     * Every query's rows pass here; the gym rows among them are noted so their log types resolve together.
+     *
+     * @param  array<int, static>  $models
+     */
+    public function newCollection(array $models = []): Collection
+    {
+        app(ExerciseLogTypes::class)->expect($models);
+
+        return parent::newCollection($models);
     }
 
     public function liftLogs()

@@ -57,6 +57,7 @@ class LogTypeRegistry
             ->global()
             ->where(fn ($query) => $query->whereNull('log_type')->orWhereNotIn('log_type', $this->ids()))
             ->orderBy('canonical_name')
+            ->toBase()
             ->pluck('log_type', 'canonical_name');
     }
 }

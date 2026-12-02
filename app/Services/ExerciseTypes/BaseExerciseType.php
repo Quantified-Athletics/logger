@@ -309,7 +309,8 @@ abstract class BaseExerciseType implements ExerciseTypeInterface
         
         // Create a mock exercise to avoid null pointer errors
         $mockExercise = new \App\Models\Exercise();
-        $mockExercise->log_type = LogTypeTable::logTypeForExerciseType($this->getTypeName());
+        $mockLogType = LogTypeTable::logTypeForExerciseType($this->getTypeName());
+        $mockExercise->forceFill($mockLogType === null ? [] : (app(\App\ExerciseLibrary\LogTypeFacts::class)->factsFor($mockLogType) ?? []));
         $mockLiftLog->setRelation('exercise', $mockExercise);
         
         $mockLiftLog->setRelation('liftSets', collect([

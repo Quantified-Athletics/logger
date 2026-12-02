@@ -79,7 +79,7 @@ class PersistGlobalExercisesComparisonTest extends TestCase
         $exercise = new Exercise([
             'name' => 'Band Pull',
             'description' => 'Pull with resistance band',
-            'log_type' => 'banded'
+            'equipment' => ['band']
         ]);
         
         $csvData = [

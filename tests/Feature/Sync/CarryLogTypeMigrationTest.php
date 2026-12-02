@@ -103,7 +103,7 @@ class CarryLogTypeMigrationTest extends TestCase
         // (a) farmers_carry re-typed to load_output + weighted-carry-2-kb
         $farmersEx->refresh();
         $this->assertEquals('load_output', $farmersEx->strategyTypeName());
-        $this->assertEquals('weighted-carry-2-kb', $farmersEx->log_type);
+        $this->assertEquals('weighted-carry-2-kb', $farmersEx->getAttributes()['log_type'], 'The migration writes the stored column of its era.');
 
         // (b) The six split defs are NO LONGER created by this migration. They were moved to
         // GlobalExercisesSeeder (see that seeder's seedCarrySplitExercises()), because they are

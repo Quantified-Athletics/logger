@@ -41,7 +41,7 @@ class ExerciseLogTypeMaterialiser
             return;
         }
 
-        $logTypeSet = $exercise->isDirty('log_type') ? $this->presentOrNull($exercise->log_type) : null;
+        $logTypeSet = $exercise->isDirty('log_type') ? $this->presentOrNull($exercise->getAttributes()['log_type'] ?? null) : null;
         if ($logTypeSet !== null) {
             foreach ($this->factsThatResolveTo($exercise, $logTypeSet) ?? [] as $column => $value) {
                 $exercise->setAttribute($column, $value);

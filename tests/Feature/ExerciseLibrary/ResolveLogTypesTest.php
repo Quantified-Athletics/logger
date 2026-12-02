@@ -99,7 +99,7 @@ class ResolveLogTypesTest extends TestCase
     {
         return Exercise::query()->withTrashed()->orderBy('canonical_name')->get()
             ->mapWithKeys(fn (Exercise $exercise): array => [$exercise->canonical_name => [
-                'log_type' => $exercise->log_type,
+                'log_type' => $exercise->getAttributes()['log_type'] ?? null,
             ]])
             ->all();
     }

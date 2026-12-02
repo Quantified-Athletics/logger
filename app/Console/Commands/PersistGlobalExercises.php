@@ -27,9 +27,7 @@ class PersistGlobalExercises extends Command
      */
     private function collectGlobalExercises()
     {
-        $globalExercises = Exercise::standard()
-            ->select('name', 'description', 'canonical_name', 'log_type')
-            ->get();
+        $globalExercises = Exercise::standard()->get();
         
         // Filter out exercises without canonical_name and warn about them
         $validExercises = $globalExercises->filter(function ($exercise) {

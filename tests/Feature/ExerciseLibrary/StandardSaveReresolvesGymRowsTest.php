@@ -93,7 +93,7 @@ class StandardSaveReresolvesGymRowsTest extends TestCase
     }
 
     #[Test]
-    public function the_re_resolved_gym_row_gets_an_activity_log_entry(): void
+    public function the_gym_row_follows_with_no_activity_log_entry_since_its_record_is_unchanged(): void
     {
         $this->standard('carry', ['equipment' => ['dumbbells'], 'motion' => 'carry']);
         $row = $this->saveGym('flagship', 'carry', ['name' => 'Carry', 'equipment' => ['dumbbells'], 'motion' => 'carry', 'video' => 'https://example.test/a']);
@@ -102,7 +102,7 @@ class StandardSaveReresolvesGymRowsTest extends TestCase
 
         $this->assertSame('weighted-carry-2-kb', $row->fresh()->log_type);
         $updates = Activity::query()->where('subject_type', Exercise::class)->where('subject_id', $row->id)->where('event', 'updated')->get();
-        $this->assertTrue($updates->contains(fn (Activity $activity): bool => ($activity->properties['attributes']['log_type'] ?? null) === 'weighted-carry-2-kb'), 'Gym rows have history (#91).');
+        $this->assertTrue($updates->isEmpty(), 'The log type is worked out on read and not logged (#141); the gym row itself is unchanged.');
     }
 
     #[Test]

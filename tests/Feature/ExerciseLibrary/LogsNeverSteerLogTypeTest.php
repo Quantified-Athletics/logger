@@ -407,7 +407,7 @@ class LogsNeverSteerLogTypeTest extends TestCase
         $this->app->instance(PRRecalculationService::class, $recalculation);
 
         $this->assertSame(0, Artisan::call('exercise-library:resolve-log-types', ['--check' => true, '--no-interaction' => true]));
-        $this->assertSame('barbell', $backSquat->fresh()->log_type);
+        $this->assertSame('barbell', $backSquat->fresh()->getAttributes()['log_type'], 'The stored copy is left as it was.');
 
         $this->assertSame(0, Artisan::call('exercise-library:resolve-log-types', ['--check' => true, '--no-interaction' => true]));
     }

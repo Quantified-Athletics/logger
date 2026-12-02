@@ -38,7 +38,7 @@ class LogTypeResolutionService
 
         try {
             foreach ($this->stale() as $exercise) {
-                $from = $exercise->log_type;
+                $from = $this->stored($exercise);
                 $before = $this->history->record($exercise);
 
                 $exercise->disableLogging();
@@ -49,13 +49,13 @@ class LogTypeResolutionService
                     continue;
                 }
 
-                $report['resolved'][] = ['id' => $exercise->canonical_name, 'from' => $from, 'to' => $exercise->log_type];
+                $report['resolved'][] = ['id' => $exercise->canonical_name, 'from' => $from, 'to' => $this->stored($exercise)];
 
                 activity()
                     ->performedOn($exercise)
                     ->event('updated')
                     ->withProperties([
-                        'attributes' => ['log_type' => $exercise->log_type],
+                        'attributes' => ['log_type' => $this->stored($exercise)],
                         'old' => ['log_type' => $from],
                     ])
                     ->log(self::REASON);
@@ -94,8 +94,16 @@ class LogTypeResolutionService
             ->orderBy('canonical_name')
             ->orderBy('id')
             ->get()
-            ->filter(fn (Exercise $exercise): bool => $exercise->log_type !== $this->rules->resolve($this->materialiser->record($exercise)))
+            ->filter(fn (Exercise $exercise): bool => $this->stored($exercise) !== $this->rules->resolve($this->materialiser->record($exercise)))
             ->values()
             ->all();
+    }
+
+    /**
+     * The row's stored `log_type` column, not the log type the model works out on read (#141).
+     */
+    private function stored(Exercise $exercise): ?string
+    {
+        return $exercise->getAttributes()['log_type'] ?? null;
     }
 }

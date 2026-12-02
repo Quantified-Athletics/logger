@@ -176,7 +176,7 @@ class LogTypeReportService
             'gym' => (string) $gymRow->gym_id,
             'canonical_name' => $gymRow->canonical_name,
             'kind' => $standard === null ? 'gym-only' : 'diff',
-            'log_type' => $this->presentOrNull($gymRow->log_type),
+            'log_type' => $this->presentOrNull($gymRow->getAttributes()['log_type'] ?? null),
             'derived' => $this->rules->resolve($layered),
             'lift_logs' => (int) $gymRow->lift_logs_count,
             'logs_fit' => $logsFit,
@@ -204,7 +204,7 @@ class LogTypeReportService
     {
         return [
             'canonical_name' => $exercise->canonical_name,
-            'log_type' => $this->presentOrNull($exercise->log_type),
+            'log_type' => $this->presentOrNull($exercise->getAttributes()['log_type'] ?? null),
             'derived' => $this->rules->resolve($this->materialiser->record($exercise)),
             'lift_logs' => (int) $exercise->lift_logs_count,
             'logs_fit' => $logsFit,

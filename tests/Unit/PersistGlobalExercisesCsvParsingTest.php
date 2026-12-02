@@ -176,7 +176,7 @@ class PersistGlobalExercisesCsvParsingTest extends TestCase
             'name' => 'Test Exercise',
             'description' => 'Test description',
             'canonical_name' => 'test_exercise',
-            'log_type' => 'banded'
+            'equipment' => ['band']
         ]);
         
         $result = $this->callPrivateMethod($command, 'prepareExerciseForCsv', [$exercise]);
@@ -198,7 +198,7 @@ class PersistGlobalExercisesCsvParsingTest extends TestCase
             'name' => 'Test Exercise',
             'description' => null,
             'canonical_name' => 'test_exercise',
-            'log_type' => 'barbell'
+            'equipment' => ['barbell']
         ]);
         
         $result = $this->callPrivateMethod($command, 'prepareExerciseForCsv', [$exercise]);
