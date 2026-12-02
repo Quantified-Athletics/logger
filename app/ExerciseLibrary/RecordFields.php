@@ -8,9 +8,9 @@ namespace App\ExerciseLibrary;
  * `exercise_aliases`, so it has no column; `createdAt` is `record_created_at`, the one exception to the
  * snake_case rule, because `created_at` is Logger's own row timestamp and never the record's.
  *
- * The record carries no log type (Cue 3.0, #132): the rules derive it from the facts, and
- * `exercises.log_type` holds what they resolve to. An op or a gym record that sends `logType` is refused
- * with `LOG_TYPE_REFUSAL`.
+ * The record carries no log type (Cue 3.0, #132): the rules derive it from the facts when an exercise is
+ * read (`Exercise::logType()`, #141), and no column stores it. An op or a gym record that sends `logType`
+ * is refused with `LOG_TYPE_REFUSAL`.
  */
 class RecordFields
 {

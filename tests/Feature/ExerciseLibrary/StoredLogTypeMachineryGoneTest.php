@@ -107,7 +107,7 @@ class StoredLogTypeMachineryGoneTest extends TestCase
         $exercise = new Exercise;
         $exercise->forceFill(['name' => 'Back Squat', 'equipment' => ['barbell']])->save();
 
-        $this->assertNull(DB::table('exercises')->where('id', $exercise->id)->value('log_type'));
+        $this->assertObjectNotHasProperty('log_type', DB::table('exercises')->where('id', $exercise->id)->first());
         $this->assertSame('barbell', $exercise->fresh()->log_type);
     }
 

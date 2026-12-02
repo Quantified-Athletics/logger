@@ -95,6 +95,8 @@ class CarryLogTypeMigrationTest extends TestCase
         Schema::table('exercises', function (Blueprint $table) {
             $table->string('exercise_type', 50)->nullable();
         });
+        // It writes exercises.log_type too, which #141 S6 drops; put that back, empty
+        (require base_path('database/migrations/2026_12_02_220000_drop_log_type_from_exercises_table.php'))->down();
 
         // Run the migration
         $migration = include database_path('migrations/2026_09_04_113405_retype_carry_exercises_create_splits_and_purge_history.php');

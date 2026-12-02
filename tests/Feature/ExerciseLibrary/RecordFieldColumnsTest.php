@@ -14,8 +14,9 @@ use Tests\TestCase;
 /**
  * M7 step 1 (#42): Logger carries every field of the shared exercise record as a column, named by
  * the snake_case rule. The record's `id` is `canonical_name`, `name` is `name`, and `aliases` live in
- * `exercise_aliases`, so those three have no column of their own. Every standard exercise's
- * `log_type` is one the shared log type registry lists.
+ * `exercise_aliases`, so those three have no column of their own; nor, since #141 S6, has `logType`,
+ * which is worked out when it is read. Every standard exercise's log type is one the shared log type
+ * registry lists.
  */
 class RecordFieldColumnsTest extends TestCase
 {
@@ -34,9 +35,10 @@ class RecordFieldColumnsTest extends TestCase
     ];
 
     /**
-     * The fields with no column of their own.
+     * The fields with no column of their own. `logType` is worked out from the record when it is read
+     * (#141), so its column is dropped.
      */
-    private const FIELDS_WITHOUT_A_COLUMN = ['id', 'name', 'aliases'];
+    private const FIELDS_WITHOUT_A_COLUMN = ['id', 'name', 'aliases', 'logType'];
 
     /**
      * The columns this step adds: every record field Logger lacked.

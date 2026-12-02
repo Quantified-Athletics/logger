@@ -207,10 +207,12 @@ class NoExerciseLogTypeColumnTest extends TestCase
     }
 
     /**
-     * Make the stored column disagree with the rules, as a stale copy would.
+     * Make the stored column disagree with the rules, as a stale copy would. #141 S6 drops the column, so
+     * it is first put back, empty, as rolling that drop back leaves it.
      */
     private function staleColumn(Exercise $exercise, string $logType): void
     {
+        (require base_path('database/migrations/2026_12_02_220000_drop_log_type_from_exercises_table.php'))->down();
         Exercise::query()->whereKey($exercise->id)->toBase()->update(['log_type' => $logType]);
     }
 }

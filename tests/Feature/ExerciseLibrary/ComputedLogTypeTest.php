@@ -41,9 +41,11 @@ class ComputedLogTypeTest extends TestCase
 
     /**
      * Put a stale value in the stored column, as a rules update would leave it, without any model event.
+     * #141 S6 drops the column, so it is first put back, empty, as rolling that drop back leaves it.
      */
     private function staleColumn(Exercise $exercise, string $logType): void
     {
+        (require base_path('database/migrations/2026_12_02_220000_drop_log_type_from_exercises_table.php'))->down();
         DB::table('exercises')->where('id', $exercise->id)->update(['log_type' => $logType]);
     }
 

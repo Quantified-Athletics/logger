@@ -87,6 +87,7 @@ class GymEmptyListMeansStandardTest extends TestCase
         $row = Exercise::create(['gym_id' => 'flagship', 'canonical_name' => $exerciseId, ...$columns]);
 
         if ($staleLogType !== null) {
+            (require base_path('database/migrations/2026_12_02_220000_drop_log_type_from_exercises_table.php'))->down();
             DB::table('exercises')->where('id', $row->id)->update(['log_type' => $staleLogType]);
         }
 

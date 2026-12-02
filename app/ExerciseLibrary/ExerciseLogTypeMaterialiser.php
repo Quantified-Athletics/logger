@@ -15,7 +15,8 @@ use App\Models\Exercise;
 class ExerciseLogTypeMaterialiser
 {
     /**
-     * Write the row's computed log type into its stored `log_type` column, unsaved.
+     * Write the row's computed log type into its stored `log_type` column, unsaved; a no-op on a saved
+     * row without the column.
      */
     public function materialise(Exercise $exercise): void
     {

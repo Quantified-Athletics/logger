@@ -19,7 +19,8 @@ use Tests\TestCase;
  * The rows are written with the query builder, as the gym rows of before #83 S1 were left: a gym row's
  * `log_type` is its override, or null.
  *
- * #132 S3 drops the column; each test first rolls that drop back, so the column is there again, empty.
+ * #132 S3 drops the override column and #141 S6 drops `log_type`; each test first rolls both drops
+ * back, so the columns are there again, empty.
  */
 class GymLogTypeResolveMigrationTest extends TestCase
 {
@@ -31,6 +32,7 @@ class GymLogTypeResolveMigrationTest extends TestCase
     {
         parent::setUp();
 
+        (require base_path('database/migrations/2026_12_02_220000_drop_log_type_from_exercises_table.php'))->down();
         (require base_path('database/migrations/2026_12_02_100000_drop_log_type_override_from_exercises_table.php'))->down();
 
         Gym::create(['id' => 'flagship', 'name' => 'Flagship']);
