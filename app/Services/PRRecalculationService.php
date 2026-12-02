@@ -238,6 +238,7 @@ class PRRecalculationService
             ->orderBy('lift_logs.id')
             ->select([
                 'lift_logs.id', 'lift_logs.user_id', 'lift_logs.exercise_id', 'lift_logs.logged_at',
+                'lift_logs.is_pr', 'lift_logs.pr_count',
             ]);
         if ($exerciseIds !== null) {
             $logQuery->whereIn('lift_logs.exercise_id', $exerciseIds);
@@ -303,11 +304,25 @@ class PRRecalculationService
             }
         }
 
-        // Flags: reset all this batch's logs, then set counts for scorers.
-        foreach (array_chunk($logIds, self::CHUNK) as $chunk) {
+        // Flags: write only the logs whose flags differ from the computed ones, so a rebuild that changes
+        // nothing writes nothing (#141): clear the ones that no longer score, then set the scorers' counts.
+        $toClear = [];
+        $toSet = [];
+        foreach ($logRows as $log) {
+            $count = $prCounts[$log->id] ?? 0;
+            if ((bool) $log->is_pr === $count > 0 && (int) $log->pr_count === $count) {
+                continue;
+            }
+            if ($count === 0) {
+                $toClear[] = $log->id;
+            } else {
+                $toSet[$log->id] = $count;
+            }
+        }
+        foreach (array_chunk($toClear, self::CHUNK) as $chunk) {
             DB::table('lift_logs')->whereIn('id', $chunk)->update(['is_pr' => false, 'pr_count' => 0]);
         }
-        foreach (array_chunk($prCounts, self::CHUNK, true) as $chunk) {
+        foreach (array_chunk($toSet, self::CHUNK, true) as $chunk) {
             $this->applyPrCountFlags($chunk);
         }
 

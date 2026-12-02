@@ -3,6 +3,7 @@
 namespace Tests\Feature\PR;
 
 use App\Events\LiftLogCompleted;
+use App\ExerciseLibrary\ExerciseLogTypes;
 use App\Models\Exercise;
 use App\Models\LiftLog;
 use App\Models\LiftSet;
@@ -98,6 +99,7 @@ class FollowExercisesCommandTest extends TestCase
 
         $this->later();
         Exercise::withoutEvents(fn () => $standard->delete());
+        app()->forgetInstance(ExerciseLogTypes::class);
         $this->followExercises();
 
         $this->assertTrue($this->hasLivePrs($gymRow), 'the gym row now resolves on its own fields, as bodyweight');
@@ -109,6 +111,7 @@ class FollowExercisesCommandTest extends TestCase
     {
         $exercise = $this->exercise(['equipment' => ['barbell']]);
         $this->loggedWithPrs($exercise);
+        $this->later();
         $this->followExercises();
         $ids = $this->livePrIds();
         PersonalRecord::query()->whereKey($ids)->delete();
@@ -128,6 +131,7 @@ class FollowExercisesCommandTest extends TestCase
     {
         $exercise = $this->exercise(['equipment' => ['barbell']]);
         $this->loggedWithPrs($exercise);
+        $this->later();
         $this->followExercises();
 
         $this->later();
@@ -217,13 +221,15 @@ class FollowExercisesCommandTest extends TestCase
     }
 
     /**
-     * Change a row's facts as a write that fires no model event would, stamping `updated_at`.
+     * Change a row's facts as a write that fires no model event would, stamping `updated_at`, in a request
+     * of its own: the command reads with a fresh resolver, as its own process does.
      *
      * @param  array<string, mixed>  $facts
      */
     private function editQuietly(Exercise $exercise, array $facts): void
     {
         Exercise::withoutEvents(fn () => $exercise->forceFill($facts)->save());
+        app()->forgetInstance(ExerciseLogTypes::class);
     }
 
     private function later(): void

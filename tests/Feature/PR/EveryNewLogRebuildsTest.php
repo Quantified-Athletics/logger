@@ -3,6 +3,7 @@
 namespace Tests\Feature\PR;
 
 use App\Events\LiftLogCompleted;
+use App\ExerciseLibrary\ExerciseLogTypes;
 use App\Models\Exercise;
 use App\Models\LiftLog;
 use App\Models\LiftSet;
@@ -118,6 +119,7 @@ class EveryNewLogRebuildsTest extends TestCase
         $this->assertTrue(PersonalRecord::query()->where('exercise_id', $exercise->id)->where('pr_type', 'one_rm')->exists());
 
         Exercise::withoutEvents(fn () => $exercise->forceFill(['equipment' => ['band']])->save());
+        app()->forgetInstance(ExerciseLogTypes::class);
 
         $second = $this->log($athlete, $exercise, Carbon::today()->setTime(9, 0), [['weight' => 0, 'reps' => 10, 'band_color' => 'red']]);
         LiftLogCompleted::dispatch($second->fresh(), false);

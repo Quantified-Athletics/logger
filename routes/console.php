@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('telemetry:rollup')->hourly();
 
+Schedule::command('prs:follow-exercises')->everyFiveMinutes()->withoutOverlapping();
