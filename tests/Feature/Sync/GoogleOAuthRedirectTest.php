@@ -224,7 +224,7 @@ class GoogleOAuthRedirectTest extends TestCase
     {
         $defaultHosts = $this->useDefaultAllowedRedirectHosts();
 
-        foreach (['squirby.app', 'flagship.squirby.ai', 'app.squirby.ai', 'prism.squirby.ai', 'localhost'] as $host) {
+        foreach (['squirby.app', 'flagship.squirby.ai', 'app.squirby.ai', 'prism.squirby.ai', 'relay.squirby.ai', 'localhost'] as $host) {
             $this->assertContains($host, $defaultHosts);
         }
     }
