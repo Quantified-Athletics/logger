@@ -49,12 +49,11 @@ class NoExerciseLogTypeColumnTest extends TestCase
 
     /**
      * The files in `app/` that write a `log_type` key or property, each for a reason that is not a
-     * write of `exercises.log_type`, or that S4 deletes. Any other file that does goes red here.
+     * write of `exercises.log_type`. Any other file that does goes red here.
      *
      * @var array<string, string>
      */
     private const LOG_TYPE_WRITERS_THAT_ARE_NOT_EXERCISE_WRITES = [
-        'app/ExerciseLibrary/ExerciseLogTypeMaterialiser.php' => 'only the two shipped data migrations of #83 and #128 call it',
         'app/Sync/Actions/StoreSyncLogAction.php' => 'writes lift_logs.log_type',
         'app/Actions/LiftLogs/CreateLiftLogAction.php' => 'writes lift_logs.log_type',
         'app/Actions/LiftLogs/UpdateLiftLogAction.php' => 'writes lift_logs.log_type',

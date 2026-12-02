@@ -3,7 +3,6 @@
 namespace Tests\Feature\ExerciseLibrary;
 
 use App\Events\LiftLogCompleted;
-use App\ExerciseLibrary\ExerciseLogTypeMaterialiser;
 use App\ExerciseLibrary\ExerciseLogTypes;
 use App\Models\Exercise;
 use App\Models\LiftLog;
@@ -94,11 +93,9 @@ class StoredLogTypeMachineryGoneTest extends TestCase
     }
 
     #[Test]
-    public function the_materialiser_keeps_nothing_but_what_the_shipped_migrations_call(): void
+    public function the_materialiser_is_gone(): void
     {
-        foreach (['reresolveGymRowsOn', 'logTypesTheLogsFit', 'factsThatResolveTo', 'resolvableRecord'] as $method) {
-            $this->assertFalse(method_exists(ExerciseLogTypeMaterialiser::class, $method), "{$method} is gone");
-        }
+        $this->assertFalse(class_exists('App\\ExerciseLibrary\\ExerciseLogTypeMaterialiser'));
     }
 
     #[Test]
