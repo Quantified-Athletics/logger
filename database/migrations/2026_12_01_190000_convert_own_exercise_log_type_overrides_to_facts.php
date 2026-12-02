@@ -1,6 +1,5 @@
 <?php
 
-use App\ExerciseLibrary\ExerciseLogTypeMaterialiser;
 use App\ExerciseLibrary\LogTypeFacts;
 use App\ExerciseLibrary\LogTypeRules;
 use App\Models\Exercise;
@@ -16,7 +15,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * Athletes' own exercises carry facts, not overrides (#128 S2, M7b). Every own row (a `user_id`), removed
  * ones included, that holds a `log_type_override` has the facts `LogTypeFacts` gives for it merged into its
  * own (a list gains the values it lacks, a motion is set only when the row has none: no fact is ever
- * removed), its override cleared and its `log_type` re-materialised from the rules.
+ * removed) and its override cleared; its `log_type` already held the override's log type.
  *
  * A row is converted only when its merged facts resolve to the log type its override held; otherwise it
  * keeps its override and its facts as they were. So does a row whose log type has no facts
@@ -27,6 +26,12 @@ use Symfony\Component\Console\Output\OutputInterface;
  * each save under one fixed batch, which `down()` reads to put the override and the facts back. The rows
  * are read in chunks and written in one transaction; the migration prints how many rows it converted and
  * how many overrides it kept, by log type. A second run converts nothing.
+ *
+ * Edited in #141. Production ran this migration as it stood at commit fd5f2a0e, where it read the row's
+ * record through `ExerciseLogTypeMaterialiser`, which #141 deletes along with the stored `exercises.log_type`
+ * copy. It now builds that record itself (`record()`), so it still runs on a fresh database (which has no
+ * own rows for it to convert) and on one with rows. Since #141 no save writes `log_type`, so a converted
+ * row keeps the one it had, which was already its override's. `down()` is unchanged.
  */
 return new class extends Migration
 {
@@ -39,12 +44,25 @@ return new class extends Migration
 
     private const FACT_COLUMNS = ['equipment', 'motion', 'kinds'];
 
+    /**
+     * The record fields the rules may read, each with its column: the list and string fields
+     * (`RecordFields` as of #141).
+     */
+    private const RECORD_COLUMNS = [
+        'name' => 'name', 'formerIds' => 'former_ids', 'equipment' => 'equipment',
+        'primaryMuscles' => 'primary_muscles', 'coreMuscles' => 'core_muscles',
+        'primaryMovements' => 'primary_movements', 'coreMovements' => 'core_movements', 'motion' => 'motion',
+        'modalities' => 'modalities', 'kinds' => 'kinds', 'laterality' => 'laterality',
+        'families' => 'families', 'category' => 'category', 'suggestionPeriod' => 'suggestion_period',
+        'video' => 'video', 'historicReps' => 'historic_reps', 'modifier' => 'modifier',
+        'members' => 'members', 'bucket' => 'bucket', 'tags' => 'tags',
+    ];
+
     public ?OutputInterface $output = null;
 
     public function up(): void
     {
         $logTypeFacts = app(LogTypeFacts::class);
-        $materialiser = app(ExerciseLogTypeMaterialiser::class);
         $rules = app(LogTypeRules::class);
         $logBatch = app(LogBatch::class);
         $converted = [];
@@ -53,17 +71,17 @@ return new class extends Migration
         $logBatch->setBatch(self::ACTIVITY_BATCH);
 
         try {
-            DB::transaction(function () use ($logTypeFacts, $materialiser, $rules, &$converted, &$kept) {
+            DB::transaction(function () use ($logTypeFacts, $rules, &$converted, &$kept) {
                 Exercise::withTrashed()
                     ->whereNotNull('user_id')
                     ->whereNotNull('log_type_override')
                     ->where('log_type_override', '!=', '')
-                    ->chunkById(self::CHUNK, function ($ownRows) use ($logTypeFacts, $materialiser, $rules, &$converted, &$kept) {
+                    ->chunkById(self::CHUNK, function ($ownRows) use ($logTypeFacts, $rules, &$converted, &$kept) {
                         foreach ($ownRows as $ownRow) {
                             $logType = $ownRow->log_type_override;
                             $facts = $logTypeFacts->factsFor($logType);
 
-                            if ($facts === null || ! $this->convert($ownRow, $facts, $materialiser, $rules)) {
+                            if ($facts === null || ! $this->convert($ownRow, $facts, $rules)) {
                                 $kept[$logType] = ($kept[$logType] ?? 0) + 1;
 
                                 continue;
@@ -125,12 +143,12 @@ return new class extends Migration
      *
      * @param  array{equipment?: list<string>, motion?: string, kinds?: list<string>}  $facts
      */
-    private function convert(Exercise $ownRow, array $facts, ExerciseLogTypeMaterialiser $materialiser, LogTypeRules $rules): bool
+    private function convert(Exercise $ownRow, array $facts, LogTypeRules $rules): bool
     {
         $logType = $ownRow->log_type_override;
         $merged = $this->merged($ownRow, $facts);
 
-        $record = [...$materialiser->record($ownRow), ...$merged, 'logType' => null];
+        $record = [...$this->record($ownRow), ...$merged, 'logType' => null];
         if ($rules->resolve($record) !== $logType) {
             return false;
         }
@@ -141,6 +159,22 @@ return new class extends Migration
         $ownRow->log_type_override = null;
 
         return true;
+    }
+
+    /**
+     * The row's record fields under their record names, as the rules read them.
+     *
+     * @return array<string, mixed>
+     */
+    private function record(Exercise $ownRow): array
+    {
+        $record = [];
+
+        foreach (self::RECORD_COLUMNS as $field => $column) {
+            $record[$field] = $ownRow->getAttribute($column);
+        }
+
+        return $record;
     }
 
     /**
