@@ -4,7 +4,6 @@ namespace Tests\Feature\ExerciseLibrary;
 
 use App\ExerciseLibrary\LogTypeRegistry;
 use App\Models\Exercise;
-use App\Models\User;
 use App\Services\ExerciseTypes\LogTypeTable;
 use Database\Seeders\GlobalExercisesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -234,45 +233,13 @@ class RecordFieldColumnsTest extends TestCase
         $this->seed(GlobalExercisesSeeder::class);
         $this->assertGreaterThan(0, Exercise::global()->count());
 
-        $this->assertSame(
-            [],
-            app(LogTypeRegistry::class)->standardExercisesOutside()->all(),
-            'These standard exercises have a log type the shared registry does not list.',
-        );
-    }
+        $registry = app(LogTypeRegistry::class);
+        $outside = Exercise::global()->get()
+            ->reject(fn (Exercise $exercise): bool => $registry->contains($exercise->log_type))
+            ->mapWithKeys(fn (Exercise $exercise): array => [$exercise->canonical_name => $exercise->log_type])
+            ->all();
 
-    #[Test]
-    public function a_standard_exercise_with_a_log_type_outside_the_registry_is_reported(): void
-    {
-        Exercise::create(['name' => 'Back Squat', 'log_type' => 'barbell']);
-        Exercise::query()->toBase()->insert([
-            'name' => 'Mystery Lift',
-            'canonical_name' => 'mystery_lift',
-            'log_type' => 'regular',
-            'user_id' => null,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-        $user = User::factory()->create();
-        Exercise::create(['name' => 'My Lift', 'user_id' => $user->id, 'log_type' => 'barbell']);
-
-        $this->assertSame(['mystery_lift' => 'regular'], app(LogTypeRegistry::class)->standardExercisesOutside()->all());
-    }
-
-    #[Test]
-    public function a_soft_deleted_standard_exercise_is_not_reported(): void
-    {
-        Exercise::query()->toBase()->insert([
-            'name' => 'Retired Lift',
-            'canonical_name' => 'retired_lift',
-            'log_type' => 'regular',
-            'user_id' => null,
-            'created_at' => now(),
-            'updated_at' => now(),
-            'deleted_at' => now(),
-        ]);
-
-        $this->assertSame([], app(LogTypeRegistry::class)->standardExercisesOutside()->all());
+        $this->assertSame([], $outside, 'These standard exercises have a log type the shared registry does not list.');
     }
 
     private function snakeCase(string $field): string

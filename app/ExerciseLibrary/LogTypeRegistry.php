@@ -2,8 +2,6 @@
 
 namespace App\ExerciseLibrary;
 
-use App\Models\Exercise;
-use Illuminate\Support\Collection;
 use RuntimeException;
 
 /**
@@ -44,20 +42,5 @@ class LogTypeRegistry
     public function contains(?string $logType): bool
     {
         return $logType !== null && in_array($logType, $this->ids(), true);
-    }
-
-    /**
-     * The standard exercises (no user, not soft-deleted) whose log type the registry does not list.
-     *
-     * @return Collection<string, string|null> log type keyed by canonical name
-     */
-    public function standardExercisesOutside(): Collection
-    {
-        return Exercise::query()
-            ->global()
-            ->where(fn ($query) => $query->whereNull('log_type')->orWhereNotIn('log_type', $this->ids()))
-            ->orderBy('canonical_name')
-            ->toBase()
-            ->pluck('log_type', 'canonical_name');
     }
 }

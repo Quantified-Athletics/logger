@@ -352,63 +352,6 @@ class Exercise extends Model
     }
 
     /**
-     * Scope to filter exercises whose log type uses a specific strategy type
-     */
-    public function scopeOfType($query, string $type)
-    {
-        return $query->whereIn('log_type', LogTypeTable::logTypesFor($type));
-    }
-
-    /**
-     * Scope to filter banded exercises (both resistance and assistance)
-     */
-    public function scopeBanded($query)
-    {
-        return $query->whereIn('log_type', LogTypeTable::logTypesFor('banded_resistance', 'banded_assistance'));
-    }
-
-    /**
-     * Scope to filter bodyweight exercises
-     */
-    public function scopeBodyweight($query)
-    {
-        return $query->whereIn('log_type', LogTypeTable::logTypesFor('bodyweight'));
-    }
-
-    /**
-     * Scope to filter regular exercises
-     */
-    public function scopeRegular($query)
-    {
-        return $query->whereIn('log_type', LogTypeTable::logTypesFor('regular'));
-    }
-
-    /**
-     * Scope to filter cardio exercises
-     */
-    public function scopeCardio($query)
-    {
-        return $query->whereIn('log_type', LogTypeTable::logTypesFor('cardio'));
-    }
-
-    /**
-     * Scope to filter non-cardio exercises
-     */
-    public function scopeNonCardio($query)
-    {
-        return $query->whereNotIn('log_type', LogTypeTable::logTypesFor('cardio'))
-                     ->orWhereNull('log_type');
-    }
-
-    /**
-     * Scope to filter static hold exercises
-     */
-    public function scopeStaticHold($query)
-    {
-        return $query->whereIn('log_type', LogTypeTable::logTypesFor('static_hold'));
-    }
-
-    /**
      * A standard exercise: no user and no gym owns it.
      */
     public function isStandard(): bool

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\ExerciseLibrary;
 
+use App\ExerciseLibrary\ExerciseFactsWriter;
 use App\Models\Exercise;
 use App\Models\LiftLog;
 use App\Models\LiftSet;
@@ -94,6 +95,29 @@ class NoExerciseLogTypeColumnTest extends TestCase
     public function log_type_override_appears_nowhere_in_app(): void
     {
         $this->assertSame([], $this->filesMatching(['/log_type_override/']));
+    }
+
+    #[Test]
+    public function a_log_type_no_facts_reach_is_dropped_and_the_rules_decide(): void
+    {
+        $user = User::factory()->create();
+        $exercise = new Exercise(['name' => 'Complex', 'user_id' => $user->id]);
+        app(ExerciseFactsWriter::class)->write($exercise, [], 'barbell-complex');
+        $exercise->save();
+
+        $this->assertSame('bodyweight', $exercise->refresh()->log_type);
+    }
+
+    #[Test]
+    public function the_own_exercise_form_takes_no_override_field(): void
+    {
+        $user = User::factory()->create();
+        $exercise = Exercise::factory()->create(['name' => 'Curl', 'user_id' => $user->id, 'log_type' => 'single-dumbbell']);
+
+        $this->actingAs($user)->put(route('exercises.update', $exercise), [
+            'name' => 'Curl',
+            'clear_log_type_override' => 'not a boolean',
+        ])->assertSessionHasNoErrors();
     }
 
     #[Test]

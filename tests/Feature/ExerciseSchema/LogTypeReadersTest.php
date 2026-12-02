@@ -116,21 +116,6 @@ class LogTypeReadersTest extends TestCase
     }
 
     #[Test]
-    #[DataProvider('measuredPairings')]
-    public function the_model_scopes_select_by_log_type(string $logType, string $exerciseType): void
-    {
-        $exercise = $this->standardExercise($logType);
-
-        $this->assertTrue(Exercise::ofType($exerciseType)->whereKey($exercise->id)->exists());
-        $this->assertSame($exerciseType === 'cardio', Exercise::cardio()->whereKey($exercise->id)->exists());
-        $this->assertSame($exerciseType !== 'cardio', Exercise::nonCardio()->whereKey($exercise->id)->exists());
-        $this->assertSame($exerciseType === 'regular', Exercise::regular()->whereKey($exercise->id)->exists());
-        $this->assertSame($exerciseType === 'bodyweight', Exercise::bodyweight()->whereKey($exercise->id)->exists());
-        $this->assertSame($exerciseType === 'banded_resistance', Exercise::banded()->whereKey($exercise->id)->exists());
-        $this->assertSame($exerciseType === 'static_hold', Exercise::staticHold()->whereKey($exercise->id)->exists());
-    }
-
-    #[Test]
     public function the_sync_changes_and_restore_responses_send_the_log_type_and_no_exercise_type(): void
     {
         $user = User::factory()->create();

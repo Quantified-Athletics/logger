@@ -14,7 +14,7 @@ use App\Models\LiftLog;
  * A `log_type` set on a row before its save is read as the facts for it (`factsThatResolveTo`, the same
  * merge `ExerciseFactsWriter` does), so a seeder or fixture written before the facts keeps working; a
  * log type no facts reach is dropped, and the rules decide. Nothing in `app/` sets it (#132,
- * `NoLogTypeOverrideTest`): a standard or gym record changes only through a library op or a gym save.
+ * `NoExerciseLogTypeColumnTest`): a standard or gym record changes only through a library op or a gym save.
  *
  * A gym's row resolves on its layered record (#83, Cue Y2, `GymLayeredRecord`): a gym diff row's fields
  * over those of the live standard row on its `canonical_name`. A gym row with no live standard row is

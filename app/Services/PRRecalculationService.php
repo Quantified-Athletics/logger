@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\ExerciseLibrary\ExerciseLogTypes;
+use App\Models\Exercise;
 use App\Models\LiftLog;
 use App\Models\PersonalRecord;
 use App\Services\PR\PrEngine;
@@ -224,8 +226,8 @@ class PRRecalculationService
      */
     private function recalcUserBatch(array $userBatch, ?array $exerciseIds, \Illuminate\Support\Carbon $now): void
     {
-        // Logs for these users, joined to exercises for family resolution, ordered so a linear scan
-        // yields chronological logs per (user, exercise).
+        // Logs for these users on exercises that still have a row (a soft-deleted one included), ordered
+        // so a linear scan yields chronological logs per (user, exercise).
         $logQuery = DB::table('lift_logs')
             ->join('exercises', 'exercises.id', '=', 'lift_logs.exercise_id')
             ->whereNull('lift_logs.deleted_at')
@@ -236,12 +238,12 @@ class PRRecalculationService
             ->orderBy('lift_logs.id')
             ->select([
                 'lift_logs.id', 'lift_logs.user_id', 'lift_logs.exercise_id', 'lift_logs.logged_at',
-                'exercises.log_type',
             ]);
         if ($exerciseIds !== null) {
             $logQuery->whereIn('lift_logs.exercise_id', $exerciseIds);
         }
         $logRows = $logQuery->get()->all();
+        $logTypes = $this->logTypesOf($logRows);
 
         // This batch's sets, grouped by lift_log_id.
         $logIds = array_map(fn ($l) => $l->id, $logRows);
@@ -278,7 +280,7 @@ class PRRecalculationService
             $first = $logRows[$i];
             $userId = $first->user_id;
             $exerciseId = $first->exercise_id;
-            $family = $this->prEngine->resolveFamilyForLogType($first->log_type);
+            $family = $this->prEngine->resolveFamilyForLogType($logTypes[$exerciseId] ?? null);
 
             $group = [];
             while ($i < $n && $logRows[$i]->user_id === $userId && $logRows[$i]->exercise_id === $exerciseId) {
@@ -312,6 +314,31 @@ class PRRecalculationService
         foreach ($pairs as [$userId, $exerciseId, $rows, $chainKeys]) {
             DB::transaction(fn () => $this->reconcileStoredPrs($userId, $exerciseId, $rows, $chainKeys));
         }
+    }
+
+    /**
+     * The computed log type of each exercise the log rows are on, soft-deleted ones included, keyed by
+     * exercise id (#141): one query for the exercises and, through `ExerciseLogTypes::forMany`, one for
+     * the standard rows under any gym rows among them.
+     *
+     * @param  array<int, object{exercise_id: int}>  $logRows
+     * @return array<int, string>
+     */
+    private function logTypesOf(array $logRows): array
+    {
+        $exerciseIds = array_values(array_unique(array_map(fn ($l) => (int) $l->exercise_id, $logRows)));
+        if ($exerciseIds === []) {
+            return [];
+        }
+
+        $exercises = [];
+        foreach (array_chunk($exerciseIds, self::CHUNK) as $chunk) {
+            foreach (Exercise::withTrashed()->whereIn('id', $chunk)->get() as $exercise) {
+                $exercises[] = $exercise;
+            }
+        }
+
+        return app(ExerciseLogTypes::class)->forMany($exercises);
     }
 
     /**
