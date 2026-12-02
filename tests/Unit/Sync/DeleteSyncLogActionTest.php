@@ -24,7 +24,7 @@ class DeleteSyncLogActionTest extends TestCase
         parent::setUp();
         $this->action = new DeleteSyncLogAction();
         $this->user = User::factory()->create();
-        $this->exercise = Exercise::create([
+        $this->exercise = Exercise::factory()->create([
             'name' => 'Squat',
             'canonical_name' => 'squat',
             'log_type' => 'barbell',

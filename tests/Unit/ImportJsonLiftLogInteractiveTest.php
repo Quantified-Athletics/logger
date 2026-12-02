@@ -22,7 +22,7 @@ class ImportJsonLiftLogInteractiveTest extends TestCase
 
     private function createGlobalExercise(string $title, string $canonicalName): Exercise
     {
-        return Exercise::create([
+        return Exercise::factory()->create([
             'name' => $title,
             'canonical_name' => $canonicalName,
             'description' => 'Test exercise',
@@ -119,7 +119,7 @@ class ImportJsonLiftLogInteractiveTest extends TestCase
         $user = User::factory()->create();
         
         // Create a user-specific exercise with a specific canonical name
-        $userExercise = Exercise::create([
+        $userExercise = Exercise::factory()->create([
             'name' => 'User Exercise',
             'canonical_name' => 'user_exercise',
             'description' => 'User specific exercise',
@@ -157,7 +157,7 @@ class ImportJsonLiftLogInteractiveTest extends TestCase
         $globalExercise = $this->createGlobalExercise('Global Exercise', 'global_exercise');
         
         // Create user-specific exercise
-        $userExercise = Exercise::create([
+        $userExercise = Exercise::factory()->create([
             'name' => 'User Exercise',
             'canonical_name' => 'user_exercise',
             'description' => 'User specific exercise',

@@ -34,7 +34,7 @@ class ImportJsonLiftLogDuplicateTest extends TestCase
 
     private function createGlobalExercise(string $title, string $canonicalName): Exercise
     {
-        return Exercise::create([
+        return Exercise::factory()->create([
             'name' => $title,
             'canonical_name' => $canonicalName,
             'description' => 'Test exercise',

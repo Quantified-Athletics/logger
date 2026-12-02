@@ -66,7 +66,7 @@ class GymFoldsAthletesCopiesByNameTest extends TestCase
 
     private function copy(User $athlete, string $name, string $id, string $logType): Exercise
     {
-        return Exercise::create([
+        return Exercise::factory()->create([
             'name' => $name,
             'canonical_name' => $id,
             'user_id' => $athlete->id,

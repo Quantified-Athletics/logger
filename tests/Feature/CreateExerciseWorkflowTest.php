@@ -109,7 +109,7 @@ class CreateExerciseWorkflowTest extends TestCase
     public function create_exercise_handles_duplicate_canonical_names_for_same_user()
     {
         // Create first exercise
-        Exercise::create([
+        Exercise::factory()->create([
             'user_id' => $this->user->id,
             'name' => 'Test Exercise',
             'canonical_name' => 'test_exercise',

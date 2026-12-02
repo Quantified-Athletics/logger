@@ -92,7 +92,7 @@ class WorkoutSeeder extends Seeder
                 // Find or create exercise
                 $exercise = \App\Models\Exercise::firstOrCreate(
                     ['name' => $exerciseName],
-                    ['user_id' => $user->id, 'log_type' => 'barbell']
+                    ['user_id' => $user->id, 'equipment' => ['barbell']]
                 );
 
                 \App\Models\WorkoutExercise::create([

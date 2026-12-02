@@ -35,8 +35,8 @@ class MergedAwayCopyStaysMergedTest extends TestCase
         $this->athlete = User::factory()->create();
         $this->admin = User::factory()->create();
 
-        $this->standard = Exercise::create(['name' => 'Dumbbell Curl', 'canonical_name' => 'db_curl', 'log_type' => 'dumbbell']);
-        $this->copy = Exercise::create([
+        $this->standard = Exercise::factory()->create(['name' => 'Dumbbell Curl', 'canonical_name' => 'db_curl', 'log_type' => 'dumbbell']);
+        $this->copy = Exercise::factory()->create([
             'name' => 'My Curl',
             'canonical_name' => 'my_curl',
             'log_type' => 'dumbbell',
@@ -61,7 +61,7 @@ class MergedAwayCopyStaysMergedTest extends TestCase
     #[Test]
     public function a_synced_log_follows_a_chain_of_two_merges_to_the_live_target(): void
     {
-        $final = Exercise::create(['name' => 'Curl', 'canonical_name' => 'curl', 'log_type' => 'dumbbell']);
+        $final = Exercise::factory()->create(['name' => 'Curl', 'canonical_name' => 'curl', 'log_type' => 'dumbbell']);
         app(ExerciseMergeService::class)->mergeStandardExercise($this->standard, $final, 'Duplicate of curl.', false);
 
         $exercise = $this->exerciseOf($this->pushLog('My Curl', 'my_curl'));
@@ -74,7 +74,7 @@ class MergedAwayCopyStaysMergedTest extends TestCase
     #[Test]
     public function a_soft_deleted_copy_that_was_never_merged_is_restored(): void
     {
-        $deleted = Exercise::create([
+        $deleted = Exercise::factory()->create([
             'name' => 'Zercher Squat',
             'canonical_name' => 'zercher_squat',
             'log_type' => 'barbell',

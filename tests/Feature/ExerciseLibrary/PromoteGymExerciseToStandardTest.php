@@ -251,7 +251,7 @@ class PromoteGymExerciseToStandardTest extends TestCase
     {
         $row = $this->gymOnly(['equipment' => ['barbell']]);
         $athlete = User::factory()->create(['name' => 'Bea Bodyweight']);
-        $copy = Exercise::create([
+        $copy = Exercise::factory()->create([
             'name' => 'Sandbag Shoulder',
             'canonical_name' => 'sandbag_shoulder',
             'user_id' => $athlete->id,

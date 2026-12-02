@@ -144,8 +144,8 @@ class ExerciseControllerTest extends TestCase
             'name' => 'Test Exercise',
             'description' => 'Test Description',
             'user_id' => null,
-            'log_type' => 'bodyweight',
         ]);
+        $this->assertSame('bodyweight', $userExercise->fresh()->log_type);
     }
 
     public function test_promote_returns_correct_success_message(): void
@@ -348,8 +348,8 @@ class ExerciseControllerTest extends TestCase
             'name' => 'Test Exercise',
             'description' => 'Test Description',
             'user_id' => null,
-            'log_type' => 'bodyweight',
         ]);
+        $this->assertSame('bodyweight', $globalExercise->fresh()->log_type);
     }
 
     // Show in feed functionality tests

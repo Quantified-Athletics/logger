@@ -24,7 +24,7 @@ class FormerIdExerciseCreateTest extends TestCase
 
     public function test_a_create_call_with_a_former_id_returns_the_standard_exercise_and_creates_nothing(): void
     {
-        $standard = Exercise::create([
+        $standard = Exercise::factory()->create([
             'name' => 'Pull-up',
             'canonical_name' => 'pull_up_bodyweight',
             'log_type' => 'bodyweight',
@@ -51,7 +51,7 @@ class FormerIdExerciseCreateTest extends TestCase
 
     public function test_a_former_id_derived_from_the_title_is_matched_too(): void
     {
-        $standard = Exercise::create([
+        $standard = Exercise::factory()->create([
             'name' => 'Pull-up',
             'canonical_name' => 'pull_up_bodyweight',
             'log_type' => 'bodyweight',
@@ -70,7 +70,7 @@ class FormerIdExerciseCreateTest extends TestCase
 
     public function test_a_name_that_is_no_former_id_still_creates_a_user_exercise(): void
     {
-        Exercise::create([
+        Exercise::factory()->create([
             'name' => 'Pull-up',
             'canonical_name' => 'pull_up_bodyweight',
             'log_type' => 'bodyweight',
@@ -91,7 +91,7 @@ class FormerIdExerciseCreateTest extends TestCase
     public function test_a_user_exercise_carrying_a_former_id_is_not_matched(): void
     {
         $other = User::factory()->create();
-        Exercise::create([
+        Exercise::factory()->create([
             'name' => 'Pull-up',
             'canonical_name' => 'my_pull_up',
             'log_type' => 'bodyweight',

@@ -403,14 +403,14 @@ class ExerciseMergeServiceTest extends TestCase
     /** @test */
     public function merge_creates_canonical_name_alias_when_not_redundant()
     {
-        $source = Exercise::create([
+        $source = Exercise::factory()->create([
             'user_id' => $this->regularUser->id,
             'name' => 'My Dumbbell Press',
             'canonical_name' => 'custom_dumbell_press_slug',
             'log_type' => 'barbell',
         ]);
 
-        $target = Exercise::create([
+        $target = Exercise::factory()->create([
             'user_id' => null,
             'name' => 'Incline Dumbbell Press',
             'canonical_name' => 'incline_dumbbell_press',
@@ -432,14 +432,14 @@ class ExerciseMergeServiceTest extends TestCase
     /** @test */
     public function merge_does_not_create_redundant_canonical_name_alias()
     {
-        $source = Exercise::create([
+        $source = Exercise::factory()->create([
             'user_id' => $this->regularUser->id,
             'name' => 'Bench Press',
             'canonical_name' => 'bench_press',
             'log_type' => 'barbell',
         ]);
 
-        $target = Exercise::create([
+        $target = Exercise::factory()->create([
             'user_id' => null,
             'name' => 'Flat Bench Press',
             'canonical_name' => 'flat_bench_press',

@@ -70,7 +70,6 @@ class Exercise extends Model
         'canonical_name',
         'user_id',
         'gym_id',
-        'log_type',
         'show_in_feed',
         'retired_at',
         ...self::RECORD_FIELD_COLUMNS,

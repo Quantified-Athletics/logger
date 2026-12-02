@@ -44,7 +44,7 @@ class ImportJsonLiftLogUserExerciseDuplicateTest extends TestCase
         $user = $this->createTestUser();
         
         // Create a user-specific exercise (not global)
-        $userExercise = Exercise::create([
+        $userExercise = Exercise::factory()->create([
             'name' => 'Custom Exercise',
             'canonical_name' => 'custom_exercise',
             'description' => 'User-specific exercise',
@@ -186,7 +186,7 @@ class ImportJsonLiftLogUserExerciseDuplicateTest extends TestCase
         $user = $this->createTestUser();
         
         // Create a global exercise
-        $globalExercise = Exercise::create([
+        $globalExercise = Exercise::factory()->create([
             'name' => 'Global Exercise',
             'canonical_name' => 'global_exercise',
             'description' => 'Global exercise',
@@ -195,7 +195,7 @@ class ImportJsonLiftLogUserExerciseDuplicateTest extends TestCase
         ]);
         
         // Create a user-specific exercise
-        $userExercise = Exercise::create([
+        $userExercise = Exercise::factory()->create([
             'name' => 'User Exercise',
             'canonical_name' => 'user_exercise',
             'description' => 'User-specific exercise',
@@ -274,7 +274,7 @@ class ImportJsonLiftLogUserExerciseDuplicateTest extends TestCase
         $user2 = User::factory()->create(['email' => 'user2@example.com']);
         
         // Create user-specific exercises for different users with same canonical name
-        $user1Exercise = Exercise::create([
+        $user1Exercise = Exercise::factory()->create([
             'name' => 'Custom Exercise',
             'canonical_name' => 'custom_exercise',
             'description' => 'User 1 exercise',
@@ -282,7 +282,7 @@ class ImportJsonLiftLogUserExerciseDuplicateTest extends TestCase
             'log_type' => 'barbell'
         ]);
         
-        $user2Exercise = Exercise::create([
+        $user2Exercise = Exercise::factory()->create([
             'name' => 'Custom Exercise',
             'canonical_name' => 'custom_exercise',
             'description' => 'User 2 exercise',
