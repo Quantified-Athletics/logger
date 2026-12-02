@@ -21,7 +21,7 @@ class CarryLogTypeMigrationTest extends TestCase
         $user = User::factory()->create();
 
         // 1. Existing carry exercise (non-split)
-        $farmersEx = Exercise::create([
+        $farmersEx = Exercise::factory()->create([
             'name' => "Farmer's Carry",
             'canonical_name' => 'farmers_carry',
             'log_type' => 'weighted-carry',
@@ -51,7 +51,7 @@ class CarryLogTypeMigrationTest extends TestCase
         ]);
 
         // 2. Retired original split exercise
-        $retiredEx = Exercise::create([
+        $retiredEx = Exercise::factory()->create([
             'name' => 'Mixed Rack Carry',
             'canonical_name' => 'mixed_rack_carry',
             'log_type' => 'weighted-carry',
@@ -72,7 +72,7 @@ class CarryLogTypeMigrationTest extends TestCase
         ]);
 
         // 3. Genuine static hold (must be UNTOUCHED)
-        $plankEx = Exercise::create([
+        $plankEx = Exercise::factory()->create([
             'name' => 'Plank',
             'canonical_name' => 'plank',
             'log_type' => 'static-hold',

@@ -55,7 +55,7 @@ class ExerciseLibraryOpsService
      * Apply the ops, or with `$check` prove they would apply and roll every write back. The history
      * rows carry `$source` and `$user`. The source defaults to `migration` because the #42 data
      * migration calls this without one; every other caller passes its own. When work that runs once the
-     * ops commit fails (the PR rebuild of #96), the ops stay written and
+     * ops commit (an after-commit callback) fails, the ops stay written and
      * `ExerciseLibraryOpsAppliedException` says so.
      *
      * An op that sets `logType` is refused (#132), except from source `migration`: the data migrations
@@ -589,11 +589,6 @@ class ExerciseLibraryOpsService
         $exercise->disableLogging();
         $exercise->save();
         $exercise->enableLogging();
-
-        if (! array_key_exists('log_type', $new) && $exercise->wasChanged('log_type')) {
-            $old['log_type'] = $isNew ? null : $exercise->getPrevious()['log_type'] ?? null;
-            $new['log_type'] = $exercise->getAttribute('log_type');
-        }
 
         if (array_key_exists('aliases', $set)) {
             $oldAliases = $this->standardAliasNames($exercise);

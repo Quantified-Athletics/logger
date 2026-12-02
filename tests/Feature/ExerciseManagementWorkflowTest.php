@@ -54,8 +54,11 @@ class ExerciseManagementWorkflowTest extends TestCase
         $this->assertDatabaseHas('exercises', [
             'name' => 'Bench Press',
             'user_id' => $admin->id,
-            'log_type' => 'barbell',
         ]);
+        $this->assertSame('barbell', Exercise::withTrashed()->where([
+            'name' => 'Bench Press',
+            'user_id' => $admin->id,
+        ])->firstOrFail()->log_type);
 
         $exercise = Exercise::where('name', 'Bench Press')->first();
 
@@ -184,9 +187,14 @@ class ExerciseManagementWorkflowTest extends TestCase
             'id' => $personalExercise->id,
             'name' => 'Updated Custom Deadlift',
             'user_id' => $user->id,
-            'log_type' => 'bodyweight',
-            'deleted_at' => null
+            'deleted_at' => null,
         ]);
+        $this->assertSame('bodyweight', Exercise::withTrashed()->where([
+            'id' => $personalExercise->id,
+            'name' => 'Updated Custom Deadlift',
+            'user_id' => $user->id,
+            'deleted_at' => null,
+        ])->firstOrFail()->log_type);
 
         // 5. User can delete their own exercise (when no lift logs exist)
         $deleteResponse = $this->delete(route('exercises.destroy', $personalExercise));

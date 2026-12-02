@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\ExerciseLibrary\ExerciseLogTypeMaterialiser;
+use App\ExerciseLibrary\ExerciseFactsWriter;
 use App\Models\Exercise;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -42,7 +42,7 @@ class ExerciseFactory extends Factory
                 return;
             }
 
-            $facts = app(ExerciseLogTypeMaterialiser::class)->factsThatResolveTo($exercise, $logType) ?? [];
+            $facts = app(ExerciseFactsWriter::class)->factsThatResolveTo($exercise, $logType) ?? [];
             foreach ($facts as $column => $value) {
                 $exercise->setAttribute($column, $value);
             }

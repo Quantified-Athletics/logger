@@ -48,7 +48,7 @@ class ApplyExerciseLibraryOps extends Command
             return self::FAILURE;
         } catch (ExerciseLibraryOpsAppliedException $applied) {
             $this->error(sprintf(
-                'The ops were applied (%d added, %d updated, %d merged); rebuilding personal records failed: %s',
+                'The ops were applied (%d added, %d updated, %d merged); work after the commit failed: %s',
                 $applied->report['added'],
                 $applied->report['updated'],
                 $applied->report['merged'],

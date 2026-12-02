@@ -11,8 +11,8 @@ use Illuminate\Validation\Rule;
 
 /**
  * Creates an athlete's own exercise from the web form. Its equipment choice is written as facts
- * (`EquipmentChoices`, #128 S3); a `log_type` the request still sends is ignored, and the materialiser
- * derives the log type.
+ * (`EquipmentChoices`, #128 S3); a `log_type` the request still sends is ignored, and the log type is
+ * worked out from the facts when it is read (`ExerciseLogTypes`).
  */
 class CreateExerciseAction
 {

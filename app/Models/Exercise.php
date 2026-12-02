@@ -11,9 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
-use App\ExerciseLibrary\ExerciseLogTypeMaterialiser;
 use App\ExerciseLibrary\ExerciseLogTypes;
-use App\ExerciseLibrary\LogTypeChangePrRebuilder;
 use App\ExerciseLibrary\UtcMillisecondDateTime;
 use App\Sync\Models\Gym;
 use App\Services\ExerciseTypes\ExerciseTypeFactory;
@@ -114,24 +112,14 @@ class Exercise extends Model
 
         static::saving(function (Exercise $exercise) {
             static::refuseTwoOwners($exercise);
-            app(ExerciseLogTypeMaterialiser::class)->materialise($exercise);
-        });
-
-        static::updated(function (Exercise $exercise) {
-            app(ExerciseLogTypes::class)->forget($exercise);
-            if ($exercise->wasChanged('log_type')) {
-                app(LogTypeChangePrRebuilder::class)->logTypeChanged($exercise->id);
-            }
         });
 
         static::saved(function (Exercise $exercise) {
             app(ExerciseLogTypes::class)->forget($exercise);
-            app(ExerciseLogTypeMaterialiser::class)->reresolveGymRowsOn($exercise);
         });
 
         static::deleted(function (Exercise $exercise) {
             app(ExerciseLogTypes::class)->forget($exercise);
-            app(ExerciseLogTypeMaterialiser::class)->reresolveGymRowsOn($exercise);
         });
 
         static::deleting(function ($exercise) {

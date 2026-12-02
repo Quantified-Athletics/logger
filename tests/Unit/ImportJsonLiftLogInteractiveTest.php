@@ -50,8 +50,13 @@ class ImportJsonLiftLogInteractiveTest extends TestCase
             'canonical_name' => 'custom_exercise',
             'description' => 'Imported from JSON file',
             'user_id' => $user->id,
-            'log_type' => 'bodyweight'
         ]);
+        $this->assertSame('bodyweight', Exercise::withTrashed()->where([
+            'name' => 'Custom Exercise',
+            'canonical_name' => 'custom_exercise',
+            'description' => 'Imported from JSON file',
+            'user_id' => $user->id,
+        ])->firstOrFail()->log_type);
         
         $this->assertEquals('Custom Exercise', $result->name);
         $this->assertEquals('custom_exercise', $result->canonical_name);
@@ -78,8 +83,12 @@ class ImportJsonLiftLogInteractiveTest extends TestCase
             'name' => 'Weighted Exercise',
             'canonical_name' => 'weighted_exercise',
             'user_id' => $user->id,
-            'log_type' => 'barbell'
         ]);
+        $this->assertSame('barbell', Exercise::withTrashed()->where([
+            'name' => 'Weighted Exercise',
+            'canonical_name' => 'weighted_exercise',
+            'user_id' => $user->id,
+        ])->firstOrFail()->log_type);
         
         $this->assertEquals('regular', $result->strategyTypeName());
         $this->assertEquals($user->id, $result->user_id);
@@ -246,8 +255,12 @@ class ImportJsonLiftLogInteractiveTest extends TestCase
             'name' => 'New Exercise',
             'canonical_name' => 'new_exercise',
             'user_id' => $user->id,
-            'log_type' => 'barbell'
         ]);
+        $this->assertSame('barbell', Exercise::withTrashed()->where([
+            'name' => 'New Exercise',
+            'canonical_name' => 'new_exercise',
+            'user_id' => $user->id,
+        ])->firstOrFail()->log_type);
         
         $this->assertEquals('New Exercise', $result['exercise']->name);
         $this->assertEquals('new_exercise', $result['exercise']->canonical_name);

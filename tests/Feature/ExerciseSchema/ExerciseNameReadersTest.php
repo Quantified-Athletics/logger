@@ -63,7 +63,6 @@ class ExerciseNameReadersTest extends TestCase
         'app/Console/Commands/CreateDemoUser.php',
         'app/Console/Commands/ImportJsonLiftLog.php',
         'app/Console/Commands/ImportWodifyLiftLog.php',
-        'app/Console/Commands/PersistGlobalExercises.php',
         'app/Http/Controllers/ExerciseMatchingAliasController.php',
         'app/Http/Controllers/SimpleWorkoutController.php',
         'app/Services/ExerciseFormService.php',

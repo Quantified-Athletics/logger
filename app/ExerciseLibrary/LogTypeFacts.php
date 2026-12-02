@@ -5,7 +5,7 @@ namespace App\ExerciseLibrary;
 /**
  * One table from a log type to the record facts (`equipment`, `motion`, `kinds`, in the Cue record
  * shape) that make the log type rules (`LogTypeRules`) produce it (M7b, #128). A writer that is handed
- * a log type stores these facts, and the materialiser derives the log type.
+ * a log type stores these facts, and the log type is worked out from them when it is read (`ExerciseLogTypes`).
  *
  * Pure: it touches no database or model. Every row round-trips through the rules. Two log types have no
  * row, and a caller handed one drops it and the rules decide (#132): `barbell-complex`, which no facts

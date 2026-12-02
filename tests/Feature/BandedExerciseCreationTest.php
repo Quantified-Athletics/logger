@@ -43,8 +43,11 @@ class BandedExerciseCreationTest extends TestCase
         $this->assertDatabaseHas('exercises', [
             'name' => 'Banded Pull-ups',
             'user_id' => $this->user->id,
-            'log_type' => 'banded',
         ]);
+        $this->assertSame('banded', Exercise::withTrashed()->where([
+            'name' => 'Banded Pull-ups',
+            'user_id' => $this->user->id,
+        ])->firstOrFail()->log_type);
     }
 
     /** @test */
@@ -62,8 +65,11 @@ class BandedExerciseCreationTest extends TestCase
         $this->assertDatabaseHas('exercises', [
             'name' => 'Assisted Push-ups',
             'user_id' => $this->user->id,
-            'log_type' => 'banded',
         ]);
+        $this->assertSame('banded', Exercise::withTrashed()->where([
+            'name' => 'Assisted Push-ups',
+            'user_id' => $this->user->id,
+        ])->firstOrFail()->log_type);
     }
 
     /** @test */
@@ -81,8 +87,11 @@ class BandedExerciseCreationTest extends TestCase
         $this->assertDatabaseHas('exercises', [
             'name' => 'Banded Dips',
             'user_id' => $this->user->id,
-            'log_type' => 'banded',
         ]);
+        $this->assertSame('banded', Exercise::withTrashed()->where([
+            'name' => 'Banded Dips',
+            'user_id' => $this->user->id,
+        ])->firstOrFail()->log_type);
     }
 
     /** @test */
@@ -105,8 +114,11 @@ class BandedExerciseCreationTest extends TestCase
         $this->assertDatabaseHas('exercises', [
             'id' => $exercise->id,
             'name' => 'Updated Banded Exercise',
-            'log_type' => 'banded',
         ]);
+        $this->assertSame('banded', Exercise::withTrashed()->where([
+            'id' => $exercise->id,
+            'name' => 'Updated Banded Exercise',
+        ])->firstOrFail()->log_type);
     }
 
     /** @test */
@@ -127,8 +139,10 @@ class BandedExerciseCreationTest extends TestCase
         $response->assertRedirect(route('exercises.edit', $exercise));
         $this->assertDatabaseHas('exercises', [
             'id' => $exercise->id,
-            'log_type' => 'banded',
         ]);
+        $this->assertSame('banded', Exercise::withTrashed()->where([
+            'id' => $exercise->id,
+        ])->firstOrFail()->log_type);
     }
 
     /** @test */
@@ -147,8 +161,11 @@ class BandedExerciseCreationTest extends TestCase
         $this->assertDatabaseHas('exercises', [
             'name' => 'Global Banded Exercise',
             'user_id' => $this->admin->id,
-            'log_type' => 'banded',
         ]);
+        $this->assertSame('banded', Exercise::withTrashed()->where([
+            'name' => 'Global Banded Exercise',
+            'user_id' => $this->admin->id,
+        ])->firstOrFail()->log_type);
         
         // Promote to global
         $exercise = Exercise::where('name', 'Global Banded Exercise')->first();
@@ -159,8 +176,11 @@ class BandedExerciseCreationTest extends TestCase
         $this->assertDatabaseHas('exercises', [
             'name' => 'Global Banded Exercise',
             'user_id' => null,
-            'log_type' => 'banded',
         ]);
+        $this->assertSame('banded', Exercise::withTrashed()->where([
+            'name' => 'Global Banded Exercise',
+            'user_id' => null,
+        ])->firstOrFail()->log_type);
     }
 
     /** @test */
@@ -185,9 +205,13 @@ class BandedExerciseCreationTest extends TestCase
         $this->assertDatabaseHas('exercises', [
             'id' => $exercise->id,
             'name' => 'Updated Global Banded Exercise',
-            'log_type' => 'banded',
             'user_id' => null,
         ]);
+        $this->assertSame('banded', Exercise::withTrashed()->where([
+            'id' => $exercise->id,
+            'name' => 'Updated Global Banded Exercise',
+            'user_id' => null,
+        ])->firstOrFail()->log_type);
     }
 
     /** @test */

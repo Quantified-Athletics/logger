@@ -27,14 +27,14 @@ class CardioMigrationRegressionTest extends TestCase
         $this->actingAs($this->user);
 
         // Create a cardio exercise
-        $this->cardioExercise = Exercise::create([
+        $this->cardioExercise = Exercise::factory()->create([
             'name' => 'Run',
             'canonical_name' => 'run',
             'log_type' => 'cardio-distance',
         ]);
 
         // Create a regular exercise
-        $this->barbellExercise = Exercise::create([
+        $this->barbellExercise = Exercise::factory()->create([
             'name' => 'Bench Press',
             'canonical_name' => 'bench_press',
             'log_type' => 'barbell',

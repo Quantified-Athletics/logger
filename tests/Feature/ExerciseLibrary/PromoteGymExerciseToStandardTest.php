@@ -5,7 +5,7 @@ namespace Tests\Feature\ExerciseLibrary;
 use App\ExerciseLibrary\ExerciseLibraryChange;
 use App\ExerciseLibrary\ExerciseLibraryChangeSource;
 use App\ExerciseLibrary\ExerciseLibraryExportService;
-use App\ExerciseLibrary\ExerciseLogTypeMaterialiser;
+use App\ExerciseLibrary\ExerciseLogTypes;
 use App\ExerciseLibrary\GymExerciseRecordService;
 use App\ExerciseLibrary\LogTypeRules;
 use App\Models\Exercise;
@@ -302,7 +302,7 @@ class PromoteGymExerciseToStandardTest extends TestCase
         $this->assertNull($promoted->log_type_override);
         $this->assertNotNull($promoted->log_type);
         $this->assertSame(
-            app(LogTypeRules::class)->resolve(app(ExerciseLogTypeMaterialiser::class)->resolvableRecord($promoted)),
+            app(LogTypeRules::class)->resolve(app(ExerciseLogTypes::class)->record($promoted)),
             $promoted->log_type,
         );
     }

@@ -37,8 +37,11 @@ class CreateExerciseWorkflowTest extends TestCase
         $this->assertDatabaseHas('exercises', [
             'name' => $exerciseName,
             'user_id' => $this->user->id,
-            'log_type' => 'barbell'
         ]);
+        $this->assertSame('barbell', Exercise::withTrashed()->where([
+            'name' => $exerciseName,
+            'user_id' => $this->user->id,
+        ])->firstOrFail()->log_type);
 
         // Should redirect to lift-logs/create (without date param for today)
         $exercise = Exercise::where('name', $exerciseName)->first();

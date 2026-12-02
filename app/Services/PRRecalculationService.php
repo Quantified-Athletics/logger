@@ -46,7 +46,7 @@ class PRRecalculationService
 
             // SINGLE-PASS rebuild: resolve the family once, walk the logs chronologically accumulating
             // history IN MEMORY, shape PRs from metrics we already have, then reconcile them against
-            // the stored rows. The per-save detectPRsWithDetails path is untouched.
+            // the stored rows. Every completed log comes through here too (#141).
             $exercise = $includeTrashedExercise
                 ? $logs->first()->exercise()->withTrashed()->first()
                 : $logs->first()->exercise;

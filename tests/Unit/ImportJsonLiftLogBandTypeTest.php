@@ -302,7 +302,7 @@ class ImportJsonLiftLogBandTypeTest extends TestCase
         $user = $this->createTestUser();
         
         // Create a global exercise with resistance band type
-        $globalExercise = Exercise::create([
+        $globalExercise = Exercise::factory()->create([
             'name' => 'Global Banded Exercise',
             'canonical_name' => 'global_banded_exercise',
             'description' => 'Global exercise with resistance band',

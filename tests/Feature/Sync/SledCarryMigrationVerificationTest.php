@@ -21,19 +21,19 @@ class SledCarryMigrationVerificationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $sledEx = Exercise::create([
+        $sledEx = Exercise::factory()->create([
             'name' => 'Sled Push',
             'canonical_name' => 'sled_push',
             'log_type' => 'sled',
         ]);
 
-        $carryEx = Exercise::create([
+        $carryEx = Exercise::factory()->create([
             'name' => 'Farmers Walk',
             'canonical_name' => 'farmers_walk',
             'log_type' => 'weighted-carry',
         ]);
 
-        $holdEx = Exercise::create([
+        $holdEx = Exercise::factory()->create([
             'name' => 'Plank',
             'canonical_name' => 'plank',
             'log_type' => 'static-hold',
@@ -129,7 +129,7 @@ class SledCarryMigrationVerificationTest extends TestCase
     public function test_migration_b_clears_self_referential_and_soft_deletable_sled_prs(): void
     {
         $user = User::factory()->create();
-        $sledEx = Exercise::create([
+        $sledEx = Exercise::factory()->create([
             'name' => 'Sled Pull', 'canonical_name' => 'sled_pull',
             'log_type' => 'sled', ]);
         $sledLog = LiftLog::create([

@@ -275,7 +275,7 @@ class GymLogTypeResolutionTest extends TestCase
     #[Test]
     public function a_log_on_a_row_written_with_a_log_type_changes_nothing(): void
     {
-        $row = Exercise::create(['name' => 'My Sled', 'canonical_name' => 'my_sled',
+        $row = Exercise::factory()->create(['name' => 'My Sled', 'canonical_name' => 'my_sled',
             'user_id' => User::factory()->create()->id, 'log_type' => 'sled']);
         $this->assertSame(['sled-push'], $row->equipment);
 

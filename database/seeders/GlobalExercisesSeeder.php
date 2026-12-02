@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\ExerciseLibrary\ExerciseFactsWriter;
 use Illuminate\Database\Seeder;
 use App\Models\Exercise;
 
@@ -16,12 +17,25 @@ class GlobalExercisesSeeder extends Seeder
         $exercises = $this->getHardcodedExercises();
         
         foreach ($exercises as $exerciseData) {
-            Exercise::create($exerciseData);
+            $this->withFacts(new Exercise($exerciseData))->save();
         }
         
         $this->command->info("Successfully created " . count($exercises) . " exercises");
 
         $this->seedCarrySplitExercises();
+    }
+
+    /**
+     * The row's `log_type` written as the facts that resolve to it (`ExerciseFactsWriter`), since an
+     * exercise's log type is worked out from its facts when it is read (#141).
+     */
+    private function withFacts(Exercise $exercise): Exercise
+    {
+        $logType = $exercise->getAttributes()['log_type'] ?? null;
+        unset($exercise['log_type']);
+        app(ExerciseFactsWriter::class)->write($exercise, [], is_string($logType) ? $logType : null);
+
+        return $exercise;
     }
 
     /**
@@ -87,10 +101,13 @@ class GlobalExercisesSeeder extends Seeder
         ];
 
         foreach ($carrySplitExercises as $exerciseData) {
-            Exercise::firstOrCreate(
+            $exercise = Exercise::firstOrNew(
                 ['canonical_name' => $exerciseData['canonical_name']],
                 $exerciseData
             );
+            if (! $exercise->exists) {
+                $this->withFacts($exercise)->save();
+            }
         }
 
         $this->command->info('Seeded ' . count($carrySplitExercises) . ' carry-split exercises');

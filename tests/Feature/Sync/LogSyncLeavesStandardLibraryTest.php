@@ -23,7 +23,7 @@ class LogSyncLeavesStandardLibraryTest extends TestCase
     public function a_log_whose_name_differs_from_a_matched_standard_exercise_leaves_it_unchanged(): void
     {
         $this->travelTo(now()->subDay());
-        $standard = Exercise::create(['name' => 'Bench Press', 'canonical_name' => 'bench_press', 'log_type' => 'barbell']);
+        $standard = Exercise::factory()->create(['name' => 'Bench Press', 'canonical_name' => 'bench_press', 'log_type' => 'barbell']);
         $before = $standard->fresh();
         $this->travelBack();
 
@@ -75,7 +75,7 @@ class LogSyncLeavesStandardLibraryTest extends TestCase
     public function an_unknown_name_another_user_has_as_a_private_exercise_stays_private(): void
     {
         $other = User::factory()->create();
-        $private = Exercise::create([
+        $private = Exercise::factory()->create([
             'name' => 'Zercher Squat',
             'canonical_name' => 'zercher_squat',
             'log_type' => 'barbell',
@@ -97,7 +97,7 @@ class LogSyncLeavesStandardLibraryTest extends TestCase
     public function the_athletes_own_soft_deleted_exercise_is_restored_and_used(): void
     {
         $athlete = User::factory()->create();
-        $own = Exercise::create([
+        $own = Exercise::factory()->create([
             'name' => 'Zercher Squat',
             'canonical_name' => 'zercher_squat',
             'log_type' => 'barbell',
@@ -134,7 +134,7 @@ class LogSyncLeavesStandardLibraryTest extends TestCase
     public function a_new_canonical_name_under_a_name_the_athlete_already_has_uses_that_exercise(): void
     {
         $athlete = User::factory()->create();
-        $own = Exercise::create([
+        $own = Exercise::factory()->create([
             'name' => 'Zercher Squat',
             'canonical_name' => 'zercher_squat_1',
             'log_type' => 'barbell',
@@ -154,13 +154,13 @@ class LogSyncLeavesStandardLibraryTest extends TestCase
     public function a_rename_to_a_name_the_athlete_already_has_keeps_the_old_name(): void
     {
         $athlete = User::factory()->create();
-        $matched = Exercise::create([
+        $matched = Exercise::factory()->create([
             'name' => 'Zercher Squat',
             'canonical_name' => 'zercher_squat',
             'log_type' => 'barbell',
             'user_id' => $athlete->id,
         ]);
-        Exercise::create([
+        Exercise::factory()->create([
             'name' => 'Front Zercher',
             'canonical_name' => 'front_zercher',
             'log_type' => 'barbell',

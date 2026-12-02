@@ -15,13 +15,9 @@ use App\Models\PersonalRecord;
 use App\Models\User;
 use App\Services\PRRecalculationService;
 use App\Sync\Models\Gym;
-use Illuminate\Database\Events\QueryExecuted;
-use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Testing\TestResponse;
 use Mockery;
 use PHPUnit\Framework\Attributes\Test;
@@ -30,12 +26,10 @@ use Tests\TestCase;
 /**
  * #96 S1: an exercise's log type comes only from its override or its record, never from its lift logs.
  * A save that would move an exercise with lift logs into another PR family takes the new log type, with
- * no override written; a lift log never changes its exercise. When a save changes an existing
- * exercise's `log_type`, its PRs are rebuilt for every athlete with logs on it, once per changed
- * exercise after the save commits, and a command saving many rows rebuilds once. The rebuild takes the
- * live path, a transaction per athlete with old PRs soft-deleted, so high-fives and comments stay. The log type report
- * (`--drift`) lists the logs in another PR family than their exercise, and every gym row with an
- * override.
+ * no override written; a lift log never changes its exercise. When an edit changes an
+ * exercise's log type, its PRs are rebuilt for every athlete with logs on it on the next scheduled run
+ * (`prs:follow-exercises`, #141), with old PRs soft-deleted, so high-fives and comments on the PRs that
+ * still hold stay.
  */
 class LogsNeverSteerLogTypeTest extends TestCase
 {
@@ -203,6 +197,7 @@ class LogsNeverSteerLogTypeTest extends TestCase
         $this->assertNotSame([], $otherBefore);
 
         $this->saveGym('gym_db_press', ['name' => 'DB Press', 'equipment' => ['dumbbells']]);
+        $this->followExercises();
 
         $this->assertContains('one_rm', $this->prTypes($row, $first));
         $this->assertContains('one_rm', $this->prTypes($row, $second));
@@ -227,6 +222,7 @@ class LogsNeverSteerLogTypeTest extends TestCase
             false,
             ExerciseLibraryChangeSource::Command,
         );
+        $this->followExercises();
 
         $this->assertContains('one_rm', $this->prTypes($row, $athlete));
         $this->assertSame($otherBefore, $this->prRows($other));
@@ -242,6 +238,7 @@ class LogsNeverSteerLogTypeTest extends TestCase
         $this->assertNotContains('one_rm', $this->prTypes($row, $athlete));
 
         $row->update(['equipment' => ['dumbbells']]);
+        $this->followExercises();
 
         $this->assertContains('one_rm', $this->prTypes($row, $athlete));
     }
@@ -260,46 +257,12 @@ class LogsNeverSteerLogTypeTest extends TestCase
         $comment = PRComment::create(['user_id' => $friend->id, 'personal_record_id' => $record->id, 'comment' => 'Strong']);
 
         $row->update(['equipment' => ['dumbbells']]);
+        $this->followExercises();
 
         $this->assertContains('one_rm', $this->prTypes($row, $athlete));
         $this->assertFalse(PersonalRecord::withTrashed()->findOrFail($record->id)->trashed(), 'A PR that still holds keeps its row (#111).');
         $this->assertTrue(PRHighFive::query()->whereKey($highFive->id)->exists());
         $this->assertTrue(PRComment::query()->whereKey($comment->id)->exists());
-    }
-
-    #[Test]
-    public function a_type_change_rebuilds_each_athletes_prs_inside_its_own_transaction(): void
-    {
-        $first = User::factory()->create();
-        $second = User::factory()->create();
-        $row = $this->saveGym('gym_db_press', ['name' => 'DB Press', 'equipment' => []]);
-        $this->logOn($row, $first, 'bodyweight', '2026-11-01 09:00:00', [[40, 10]]);
-        $this->logOn($row, $second, 'bodyweight', '2026-11-02 09:00:00', [[30, 8]]);
-        app(PRRecalculationService::class)->recalculateAllPRsBatch();
-
-        $baseLevel = DB::transactionLevel();
-        $transaction = 0;
-        $writes = [];
-        Event::listen(TransactionBeginning::class, function () use ($baseLevel, &$transaction): void {
-            if (DB::transactionLevel() === $baseLevel + 1) {
-                $transaction++;
-            }
-        });
-        DB::listen(function (QueryExecuted $query) use (&$transaction, &$writes): void {
-            if (preg_match('/^\s*(insert into|update|delete from)\s+"personal_records"/i', $query->sql) === 1) {
-                $writes[] = ['transaction' => $transaction, 'level' => DB::transactionLevel(), 'sql' => $query->sql];
-            }
-        });
-
-        $this->saveGym('gym_db_press', ['name' => 'DB Press', 'equipment' => ['dumbbells']]);
-
-        $this->assertNotSame([], $writes);
-        foreach ($writes as $write) {
-            $this->assertGreaterThan($baseLevel, $write['level'], 'A PR write ran outside a transaction: '.$write['sql']);
-        }
-        $this->assertCount(2, array_unique(array_column($writes, 'transaction')), 'Each athlete is rebuilt in its own transaction.');
-        $this->assertContains('one_rm', $this->prTypes($row, $first));
-        $this->assertContains('one_rm', $this->prTypes($row, $second));
     }
 
     #[Test]
@@ -357,94 +320,12 @@ class LogsNeverSteerLogTypeTest extends TestCase
         $this->assertSame(['log_type' => 'bodyweight', 'log_type_override' => null], $row->fresh()->only(['log_type', 'log_type_override']));
     }
 
-    #[Test]
-    public function resolve_log_types_over_three_changed_exercises_rebuilds_their_prs_once_and_not_the_unchanged_ones(): void
+    /**
+     * The scheduled run that follows exercise edits with their PRs (#141, `prs:follow-exercises`).
+     */
+    private function followExercises(): void
     {
-        $athlete = User::factory()->create();
-        $press = $this->standard('press', ['equipment' => ['barbell'], 'motion' => 'push']);
-        $backSquat = $this->standard('back_squat', ['equipment' => ['barbell'], 'motion' => 'squat']);
-        $boxSquat = $this->standard('box_squat', ['equipment' => ['barbell'], 'motion' => 'squat']);
-        $swing = $this->standard('kb_swing', ['equipment' => ['kettlebell'], 'motion' => 'hinge']);
-        foreach ([$press, $backSquat, $swing] as $exercise) {
-            $this->logOn($exercise, $athlete, 'barbell', '2026-11-01 09:00:00');
-        }
-        $this->app->instance(LogTypeRules::class, new LogTypeRules([
-            ['logType' => 'static-hold', 'when' => [['field' => 'motion', 'has' => 'squat']]],
-            ['logType' => 'kettlebell', 'when' => [['field' => 'equipment', 'has' => 'barbell'], ['field' => 'motion', 'has' => 'push']]],
-            ...(new LogTypeRules)->rules(),
-        ]));
-
-        $second = User::factory()->create();
-        $this->logOn($backSquat, $second, 'barbell', '2026-11-02 09:00:00');
-
-        $recalculation = Mockery::mock(PRRecalculationService::class);
-        $recalculation->shouldNotReceive('recalculateAllPRsBatch');
-        $recalculation->shouldReceive('recalculateAllPRsForExercise')->once()->with($athlete->id, $press->id);
-        $recalculation->shouldReceive('recalculateAllPRsForExercise')->once()->with($athlete->id, $backSquat->id);
-        $recalculation->shouldReceive('recalculateAllPRsForExercise')->once()->with($second->id, $backSquat->id);
-        $this->app->instance(PRRecalculationService::class, $recalculation);
-
-        $this->assertSame(0, Artisan::call('exercise-library:resolve-log-types', ['--no-interaction' => true]));
-
-        $this->assertSame('static-hold', $backSquat->fresh()->log_type);
-        $this->assertNull($backSquat->fresh()->log_type_override);
-    }
-
-    #[Test]
-    public function resolve_log_types_check_rebuilds_no_prs(): void
-    {
-        $athlete = User::factory()->create();
-        $backSquat = $this->standard('back_squat', ['equipment' => ['barbell'], 'motion' => 'squat']);
-        $this->logOn($backSquat, $athlete, 'barbell', '2026-11-01 09:00:00');
-        $this->app->instance(LogTypeRules::class, new LogTypeRules([
-            ['logType' => 'static-hold', 'when' => [['field' => 'motion', 'has' => 'squat']]],
-            ...(new LogTypeRules)->rules(),
-        ]));
-
-        $recalculation = Mockery::mock(PRRecalculationService::class);
-        $recalculation->shouldNotReceive('recalculateAllPRsForExercise');
-        $recalculation->shouldNotReceive('recalculateAllPRsBatch');
-        $this->app->instance(PRRecalculationService::class, $recalculation);
-
-        $this->assertSame(0, Artisan::call('exercise-library:resolve-log-types', ['--check' => true, '--no-interaction' => true]));
-        $this->assertSame('barbell', $backSquat->fresh()->getAttributes()['log_type'], 'The stored copy is left as it was.');
-
-        $this->assertSame(0, Artisan::call('exercise-library:resolve-log-types', ['--check' => true, '--no-interaction' => true]));
-    }
-
-    #[Test]
-    public function the_drift_report_lists_logs_in_another_pr_family(): void
-    {
-        $athlete = User::factory()->create();
-        $standard = $this->standard('db_press', ['equipment' => []]);
-        $this->logOn($standard, $athlete, 'dual-dumbbell', '2026-11-01 09:00:00');
-        $this->logOn($standard, $athlete, 'dual-dumbbell', '2026-11-02 09:00:00');
-        $this->logOn($standard, $athlete, 'bodyweight-reps', '2026-11-03 09:00:00');
-        $this->logOn($standard, $athlete, 'static-hold', '2026-11-04 09:00:00');
-        $fits = $this->standard('back_squat', ['equipment' => ['barbell']]);
-        $this->logOn($fits, $athlete, 'barbell', '2026-11-01 09:00:00');
-        $this->logOn($fits, $athlete, 'kettlebell', '2026-11-02 09:00:00');
-        $this->saveGym('gym_plank', ['name' => 'Gym Plank', 'equipment' => []]);
-
-        $this->assertSame(0, Artisan::call('exercise-library:log-types', ['--drift' => true, '--json' => true, '--no-interaction' => true]));
-        $report = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
-
-        $this->assertSame([[
-            'exercise_id' => $standard->id,
-            'canonical_name' => 'db_press',
-            'owner' => 'standard',
-            'log_type' => 'bodyweight',
-            'lift_logs' => 4,
-            'other_family_lift_logs' => 3,
-            'other_family_log_types' => ['dual-dumbbell', 'static-hold'],
-        ]], $report['drifted_logs']);
-        $this->assertArrayNotHasKey('gym_overrides', $report);
-
-        $this->artisan('exercise-library:log-types', ['--drift' => true, '--no-interaction' => true])
-            ->expectsOutputToContain('db_press')
-            ->expectsOutputToContain('Exercises with logs in another PR family: 1')
-            ->doesntExpectOutputToContain('override')
-            ->assertExitCode(0);
+        $this->artisan('prs:follow-exercises', ['--no-interaction' => true])->assertSuccessful();
     }
 
     private function pushLog(User $athlete, string $name, string $canonicalName, string $logType): TestResponse

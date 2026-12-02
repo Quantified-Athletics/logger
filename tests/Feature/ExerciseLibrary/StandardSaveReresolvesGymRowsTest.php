@@ -15,8 +15,10 @@ use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
 /**
- * #83 S2: a standard row and its gym rows stay consistent. Saving a standard row re-resolves the live
- * gym diff rows on its `canonical_name`, in any gym. The activity log records the new log type (#91). A gym row whose own fields decide keeps its log type.
+ * #83 S2: a standard row and its gym rows stay consistent. Since #141 a gym diff row's log type is worked
+ * out from its layered record when it is read, so after a standard row's save the live gym rows on its
+ * `canonical_name`, in any gym, read the new log type without being saved. A gym row whose own fields
+ * decide keeps its log type.
  */
 class StandardSaveReresolvesGymRowsTest extends TestCase
 {
@@ -133,7 +135,7 @@ class StandardSaveReresolvesGymRowsTest extends TestCase
     #[Test]
     public function promoting_an_athletes_exercise_re_resolves_the_gym_rows_on_its_id(): void
     {
-        $athletes = Exercise::create(['name' => 'Db Row', 'canonical_name' => 'db_row',
+        $athletes = Exercise::factory()->create(['name' => 'Db Row', 'canonical_name' => 'db_row',
             'user_id' => User::factory()->create()->id, 'equipment' => ['dumbbells'], 'log_type' => 'static-hold']);
         $row = $this->saveGym('flagship', 'db_row', ['name' => 'Db Row', 'equipment' => ['dumbbell']]);
         $this->assertSame('single-dumbbell', $row->log_type);
