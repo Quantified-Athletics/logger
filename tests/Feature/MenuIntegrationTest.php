@@ -211,4 +211,30 @@ class MenuIntegrationTest extends TestCase
         $this->assertNull($subMenu, 'Sub-menu should be null when no parent menu is active');
         $this->assertFalse($menuService->shouldShowSubMenu());
     }
+
+    /** @test */
+    public function gym_exercises_route_shows_settings_sub_menu_with_exercises_active()
+    {
+        $this->actingAs($this->adminUser);
+
+        $this->app['request']->setRouteResolver(function () {
+            $route = new \Illuminate\Routing\Route(['GET'], '/exercises/gym', []);
+            $route->name('exercises.gym');
+            return $route;
+        });
+
+        $menuService = app(MenuService::class);
+
+        $cog = collect($menuService->getUtilityMenu())->firstWhere('icon', 'fa-cog');
+        $this->assertTrue($cog['active'], 'Settings cog should be active on exercises.gym');
+
+        $this->assertTrue($menuService->shouldShowSubMenu());
+        $subMenu = collect($menuService->getSubMenu());
+        $this->assertNotNull($subMenu->firstWhere('label', 'Users'));
+
+        $exercisesItem = $subMenu->firstWhere('label', 'Exercises');
+        $this->assertNotNull($exercisesItem);
+        $this->assertTrue($exercisesItem['active'], 'Exercises item should be active on exercises.gym');
+        $this->assertSame([], $subMenu->where('active', true)->pluck('label')->diff(['Exercises'])->values()->all());
+    }
 }

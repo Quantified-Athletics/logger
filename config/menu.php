@@ -136,7 +136,7 @@ return [
             'label' => null,
             'icon' => 'fa-cog',
             'route' => 'profile.edit', // Default route - profile for all users
-            'patterns' => ['users.*', 'exercises.index', 'exercises.create', 'exercises.edit', 'exercises.destroy', 'profile.edit', 'profile.edit-preferences', 'connections.index'],
+            'patterns' => ['users.*', 'exercises.index', 'exercises.gym', 'exercises.create', 'exercises.edit', 'exercises.destroy', 'profile.edit', 'profile.edit-preferences', 'connections.index'],
             'style' => 'padding: 14px 8px',
             'children' => [
                 // Admin-only items
@@ -149,7 +149,7 @@ return [
                 [
                     'label' => 'Exercises',
                     'route' => 'exercises.index',
-                    'patterns' => ['exercises.index', 'exercises.create', 'exercises.edit', 'exercises.destroy'],
+                    'patterns' => ['exercises.index', 'exercises.gym', 'exercises.create', 'exercises.edit', 'exercises.destroy'],
                     'roles' => ['Admin'],
                 ],
                 // Available to all users
