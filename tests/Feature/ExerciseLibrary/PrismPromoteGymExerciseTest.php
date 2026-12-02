@@ -264,6 +264,40 @@ class PrismPromoteGymExerciseTest extends TestCase
         $this->assertSame($before, $this->state());
     }
 
+    /**
+     * #138 S1: the editor list alone is not enough; a library editor is an Admin on the list.
+     */
+    #[Test]
+    public function an_allowlisted_non_admin_is_refused_on_promote_merge_and_merge_into_another(): void
+    {
+        $this->standard('carry', 'Carry', ['aliases' => ['DB Carry'], 'equipment' => ['dumbbells']]);
+        $this->standard('db_pullover', 'DB Pullover', ['equipment' => ['dumbbells']]);
+        $this->gymOnly();
+        $this->gymEdit('flagship', ['equipment' => ['kettlebells']]);
+        $this->gymOnly('the-cove', 'db_pullover_1', ['name' => 'Cove Pullover']);
+        $listedNonAdmin = User::factory()->create();
+        config(['exercise_library.editors' => [$listedNonAdmin->email]]);
+        $before = $this->state();
+
+        $this->promote('flagship', 'sandbag_shoulder', ['reason' => 'promote'], $listedNonAdmin)->assertForbidden();
+        $this->promote('flagship', 'carry', ['reason' => 'merge'], $listedNonAdmin)->assertForbidden();
+        $this->promote('the-cove', 'db_pullover_1', ['reason' => 'merge into', 'into' => 'db_pullover'], $listedNonAdmin)->assertForbidden();
+
+        $this->assertSame($before, $this->state());
+    }
+
+    #[Test]
+    public function an_admin_not_on_the_editor_list_is_refused(): void
+    {
+        $this->gymOnly();
+        config(['exercise_library.editors' => ['someone-else@example.test']]);
+        $before = $this->state();
+
+        $this->promote('flagship', 'sandbag_shoulder', ['reason' => 'why not'])->assertForbidden();
+
+        $this->assertSame($before, $this->state());
+    }
+
     #[Test]
     public function a_signed_out_request_is_unauthorised(): void
     {
