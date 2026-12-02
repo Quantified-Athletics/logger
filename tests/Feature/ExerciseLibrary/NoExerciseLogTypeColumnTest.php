@@ -45,8 +45,6 @@ class NoExerciseLogTypeColumnTest extends TestCase
      * @var array<string, string>
      */
     private const LOG_TYPE_QUERIES_THAT_ARE_NOT_EXERCISE_QUERIES = [
-        'app/ExerciseLibrary/ExerciseLogTypeMaterialiser.php' => 'groups lift_logs.log_type; deleted in S4',
-        'app/ExerciseLibrary/LogTypeReportService.php' => 'groups lift_logs.log_type; deleted in S4',
     ];
 
     /**
@@ -56,10 +54,7 @@ class NoExerciseLogTypeColumnTest extends TestCase
      * @var array<string, string>
      */
     private const LOG_TYPE_WRITERS_THAT_ARE_NOT_EXERCISE_WRITES = [
-        'app/ExerciseLibrary/ExerciseLogTypeMaterialiser.php' => 'the stored copy\'s writer; deleted in S4',
-        'app/ExerciseLibrary/ExerciseLibraryOpsService.php' => 'a change row\'s log_type lines; removed in S4',
-        'app/ExerciseLibrary/LogTypeReportService.php' => 'a report row reads the log type; deleted in S4',
-        'app/ExerciseLibrary/LogTypeResolutionService.php' => 'an activity entry reads the log type; deleted in S4',
+        'app/ExerciseLibrary/ExerciseLogTypeMaterialiser.php' => 'only the two shipped data migrations of #83 and #128 call it',
         'app/Sync/Actions/StoreSyncLogAction.php' => 'writes lift_logs.log_type',
         'app/Actions/LiftLogs/CreateLiftLogAction.php' => 'writes lift_logs.log_type',
         'app/Actions/LiftLogs/UpdateLiftLogAction.php' => 'writes lift_logs.log_type',
