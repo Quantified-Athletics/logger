@@ -67,18 +67,13 @@ A sub-menu is created by adding a `children` array to a main menu item in `confi
         'icon' => 'fa-dumbbell',
         'route' => 'mobile-entry.lifts',
         'patterns' => [ // These patterns make the parent 'Lifts' item active
-            'exercises.*', 'lift-logs.*', 'mobile-entry.lifts', 'workouts.*',
+            'exercises.*', 'lift-logs.*', 'mobile-entry.lifts',
         ],
         'children' => [ // This array defines the sub-menu
             [
-                'label' => 'Workouts',
-                'route' => 'workouts.index',
-                'patterns' => ['workouts.*'], // This pattern makes this specific child active
-            ],
-            [
                 'label' => 'History',
                 'route' => 'lift-logs.index',
-                'patterns' => ['lift-logs.*'],
+                'patterns' => ['lift-logs.*'], // This pattern makes this specific child active
             ],
         ],
     ],

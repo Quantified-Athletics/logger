@@ -64,7 +64,7 @@ class WorkoutFeatureGoneTest extends TestCase
             'app/Http/Controllers/'.'Workout'.'Controller.php',
             'app/Http/Controllers/Simple'.'Workout'.'Controller.php',
             'app/Http/Controllers/Exercise'.'Matching'.'AliasController.php',
-            'app/Http/Controllers/Concerns/DetectsSimple'.'Workouts.php',
+            'app/Http/Controllers/Concerns/DetectsSimple'.'Work'.'outs.php',
             'app/Models/'.'Workout'.'.php',
             'app/Models/'.'Workout'.'Exercise.php',
             'app/Models/Exercise'.'Matching'.'Alias.php',

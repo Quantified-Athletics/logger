@@ -15,7 +15,6 @@ use App\Http\Controllers\ExerciseController;
 use App\Http\Controllers\LiftLogController;
 use App\Http\Controllers\BodyLogController;
 use App\Http\Controllers\MeasurementTypeController;
-use App\Http\Controllers\WorkoutController;
 use App\Http\Controllers\FeedController;
 
 // Breeze Routes
@@ -112,38 +111,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('exercises/{exercise}/merge', [ExerciseController::class, 'merge'])->name('exercises.merge');
 
     Route::resource('lift-logs', LiftLogController::class)->except(['show']);
-
-    // Exercise Matching Aliases
-    Route::get('exercise-aliases/create', [App\Http\Controllers\ExerciseMatchingAliasController::class, 'create'])->name('exercise-aliases.create');
-    Route::get('exercise-aliases/store', [App\Http\Controllers\ExerciseMatchingAliasController::class, 'store'])->name('exercise-aliases.store');
-    Route::post('exercise-aliases/create-and-link', [App\Http\Controllers\ExerciseMatchingAliasController::class, 'createAndLink'])->name('exercise-aliases.create-and-link');
-
-    // Workouts - Simple Mode
-    Route::get('workouts/create-simple', [App\Http\Controllers\SimpleWorkoutController::class, 'create'])
-        ->name('workouts.create-simple');
-    Route::post('workouts/store-simple', [App\Http\Controllers\SimpleWorkoutController::class, 'store'])
-        ->name('workouts.store-simple');
-    Route::get('workouts/{workout}/edit-simple', [App\Http\Controllers\SimpleWorkoutController::class, 'edit'])
-        ->name('workouts.edit-simple');
-    Route::put('workouts/{workout}/update-simple', [App\Http\Controllers\SimpleWorkoutController::class, 'update'])
-        ->name('workouts.update-simple');
-    
-    // Simple workout exercise management
-    Route::get('workouts/new/add-exercise', [App\Http\Controllers\SimpleWorkoutController::class, 'addExercise'])
-        ->name('simple-workouts.add-exercise-new');
-    Route::post('workouts/new/create-exercise', [App\Http\Controllers\SimpleWorkoutController::class, 'createExercise'])
-        ->name('simple-workouts.create-exercise-new');
-    Route::get('workouts/{workout}/add-exercise', [App\Http\Controllers\SimpleWorkoutController::class, 'addExercise'])
-        ->name('simple-workouts.add-exercise');
-    Route::post('workouts/{workout}/create-exercise', [App\Http\Controllers\SimpleWorkoutController::class, 'createExercise'])
-        ->name('simple-workouts.create-exercise');
-    Route::get('workouts/{workout}/exercises/{exercise}/move', [App\Http\Controllers\SimpleWorkoutController::class, 'moveExercise'])
-        ->name('simple-workouts.move-exercise');
-    Route::delete('workouts/{workout}/exercises/{exercise}', [App\Http\Controllers\SimpleWorkoutController::class, 'removeExercise'])
-        ->name('simple-workouts.remove-exercise');
-    
-    // Workouts - Advanced Mode (WOD Syntax)
-    Route::resource('workouts', WorkoutController::class)->except(['show']);
 
     // Mobile Entry - Supports date parameter
     Route::get('mobile-entry/lifts', [MobileEntryController::class, 'lifts'])->name('mobile-entry.lifts');
