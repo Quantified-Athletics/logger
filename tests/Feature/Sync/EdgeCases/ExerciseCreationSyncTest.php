@@ -47,6 +47,7 @@ class ExerciseCreationSyncTest extends TestCase
             'canonical_name' => 'jefferson_squat',
             'exercise_type' => 'regular',
             'log_type' => 'barbell',
+            'equipment' => ['barbell'],
             'show_in_feed' => true,
         ]);
 

@@ -17,19 +17,26 @@ class LoadOutputIntegrationTest extends TestCase
     use RefreshDatabase;
 
     /** @test */
-    public function exercise_resolver_routes_weighted_carry_and_sled_to_load_output()
+    public function exercise_resolver_creates_with_no_facts_and_the_facts_route_carry_and_sled_to_load_output()
     {
         $resolver = new ExerciseResolverService();
         $user = User::factory()->create();
 
-        $carryEx = $resolver->resolve('Farmer Carry', $user, 'weighted-carry-2-kb');
-        $this->assertEquals('load_output', $carryEx->strategyTypeName());
+        $carryEx = $resolver->resolve('Farmer Carry', $user);
+        $this->assertNull($carryEx->equipment);
+        $this->assertNull($carryEx->motion);
+        $this->assertEquals('bodyweight', $carryEx->strategyTypeName());
 
-        $sledEx = $resolver->resolve('Sled Push', $user, 'sled');
-        $this->assertEquals('load_output', $sledEx->strategyTypeName());
+        $carryEx->update(['equipment' => ['kettlebells'], 'motion' => 'carry']);
+        $this->assertEquals('load_output', $carryEx->fresh()->strategyTypeName());
 
-        $holdEx = $resolver->resolve('Plank', $user, 'static-hold');
-        $this->assertEquals('static_hold', $holdEx->strategyTypeName());
+        $sledEx = $resolver->resolve('Sled Push', $user);
+        $sledEx->update(['equipment' => ['sled-push']]);
+        $this->assertEquals('load_output', $sledEx->fresh()->strategyTypeName());
+
+        $holdEx = $resolver->resolve('Plank', $user);
+        $holdEx->update(['motion' => 'isometric']);
+        $this->assertEquals('static_hold', $holdEx->fresh()->strategyTypeName());
     }
 
     /** @test */

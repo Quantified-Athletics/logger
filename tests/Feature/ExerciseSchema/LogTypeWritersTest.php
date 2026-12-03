@@ -57,13 +57,14 @@ class LogTypeWritersTest extends TestCase
     }
 
     #[Test]
-    public function a_sync_client_that_sends_both_stores_its_log_type(): void
+    public function a_sync_client_that_sends_both_gets_the_log_type_its_equipment_gives(): void
     {
         $this->withHeaders($this->syncHeaders)->postJson('/api/sync/exercises', [
             'title' => 'Goblet Squat',
             'canonical_name' => 'goblet_squat',
             'exercise_type' => 'banded_resistance',
             'log_type' => 'kettlebell',
+            'equipment' => ['kettlebell'],
         ])->assertStatus(201);
 
         $exercise = Exercise::where('canonical_name', 'goblet_squat')->firstOrFail();

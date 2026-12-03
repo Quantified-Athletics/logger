@@ -143,18 +143,18 @@ class GymRowsStayOutOfStandardReadsTest extends TestCase
         $athlete = User::factory()->create();
         $resolver = app(ExerciseResolverService::class);
 
-        $this->assertTrue($resolver->resolve('Banded Push-Up', $athlete, null, 'banded_push_up')->is($this->standard));
-        $this->assertTrue($resolver->resolve('Band Push-Up', $athlete, null, 'band_push_up')->is($this->standard));
+        $this->assertTrue($resolver->resolve('Banded Push-Up', $athlete, 'banded_push_up')->is($this->standard));
+        $this->assertTrue($resolver->resolve('Band Push-Up', $athlete, 'band_push_up')->is($this->standard));
 
         // #80: a gym-only exercise one gym holds is matched by id, name or gym alias.
-        $this->assertTrue($resolver->resolve('Flagship Sled Drag', $athlete, null, 'flagship_sled_drag')->is($this->gymOnly));
-        $this->assertTrue($resolver->resolve('Sled Pull', $athlete, null, 'sled_pull')->is($this->gymOnly));
+        $this->assertTrue($resolver->resolve('Flagship Sled Drag', $athlete, 'flagship_sled_drag')->is($this->gymOnly));
+        $this->assertTrue($resolver->resolve('Sled Pull', $athlete, 'sled_pull')->is($this->gymOnly));
 
         foreach ([
             ['Flagship Band Push', 'flagship_band_push'],
             ['Old Sled Drag', 'old_sled_drag'],
         ] as [$name, $canonical]) {
-            $resolved = $resolver->resolve($name, $athlete, null, $canonical);
+            $resolved = $resolver->resolve($name, $athlete, $canonical);
 
             $this->assertNotContains($resolved->id, $this->gymAndOtherUserIds(), "{$name} reached a gym or another user's row.");
             $this->assertSame($athlete->id, $resolved->user_id, "{$name} should become the athlete's own exercise.");
@@ -168,7 +168,7 @@ class GymRowsStayOutOfStandardReadsTest extends TestCase
         ExerciseAlias::create(['user_id' => null, 'exercise_id' => $this->gymOnly->id, 'alias_name' => 'Plate Push']);
         ExerciseAlias::create(['user_id' => null, 'exercise_id' => $this->standard->id, 'alias_name' => 'Plate Push']);
 
-        $resolved = app(ExerciseResolverService::class)->resolve('Plate Push', User::factory()->create(), null, 'plate_push');
+        $resolved = app(ExerciseResolverService::class)->resolve('Plate Push', User::factory()->create(), 'plate_push');
 
         $this->assertTrue($resolved->is($this->standard));
     }

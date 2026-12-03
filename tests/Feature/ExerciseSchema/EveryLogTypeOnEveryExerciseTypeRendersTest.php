@@ -69,11 +69,11 @@ class EveryLogTypeOnEveryExerciseTypeRendersTest extends TestCase
     }
 
     /**
-     * The record field a log type with no `LogTypeFacts` row needs for the rules to produce it (#132).
+     * The record field a log type with no factory row (`FactoryFactsForLogType`) needs for the rules to produce it (#132).
      *
      * @return array<string, mixed>
      */
-    private static function factsNoLogTypeFactsReach(string $logType): array
+    private static function factsNoFactoryRowReaches(string $logType): array
     {
         return $logType === 'barbell-complex' ? ['members' => ['back_squat', 'front_squat']] : [];
     }
@@ -101,7 +101,7 @@ class EveryLogTypeOnEveryExerciseTypeRendersTest extends TestCase
             'name' => 'Matrix Lift',
             'user_id' => $athlete->id,
             'log_type' => $exerciseLogType,
-            ...self::factsNoLogTypeFactsReach($exerciseLogType),
+            ...self::factsNoFactoryRowReaches($exerciseLogType),
         ]);
         $this->assertSame(self::resolvedAs($exerciseLogType), $exercise->fresh()->log_type);
 
@@ -145,7 +145,7 @@ class EveryLogTypeOnEveryExerciseTypeRendersTest extends TestCase
                 'name' => "Latest {$logType}",
                 'user_id' => $athlete->id,
                 'log_type' => $exerciseLogType,
-                ...self::factsNoLogTypeFactsReach($exerciseLogType),
+                ...self::factsNoFactoryRowReaches($exerciseLogType),
             ]);
             $log = LiftLog::create([
                 'user_id' => $athlete->id,

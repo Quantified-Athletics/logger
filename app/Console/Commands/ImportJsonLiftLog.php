@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use App\ExerciseLibrary\ExerciseFactsWriter;
 use App\Models\Exercise;
-use App\Services\ExerciseTypes\LogTypeTable;
 use App\Models\LiftLog;
 use App\Models\LiftSet;
 use App\Models\User;
@@ -570,24 +569,30 @@ class ImportJsonLiftLog extends Command
         }
         
         $exercise = new Exercise($exerciseAttributes);
-        app(ExerciseFactsWriter::class)->write($exercise, logType: $this->logTypeForImportedExercise($exerciseData, $exerciseType));
+        app(ExerciseFactsWriter::class)->write($exercise, $this->factsForImportedExercise($exerciseData, $exerciseType));
         $exercise->save();
 
         return $exercise;
     }
 
     /**
-     * The log type an imported exercise is written as, as facts: the file's own log type when it is one
-     * Logger knows, otherwise the one the reverse table names for its (possibly legacy) exercise type.
+     * The facts an imported exercise is written with: the file's own `equipment`, `motion` and `kinds`
+     * when it gives any, otherwise the equipment its (possibly legacy) exercise type stands for.
+     *
+     * @return array{equipment?: list<string>|null, motion?: string|null, kinds?: list<string>|null}
      */
-    private function logTypeForImportedExercise(array $exerciseData, string $exerciseType): string
+    private function factsForImportedExercise(array $exerciseData, string $exerciseType): array
     {
-        $fileLogType = $exerciseData['log_type'] ?? null;
-        if (is_string($fileLogType) && LogTypeTable::strategyFor($fileLogType) !== null) {
-            return $fileLogType;
+        $fileFacts = array_intersect_key($exerciseData, array_flip(ExerciseFactsWriter::FACT_COLUMNS));
+        if ($fileFacts !== []) {
+            return $fileFacts;
         }
 
-        return LogTypeTable::logTypeForExerciseType($exerciseType) ?? LogTypeTable::DEFAULT_LOG_TYPE;
+        return match ($exerciseType) {
+            'bodyweight' => [],
+            'banded_resistance', 'banded_assistance' => ['equipment' => ['band']],
+            default => ['equipment' => ['barbell']],
+        };
     }
 
     /**

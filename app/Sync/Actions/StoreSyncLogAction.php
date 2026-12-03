@@ -39,7 +39,6 @@ class StoreSyncLogAction
         $exercise = $this->exerciseResolver->resolve(
             $validated['exercise_name'],
             $user,
-            $validated['log_type'],
             $validated['canonical_name'] ?? null
         );
 

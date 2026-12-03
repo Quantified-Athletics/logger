@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\ExerciseLibrary;
 
-use App\ExerciseLibrary\LogTypeRegistry;
 use App\Models\Exercise;
 use App\Services\ExerciseTypes\LogTypeTable;
 use Database\Seeders\GlobalExercisesSeeder;
@@ -205,43 +204,17 @@ class RecordFieldColumnsTest extends TestCase
     }
 
     #[Test]
-    public function the_registry_lists_the_shared_log_types(): void
-    {
-        $ids = app(LogTypeRegistry::class)->ids();
-
-        $this->assertContains('barbell', $ids);
-        $this->assertContains('weighted-carry-2-kb', $ids);
-        $this->assertContains('cardio-calories', $ids);
-        $this->assertNotContains('regular', $ids);
-        $this->assertSame(count($ids), count(array_unique($ids)));
-    }
-
-    #[Test]
-    public function every_log_type_logger_can_assign_is_in_the_registry(): void
-    {
-        $registry = app(LogTypeRegistry::class);
-
-        $outside = array_values(array_filter(
-            [...LogTypeTable::logTypes(), LogTypeTable::DEFAULT_LOG_TYPE],
-            fn (string $logType): bool => ! $registry->contains($logType),
-        ));
-
-        $this->assertSame([], $outside, 'Logger can assign log types the shared registry does not list.');
-    }
-
-    #[Test]
-    public function every_seeded_standard_exercise_has_a_log_type_from_the_registry(): void
+    public function every_seeded_standard_exercise_has_a_log_type_with_a_strategy(): void
     {
         $this->seed(GlobalExercisesSeeder::class);
         $this->assertGreaterThan(0, Exercise::global()->count());
 
-        $registry = app(LogTypeRegistry::class);
         $outside = Exercise::global()->get()
-            ->reject(fn (Exercise $exercise): bool => $registry->contains($exercise->log_type))
+            ->reject(fn (Exercise $exercise): bool => LogTypeTable::strategyFor($exercise->log_type) !== null)
             ->mapWithKeys(fn (Exercise $exercise): array => [$exercise->canonical_name => $exercise->log_type])
             ->all();
 
-        $this->assertSame([], $outside, 'These standard exercises have a log type the shared registry does not list.');
+        $this->assertSame([], $outside, 'These standard exercises have a log type with no strategy.');
     }
 
     private function snakeCase(string $field): string

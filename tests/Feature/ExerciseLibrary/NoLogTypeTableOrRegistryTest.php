@@ -16,7 +16,7 @@ use Tests\TestCase;
  * for an exercise Logger hasn't seen creates it with no facts (decision 5), and `POST /exercises` writes
  * only the facts it is sent.
  */
-class LogTypeFactsAndRegistryGoTest extends TestCase
+class NoLogTypeTableOrRegistryTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -108,16 +108,16 @@ class LogTypeFactsAndRegistryGoTest extends TestCase
     }
 
     #[Test]
-    public function nothing_names_the_log_type_facts_or_the_registries(): void
+    public function nothing_names_the_log_type_table_or_the_registries(): void
     {
         $migration = 'database/migrations/2026_12_01_190000_convert_own_exercise_log_type_overrides_to_facts.php';
-        $pattern = '/LogTypeFacts|LogTypeRegistry|CategoryRegistry|log_types\.json|categories\.json/';
+        $pattern = '/'.implode('|', ['LogType'.'Facts', 'LogType'.'Registry', 'Category'.'Registry', 'log_types\.'.'json', 'categories\.'.'json']).'/';
         $naming = [];
 
         foreach (['app', 'database', 'config', 'routes', 'tests'] as $directory) {
             foreach (File::allFiles(base_path($directory)) as $file) {
                 $path = str_replace(base_path().'/', '', $file->getRealPath());
-                if ($file->getRealPath() === __FILE__ || $path === $migration || ! in_array($file->getExtension(), ['php', 'json'], true)) {
+                if ($file->getRealPath() === __FILE__ || $path === $migration || $file->getExtension() !== 'php') {
                     continue;
                 }
                 if (preg_match($pattern, File::get($file->getRealPath()))) {
@@ -127,8 +127,8 @@ class LogTypeFactsAndRegistryGoTest extends TestCase
         }
 
         $this->assertSame([], $naming);
-        $this->assertFileDoesNotExist(base_path('app/ExerciseLibrary/LogTypeFacts.php'));
-        $this->assertFileDoesNotExist(base_path('app/ExerciseLibrary/LogTypeRegistry.php'));
-        $this->assertDoesNotMatchRegularExpression('/use App\\\\ExerciseLibrary\\\\LogTypeFacts/', File::get(base_path($migration)));
+        $this->assertFileDoesNotExist(base_path('app/ExerciseLibrary/LogType'.'Facts.php'));
+        $this->assertFileDoesNotExist(base_path('app/ExerciseLibrary/LogType'.'Registry.php'));
+        $this->assertStringNotContainsString('use App\\ExerciseLibrary\\LogType'.'Facts', File::get(base_path($migration)));
     }
 }

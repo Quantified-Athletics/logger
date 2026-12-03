@@ -269,6 +269,26 @@ abstract class BaseExerciseType implements ExerciseTypeInterface
     }
     
     /**
+     * The facts the form message's sample exercise is given, so the rules resolve it to the log type that
+     * stands for the exercise type (`config('log_types.from_exercise_type')`); none for an exercise type
+     * that has no row. `FactoryFactsForLogTypeTest` proves every row against the vendored rules (#154).
+     *
+     * @return array{equipment?: list<string>, motion?: string, kinds?: list<string>}
+     */
+    public static function formMessageSampleFacts(string $exerciseType): array
+    {
+        return match ($exerciseType) {
+            'regular' => ['equipment' => ['barbell']],
+            'banded', 'banded_resistance', 'banded_assistance' => ['equipment' => ['band']],
+            'cardio' => ['equipment' => ['open-space'], 'kinds' => ['cardio']],
+            'static_hold' => ['motion' => 'isometric'],
+            'timed_output' => ['kinds' => ['timed']],
+            'load_output' => ['motion' => 'carry'],
+            default => [],
+        };
+    }
+
+    /**
      * Format form message display for mobile entry
      * Default implementation combines weight display with reps/sets using standard terminology
      */
@@ -280,8 +300,7 @@ abstract class BaseExerciseType implements ExerciseTypeInterface
         
         // Create a mock exercise to avoid null pointer errors
         $mockExercise = new \App\Models\Exercise();
-        $mockLogType = LogTypeTable::logTypeForExerciseType($this->getTypeName());
-        $mockExercise->forceFill($mockLogType === null ? [] : (app(\App\ExerciseLibrary\LogTypeFacts::class)->factsFor($mockLogType) ?? []));
+        $mockExercise->forceFill(self::formMessageSampleFacts($this->getTypeName()));
         $mockLiftLog->setRelation('exercise', $mockExercise);
         
         $mockLiftLog->setRelation('liftSets', collect([

@@ -82,7 +82,7 @@ class LogTypeWireSnapshotTest extends TestCase
         $athlete = User::factory()->create();
         Sanctum::actingAs($athlete, ['*']);
         $this->postJson('/api/sync/exercises', [
-            'title' => 'My Sled Drag', 'canonical_name' => 'my_sled_drag', 'log_type' => 'sled', 'show_in_feed' => false,
+            'title' => 'My Sled Drag', 'canonical_name' => 'my_sled_drag', 'equipment' => ['sled-push'], 'show_in_feed' => false,
         ])->assertSuccessful();
         $ownCurl = Exercise::factory()->create([
             'name' => 'My Curl', 'canonical_name' => 'my_curl', 'user_id' => $athlete->id, 'log_type' => 'dual-dumbbell',

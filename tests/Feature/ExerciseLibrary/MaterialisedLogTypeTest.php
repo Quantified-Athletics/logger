@@ -216,21 +216,22 @@ class MaterialisedLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function a_writer_setting_log_type_on_an_own_row_writes_its_facts(): void
+    public function a_writer_on_an_own_row_writes_only_the_facts_it_is_given(): void
     {
         $user = User::factory()->create();
         $writer = app(ExerciseFactsWriter::class);
         $exercise = new Exercise(['name' => 'My Sled', 'user_id' => $user->id, 'equipment' => ['barbell']]);
-        $writer->write($exercise, [], 'sled');
+        $writer->write($exercise, ['equipment' => ['sled-push']]);
         $exercise->save();
 
         $this->assertSame('sled', $exercise->fresh()->log_type);
-        $this->assertSame(['barbell', 'sled-push'], $exercise->fresh()->equipment);
+        $this->assertSame(['sled-push'], $exercise->fresh()->equipment);
 
-        $writer->write($exercise, [], 'timed-reps');
+        $writer->write($exercise, ['kinds' => []]);
         $exercise->save();
 
-        $this->assertSame('sled', $exercise->fresh()->log_type, 'Its facts lead to the sled, so the set log type is dropped.');
+        $this->assertSame('sled', $exercise->fresh()->log_type, 'A fact not sent is left alone.');
+        $this->assertSame(['sled-push'], $exercise->fresh()->equipment);
         $this->assertNull($exercise->fresh()->kinds);
     }
 
@@ -246,12 +247,12 @@ class MaterialisedLogTypeTest extends TestCase
     }
 
     #[Test]
-    public function the_sync_exercise_create_writes_its_log_type_as_facts_not_the_override(): void
+    public function the_sync_exercise_create_writes_the_facts_it_is_sent_not_the_override(): void
     {
         $athlete = User::factory()->create();
         Sanctum::actingAs($athlete, ['*']);
 
-        $this->postJson('/api/sync/exercises', ['title' => 'My Hold', 'canonical_name' => 'my_hold', 'log_type' => 'static-hold'])
+        $this->postJson('/api/sync/exercises', ['title' => 'My Hold', 'canonical_name' => 'my_hold', 'motion' => 'isometric', 'log_type' => 'static-hold'])
             ->assertSuccessful();
 
         $row = Exercise::query()->where('user_id', $athlete->id)->where('canonical_name', 'my_hold')->sole();

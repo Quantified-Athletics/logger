@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\ExerciseLibrary\ExerciseFactsWriter;
 use App\Models\Exercise;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Tests\Support\FactoryFactsForLogType;
 
 class ExerciseFactory extends Factory
 {
@@ -31,8 +31,8 @@ class ExerciseFactory extends Factory
 
     /**
      * A `log_type` handed to the factory becomes the facts that resolve to it, on a made row too, and
-     * never reaches the row: the model works its log type out from its facts (#141). A log type no facts
-     * reach is dropped, and the rules decide.
+     * never reaches the row: the model works its log type out from its facts (#141). The table lives under
+     * `tests/` (`FactoryFactsForLogType`, #154). A log type no facts reach is dropped, and the rules decide.
      */
     public function configure(): static
     {
@@ -43,7 +43,7 @@ class ExerciseFactory extends Factory
                 return;
             }
 
-            $facts = app(ExerciseFactsWriter::class)->factsThatResolveTo($exercise, $logType) ?? [];
+            $facts = FactoryFactsForLogType::factsThatResolveTo($exercise, $logType) ?? [];
             foreach ($facts as $column => $value) {
                 $exercise->setAttribute($column, $value);
             }

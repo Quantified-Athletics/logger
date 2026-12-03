@@ -37,15 +37,18 @@ class ExerciseResolutionTest extends TestCase
     }
 
     /**
-     * #29: Exercise auto-created from sync includes log_type.
+     * #29, #154 decision 5: an exercise auto-created from sync has no facts, so its log type is the
+     * rules' answer for an empty record until `POST /exercises` writes its equipment.
      */
-    public function test_exercise_auto_created_from_sync_includes_log_type(): void
+    public function test_exercise_auto_created_from_sync_has_no_facts(): void
     {
-        $exercise = $this->resolver->resolve('Brand New Exercise', $this->user, 'cardio');
+        $exercise = $this->resolver->resolve('Brand New Exercise', $this->user);
 
         $this->assertEquals('brand_new_exercise', $exercise->canonical_name);
-        $this->assertEquals('cardio', $exercise->log_type);
-        $this->assertEquals('cardio', $exercise->strategyTypeName());
+        $this->assertNull($exercise->equipment);
+        $this->assertNull($exercise->motion);
+        $this->assertNull($exercise->kinds);
+        $this->assertEquals('bodyweight', $exercise->log_type);
     }
 
     /**

@@ -7,7 +7,7 @@ use App\Services\ExerciseTypes\BaseExerciseType;
 use App\Services\ExerciseTypes\LogTypeTable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\Support\FactoryLogTypeFacts;
+use Tests\Support\FactoryFactsForLogType;
 use Tests\TestCase;
 
 /**
@@ -15,7 +15,7 @@ use Tests\TestCase;
  * (decision 6), and every row of it gives its log type under the vendored rules. The form message's
  * sample exercise has facts that give each exercise type's log type.
  */
-class FactoryLogTypeFactsTest extends TestCase
+class FactoryFactsForLogTypeTest extends TestCase
 {
     /**
      * @return array<string, array{string, array<string, mixed>}>
@@ -23,7 +23,7 @@ class FactoryLogTypeFactsTest extends TestCase
     public static function rows(): array
     {
         $rows = [];
-        foreach (FactoryLogTypeFacts::TABLE as $logType => $facts) {
+        foreach (FactoryFactsForLogType::TABLE as $logType => $facts) {
             $rows[$logType] = [$logType, $facts];
         }
 
@@ -43,9 +43,9 @@ class FactoryLogTypeFactsTest extends TestCase
     #[Test]
     public function the_table_covers_every_log_type_some_facts_reach(): void
     {
-        $this->assertCount(22, FactoryLogTypeFacts::TABLE);
-        $this->assertArrayNotHasKey('barbell-complex', FactoryLogTypeFacts::TABLE);
-        $this->assertArrayNotHasKey('added-weight', FactoryLogTypeFacts::TABLE);
+        $this->assertCount(22, FactoryFactsForLogType::TABLE);
+        $this->assertArrayNotHasKey('barbell-complex', FactoryFactsForLogType::TABLE);
+        $this->assertArrayNotHasKey('added-weight', FactoryFactsForLogType::TABLE);
     }
 
     #[Test]
