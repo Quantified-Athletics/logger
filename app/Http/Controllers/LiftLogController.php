@@ -53,9 +53,6 @@ class LiftLogController extends Controller
         if ($request->has('redirect_to')) {
             $redirectParams['redirect_to'] = $request->input('redirect_to');
         }
-        if ($request->has('workout_id')) {
-            $redirectParams['workout_id'] = $request->input('workout_id');
-        }
         
         $components = $this->exercisePageService->generatePage(
             $exercise,
@@ -253,7 +250,7 @@ class LiftLogController extends Controller
         $exercise = $liftLog->exercise;
         $exerciseTitle = $this->exerciseAliasService->getDisplayName($exercise, Auth::user());
         
-        $isMobileEntry = in_array(request()->input('redirect_to'), ['mobile-entry', 'mobile-entry-lifts', 'workouts']);
+        $isMobileEntry = in_array(request()->input('redirect_to'), ['mobile-entry', 'mobile-entry-lifts']);
         
         if ($isMobileEntry) {
             $deletionMessage = str_replace(':exercise', $exerciseTitle, config('mobile_entry_messages.success.lift_deleted_mobile'));

@@ -12,7 +12,6 @@ use App\Models\LiftLog;
 use App\Models\PersonalRecord;
 use App\Models\PRDetectionLog;
 use App\Models\User;
-use App\Models\WorkoutExercise;
 use App\Services\ExerciseMergeService;
 use App\Services\PRRecalculationService;
 use App\Sync\Services\ExerciseResolverService;
@@ -31,7 +30,7 @@ use Illuminate\Validation\ValidationException;
  * case, never the target's own name), and the gym id joins its `formerIds`, so a log synced later on the
  * old id lands on the target. Its other fields are unchanged.
  *
- * The gym row's lift logs (with its PRs, PR detection logs and workout entries) move to the target.
+ * The gym row's lift logs (with its PRs and PR detection logs) move to the target.
  * Every athlete's own exercise on the gym id, and every athlete's own exercise whose name equals the gym
  * exercise's name or a gym alias (#110), is merged in through `ExerciseMergeService::mergeExercises`, with
  * its owner's alias, whatever its log type (#109); that merge moves the athlete's PRs along and rebuilds
@@ -270,7 +269,6 @@ class MergeGymExerciseIntoStandardAction
         LiftLog::withTrashed()->where('exercise_id', $gymExercise->id)->update(['exercise_id' => $target->id]);
         PersonalRecord::withTrashed()->where('exercise_id', $gymExercise->id)->update(['exercise_id' => $target->id]);
         PRDetectionLog::query()->where('exercise_id', $gymExercise->id)->update(['exercise_id' => $target->id]);
-        WorkoutExercise::query()->where('exercise_id', $gymExercise->id)->update(['exercise_id' => $target->id]);
 
         return $athleteIds;
     }

@@ -25,45 +25,6 @@ class LiftLogWorkoutAssociationTest extends TestCase
     }
 
     /** @test */
-    public function lift_log_stores_workout_id_when_logged_through_simple_workout()
-    {
-        $user = User::factory()->create();
-        $exercise = Exercise::factory()->create(['user_id' => null]);
-        
-        // Create a simple workout with the exercise
-        $workout = Workout::factory()->create([
-            'user_id' => $user->id,
-            'wod_syntax' => null,
-        ]);
-        
-        WorkoutExercise::create([
-            'workout_id' => $workout->id,
-            'exercise_id' => $exercise->id,
-            'order' => 1,
-        ]);
-
-        // Log the exercise through the workout
-        $response = $this->actingAs($user)->post(route('lift-logs.store'), [
-            'exercise_id' => $exercise->id,
-            'weight' => 100,
-            'reps' => 5,
-            'rounds' => 3,
-            'comments' => 'Test lift',
-            'date' => now()->format('Y-m-d'),
-            'logged_at' => '14:30',
-            'workout_id' => $workout->id,
-            'redirect_to' => 'simple-workout',
-        ]);
-
-        // Verify the lift log was created with the workout_id
-        $this->assertDatabaseHas('lift_logs', [
-            'user_id' => $user->id,
-            'exercise_id' => $exercise->id,
-            'workout_id' => $workout->id,
-        ]);
-    }
-
-    /** @test */
     public function lift_log_has_null_workout_id_when_logged_outside_workout()
     {
         $user = User::factory()->create();
@@ -87,31 +48,6 @@ class LiftLogWorkoutAssociationTest extends TestCase
             'exercise_id' => $exercise->id,
             'workout_id' => null,
         ]);
-    }
-
-    /** @test */
-    public function lift_log_can_access_workout_relationship()
-    {
-        $user = User::factory()->create();
-        $exercise = Exercise::factory()->create(['user_id' => null]);
-        
-        $workout = Workout::factory()->create([
-            'user_id' => $user->id,
-            'name' => 'Test Workout',
-            'wod_syntax' => null,
-        ]);
-        
-        $liftLog = LiftLog::create([
-            'user_id' => $user->id,
-            'exercise_id' => $exercise->id,
-            'workout_id' => $workout->id,
-            'logged_at' => now(),
-        ]);
-
-        // Test the relationship
-        $this->assertNotNull($liftLog->workout);
-        $this->assertEquals('Test Workout', $liftLog->workout->name);
-        $this->assertEquals($workout->id, $liftLog->workout->id);
     }
 
     /** @test */

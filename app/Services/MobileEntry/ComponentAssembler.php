@@ -108,7 +108,7 @@ class ComponentAssembler
                 'show' => true,
                 'userName' => auth()->user()->name,
                 'title' => 'Let\'s Get Strong!',
-                'message' => 'Congratulations on signing up! This is where you\'ll track your workouts and watch your strength grow over time.',
+                'message' => 'Congratulations on signing up! This is where you\'ll track your lifts and watch your strength grow over time.',
                 'ctaText' => 'Start Logging Now!',
             ],
         ];

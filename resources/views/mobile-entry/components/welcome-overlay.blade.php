@@ -19,7 +19,7 @@
             </div>
             
             <p class="welcome-overlay__message">
-                {{ $data['message'] ?? 'Congratulations on signing up! This is where you\'ll track your workouts and watch your strength grow over time.' }}
+                {{ $data['message'] ?? 'Congratulations on signing up! This is where you\'ll track your lifts and watch your strength grow over time.' }}
             </p>
             
             <div class="welcome-overlay__features">
@@ -33,7 +33,7 @@
                 </div>
                 <div class="welcome-feature">
                     <i class="fas fa-calendar-alt"></i>
-                    <span>Log daily workouts</span>
+                    <span>Log your lifts daily</span>
                 </div>
             </div>
         </div>

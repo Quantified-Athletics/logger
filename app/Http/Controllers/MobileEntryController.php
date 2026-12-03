@@ -90,7 +90,7 @@ class MobileEntryController extends AbstractMobileEntryController
                 'no_results_message' => config('mobile_entry_messages.empty_states.no_exercises_found'),
                 'aria_labels' => [
                     'section' => 'Exercise selection list',
-                    'selectItem' => 'Add this exercise to today\'s workout',
+                    'selectItem' => 'Add this exercise to today\'s lifts',
                 ],
             ]);
             

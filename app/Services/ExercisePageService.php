@@ -69,14 +69,9 @@ class ExercisePageService
         // Check redirect parameters first (from lift-logs/create context)
         if (isset($redirectParams['redirect_to'])) {
             $redirectTo = $redirectParams['redirect_to'];
-            $workoutId = $redirectParams['workout_id'] ?? null;
             $dateString = $date ? Carbon::parse($date)->toDateString() : Carbon::today()->toDateString();
             
-            if ($redirectTo === 'simple-workout' && $workoutId) {
-                return route('workouts.edit-simple', ['workout' => $workoutId]);
-            } elseif ($redirectTo === 'workouts') {
-                return route('workouts.index', $workoutId ? ['workout_id' => $workoutId] : []);
-            } elseif ($redirectTo === 'mobile-entry-lifts') {
+            if ($redirectTo === 'mobile-entry-lifts') {
                 return route('mobile-entry.lifts', ['date' => $dateString]);
             } elseif ($redirectTo === 'exercises-logs') {
                 return route('exercises.show-logs', ['exercise' => $exerciseId]);
