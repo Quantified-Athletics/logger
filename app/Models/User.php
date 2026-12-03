@@ -193,7 +193,8 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * The gym whose Prism programs the user works on (#150). None means no gym, though an Admin may
-     * open any. Not mass assignable: only the staff-domain rules and the owner set it.
+     * open any. Not mass assignable: set by the staff-domain rules, an admin on the Users page (#156)
+     * or the owner by hand.
      */
     public function gym(): BelongsTo
     {
