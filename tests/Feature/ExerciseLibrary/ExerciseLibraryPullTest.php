@@ -13,6 +13,7 @@ use App\Sync\Models\Gym;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -22,7 +23,7 @@ use Tests\TestCase;
  */
 class ExerciseLibraryPullTest extends TestCase
 {
-    use RefreshDatabase;
+    use GrantsPrismAccess, RefreshDatabase;
 
     private function standard(string $canonicalName, string $name, string $logType = 'barbell'): Exercise
     {
@@ -190,7 +191,7 @@ class ExerciseLibraryPullTest extends TestCase
     {
         Gym::create(['id' => 'the-cove', 'name' => 'The Cove']);
         $this->standard('back_squat', 'Back Squat');
-        $this->actingAsAthlete();
+        $this->asPrismProgrammer($this->actingAsAthlete(), 'the-cove');
 
         $this->getJson('/api/sync/prism/the-cove/changes')->assertOk()->assertJsonPath('libraryVersion', 0);
 

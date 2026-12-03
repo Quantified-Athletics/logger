@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -28,7 +29,7 @@ use Tests\TestCase;
  */
 class RecordCarriesNoLogTypeTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     /**
      * @param  list<array<string, mixed>>  $ops
@@ -151,7 +152,7 @@ class RecordCarriesNoLogTypeTest extends TestCase
     public function a_prism_push_whose_record_sends_log_type_is_refused(): void
     {
         Gym::create(['id' => 'flagship', 'name' => 'Flagship']);
-        Sanctum::actingAs(User::factory()->create(), ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer(User::factory()->create(), 'flagship'), ['*']);
 
         $response = $this->withHeaders(['X-Device-Id' => 'dev-1'])->postJson('/api/sync/prism/flagship/exercises', [
             'upserts' => [['exercise_id' => 'gym_carry', 'record' => ['id' => 'gym_carry', 'name' => 'Gym Carry', 'logType' => 'weighted-carry']]],

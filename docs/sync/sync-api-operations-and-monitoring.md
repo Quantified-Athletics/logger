@@ -180,6 +180,47 @@ php artisan exercise-library:read-token relay@example.com
 An unknown email fails with "No user has that email." and mints nothing. To revoke the token, delete
 its row (`name` = `exercise-library-read`) from `personal_access_tokens`.
 
+## Capabilities
+
+The `capabilities` object tells a client what the signed-in user may do. It is only used to decide what
+the client shows; the server still decides what the user may do. `App\Sync\SignedInUser` builds it, and
+each of these carries the same object:
+
+- the body of every sign-in (password login, register, Apple), as `capabilities`;
+- the query of the Google sign-in redirect, as `capabilities` in JSON;
+- `GET /api/sync/me`, as `capabilities`;
+- the `X-Capabilities` header (JSON) on every authenticated sync answer.
+
+```json
+{ "library_editor": false, "admin": false, "prism": "editor", "gym": "flagship" }
+```
+
+| Key | Meaning |
+|---|---|
+| `library_editor` | An `Admin` on the `exercise_library.editors` list (#138) |
+| `admin` | The user has `Admin` |
+| `prism` | `"editor"` with `Programmer` (it wins over `Coach`), `"viewer"` with `Coach`, else `null` (#150) |
+| `gym` | The user's `gym_id`, else `null`. An `Admin` with no gym may open any gym (#150) |
+
+Clients ignore keys they don't know, so new keys may be added. Existing keys are never renamed or moved.
+A staff-domain user without `Programmer` or `Coach` becomes a `Coach` of that gym when they sign in, and
+the answer to that sign-in already shows it.
+
+### Prism access (#150)
+
+Every `/api/sync/prism/{gym}/…` route carries `App\Sync\Middleware\EnsurePrismAccess` on its route group in
+`routes/sync.php`, given the level it needs, and decides from the same `prism` and `gym` values:
+
+| Routes | Needs |
+|---|---|
+| `GET /prism/{gym}/changes`, `POST /prism/{gym}/programs/{program_uuid}/comments` | `viewer` (an editor passes) |
+| every other `POST /prism/{gym}/…` | `editor` |
+
+`{gym}` must also be the user's `gym`, unless the user is an `Admin`. A refusal is `403 {"status":"forbidden"}`,
+before the controller runs, so nothing is written; it still carries `X-Capabilities`. An unknown gym is a `404`
+only for a user who may open any gym; anyone else gets the `403`. No controller checks Prism roles, and a test
+(`PrismAccessEnforcementTest`) fails if a `/prism/` route lacks the middleware.
+
 ## Rate Limiting
 
 The API is protected by a two-tier rate limiter to prevent clients or network retry loops from overwhelming the database.

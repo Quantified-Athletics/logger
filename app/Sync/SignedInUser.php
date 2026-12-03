@@ -16,18 +16,54 @@ class SignedInUser
 
     /**
      * What the user may do. Clients ignore keys they don't know, so new keys may be added; existing
-     * keys are never renamed or moved.
+     * keys are never renamed or moved. `prism` is the user's Prism level and `gym` the gym they work
+     * on (#150): an Admin with no gym may open any.
      *
-     * @return array{library_editor: bool, admin: bool}
+     * @return array{library_editor: bool, admin: bool, prism: 'editor'|'viewer'|null, gym: ?string}
      */
     public function capabilities(): array
     {
-        $admin = $this->user->hasRole('Admin');
+        $roles = $this->roleNames();
+        $admin = in_array('Admin', $roles, true);
 
         return [
             'library_editor' => $admin && ExerciseLibraryEditors::includes($this->user),
             'admin' => $admin,
+            'prism' => $this->prismLevel($roles),
+            'gym' => $this->user->gym_id,
         ];
+    }
+
+    /**
+     * The user's role names, in one query unless they are already loaded.
+     *
+     * @return list<string>
+     */
+    private function roleNames(): array
+    {
+        $roles = $this->user->relationLoaded('roles')
+            ? $this->user->roles->pluck('name')
+            : $this->user->roles()->pluck('name');
+
+        return $roles->values()->all();
+    }
+
+    /**
+     * `editor` with `Programmer` (it wins over `Coach`), `viewer` with `Coach`, else none.
+     *
+     * @param  list<string>  $roles
+     * @return 'editor'|'viewer'|null
+     */
+    private function prismLevel(array $roles): ?string
+    {
+        if (in_array('Programmer', $roles, true)) {
+            return 'editor';
+        }
+        if (in_array('Coach', $roles, true)) {
+            return 'viewer';
+        }
+
+        return null;
     }
 
     public function capabilitiesJson(): string
@@ -38,7 +74,7 @@ class SignedInUser
     /**
      * The JSON body of a password, register or Apple sign-in.
      *
-     * @return array{status: string, token: string, athlete: string, email: string, capabilities: array{library_editor: bool, admin: bool}}
+     * @return array{status: string, token: string, athlete: string, email: string, capabilities: array{library_editor: bool, admin: bool, prism: 'editor'|'viewer'|null, gym: ?string}}
      */
     public function signInBody(string $token): array
     {
@@ -69,7 +105,7 @@ class SignedInUser
     /**
      * The body of `GET /me`.
      *
-     * @return array{id: int, name: string, admin: bool, capabilities: array{library_editor: bool, admin: bool}}
+     * @return array{id: int, name: string, admin: bool, capabilities: array{library_editor: bool, admin: bool, prism: 'editor'|'viewer'|null, gym: ?string}}
      */
     public function whoAmIBody(): array
     {

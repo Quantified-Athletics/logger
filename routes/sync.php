@@ -25,6 +25,7 @@ use App\Sync\Controllers\WhoAmIController;
 use App\Sync\Middleware\AddCapabilitiesHeader;
 use App\Sync\Middleware\EnsureAthletePublicationsReadToken;
 use App\Sync\Middleware\EnsureFullAccessToken;
+use App\Sync\Middleware\EnsurePrismAccess;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
@@ -63,14 +64,15 @@ Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, AddCapabilities
     Route::post('/logs/batch', [LogController::class, 'batch']);
 });
 
-Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, AddCapabilitiesHeader::class, 'throttle:prism-write', 'device-id', 'log-sync-request'])->group(function () {
+// Prism (#150): every /prism/{gym}/… route carries EnsurePrismAccess at the level it needs, last in its
+// list. Comments and the changes feed need `viewer`; every other write needs `editor`.
+Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, AddCapabilitiesHeader::class, 'throttle:prism-write', 'device-id', 'log-sync-request', EnsurePrismAccess::class.':editor'])->group(function () {
     Route::post('/prism/{gym}/programs/{program_uuid}', [PrismProgramController::class, 'storeProgram']);
     Route::post('/prism/{gym}/programs/{program_uuid}/cells', [PrismProgramController::class, 'storeCells']);
     Route::post('/prism/{gym}/programs/{program_uuid}/destinations', [PrismProgramDestinationController::class, 'store']);
     Route::post('/prism/{gym}/programs/{program_uuid}/athlete-publications', [PrismAthletePublicationController::class, 'store']);
     Route::post('/prism/{gym}/programs/{program_uuid}/coach-publications', [PrismCoachPublicationController::class, 'store']);
     Route::post('/prism/{gym}/programs/{program_uuid}/coach-publications/revoke', [PrismCoachPublicationController::class, 'revoke']);
-    Route::post('/prism/{gym}/programs/{program_uuid}/comments', [PrismCommentController::class, 'store']);
     Route::post('/prism/{gym}/exercises', [PrismExerciseController::class, 'store']);
     Route::post('/prism/{gym}/exercises/{exerciseId}/promote', [PrismExerciseController::class, 'promote']);
     Route::post('/prism/{gym}/preferences', [PrismPreferencesController::class, 'store']);
@@ -78,7 +80,11 @@ Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, AddCapabilities
     Route::post('/prism/{gym}/exercise-limits', [PrismExerciseLimitsController::class, 'store']);
 });
 
-Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, AddCapabilitiesHeader::class, 'throttle:prism-poll', 'device-id', 'log-sync-request'])->group(function () {
+Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, AddCapabilitiesHeader::class, 'throttle:prism-write', 'device-id', 'log-sync-request', EnsurePrismAccess::class.':viewer'])->group(function () {
+    Route::post('/prism/{gym}/programs/{program_uuid}/comments', [PrismCommentController::class, 'store']);
+});
+
+Route::middleware(['auth:sanctum', EnsureFullAccessToken::class, AddCapabilitiesHeader::class, 'throttle:prism-poll', 'device-id', 'log-sync-request', EnsurePrismAccess::class.':viewer'])->group(function () {
     Route::get('/prism/{gym}/changes', [PrismChangesController::class, 'index']);
 });
 

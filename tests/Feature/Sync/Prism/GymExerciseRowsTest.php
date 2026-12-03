@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -20,7 +21,7 @@ use Tests\TestCase;
  */
 class GymExerciseRowsTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     private Exercise $standard;
 
@@ -30,7 +31,7 @@ class GymExerciseRowsTest extends TestCase
 
         Gym::create(['id' => 'flagship', 'name' => 'Flagship']);
         Gym::create(['id' => 'the-cove', 'name' => 'The Cove']);
-        Sanctum::actingAs(User::factory()->create(), ['*']);
+        Sanctum::actingAs($this->asPrismProgrammerOnAnyGym(User::factory()->create()), ['*']);
 
         $this->standard = Exercise::factory()->create([
             'canonical_name' => 'banded_push_up',

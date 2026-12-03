@@ -12,6 +12,7 @@ use App\Sync\Models\Gym;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -21,7 +22,7 @@ use Tests\TestCase;
  */
 class RetiredGymExerciseReadersTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     private User $coach;
 
@@ -142,7 +143,7 @@ class RetiredGymExerciseReadersTest extends TestCase
      */
     private function push(array $upserts, array $removals = []): void
     {
-        Sanctum::actingAs($this->coach, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->coach, 'flagship'), ['*']);
 
         $this->withHeaders(['X-Device-Id' => 'dev-1'])
             ->postJson('/api/sync/prism/flagship/exercises', ['upserts' => $upserts, 'removals' => $removals])

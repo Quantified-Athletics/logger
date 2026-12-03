@@ -6,11 +6,12 @@ use App\Models\User;
 use App\Sync\Models\Gym;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 class PrismWriteThrottleTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     protected function setUp(): void
     {
@@ -30,7 +31,7 @@ class PrismWriteThrottleTest extends TestCase
         // Athlete sync-per-user limit is 10/min. Prism write limit is 120/min.
         // We assert that driving 20 writes within the same minute does NOT return 429.
         $user = User::factory()->create();
-        Sanctum::actingAs($user, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($user, 'the-cove'), ['*']);
 
         for ($i = 0; $i < 20; $i++) {
             $this->travel(1)->seconds();
@@ -48,7 +49,7 @@ class PrismWriteThrottleTest extends TestCase
     public function test_exercise_limits_writes_are_throttled(): void
     {
         config(['rate_limits.prism_write.per_minute' => 2]);
-        Sanctum::actingAs(User::factory()->create(), ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer(User::factory()->create(), 'the-cove'), ['*']);
 
         $emptyPayload = [
             'families' => ['upserts' => [], 'removals' => []],

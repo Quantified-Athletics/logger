@@ -15,6 +15,7 @@ use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Activitylog\Models\Activity;
 use Symfony\Component\Console\Output\BufferedOutput;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -25,7 +26,7 @@ use Tests\TestCase;
  */
 class GymEmptyListMeansStandardTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     private const MIGRATION = 'database/migrations/2026_12_01_170000_clear_empty_lists_on_gym_exercise_rows.php';
 
@@ -36,7 +37,7 @@ class GymEmptyListMeansStandardTest extends TestCase
         parent::setUp();
 
         Gym::create(['id' => 'flagship', 'name' => 'Flagship']);
-        Sanctum::actingAs(User::factory()->create(), ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer(User::factory()->create(), 'flagship'), ['*']);
 
         Exercise::factory()->create([
             'canonical_name' => 'row',

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\PersonalAccessToken;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -18,7 +19,7 @@ use Tests\TestCase;
  */
 class PrismAthletePublicationsReadTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     private User $admin;
 
@@ -128,7 +129,7 @@ class PrismAthletePublicationsReadTest extends TestCase
         $raw = self::raw();
         $raw['workouts'][0]['text'] = ['Back Squat 5x5', '', '  Row 3x10  ', ''];
         $raw['workouts'][0]['_formatting']['formattedText'] = ['**Back Squat** 5x5', '', '  Row 3x10  ', ''];
-        \Laravel\Sanctum\Sanctum::actingAs($this->admin, ['*']);
+        \Laravel\Sanctum\Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
         $this->withHeaders(['X-Device-Id' => 'dev-a'])
             ->postJson('/api/sync/prism/the-cove/programs/prog-1/athlete-publications', [
                 'track' => 'peak', 'start_date' => '2026-11-16', 'raw' => $raw,
@@ -220,6 +221,7 @@ class PrismAthletePublicationsReadTest extends TestCase
 
     public function test_normal_user_token_still_reaches_the_other_routes(): void
     {
+        $this->asPrismProgrammer($this->admin, 'the-cove');
         $normalToken = $this->admin->createToken('device-a')->plainTextToken;
 
         $this->asToken($normalToken, 'GET', '/api/sync/me')->assertOk()->assertJson(['id' => $this->admin->id]);

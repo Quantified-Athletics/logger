@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -17,7 +18,7 @@ use Tests\TestCase;
  */
 class PrismCoachPublicationsStoreTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     private User $admin;
 
@@ -85,7 +86,7 @@ class PrismCoachPublicationsStoreTest extends TestCase
 
     public function test_admin_publishes_and_gets_201_with_the_recipient_name(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
 
         $response = $this->publish(self::validBody());
 
@@ -107,7 +108,7 @@ class PrismCoachPublicationsStoreTest extends TestCase
 
     public function test_raw_keeps_empty_objects_as_objects(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
         $body = self::validBody();
         $body['raw']['workouts'][0]['_formatting'] = ['formattedText' => [], 'styles' => new \stdClass];
 
@@ -119,7 +120,7 @@ class PrismCoachPublicationsStoreTest extends TestCase
 
     public function test_publishing_again_is_a_new_row_and_leaves_the_first_alone(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
 
         $first = $this->publish(self::validBody())->assertStatus(201)->json('id');
         $body = self::validBody();
@@ -135,7 +136,7 @@ class PrismCoachPublicationsStoreTest extends TestCase
 
     public function test_non_admin_cannot_publish(): void
     {
-        Sanctum::actingAs(User::factory()->create(), ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer(User::factory()->create(), 'the-cove'), ['*']);
 
         $this->publish(self::validBody())->assertStatus(403);
 
@@ -151,7 +152,7 @@ class PrismCoachPublicationsStoreTest extends TestCase
 
     public function test_unknown_gym_is_404(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
 
         $this->publish(self::validBody(), gym: 'nowhere')->assertStatus(404);
         $this->revoke(gym: 'nowhere')->assertStatus(404);
@@ -161,7 +162,7 @@ class PrismCoachPublicationsStoreTest extends TestCase
 
     public function test_unknown_recipient_email_is_refused_and_no_account_is_created(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
         $usersBefore = User::count();
 
         $this->publish(self::validBody('stranger@example.com'))
@@ -174,7 +175,7 @@ class PrismCoachPublicationsStoreTest extends TestCase
 
     public function test_a_soft_deleted_athlete_is_an_unknown_recipient(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
         $this->athlete->delete();
 
         $this->publish(self::validBody())->assertStatus(422)->assertExactJson(['error' => 'unknown_recipient']);
@@ -210,7 +211,7 @@ class PrismCoachPublicationsStoreTest extends TestCase
     #[DataProvider('malformedBodies')]
     public function test_malformed_body_is_422_and_nothing_is_stored(callable $mutate): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
 
         $this->publish($mutate(self::validBody()))->assertStatus(422);
 
@@ -219,7 +220,7 @@ class PrismCoachPublicationsStoreTest extends TestCase
 
     public function test_raw_metadata_as_an_empty_json_list_is_refused(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
         $body = self::validBody();
         $body['raw'] = ['metadata' => [], 'workouts' => $body['raw']['workouts']];
 
@@ -230,7 +231,7 @@ class PrismCoachPublicationsStoreTest extends TestCase
 
     public function test_revoke_marks_every_publication_of_that_program_to_that_athlete(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
         $this->publish(self::validBody())->assertStatus(201);
         $this->publish(self::validBody())->assertStatus(201);
 
@@ -243,7 +244,7 @@ class PrismCoachPublicationsStoreTest extends TestCase
     {
         Gym::create(['id' => 'other-gym', 'name' => 'Other Gym']);
         $otherAthlete = User::factory()->create(['email' => 'other@example.com']);
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
 
         $target = $this->publish(self::validBody())->assertStatus(201)->json('id');
         $otherProgram = $this->publish(self::validBody(), programUuid: 'prog-2')->assertStatus(201)->json('id');
@@ -261,14 +262,14 @@ class PrismCoachPublicationsStoreTest extends TestCase
 
     public function test_revoke_with_nothing_to_revoke_is_200_with_zero(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
 
         $this->revoke()->assertStatus(200)->assertExactJson(['revoked' => 0]);
     }
 
     public function test_revoking_twice_counts_only_what_it_changed_and_keeps_the_first_revoked_at(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
         $id = $this->publish(self::validBody())->assertStatus(201)->json('id');
         $this->revoke()->assertExactJson(['revoked' => 1]);
         $firstRevokedAt = PrismCoachPublication::findOrFail($id)->getRawOriginal('revoked_at');
@@ -281,7 +282,7 @@ class PrismCoachPublicationsStoreTest extends TestCase
 
     public function test_publishing_after_a_revoke_stores_a_live_publication(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
         $first = $this->publish(self::validBody())->assertStatus(201)->json('id');
         $this->revoke()->assertExactJson(['revoked' => 1]);
 
@@ -294,10 +295,10 @@ class PrismCoachPublicationsStoreTest extends TestCase
 
     public function test_non_admin_cannot_revoke(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
         $id = $this->publish(self::validBody())->assertStatus(201)->json('id');
 
-        Sanctum::actingAs($this->athlete, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->athlete, 'the-cove'), ['*']);
         $this->revoke()->assertStatus(403);
 
         $this->assertNull(PrismCoachPublication::findOrFail($id)->revoked_at);
@@ -310,14 +311,14 @@ class PrismCoachPublicationsStoreTest extends TestCase
 
     public function test_revoke_of_an_unknown_email_is_unknown_recipient(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
 
         $this->revoke('stranger@example.com')->assertStatus(422)->assertExactJson(['error' => 'unknown_recipient']);
     }
 
     public function test_revoke_without_an_email_is_422(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
 
         $this->withHeaders(['X-Device-Id' => 'dev-a'])
             ->postJson('/api/sync/prism/the-cove/programs/prog-1/coach-publications/revoke', [])

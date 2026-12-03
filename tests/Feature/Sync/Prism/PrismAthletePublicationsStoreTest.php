@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -19,7 +20,7 @@ use Tests\TestCase;
  */
 class PrismAthletePublicationsStoreTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     private User $admin;
 
@@ -76,7 +77,7 @@ class PrismAthletePublicationsStoreTest extends TestCase
 
     public function test_admin_publication_is_stored_and_returns_201(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
 
         $response = $this->publish(self::validBody());
 
@@ -95,7 +96,7 @@ class PrismAthletePublicationsStoreTest extends TestCase
 
     public function test_raw_keeps_empty_objects_as_objects(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
         $raw = self::validRaw();
         $raw['metadata'] = new \stdClass;
         $raw['workouts'][0]['_formatting'] = ['formattedText' => [], 'styles' => new \stdClass];
@@ -109,7 +110,7 @@ class PrismAthletePublicationsStoreTest extends TestCase
 
     public function test_non_admin_gets_403_and_nothing_is_stored(): void
     {
-        Sanctum::actingAs(User::factory()->create(), ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer(User::factory()->create(), 'the-cove'), ['*']);
 
         $this->publish(self::validBody())->assertStatus(403);
 
@@ -125,7 +126,7 @@ class PrismAthletePublicationsStoreTest extends TestCase
 
     public function test_unknown_gym_gets_404(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
 
         $this->publish(self::validBody(), gym: 'nowhere')->assertStatus(404);
 
@@ -134,7 +135,7 @@ class PrismAthletePublicationsStoreTest extends TestCase
 
     public function test_second_publication_of_the_same_program_is_a_new_row(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
 
         $first = $this->publish(self::validBody())->assertStatus(201)->json('id');
         $second = $this->publish(['track' => 'sa'] + self::validBody())->assertStatus(201)->json('id');
@@ -223,7 +224,7 @@ class PrismAthletePublicationsStoreTest extends TestCase
     #[DataProvider('invalidBodies')]
     public function test_each_shape_rule_refuses_with_422_and_stores_nothing(callable $mutate): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
 
         $this->publish($mutate(self::validBody()))->assertStatus(422);
 
@@ -244,7 +245,7 @@ class PrismAthletePublicationsStoreTest extends TestCase
 
     public function test_blank_and_padded_lines_are_stored_exactly_as_sent(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
         $raw = self::rawWithBlankAndPaddedLines();
 
         $this->publish(['track' => 'peak', 'start_date' => '2026-11-16', 'raw' => $raw])->assertStatus(201);
@@ -273,7 +274,7 @@ class PrismAthletePublicationsStoreTest extends TestCase
     #[DataProvider('nonStringLines')]
     public function test_a_non_string_line_is_still_refused_next_to_blank_lines(string $key, mixed $line): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
         $body = ['track' => 'peak', 'start_date' => '2026-11-16', 'raw' => self::rawWithBlankAndPaddedLines()];
         data_set($body, "raw.workouts.0.{$key}.1", $line);
 
@@ -309,7 +310,7 @@ class PrismAthletePublicationsStoreTest extends TestCase
 
     public function test_raw_over_two_megabytes_is_refused(): void
     {
-        Sanctum::actingAs($this->admin, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->admin, 'the-cove'), ['*']);
         $body = self::validBody();
         $body['raw']['metadata']['notes'] = str_repeat('x', 2 * 1024 * 1024);
 

@@ -3,6 +3,7 @@
 namespace App\Sync\Controllers;
 
 use App\Models\User;
+use App\Sync\Actions\GrantStaffCoachRoleAction;
 use App\Sync\Services\AppleJwtVerifier;
 use App\Sync\SignedInUser;
 use Illuminate\Auth\AuthenticationException;
@@ -18,6 +19,8 @@ use UnexpectedValueException;
 
 class AuthController
 {
+    public function __construct(private GrantStaffCoachRoleAction $grantStaffCoachRole) {}
+
     /**
      * Register a new sync user.
      */
@@ -129,6 +132,7 @@ class AuthController
             googleId: $googleUser->getId()
         );
 
+        $this->grantStaffCoachRole->execute($user);
         $token = $user->createToken($deviceId)->plainTextToken;
 
         // Redirect back to athlete app with token, user info and capabilities (JSON, URL-encoded)
@@ -348,10 +352,12 @@ class AuthController
     }
 
     /**
-     * Generate Sanctum token and return unified auth response.
+     * Grant a staff user their Coach role, then generate a Sanctum token and return the unified auth
+     * response, whose capabilities already show the grant.
      */
     private function authResponse(User $user, string $deviceId): JsonResponse
     {
+        $this->grantStaffCoachRole->execute($user);
         $token = $user->createToken($deviceId)->plainTextToken;
 
         return response()->json((new SignedInUser($user))->signInBody($token));

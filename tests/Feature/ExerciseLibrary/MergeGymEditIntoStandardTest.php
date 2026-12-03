@@ -23,6 +23,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -34,7 +35,7 @@ use Tests\TestCase;
  */
 class MergeGymEditIntoStandardTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     private User $editor;
 
@@ -135,7 +136,7 @@ class MergeGymEditIntoStandardTest extends TestCase
      */
     private function pull(string $query): array
     {
-        Sanctum::actingAs(User::factory()->create(), ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer(User::factory()->create(), 'flagship'), ['*']);
 
         return $this->getJson("/api/sync/library?{$query}")->assertOk()->json();
     }
@@ -145,7 +146,7 @@ class MergeGymEditIntoStandardTest extends TestCase
      */
     private function feed(string $gym, Carbon $since): array
     {
-        Sanctum::actingAs(User::factory()->create(), ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer(User::factory()->create(), 'flagship'), ['*']);
 
         return $this->withHeaders(['X-Device-Id' => 'prism-1'])
             ->getJson("/api/sync/prism/{$gym}/changes?since=".urlencode($since->toIso8601String()))

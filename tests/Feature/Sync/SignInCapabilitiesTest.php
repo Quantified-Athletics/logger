@@ -16,7 +16,7 @@ use Tests\TestCase;
 
 /**
  * #138 S2: every sign-in tells the client what the user may do, as one `capabilities` object
- * (`{"library_editor": bool, "admin": bool}`), and every authenticated sync answer repeats it in the
+ * (`{"library_editor": bool, "admin": bool, "prism": ?string, "gym": ?string}`; the last two from #150), and every authenticated sync answer repeats it in the
  * `X-Capabilities` header.
  */
 class SignInCapabilitiesTest extends TestCase
@@ -30,15 +30,15 @@ class SignInCapabilitiesTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: bool, 1: bool, 2: array{library_editor: bool, admin: bool}}>
+     * @return array<string, array{0: bool, 1: bool, 2: array{library_editor: bool, admin: bool, prism: ?string, gym: ?string}}>
      */
     public static function users(): array
     {
         return [
-            'a plain user' => [false, false, ['library_editor' => false, 'admin' => false]],
-            'a plain user on the editor list' => [false, true, ['library_editor' => false, 'admin' => false]],
-            'an Admin' => [true, false, ['library_editor' => false, 'admin' => true]],
-            'an Admin on the editor list' => [true, true, ['library_editor' => true, 'admin' => true]],
+            'a plain user' => [false, false, ['library_editor' => false, 'admin' => false, 'prism' => null, 'gym' => null]],
+            'a plain user on the editor list' => [false, true, ['library_editor' => false, 'admin' => false, 'prism' => null, 'gym' => null]],
+            'an Admin' => [true, false, ['library_editor' => false, 'admin' => true, 'prism' => null, 'gym' => null]],
+            'an Admin on the editor list' => [true, true, ['library_editor' => true, 'admin' => true, 'prism' => null, 'gym' => null]],
         ];
     }
 
@@ -101,7 +101,7 @@ class SignInCapabilitiesTest extends TestCase
             'device_id' => 'test-device',
         ])->assertOk();
 
-        $this->assertSame(['library_editor' => false, 'admin' => false], $response->json('capabilities'));
+        $this->assertSame(['library_editor' => false, 'admin' => false, 'prism' => null, 'gym' => null], $response->json('capabilities'));
         $keys = array_keys($response->json());
         sort($keys);
         $this->assertSame(['athlete', 'capabilities', 'email', 'status', 'token'], $keys);
@@ -177,13 +177,13 @@ class SignInCapabilitiesTest extends TestCase
         $response = $this->withHeaders($this->bearer($user))->postJson('/api/sync/library/ops', ['ops' => []])
             ->assertForbidden();
 
-        $this->assertCapabilitiesHeader(['library_editor' => false, 'admin' => false], $response->headers->get('X-Capabilities'));
+        $this->assertCapabilitiesHeader(['library_editor' => false, 'admin' => false, 'prism' => null, 'gym' => null], $response->headers->get('X-Capabilities'));
     }
 
     public function test_every_authenticated_sync_group_carries_the_header(): void
     {
         $user = $this->user(true, true);
-        $expected = ['library_editor' => true, 'admin' => true];
+        $expected = ['library_editor' => true, 'admin' => true, 'prism' => null, 'gym' => null];
 
         foreach ([['POST', '/api/sync/logs/batch'], ['POST', '/api/sync/prism/no-such-gym/preferences'], ['GET', '/api/sync/prism/no-such-gym/changes']] as [$method, $uri]) {
             $this->app['auth']->forgetGuards();

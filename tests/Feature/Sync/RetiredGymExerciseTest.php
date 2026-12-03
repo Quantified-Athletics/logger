@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -22,7 +23,7 @@ use Tests\TestCase;
  */
 class RetiredGymExerciseTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     private Exercise $retired;
 
@@ -185,7 +186,7 @@ class RetiredGymExerciseTest extends TestCase
      */
     private function pushToGym(string $gym, array $upserts, array $removals = []): TestResponse
     {
-        Sanctum::actingAs(User::factory()->create(), ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer(User::factory()->create(), 'the-cove'), ['*']);
 
         return $this->withHeaders(['X-Device-Id' => 'prism-1'])
             ->postJson("/api/sync/prism/{$gym}/exercises", [

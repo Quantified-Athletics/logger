@@ -7,11 +7,12 @@ use App\Models\User;
 use App\Sync\Models\Gym;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 class PrismExercisesStoreTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     protected function setUp(): void
     {
@@ -22,7 +23,7 @@ class PrismExercisesStoreTest extends TestCase
     public function test_upserts_creates_gym_exercise_rows_with_deleted_at_null(): void
     {
         $user = User::factory()->create();
-        Sanctum::actingAs($user, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($user, 'the-cove'), ['*']);
 
         $payload = [
             'upserts' => [
@@ -52,7 +53,7 @@ class PrismExercisesStoreTest extends TestCase
     public function test_removals_writes_tombstone(): void
     {
         $user = User::factory()->create();
-        Sanctum::actingAs($user, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($user, 'the-cove'), ['*']);
 
         $this->withHeaders(['X-Device-Id' => 'dev-uuid-old'])
             ->postJson('/api/sync/prism/the-cove/exercises', [
@@ -80,7 +81,7 @@ class PrismExercisesStoreTest extends TestCase
     public function test_re_upserting_tombstoned_exercise_clears_deleted_at(): void
     {
         $user = User::factory()->create();
-        Sanctum::actingAs($user, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($user, 'the-cove'), ['*']);
 
         // First remove (tombstone)
         $this->withHeaders(['X-Device-Id' => 'dev-uuid-1'])
@@ -116,7 +117,7 @@ class PrismExercisesStoreTest extends TestCase
     public function test_unknown_gym_returns_404(): void
     {
         $user = User::factory()->create();
-        Sanctum::actingAs($user, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammerOnAnyGym($user), ['*']);
 
         $response = $this->withHeaders(['X-Device-Id' => 'dev-uuid-1'])
             ->postJson('/api/sync/prism/nonexistent-gym/exercises', [
@@ -149,7 +150,7 @@ class PrismExercisesStoreTest extends TestCase
     public function test_missing_upserts_and_removals_returns_422(): void
     {
         $user = User::factory()->create();
-        Sanctum::actingAs($user, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($user, 'the-cove'), ['*']);
 
         $response = $this->withHeaders(['X-Device-Id' => 'dev-uuid-1'])
             ->postJson('/api/sync/prism/the-cove/exercises', []);
