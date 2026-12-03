@@ -313,6 +313,32 @@ class ImportJsonLiftLogTest extends TestCase
         $this->assertEquals($user->id, $result->user_id);
     }
 
+    #[\PHPUnit\Framework\Attributes\DataProvider('importedFacts')]
+    public function test_a_new_user_exercise_gets_the_files_facts_or_its_exercise_types_equipment(array $fields, ?array $equipment, ?string $motion, string $logType)
+    {
+        $user = User::factory()->create();
+
+        $exercise = $this->callPrivateMethod($this->getCommand(), 'createNewUserExercise', [
+            ['exercise' => 'Imported', 'canonical_name' => 'imported', ...$fields],
+            $user,
+        ])->refresh();
+
+        $this->assertSame($equipment, $exercise->equipment);
+        $this->assertSame($motion, $exercise->motion);
+        $this->assertSame($logType, $exercise->log_type);
+    }
+
+    public static function importedFacts(): array
+    {
+        return [
+            'regular' => [['exercise_type' => 'regular'], ['barbell'], null, 'barbell'],
+            'legacy band type' => [['band_type' => 'assistance'], ['band'], null, 'banded'],
+            'legacy bodyweight' => [['is_bodyweight' => true], null, null, 'bodyweight'],
+            'the file\'s own facts win' => [['exercise_type' => 'regular', 'equipment' => ['kettlebell'], 'motion' => 'carry'], ['kettlebell'], 'carry', 'weighted-carry-1-kb'],
+            'a log type in the file is ignored' => [['log_type' => 'static-hold'], ['barbell'], null, 'barbell'],
+        ];
+    }
+
     public function test_handle_uses_provided_date()
     {
         $user = $this->createTestUser();

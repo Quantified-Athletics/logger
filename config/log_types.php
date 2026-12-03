@@ -10,7 +10,8 @@
  * `labels` names each log type in Logger's exercise form.
  *
  * `from_exercise_type` is the reverse table: it names the log type that stands for each exercise
- * type name. The JSON lift log import and a strategy's form message use it; the sync API doesn't.
+ * type name. A data migration reads it, and tests check the facts a strategy's form message gives its
+ * sample exercise (`BaseExerciseType::formMessageSampleFacts`) against it.
  */
 
 return [
