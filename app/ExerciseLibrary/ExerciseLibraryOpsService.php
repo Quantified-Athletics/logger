@@ -26,7 +26,6 @@ class ExerciseLibraryOpsService
     private const OPS = ['add', 'update', 'merge'];
 
     public function __construct(
-        private CategoryRegistry $categories,
         private ExerciseMergeService $mergeService,
         private ExerciseLibraryHistoryService $history,
         private ExerciseResolverService $resolver,
@@ -390,14 +389,6 @@ class ExerciseLibraryOpsService
             $definition = RecordFields::SETTABLE[$field] ?? null;
             if ($definition === null) {
                 $refusals[] = "{$label}: {$field} is not a field an op can set.";
-
-                continue;
-            }
-
-            if ($field === 'category' && $value !== null) {
-                if (! is_string($value) || ! $this->categories->contains($value)) {
-                    $refusals[] = "{$label}: category ".json_encode($value).' is not in '.CategoryRegistry::REGISTRY_PATH.'.';
-                }
 
                 continue;
             }

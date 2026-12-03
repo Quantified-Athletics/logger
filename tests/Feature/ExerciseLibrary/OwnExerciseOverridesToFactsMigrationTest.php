@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\ExerciseLibrary;
 
-use App\ExerciseLibrary\LogTypeFacts;
 use App\Models\Exercise;
 use App\Models\User;
 use App\Sync\Models\Gym;
@@ -11,10 +10,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Activitylog\Models\Activity;
 use Symfony\Component\Console\Output\BufferedOutput;
+use Tests\Support\FactoryFactsForLogType;
 use Tests\TestCase;
 
 /**
- * #128 S2 (M7b): athletes' own exercises carry facts, not overrides. A migration merges `LogTypeFacts`'
+ * #128 S2 (M7b): athletes' own exercises carry facts, not overrides. A migration merges its log type table's
  * facts into every own row holding an override, clears the override and re-materialises `log_type`. A row
  * whose facts would resolve to a different log type keeps its override, as does a log type with no facts
  * (`barbell-complex`, `added-weight`). Standard and gym rows are left alone.
@@ -32,7 +32,7 @@ class OwnExerciseOverridesToFactsMigrationTest extends TestCase
     private const MIGRATION = 'database/migrations/2026_12_01_190000_convert_own_exercise_log_type_overrides_to_facts.php';
 
     /**
-     * Every log type `LogTypeFacts` has a row for.
+     * Every log type the migration's table has a row for.
      */
     private const CONVERTIBLE = [
         'barbell', 'single-dumbbell', 'dual-dumbbell', 'kettlebell', 'machine', 'ball', 'banded', 'sled',
@@ -97,7 +97,7 @@ class OwnExerciseOverridesToFactsMigrationTest extends TestCase
 
         foreach ($rows as $logType => $row) {
             $row->refresh();
-            $facts = app(LogTypeFacts::class)->factsFor($logType);
+            $facts = FactoryFactsForLogType::TABLE[$logType];
 
             $this->assertNull($row->log_type_override, "{$logType}: the override is cleared.");
             $this->assertSame($logType, $row->log_type, "{$logType}: the facts resolve the same log type.");

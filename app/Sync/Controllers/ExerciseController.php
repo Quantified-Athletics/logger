@@ -22,8 +22,8 @@ class ExerciseController
      * name, or else with that name (soft-deleted included), is restored, updated and answered; a rename
      * onto a name another of their exercises holds keeps the old name. A canonical name that a standard
      * exercise carries as a former id answers with that standard exercise and creates nothing.
-     * The exercise's facts (`equipment`, `motion`, `kinds`) and a `log_type` are written as facts
-     * (`ExerciseFactsWriter`, #128 S3): a log type no facts reach is dropped, and the rules decide (#132).
+     * The exercise's facts (`equipment`, `motion`, `kinds`) are written as they are sent
+     * (`ExerciseFactsWriter`); a `log_type` is ignored (#154), and the rules decide the log type.
      *
      * POST /api/sync/exercises
      */
@@ -50,7 +50,7 @@ class ExerciseController
                 'name' => $namesake && ! $namesake->is($existing) ? $existing->name : $name,
                 'show_in_feed' => $request->input('show_in_feed', true),
             ]);
-            $this->factsWriter->write($existing, $request->facts(), $request->logType());
+            $this->factsWriter->write($existing, $request->facts());
             $existing->save();
 
             return response()->json([
@@ -77,7 +77,7 @@ class ExerciseController
             'user_id' => $user->id,
             'show_in_feed' => $request->input('show_in_feed', true),
         ]);
-        $this->factsWriter->write($exercise, $request->facts(), $request->logType());
+        $this->factsWriter->write($exercise, $request->facts());
         $exercise->save();
 
         return response()->json([

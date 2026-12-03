@@ -31,6 +31,8 @@ class CarryLogTypeSyncTest extends TestCase
             ],
         ];
 
+        $this->ownExerciseFor($user, $kbLog);
+
         $res1 = $this->withHeaders($headers)->postJson('/api/sync/logs', $kbLog);
         $res1->assertStatus(200)->assertJson(['status' => 'ok']);
 
@@ -58,6 +60,8 @@ class CarryLogTypeSyncTest extends TestCase
             ],
         ];
 
+        $this->ownExerciseFor($user, $dbLog);
+
         $res2 = $this->withHeaders($headers)->postJson('/api/sync/logs', $dbLog);
         $res2->assertStatus(200)->assertJson(['status' => 'ok']);
 
@@ -83,6 +87,8 @@ class CarryLogTypeSyncTest extends TestCase
                 ['ballWeight' => 70, 'duration' => 60],
             ],
         ];
+
+        $this->ownExerciseFor($user, $ballLog);
 
         $res3 = $this->withHeaders($headers)->postJson('/api/sync/logs', $ballLog);
         $res3->assertStatus(200)->assertJson(['status' => 'ok']);
@@ -174,6 +180,22 @@ class CarryLogTypeSyncTest extends TestCase
         ]);
         $responseTimeOnly->assertSessionHasNoErrors();
     }
+
+    /**
+     * The athlete's own exercise the log lands on, made first with the facts for its log type, as
+     * Athlete's `POST /exercises` does before a log: a log alone creates an exercise with no facts (#154).
+     *
+     * @param  array<string, mixed>  $log
+     */
+    private function ownExerciseFor(User $user, array $log): void
+    {
+        if (! Exercise::where('user_id', $user->id)->where('canonical_name', $log['canonical_name'])->exists()) {
+            Exercise::factory()->create([
+                'user_id' => $user->id,
+                'name' => $log['exercise_name'],
+                'canonical_name' => $log['canonical_name'],
+                'log_type' => $log['log_type'],
+            ]);
+        }
+    }
 }
-
-

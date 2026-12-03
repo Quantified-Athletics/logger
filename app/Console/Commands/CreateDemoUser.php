@@ -182,10 +182,10 @@ class CreateDemoUser extends Command
             'Strict Press' => ['start_weight' => 75, 'base_progression' => 5, 'current_weight' => 75, 'max_rep_target' => 3],
             'Clean & Jerk' => ['start_weight' => 95, 'base_progression' => 5, 'current_weight' => 95, 'max_rep_target' => 1],
             'Snatch' => ['start_weight' => 65, 'base_progression' => 5, 'current_weight' => 65, 'max_rep_target' => 1],
-            'Pull-ups' => ['start_weight' => 0, 'base_progression' => 0, 'log_type' => 'bodyweight', 'current_weight' => 0],
-            'Push-ups' => ['start_weight' => 0, 'base_progression' => 0, 'log_type' => 'bodyweight', 'current_weight' => 0],
-            'Rowing' => ['start_weight' => 0, 'base_progression' => 0, 'log_type' => 'cardio-distance', 'current_weight' => 0],
-            'Banded Pull-Down' => ['start_weight' => 0, 'base_progression' => 0, 'log_type' => 'banded', 'current_weight' => 0],
+            'Pull-ups' => ['start_weight' => 0, 'base_progression' => 0, 'facts' => [], 'current_weight' => 0],
+            'Push-ups' => ['start_weight' => 0, 'base_progression' => 0, 'facts' => [], 'current_weight' => 0],
+            'Rowing' => ['start_weight' => 0, 'base_progression' => 0, 'facts' => ['equipment' => ['open-space'], 'kinds' => ['cardio']], 'current_weight' => 0],
+            'Banded Pull-Down' => ['start_weight' => 0, 'base_progression' => 0, 'facts' => ['equipment' => ['band']], 'current_weight' => 0],
         ];
 
         $exerciseModels = [];
@@ -201,7 +201,7 @@ class CreateDemoUser extends Command
                     'description' => "Demo {$title}",
                     'user_id' => $user->id,
                 ]);
-                app(ExerciseFactsWriter::class)->write($exercise, logType: $config['log_type'] ?? 'barbell');
+                app(ExerciseFactsWriter::class)->write($exercise, $config['facts'] ?? ['equipment' => ['barbell']]);
                 $exercise->save();
             }
 

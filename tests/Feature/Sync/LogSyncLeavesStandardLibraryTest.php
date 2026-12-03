@@ -47,7 +47,7 @@ class LogSyncLeavesStandardLibraryTest extends TestCase
         $exercise = Exercise::query()->where('canonical_name', 'copenhagen_plank')->sole();
         $this->assertSame($athlete->id, $exercise->user_id);
         $this->assertSame('Copenhagen Plank', $exercise->name);
-        $this->assertSame('static-hold', $exercise->log_type);
+        $this->assertSame('bodyweight', $exercise->log_type, 'No facts until POST /exercises writes them (#154).');
         $this->assertSame(0, Exercise::query()->whereNull('user_id')->count());
         $this->assertSame(0, ExerciseLibraryChange::query()->count());
         $this->assertSame($exercise->id, LiftLog::findOrFail($response->json('log_id'))->exercise_id);
@@ -67,7 +67,7 @@ class LogSyncLeavesStandardLibraryTest extends TestCase
         $this->assertNotEquals($firstExercise->id, $secondExercise->id);
         $this->assertSame($secondExercise->id, LiftLog::findOrFail($response->json('log_id'))->exercise_id);
         $this->assertSame('Copenhagen Plank', $firstExercise->fresh()->name);
-        $this->assertSame('static-hold', $firstExercise->fresh()->log_type);
+        $this->assertSame('bodyweight', $firstExercise->fresh()->log_type, 'No facts until POST /exercises writes them (#154).');
         $this->assertSame($first->id, $firstExercise->fresh()->user_id);
     }
 
@@ -121,7 +121,7 @@ class LogSyncLeavesStandardLibraryTest extends TestCase
         $response = $this->withHeaders($this->headersFor($athlete))->getJson('/api/sync/changes')->assertOk();
 
         $this->assertSame(
-            [['id' => 'copenhagen_plank', 'name' => 'Copenhagen Plank', 'logType' => 'static-hold']],
+            [['id' => 'copenhagen_plank', 'name' => 'Copenhagen Plank', 'logType' => 'bodyweight']],
             collect($response->json('userExercises'))->map(fn (array $exercise): array => [
                 'id' => $exercise['id'],
                 'name' => $exercise['name'],

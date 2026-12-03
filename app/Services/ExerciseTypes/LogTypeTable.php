@@ -9,11 +9,6 @@ namespace App\Services\ExerciseTypes;
 class LogTypeTable
 {
     /**
-     * The log type an exercise gets when nothing names one: the regular strategy's.
-     */
-    public const DEFAULT_LOG_TYPE = 'barbell';
-
-    /**
      * The exercise type strategy name for a log type, or null when the log type is unknown or empty.
      */
     public static function strategyFor(?string $logType): ?string

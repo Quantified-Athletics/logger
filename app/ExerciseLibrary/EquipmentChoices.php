@@ -5,7 +5,7 @@ namespace App\ExerciseLibrary;
 /**
  * The equipment choice Logger's web forms offer for an athlete's own exercise, where they once offered a
  * log type (#128 S3, M7b). Each choice is the implement it puts in the exercise's `equipment`, the facts
- * `LogTypeFacts` gives for its log type; the rules derive the log type from them.
+ * the rules derive the log type from.
  *
  * A choice swaps only the implements: the other equipment an exercise holds (a bench, a rack, an
  * either-or group) is kept, so its other facts still count. Bodyweight takes every implement away.

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\ExerciseLibrary;
 
-use App\ExerciseLibrary\LogTypeFacts;
+use App\ExerciseLibrary\LogTypeRules;
 use App\Models\Exercise;
 use App\Models\User;
 use App\Services\ExerciseTypes\LogTypeTable;
@@ -14,8 +14,7 @@ use Tests\TestCase;
 
 /**
  * Creating an exercise writes facts, never a log type (#128 S3, M7b). The sync API takes `equipment`,
- * `motion` and `kinds`, and a `log_type` from today's Athlete is stored as `LogTypeFacts`' facts; a
- * log type with no facts (`barbell-complex`) is dropped and the rules decide (#132). The web forms offer an equipment
+ * `motion` and `kinds`, and ignores a `log_type` an older client still sends (#154): the rules decide. The web forms offer an equipment
  * choice instead of a log type select. The materialiser alone writes `log_type`.
  */
 class CreatingAnExerciseWritesFactsTest extends TestCase
@@ -37,12 +36,13 @@ class CreatingAnExerciseWritesFactsTest extends TestCase
     }
 
     #[Test]
-    public function a_sync_create_with_log_type_barbell_stores_equipment_and_no_override(): void
+    public function a_sync_create_with_barbell_equipment_stores_it_and_no_override(): void
     {
         $response = $this->withHeaders($this->syncHeaders)->postJson('/api/sync/exercises', [
             'title' => 'Back Squat',
             'canonical_name' => 'back_squat',
-            'log_type' => 'barbell',
+            'equipment' => ['barbell'],
+            'show_in_feed' => true,
         ]);
 
         $response->assertStatus(201);
@@ -101,16 +101,12 @@ class CreatingAnExerciseWritesFactsTest extends TestCase
     }
 
     #[Test]
-    public function a_sync_create_with_any_log_type_that_has_facts_stores_no_override(): void
+    public function a_sync_create_ignores_any_log_type_it_is_sent(): void
     {
         $this->withoutMiddleware(ThrottleRequests::class);
-        $logTypeFacts = new LogTypeFacts;
-        $checked = 0;
+        $emptyRecordLogType = (new LogTypeRules)->resolve([]);
 
         foreach (LogTypeTable::logTypes() as $logType) {
-            if (! $logTypeFacts->hasFactsFor($logType)) {
-                continue;
-            }
             $canonicalName = 'lift_'.str_replace('-', '_', $logType);
 
             $this->withHeaders($this->syncHeaders)->postJson('/api/sync/exercises', [
@@ -120,12 +116,11 @@ class CreatingAnExerciseWritesFactsTest extends TestCase
             ])->assertStatus(201);
 
             $exercise = Exercise::where('canonical_name', $canonicalName)->firstOrFail();
-            $this->assertNull($exercise->log_type_override, $logType);
-            $this->assertSame($logType, $exercise->log_type, $logType);
-            $checked++;
+            $this->assertNull($exercise->equipment, $logType);
+            $this->assertNull($exercise->motion, $logType);
+            $this->assertNull($exercise->kinds, $logType);
+            $this->assertSame($emptyRecordLogType, $exercise->log_type, $logType);
         }
-
-        $this->assertSame(22, $checked);
     }
 
     #[Test]
@@ -142,7 +137,7 @@ class CreatingAnExerciseWritesFactsTest extends TestCase
     }
 
     #[Test]
-    public function a_sync_update_with_a_log_type_stores_its_facts_and_clears_nothing_else(): void
+    public function a_sync_update_with_a_log_type_leaves_the_facts_as_they_were(): void
     {
         $exercise = Exercise::factory()->create([
             'user_id' => $this->user->id,
@@ -158,9 +153,9 @@ class CreatingAnExerciseWritesFactsTest extends TestCase
         ])->assertOk();
 
         $exercise->refresh();
-        $this->assertSame(['bench', 'band'], $exercise->equipment);
+        $this->assertSame(['bench'], $exercise->equipment);
         $this->assertNull($exercise->log_type_override);
-        $this->assertSame('banded', $exercise->log_type);
+        $this->assertSame((new LogTypeRules)->resolve(['equipment' => ['bench']]), $exercise->log_type);
     }
 
     #[Test]
@@ -223,7 +218,7 @@ class CreatingAnExerciseWritesFactsTest extends TestCase
     }
 
     #[Test]
-    public function a_log_sync_that_creates_an_exercise_stores_facts(): void
+    public function a_log_sync_that_creates_an_exercise_stores_no_facts(): void
     {
         $this->withHeaders($this->syncHeaders)->postJson('/api/sync/logs', [
             'exercise_name' => 'Wall Sit',
@@ -235,9 +230,9 @@ class CreatingAnExerciseWritesFactsTest extends TestCase
         ])->assertOk();
 
         $exercise = Exercise::where('canonical_name', 'wall_sit')->firstOrFail();
-        $this->assertSame('isometric', $exercise->motion);
+        $this->assertNull($exercise->motion);
         $this->assertNull($exercise->log_type_override);
-        $this->assertSame('static-hold', $exercise->log_type);
+        $this->assertSame((new LogTypeRules)->resolve([]), $exercise->log_type, 'Decision 5 (#154): no facts until POST /exercises.');
     }
 
     /**

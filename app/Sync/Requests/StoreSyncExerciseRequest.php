@@ -8,8 +8,8 @@ use Illuminate\Foundation\Http\FormRequest;
  * `POST /api/sync/exercises`: the athlete's own exercise, by `title` (or `name`) and `canonical_name`.
  * Its facts come as `equipment`, `motion` and `kinds`, in the Cue record shape (#128 S3, M7b): lowercase
  * slugs, the lists flat. Logger holds no registry of their values, so only their shape is checked.
- * `log_type` is optional; today's Athlete still sends it, and it is stored as facts
- * (`ExerciseFactsWriter`).
+ * A `log_type` an older client still sends is ignored (#154): the row's log type is the rules' answer
+ * for its facts.
  */
 class StoreSyncExerciseRequest extends FormRequest
 {
@@ -29,7 +29,6 @@ class StoreSyncExerciseRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'name' => ['nullable', 'string', 'max:255'],
             'canonical_name' => ['nullable', 'string', 'max:255'],
-            'log_type' => ['nullable', 'string', 'max:50'],
             'show_in_feed' => ['nullable', 'boolean'],
             'equipment' => ['nullable', 'array'],
             'equipment.*' => ['string', 'max:50', self::SLUG],
@@ -68,12 +67,5 @@ class StoreSyncExerciseRequest extends FormRequest
         }
 
         return $facts;
-    }
-
-    public function logType(): ?string
-    {
-        $logType = $this->validated('log_type');
-
-        return is_string($logType) && $logType !== '' ? $logType : null;
     }
 }

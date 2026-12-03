@@ -12,7 +12,7 @@ use Tests\TestCase;
 
 /**
  * #141 S5: tests and seeds give an exercise facts, never a stored `log_type`. The factory turns a
- * `log_type` it is handed into the facts that resolve to it (`LogTypeFacts`), its default is barbell
+ * `log_type` it is handed into the facts that resolve to it (`FactoryFactsForLogType`), its default is barbell
  * facts, and the global seeder writes facts. Nothing in `tests/` or `database/` creates an exercise
  * with a raw `log_type`.
  */

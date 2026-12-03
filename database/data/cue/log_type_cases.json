@@ -1,0 +1,566 @@
+{
+  "cases": [
+    {
+      "record": {
+        "motion": "carry",
+        "equipment": [
+          "sled-push"
+        ]
+      },
+      "logType": "sled"
+    },
+    {
+      "record": {
+        "equipment": [
+          "sled-pull",
+          "rope"
+        ]
+      },
+      "logType": "sled"
+    },
+    {
+      "record": {
+        "motion": "cyclical",
+        "equipment": [
+          "sled-push",
+          "rower"
+        ]
+      },
+      "logType": "sled"
+    },
+    {
+      "record": {
+        "motion": "cyclical",
+        "equipment": [
+          "rower"
+        ]
+      },
+      "logType": "cardio"
+    },
+    {
+      "record": {
+        "kinds": [
+          "cardio"
+        ],
+        "equipment": [
+          [
+            "bike",
+            "cardio-machine"
+          ]
+        ]
+      },
+      "logType": "cardio"
+    },
+    {
+      "record": {
+        "motion": "cyclical",
+        "equipment": [
+          "open-space"
+        ]
+      },
+      "logType": "cardio-distance"
+    },
+    {
+      "record": {
+        "kinds": [
+          "cardio"
+        ],
+        "equipment": [
+          "open-space"
+        ]
+      },
+      "logType": "cardio-distance"
+    },
+    {
+      "record": {
+        "kinds": [
+          "cardio"
+        ],
+        "motion": "carry",
+        "equipment": [
+          "open-space",
+          "kettlebells"
+        ]
+      },
+      "logType": "cardio-distance"
+    },
+    {
+      "record": {
+        "equipment": [
+          "kettlebells"
+        ],
+        "motion": "carry"
+      },
+      "logType": "weighted-carry-2-kb"
+    },
+    {
+      "record": {
+        "motion": "carry",
+        "equipment": [
+          "kettlebells",
+          "kettlebell"
+        ]
+      },
+      "logType": "weighted-carry-2-kb"
+    },
+    {
+      "record": {
+        "motion": "carry",
+        "equipment": [
+          "kettlebell"
+        ]
+      },
+      "logType": "weighted-carry-1-kb"
+    },
+    {
+      "record": {
+        "motion": "carry",
+        "equipment": [
+          "kettlebell",
+          "dumbbells"
+        ]
+      },
+      "logType": "weighted-carry-1-kb"
+    },
+    {
+      "record": {
+        "motion": "carry",
+        "equipment": [
+          "dumbbells"
+        ]
+      },
+      "logType": "weighted-carry-2-db"
+    },
+    {
+      "record": {
+        "motion": "carry",
+        "equipment": [
+          "dumbbells",
+          "dumbbell"
+        ]
+      },
+      "logType": "weighted-carry-2-db"
+    },
+    {
+      "record": {
+        "motion": "carry",
+        "equipment": [
+          "dumbbell"
+        ]
+      },
+      "logType": "weighted-carry-1-db"
+    },
+    {
+      "record": {
+        "motion": "carry",
+        "equipment": [
+          "dumbbell",
+          "d-ball"
+        ]
+      },
+      "logType": "weighted-carry-1-db"
+    },
+    {
+      "record": {
+        "motion": "carry",
+        "equipment": [
+          "slam-ball"
+        ]
+      },
+      "logType": "weighted-carry-ball"
+    },
+    {
+      "record": {
+        "motion": "carry",
+        "equipment": [
+          "plate"
+        ]
+      },
+      "logType": "weighted-carry"
+    },
+    {
+      "record": {
+        "motion": "carry"
+      },
+      "logType": "weighted-carry"
+    },
+    {
+      "record": {
+        "motion": "isometric",
+        "equipment": [
+          "barbell"
+        ]
+      },
+      "logType": "static-hold"
+    },
+    {
+      "record": {
+        "motion": "grind",
+        "equipment": [
+          "barbell",
+          "squat-rack"
+        ]
+      },
+      "logType": "barbell"
+    },
+    {
+      "record": {
+        "equipment": [
+          "safety-squat-bar"
+        ]
+      },
+      "logType": "barbell"
+    },
+    {
+      "record": {
+        "equipment": [
+          [
+            "barbell",
+            "dumbbells"
+          ]
+        ]
+      },
+      "logType": "barbell"
+    },
+    {
+      "record": {
+        "equipment": [
+          "barbell",
+          "kettlebell"
+        ]
+      },
+      "logType": "barbell"
+    },
+    {
+      "record": {
+        "motion": "ballistic",
+        "equipment": [
+          "kettlebell"
+        ]
+      },
+      "logType": "kettlebell"
+    },
+    {
+      "record": {
+        "equipment": [
+          "kettlebells"
+        ]
+      },
+      "logType": "kettlebell"
+    },
+    {
+      "record": {
+        "equipment": [
+          "kettlebells",
+          "dumbbells"
+        ]
+      },
+      "logType": "kettlebell"
+    },
+    {
+      "record": {
+        "equipment": [
+          "dumbbells"
+        ]
+      },
+      "logType": "dual-dumbbell"
+    },
+    {
+      "record": {
+        "equipment": [
+          "dumbbells",
+          "bench"
+        ]
+      },
+      "logType": "dual-dumbbell"
+    },
+    {
+      "record": {
+        "equipment": [
+          "dumbbells",
+          "dumbbell"
+        ]
+      },
+      "logType": "dual-dumbbell"
+    },
+    {
+      "record": {
+        "equipment": [
+          "dumbbell"
+        ]
+      },
+      "logType": "single-dumbbell"
+    },
+    {
+      "record": {
+        "equipment": [
+          "dumbbell",
+          "slam-ball"
+        ]
+      },
+      "logType": "single-dumbbell"
+    },
+    {
+      "record": {
+        "equipment": [
+          "wall-ball",
+          "wall-ball-target"
+        ]
+      },
+      "logType": "ball"
+    },
+    {
+      "record": {
+        "equipment": [
+          "d-ball",
+          "machine"
+        ]
+      },
+      "logType": "ball"
+    },
+    {
+      "record": {
+        "equipment": [
+          "machine"
+        ]
+      },
+      "logType": "machine"
+    },
+    {
+      "record": {
+        "equipment": [
+          "cable-machine"
+        ]
+      },
+      "logType": "machine"
+    },
+    {
+      "record": {
+        "equipment": [
+          [
+            "band",
+            "cable-machine"
+          ]
+        ]
+      },
+      "logType": "banded"
+    },
+    {
+      "record": {
+        "equipment": [
+          "band"
+        ]
+      },
+      "logType": "banded"
+    },
+    {
+      "record": {
+        "equipment": [
+          "band",
+          "pull-up-bar"
+        ]
+      },
+      "logType": "bodyweight"
+    },
+    {
+      "record": {
+        "equipment": [
+          "band",
+          "matador"
+        ]
+      },
+      "logType": "bodyweight"
+    },
+    {
+      "record": {},
+      "logType": "bodyweight"
+    },
+    {
+      "record": {
+        "primaryMovements": [
+          "pull_v"
+        ],
+        "equipment": [
+          "pull-up-bar"
+        ]
+      },
+      "logType": "bodyweight"
+    },
+    {
+      "record": {
+        "kinds": [
+          "rest"
+        ]
+      },
+      "logType": "none"
+    },
+    {
+      "record": {
+        "kinds": [
+          "rest"
+        ],
+        "members": [
+          "deadlift",
+          "hang_clean"
+        ],
+        "equipment": [
+          "barbell"
+        ]
+      },
+      "logType": "none"
+    },
+    {
+      "record": {
+        "members": [
+          "deadlift",
+          "hang_clean",
+          "front_squat"
+        ],
+        "equipment": [
+          "barbell"
+        ]
+      },
+      "logType": "barbell-complex"
+    },
+    {
+      "record": {
+        "members": [
+          "deadlift",
+          "hang_clean"
+        ],
+        "equipment": [
+          "sled-push"
+        ]
+      },
+      "logType": "barbell-complex"
+    },
+    {
+      "record": {
+        "motion": "cyclical",
+        "kinds": [
+          "calories"
+        ],
+        "equipment": [
+          "bike"
+        ]
+      },
+      "logType": "cardio-calories"
+    },
+    {
+      "record": {
+        "kinds": [
+          "cardio",
+          "calories"
+        ],
+        "equipment": [
+          "ski-erg"
+        ]
+      },
+      "logType": "cardio-calories"
+    },
+    {
+      "record": {
+        "motion": "cyclical",
+        "kinds": [
+          "calories"
+        ],
+        "equipment": [
+          "sled-push",
+          "rower"
+        ]
+      },
+      "logType": "sled"
+    },
+    {
+      "record": {
+        "motion": "cyclical",
+        "kinds": [
+          "calories"
+        ],
+        "equipment": [
+          "open-space"
+        ]
+      },
+      "logType": "cardio-distance"
+    },
+    {
+      "record": {
+        "kinds": [
+          "timed"
+        ]
+      },
+      "logType": "timed-reps"
+    },
+    {
+      "record": {
+        "motion": "isometric",
+        "kinds": [
+          "timed"
+        ]
+      },
+      "logType": "timed-reps"
+    },
+    {
+      "record": {
+        "motion": "carry",
+        "kinds": [
+          "timed"
+        ]
+      },
+      "logType": "weighted-carry"
+    },
+    {
+      "record": {
+        "kinds": [
+          "reps_only"
+        ]
+      },
+      "logType": "bodyweight-reps"
+    },
+    {
+      "record": {
+        "kinds": [
+          "reps_only"
+        ],
+        "equipment": [
+          "barbell"
+        ]
+      },
+      "logType": "bodyweight-reps"
+    },
+    {
+      "record": {
+        "kinds": [
+          "reps_only"
+        ],
+        "equipment": [
+          "dumbbells",
+          "kettlebell"
+        ]
+      },
+      "logType": "bodyweight-reps"
+    },
+    {
+      "record": {
+        "motion": "isometric",
+        "kinds": [
+          "reps_only"
+        ]
+      },
+      "logType": "static-hold"
+    },
+    {
+      "record": {
+        "kinds": [
+          "cardio",
+          "calories"
+        ],
+        "equipment": [
+          "sled-push",
+          "rower"
+        ]
+      },
+      "logType": "sled"
+    }
+  ]
+}

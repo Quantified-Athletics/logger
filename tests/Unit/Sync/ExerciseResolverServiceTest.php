@@ -112,7 +112,7 @@ class ExerciseResolverServiceTest extends TestCase
             'log_type' => 'barbell',
         ]);
 
-        $resolved = $this->resolver->resolve('Mismatched Title', $this->user, 'barbell', 'bb_bench_press');
+        $resolved = $this->resolver->resolve('Mismatched Title', $this->user, 'bb_bench_press');
         $this->assertEquals($exercise->id, $resolved->id);
         $this->assertEquals('Barbell Bench Press', $resolved->fresh()->name);
     }
@@ -128,7 +128,7 @@ class ExerciseResolverServiceTest extends TestCase
         $updatedAt = $exercise->fresh()->updated_at;
         $this->travelBack();
 
-        $resolved = $this->resolver->resolve('New Title', $this->user, 'barbell-complex', 'bench_press');
+        $resolved = $this->resolver->resolve('New Title', $this->user, 'bench_press');
 
         $this->assertEquals($exercise->id, $resolved->id);
         $fresh = $exercise->fresh();
@@ -147,7 +147,7 @@ class ExerciseResolverServiceTest extends TestCase
         ]);
         $own->delete();
 
-        $resolved = $this->resolver->resolve('Zercher Squats', $this->user, 'barbell-complex', 'zercher_squat');
+        $resolved = $this->resolver->resolve('Zercher Squats', $this->user, 'zercher_squat');
 
         $this->assertEquals($own->id, $resolved->id);
         $fresh = $own->fresh();
@@ -173,38 +173,17 @@ class ExerciseResolverServiceTest extends TestCase
         $this->assertNull($resolved->deleted_at);
     }
 
-    public function test_auto_creation_with_type_derivation(): void
+    public function test_auto_creation_writes_no_facts(): void
     {
-        // cardio log type should derive cardio exercise type
-        $cardio = $this->resolver->resolve('Super Run', $this->user, 'cardio');
-        $this->assertEquals('Super Run', $cardio->name);
-        $this->assertEquals('cardio', $cardio->strategyTypeName());
-
-        // bodyweight log type should derive bodyweight exercise type
-        $bodyweight = $this->resolver->resolve('Super Push', $this->user, 'bodyweight');
-        $this->assertEquals('bodyweight', $bodyweight->strategyTypeName());
-
-        // barbell log type should derive regular exercise type
-        $regular = $this->resolver->resolve('Super Press', $this->user, 'barbell');
-        $this->assertEquals('regular', $regular->strategyTypeName());
-
-        // no facts reach barbell-complex without members: it is dropped and the rules decide (#132)
-        $barbellComplex = $this->resolver->resolve('Bear Complex', $this->user, 'barbell-complex');
-        $this->assertEquals('bodyweight', $barbellComplex->log_type);
-
-        // weighted-carry 5 logTypes should derive load_output exercise type
-        foreach (['weighted-carry-1-kb', 'weighted-carry-2-kb', 'weighted-carry-1-db', 'weighted-carry-2-db', 'weighted-carry-ball'] as $logType) {
-            $carry = $this->resolver->resolve("Farmer Carry $logType", $this->user, $logType);
-            $this->assertEquals('load_output', $carry->strategyTypeName());
+        // #154 decision 5: a new exercise has no facts; POST /exercises writes its equipment later
+        foreach (['Super Run', 'Super Press', 'Farmer Carry', 'L-Sit Hold'] as $name) {
+            $created = $this->resolver->resolve($name, $this->user);
+            $this->assertEquals($name, $created->name);
+            $this->assertNull($created->equipment, $name);
+            $this->assertNull($created->motion, $name);
+            $this->assertNull($created->kinds, $name);
+            $this->assertEquals('bodyweight', $created->log_type, $name);
         }
-
-        // static-hold should derive static_hold exercise type
-        $hold = $this->resolver->resolve('L-Sit Hold', $this->user, 'static-hold');
-        $this->assertEquals('static_hold', $hold->strategyTypeName());
-
-        // timed-reps should derive timed_output exercise type
-        $timedReps = $this->resolver->resolve('Glute Bridge March', $this->user, 'timed-reps');
-        $this->assertEquals('timed_output', $timedReps->strategyTypeName());
     }
 
     public function test_former_id_resolves_to_its_standard_exercise_without_creating_one(): void
@@ -217,7 +196,7 @@ class ExerciseResolverServiceTest extends TestCase
         ]);
         $countBefore = Exercise::withTrashed()->count();
 
-        $resolved = $this->resolver->resolve('Pull Up', $this->user, 'bodyweight', 'pull_up');
+        $resolved = $this->resolver->resolve('Pull Up', $this->user, 'pull_up');
 
         $this->assertEquals($exercise->id, $resolved->id);
         $this->assertSame($countBefore, Exercise::withTrashed()->count());
@@ -254,7 +233,7 @@ class ExerciseResolverServiceTest extends TestCase
             'log_type' => 'barbell',
         ]);
 
-        $resolved = $this->resolver->resolve('Front Squat', $this->user, 'barbell', 'front_squat');
+        $resolved = $this->resolver->resolve('Front Squat', $this->user, 'front_squat');
 
         $this->assertEquals($exact->id, $resolved->id);
         $this->assertNotEquals($holder->id, $resolved->id);
@@ -277,7 +256,7 @@ class ExerciseResolverServiceTest extends TestCase
         ]);
         $trashed->delete();
 
-        $resolved = $this->resolver->resolve('Ring Rows', $this->user, 'bodyweight', 'ring_row');
+        $resolved = $this->resolver->resolve('Ring Rows', $this->user, 'ring_row');
 
         $this->assertNotEquals($userOwned->id, $resolved->id);
         $this->assertNotEquals($trashed->id, $resolved->id);
@@ -300,7 +279,7 @@ class ExerciseResolverServiceTest extends TestCase
             'former_ids' => ['dip'],
         ]);
 
-        $resolved = $this->resolver->resolve('Dips', $this->user, 'bodyweight', 'dip');
+        $resolved = $this->resolver->resolve('Dips', $this->user, 'dip');
 
         $this->assertEquals($first->id, $resolved->id);
         Log::shouldHaveReceived('warning')->once();
@@ -315,7 +294,7 @@ class ExerciseResolverServiceTest extends TestCase
             'former_ids' => ['pull_up'],
         ]);
 
-        $resolved = $this->resolver->resolve('Totally New Move', $this->user, 'bodyweight');
+        $resolved = $this->resolver->resolve('Totally New Move', $this->user);
 
         $this->assertTrue($resolved->wasRecentlyCreated);
         $this->assertSame('totally_new_move', $resolved->canonical_name);

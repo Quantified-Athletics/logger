@@ -144,12 +144,12 @@ class PromoteThroughLibraryTest extends TestCase
     public function a_promote_the_ops_service_refuses_shows_its_message_and_changes_nothing(): void
     {
         $exercise = $this->usersExercise();
-        $exercise->forceFill(['category' => 'not-a-category'])->save();
+        $exercise->forceFill(['max_per_week' => -1])->save();
 
         $response = $this->actingAs($this->admin(true))->post(route('exercises.promote', $exercise), ['reason' => 'a common machine']);
 
         $response->assertSessionHasErrors('library');
-        $this->assertStringContainsString('not-a-category', session('errors')->first('library'));
+        $this->assertStringContainsString('maxPerWeek holds -1', session('errors')->first('library'));
         $this->assertSame($exercise->user_id, $exercise->fresh()->user_id);
         $this->assertSame(0, ExerciseLibraryChange::query()->count());
     }
