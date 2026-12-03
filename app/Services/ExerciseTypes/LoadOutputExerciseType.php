@@ -174,11 +174,6 @@ class LoadOutputExerciseType extends BaseExerciseType
         ];
     }
 
-    public function formatLoggedItemDisplay(LiftLog $liftLog): string
-    {
-        return $this->formatCompleteDisplay($liftLog);
-    }
-
     public function formatFormMessageDisplay(array $lastSession): string
     {
         $weight = $lastSession['weight'] ?? 0;
@@ -195,18 +190,6 @@ class LoadOutputExerciseType extends BaseExerciseType
         }
 
         return implode(' × ', $parts);
-    }
-
-    public function formatTableCellDisplay(LiftLog $liftLog): array
-    {
-        return [
-            'primary' => $this->formatCompleteDisplay($liftLog),
-        ];
-    }
-
-    public function format1RMTableCellDisplay(LiftLog $liftLog): string
-    {
-        return 'N/A';
     }
 
     public function getChartTitle(): string

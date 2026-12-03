@@ -263,15 +263,6 @@ class CardioExerciseType extends BaseExerciseType
     }
     
     /**
-     * Format logged item display message for cardio exercises
-     * Uses cardio-appropriate terminology (distance × rounds)
-     */
-    public function formatLoggedItemDisplay(LiftLog $liftLog): string
-    {
-        return $this->formatCompleteDisplay($liftLog);
-    }
-    
-    /**
      * Format form message display for cardio exercises
      * Uses cardio-appropriate terminology (distance × rounds)
      */
@@ -297,27 +288,6 @@ class CardioExerciseType extends BaseExerciseType
         return "{$distanceDisplay} × {$rounds} {$roundsText}";
     }
     
-    /**
-     * Format table cell display for cardio exercises
-     * Returns the complete cardio display as primary text only
-     */
-    public function formatTableCellDisplay(LiftLog $liftLog): array
-    {
-        // For cardio, we show the complete display as the primary text only
-        return [
-            'primary' => $this->formatCompleteDisplay($liftLog)
-        ];
-    }
-    
-    /**
-     * Format 1RM table cell display for cardio exercises
-     * Cardio exercises don't support 1RM calculation
-     */
-    public function format1RMTableCellDisplay(LiftLog $liftLog): string
-    {
-        return 'N/A (Cardio)';
-    }
-
     /**
      * Get chart title for cardio exercises
      */

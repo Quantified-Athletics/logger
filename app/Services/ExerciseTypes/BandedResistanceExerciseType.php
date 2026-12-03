@@ -171,21 +171,6 @@ class BandedResistanceExerciseType extends BaseExerciseType
     }
     
     /**
-     * Format table cell display for banded resistance exercises
-     * Returns array with primary and secondary text
-     */
-    public function formatTableCellDisplay(LiftLog $liftLog): array
-    {
-        $bandDisplay = $this->formatWeightDisplay($liftLog);
-        $repsText = $liftLog->display_reps . ' x ' . $liftLog->display_rounds;
-        
-        return [
-            'primary' => $bandDisplay,
-            'secondary' => $repsText
-        ];
-    }
-
-    /**
      * Format a single set badge for banded resistance exercises.
      * Shows band color, e.g. "Red band".
      */

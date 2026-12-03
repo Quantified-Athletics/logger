@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Services\ComponentBuilder;
+use App\Services\ExerciseTypes\BaseExerciseType;
+use App\Services\ExerciseTypes\ExerciseTypeInterface;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -95,6 +98,11 @@ class WorkoutFeatureGoneTest extends TestCase
             'tests/Unit/Services/'.'Workout'.'ExerciseListServiceTest.php',
             'tests/Unit/Services/'.'Workout'.'LabelGeneratorTest.php',
             'tests/Unit/Services/'.'Workout'.'NameGeneratorTest.php',
+            'app/Services/Components/Interactive/CodeEditorComponentBuilder.php',
+            'resources/views/mobile-entry/components/code-editor.blade.php',
+            'public/js/mobile-entry/components/code-editor.js',
+            'public/js/mobile-entry/components/code-editor-autocomplete.js',
+            'public/css/mobile-entry/components/code-editor.css',
             'docs/features/'.'workouts',
             'implementation_plans/'.'workout'.'_refactor_plan.md',
         ];
@@ -108,6 +116,40 @@ class WorkoutFeatureGoneTest extends TestCase
     {
         $this->assertFileDoesNotExist(base_path($path));
         $this->assertDirectoryDoesNotExist(base_path($path));
+    }
+
+    #[Test]
+    public function nothing_is_left_of_the_text_editor(): void
+    {
+        $this->assertFalse(method_exists(ComponentBuilder::class, 'codeEditor'));
+
+        foreach (['views/mobile-entry/flexible.blade.php' => resource_path(), 'css/mobile-entry/components/form.css' => public_path(), 'css/mobile-entry/components/markdown.css' => public_path()] as $file => $root) {
+            $this->assertDoesNotMatchRegularExpression('/code-editor|exerciseNames|\.wod-/', file_get_contents($root.'/'.$file), $file);
+        }
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function goneDisplayMethods(): array
+    {
+        return [
+            'logged item' => ['formatLoggedItemDisplay'],
+            'table cell' => ['formatTableCellDisplay'],
+            '1RM table cell' => ['format1RMTableCellDisplay'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('goneDisplayMethods')]
+    public function no_exercise_type_keeps_a_display_only_workouts_used(string $method): void
+    {
+        $this->assertFalse(method_exists(ExerciseTypeInterface::class, $method));
+        $this->assertFalse(method_exists(BaseExerciseType::class, $method));
+
+        foreach (File::files(app_path('Services/ExerciseTypes')) as $file) {
+            $this->assertStringNotContainsString($method, $file->getContents(), $file->getFilename());
+        }
     }
 
     #[Test]

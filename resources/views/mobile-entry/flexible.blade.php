@@ -16,7 +16,6 @@
     <link rel="stylesheet" href="{{ asset('css/mobile-entry/components/calculator-grid.css') }}?v={{ config('app.version', '1.0') }}">
     <link rel="stylesheet" href="{{ asset('css/mobile-entry/components/chart.css') }}?v={{ config('app.version', '1.0') }}">
     <link rel="stylesheet" href="{{ asset('css/mobile-entry/components/markdown.css') }}?v={{ config('app.version', '1.0') }}">
-    <link rel="stylesheet" href="{{ asset('css/mobile-entry/components/code-editor.css') }}?v={{ config('app.version', '1.0') }}">
     <link rel="stylesheet" href="{{ asset('css/mobile-entry/components/quick-actions.css') }}?v={{ config('app.version', '1.0') }}">
     <link rel="stylesheet" href="{{ asset('css/mobile-entry/components/tabs.css') }}?v={{ config('app.version', '1.0') }}">
     <link rel="stylesheet" href="{{ asset('css/mobile-entry/components/welcome-overlay.css') }}?v={{ config('app.version', '1.0') }}">
@@ -34,11 +33,6 @@
             autoscroll: {{ isset($data['autoscroll']) && $data['autoscroll'] ? 'true' : 'false' }},
             hasPRs: {{ isset($data['has_prs']) && $data['has_prs'] ? 'true' : 'false' }}
         };
-        
-        // Exercise names for autocomplete (if available)
-        @if(isset($data['exerciseNames']))
-            window.exerciseNames = @json($data['exerciseNames']);
-        @endif
         
         // Check for PR flag from session and store in sessionStorage
         @if(session('is_pr'))

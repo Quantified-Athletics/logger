@@ -237,45 +237,6 @@ class BodyweightExerciseType extends BaseExerciseType
     }
     
     /**
-     * Format table cell display for bodyweight exercises
-     * Returns array with primary, secondary, and optional tertiary text
-     */
-    public function formatTableCellDisplay(LiftLog $liftLog): array
-    {
-        $repsText = $liftLog->display_reps . ' x ' . $liftLog->display_rounds;
-        $result = [
-            'primary' => 'Bodyweight',
-            'secondary' => $repsText
-        ];
-        
-        if ($liftLog->display_weight > 0) {
-            $loggedUnit = $liftLog->liftSets->first()->unit ?? 'lbs';
-            $formatted = $this->unitResolver()->formatForUser($liftLog->display_weight, $loggedUnit, $liftLog->user);
-            $result['tertiary'] = '+ ' . $formatted;
-        }
-        
-        return $result;
-    }
-    
-    /**
-     * Format 1RM table cell display for bodyweight exercises
-     * Shows 1RM with bodyweight inclusion note
-     */
-    public function format1RMTableCellDisplay(LiftLog $liftLog): string
-    {
-        if (!$this->canCalculate1RM()) {
-            return 'N/A (Bodyweight)';
-        }
-        
-        $oneRepMax = $liftLog->one_rep_max;
-        $loggedUnit = $liftLog->liftSets->first()->unit ?? 'lbs';
-        $unit = $this->unitResolver()->getPreferredWeightUnit($liftLog->user);
-        $converted = $this->unitResolver()->convert($oneRepMax, $loggedUnit, $unit);
-        
-        return round($converted) . ' ' . $unit . ' (est. incl. BW)';
-    }
-
-    /**
      * Get chart title for bodyweight exercises
      */
     public function getChartTitle(): string

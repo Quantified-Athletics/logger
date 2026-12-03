@@ -22,7 +22,6 @@ The ComponentBuilder service provides the following component types:
 - **PRCards**: Personal record display cards
 - **CalculatorGrid**: 1RM percentage calculator grids
 - **Markdown**: Rendered markdown content
-- **CodeEditor**: Syntax-highlighted code editors
 - **QuickActions**: Action button groups
 - **BulkActionForm**: Multi-item selection forms
 - **SelectAllControl**: Select all/none controls
@@ -245,13 +244,11 @@ The ComponentBuilder service provides the following component types:
 
 ### Required JavaScript Files
 - `mobile-entry.js`: Core functionality for all flexible UI components
-- `mobile-entry/components/code-editor.js`: Code editor functionality
-- `mobile-entry/components/code-editor-autocomplete.js`: Autocomplete features
 
 ### CSS Files
 Component-specific stylesheets are automatically loaded:
 - Navigation, title, messages, summary, button, table, form, list, badges
-- Collapsible, PR cards, calculator grid, chart, markdown, code editor, quick actions
+- Collapsible, PR cards, calculator grid, chart, markdown, quick actions
 
 ### Auto-loading Mechanism
 The flexible view automatically collects and loads required scripts based on component `requiresScript` properties.

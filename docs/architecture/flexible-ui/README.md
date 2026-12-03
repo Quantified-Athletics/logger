@@ -71,7 +71,6 @@ $data = [
 | Quick Actions | `quick-actions` | Standardized action button grid for page operations |
 | PR Cards | `pr-cards` | Personal record tracking with visual highlights |
 | Calculator Grid | `calculator-grid` | Interactive calculation display |
-| Code Editor | `code-editor` | IDE-like syntax editor with highlighting |
 | Markdown | `markdown` | Rich text rendering with custom styling |
 | Chart | `chart` | Chart.js integration with enhanced styling |
 | Tabs | `tabs` | Tabbed interface with multiple content panels |

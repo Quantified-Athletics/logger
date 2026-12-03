@@ -223,16 +223,6 @@ class StaticHoldExerciseTypeTest extends TestCase
     }
 
     /** @test */
-    public function it_formats_1rm_table_cell_as_not_applicable()
-    {
-        $liftLog = $this->createMockLiftLog(30, 0);
-        
-        $display = $this->strategy->format1RMTableCellDisplay($liftLog);
-        
-        $this->assertEquals('N/A (Static Hold)', $display);
-    }
-
-    /** @test */
     public function it_formats_success_message_for_bodyweight_hold()
     {
         $message = $this->strategy->formatSuccessMessageDescription(0, 1, 3, null, 30);
@@ -256,10 +246,6 @@ class StaticHoldExerciseTypeTest extends TestCase
         // Verify that formatWeightDisplay reads from time field
         $display = $this->strategy->formatWeightDisplay($liftLog);
         $this->assertEquals('45s hold', $display);
-        
-        // Verify that formatTableCellDisplay reads from time field
-        $tableDisplay = $this->strategy->formatTableCellDisplay($liftLog);
-        $this->assertEquals('45s hold', $tableDisplay['primary']);
     }
 
     /** @test */

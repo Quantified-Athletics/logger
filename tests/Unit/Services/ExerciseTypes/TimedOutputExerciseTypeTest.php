@@ -29,12 +29,6 @@ class TimedOutputExerciseTypeTest extends TestCase
         $this->assertFalse($this->strategy->canCalculate1RM());
     }
 
-    public function test_format_1rm_table_cell_display_returns_na(): void
-    {
-        $liftLog = new LiftLog();
-        $this->assertEquals('N/A', $this->strategy->format1RMTableCellDisplay($liftLog));
-    }
-
     public function test_process_lift_data_preserves_reps_and_time_and_nullifies_band_color(): void
     {
         $data = [
