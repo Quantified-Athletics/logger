@@ -19,6 +19,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -29,7 +30,7 @@ use Tests\TestCase;
  */
 class PrismPromoteGymExerciseTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     private User $editor;
 
@@ -100,7 +101,7 @@ class PrismPromoteGymExerciseTest extends TestCase
      */
     private function promote(string $gym, string $exerciseId, array $body, ?User $user = null): TestResponse
     {
-        Sanctum::actingAs($user ?? $this->editor, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($user ?? $this->editor, 'flagship'), ['*']);
 
         return $this->withHeaders(['X-Device-Id' => 'prism-1'])
             ->postJson("/api/sync/prism/{$gym}/exercises/{$exerciseId}/promote", $body);

@@ -7,11 +7,12 @@ use App\Sync\Models\Gym;
 use App\Sync\Models\PrismPreference;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 class PrismPreferencesStoreTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     protected function setUp(): void
     {
@@ -22,7 +23,7 @@ class PrismPreferencesStoreTest extends TestCase
     public function test_first_post_creates_preferences_row(): void
     {
         $user = User::factory()->create();
-        Sanctum::actingAs($user, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($user, 'the-cove'), ['*']);
 
         $payload = [
             'data' => [
@@ -51,7 +52,7 @@ class PrismPreferencesStoreTest extends TestCase
     public function test_second_post_overwrites_data_in_place(): void
     {
         $user = User::factory()->create();
-        Sanctum::actingAs($user, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($user, 'the-cove'), ['*']);
 
         $this->withHeaders(['X-Device-Id' => 'dev-uuid-1'])
             ->postJson('/api/sync/prism/the-cove/preferences', [
@@ -78,7 +79,7 @@ class PrismPreferencesStoreTest extends TestCase
     public function test_unknown_gym_returns_404(): void
     {
         $user = User::factory()->create();
-        Sanctum::actingAs($user, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammerOnAnyGym($user), ['*']);
 
         $response = $this->withHeaders(['X-Device-Id' => 'dev-uuid-1'])
             ->postJson('/api/sync/prism/nonexistent-gym/preferences', [
@@ -109,7 +110,7 @@ class PrismPreferencesStoreTest extends TestCase
     public function test_missing_data_returns_422(): void
     {
         $user = User::factory()->create();
-        Sanctum::actingAs($user, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($user, 'the-cove'), ['*']);
 
         $response = $this->withHeaders(['X-Device-Id' => 'dev-uuid-1'])
             ->postJson('/api/sync/prism/the-cove/preferences', []);

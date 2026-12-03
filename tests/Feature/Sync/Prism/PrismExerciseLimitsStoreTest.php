@@ -14,11 +14,12 @@ use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 class PrismExerciseLimitsStoreTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     protected function setUp(): void
     {
@@ -103,7 +104,9 @@ class PrismExerciseLimitsStoreTest extends TestCase
      */
     private function postLimits(array $payload, string $gym = 'the-cove'): TestResponse
     {
-        Sanctum::actingAs(User::factory()->create(), ['*']);
+        $user = User::factory()->create();
+        $known = Gym::query()->whereKey($gym)->exists();
+        Sanctum::actingAs($known ? $this->asPrismProgrammer($user, $gym) : $this->asPrismProgrammerOnAnyGym($user), ['*']);
 
         return $this->withHeaders(['X-Device-Id' => 'dev-1'])
             ->postJson("/api/sync/prism/{$gym}/exercise-limits", $payload);

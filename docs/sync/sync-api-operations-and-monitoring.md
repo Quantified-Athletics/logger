@@ -206,6 +206,21 @@ Clients ignore keys they don't know, so new keys may be added. Existing keys are
 A staff-domain user without `Programmer` or `Coach` becomes a `Coach` of that gym when they sign in, and
 the answer to that sign-in already shows it.
 
+### Prism access (#150)
+
+Every `/api/sync/prism/{gym}/…` route carries `App\Sync\Middleware\EnsurePrismAccess` on its route group in
+`routes/sync.php`, given the level it needs, and decides from the same `prism` and `gym` values:
+
+| Routes | Needs |
+|---|---|
+| `GET /prism/{gym}/changes`, `POST /prism/{gym}/programs/{program_uuid}/comments` | `viewer` (an editor passes) |
+| every other `POST /prism/{gym}/…` | `editor` |
+
+`{gym}` must also be the user's `gym`, unless the user is an `Admin`. A refusal is `403 {"status":"forbidden"}`,
+before the controller runs, so nothing is written; it still carries `X-Capabilities`. An unknown gym is a `404`
+only for a user who may open any gym; anyone else gets the `403`. No controller checks Prism roles, and a test
+(`PrismAccessEnforcementTest`) fails if a `/prism/` route lacks the middleware.
+
 ## Rate Limiting
 
 The API is protected by a two-tier rate limiter to prevent clients or network retry loops from overwhelming the database.

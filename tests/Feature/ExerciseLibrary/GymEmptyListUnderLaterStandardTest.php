@@ -12,6 +12,7 @@ use App\Sync\Models\Gym;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -22,7 +23,7 @@ use Tests\TestCase;
  */
 class GymEmptyListUnderLaterStandardTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     private User $coach;
 
@@ -63,7 +64,7 @@ class GymEmptyListUnderLaterStandardTest extends TestCase
      */
     private function prismFeedRecord(): array
     {
-        Sanctum::actingAs($this->coach, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->coach, 'flagship'), ['*']);
 
         $exercises = $this->withHeaders(['X-Device-Id' => 'dev-1'])
             ->getJson('/api/sync/prism/flagship/changes')

@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -24,7 +25,7 @@ use Tests\TestCase;
  */
 class GymExerciseAdminPagesTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     private Exercise $standard;
 
@@ -170,7 +171,7 @@ class GymExerciseAdminPagesTest extends TestCase
      */
     private function feedRecord(string $gymId, string $exerciseId): ?array
     {
-        Sanctum::actingAs(User::factory()->create(), ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer(User::factory()->create(), 'flagship'), ['*']);
 
         foreach ($this->withHeaders(['X-Device-Id' => 'dev-1'])->getJson("/api/sync/prism/{$gymId}/changes")->assertOk()->json('exercises') as $exercise) {
             if ($exercise['exercise_id'] === $exerciseId) {

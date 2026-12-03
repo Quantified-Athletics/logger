@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -20,7 +21,7 @@ use Tests\TestCase;
  */
 class PrismProgramDestinationsStoreTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     private User $coach;
 
@@ -29,7 +30,7 @@ class PrismProgramDestinationsStoreTest extends TestCase
         parent::setUp();
         Gym::create(['id' => 'the-cove', 'name' => 'The Cove']);
         $this->coach = User::factory()->create(['name' => 'Coach A']);
-        Sanctum::actingAs($this->coach, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($this->coach, 'the-cove'), ['*']);
     }
 
     private function pushDestinations(array $upserts, array $removals = [], string $programUuid = 'prog-1', string $gym = 'the-cove'): TestResponse
@@ -89,7 +90,7 @@ class PrismProgramDestinationsStoreTest extends TestCase
         $this->assertNotNull(PrismProgramDestination::firstOrFail()->deleted_at);
 
         $coachB = User::factory()->create(['name' => 'Coach B']);
-        Sanctum::actingAs($coachB, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($coachB, 'the-cove'), ['*']);
         $this->pushDestinations([$this->sheet(['spreadsheet_id' => '2XyZ', 'sheet_id' => 7, 'title' => null])])
             ->assertStatus(200);
 
@@ -108,7 +109,7 @@ class PrismProgramDestinationsStoreTest extends TestCase
         $original = PrismProgramDestination::firstOrFail();
 
         $coachB = User::factory()->create(['name' => 'Coach B']);
-        Sanctum::actingAs($coachB, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($coachB, 'the-cove'), ['*']);
         Carbon::setTestNow(now()->addMinute());
         try {
             // Same spreadsheet + tab; only the display title changed.
@@ -128,7 +129,7 @@ class PrismProgramDestinationsStoreTest extends TestCase
         $this->pushDestinations([$this->sheet()])->assertStatus(200);
 
         $coachB = User::factory()->create(['name' => 'Coach B']);
-        Sanctum::actingAs($coachB, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($coachB, 'the-cove'), ['*']);
         $this->pushDestinations([$this->sheet(['sheet_id' => 9])])->assertStatus(200);
 
         $this->assertSame($coachB->id, PrismProgramDestination::firstOrFail()->linked_by_user_id);
@@ -140,7 +141,7 @@ class PrismProgramDestinationsStoreTest extends TestCase
         $this->pushDestinations([], [['type' => 'google_sheets']])->assertStatus(200);
 
         $coachB = User::factory()->create(['name' => 'Coach B']);
-        Sanctum::actingAs($coachB, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($coachB, 'the-cove'), ['*']);
         $this->pushDestinations([$this->sheet()])->assertStatus(200);
 
         $this->assertSame($coachB->id, PrismProgramDestination::firstOrFail()->linked_by_user_id);
@@ -241,6 +242,8 @@ class PrismProgramDestinationsStoreTest extends TestCase
 
     public function test_unknown_gym_returns_404(): void
     {
+        $this->asPrismProgrammerOnAnyGym($this->coach);
+
         $this->pushDestinations([$this->sheet()], [], 'prog-1', 'nonexistent-gym')
             ->assertStatus(404)
             ->assertJson(['status' => 'error', 'message' => 'Gym not found.']);
@@ -408,7 +411,7 @@ class PrismProgramDestinationsStoreTest extends TestCase
         $original = PrismProgramDestination::firstOrFail();
 
         $coachB = User::factory()->create(['name' => 'Coach B']);
-        Sanctum::actingAs($coachB, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($coachB, 'the-cove'), ['*']);
         Carbon::setTestNow(now()->addMinute());
         try {
             $this->pushDestinations([$this->momence()])->assertStatus(200);
@@ -442,7 +445,7 @@ class PrismProgramDestinationsStoreTest extends TestCase
         $original = PrismProgramDestination::firstOrFail();
 
         $coachB = User::factory()->create(['name' => 'Coach B']);
-        Sanctum::actingAs($coachB, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($coachB, 'the-cove'), ['*']);
         Carbon::setTestNow(now()->addMinute());
         try {
             $this->pushDestinations([$this->momence([$field => $value])])->assertStatus(200);

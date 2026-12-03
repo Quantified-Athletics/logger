@@ -15,6 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Activitylog\Models\Activity;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -25,7 +26,7 @@ use Tests\TestCase;
  */
 class GymWritesRecordHistoryTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     private string $path;
 
@@ -58,7 +59,7 @@ class GymWritesRecordHistoryTest extends TestCase
      */
     private function push(User $coach, array $upserts, array $removals = []): void
     {
-        Sanctum::actingAs($coach, ['*']);
+        Sanctum::actingAs($this->asPrismProgrammer($coach, 'flagship'), ['*']);
 
         $this->withHeaders(['X-Device-Id' => 'dev-1'])
             ->postJson('/api/sync/prism/flagship/exercises', ['upserts' => $upserts, 'removals' => $removals])

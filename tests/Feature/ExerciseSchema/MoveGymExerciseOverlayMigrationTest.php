@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -21,7 +22,7 @@ use Tests\TestCase;
  */
 class MoveGymExerciseOverlayMigrationTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, GrantsPrismAccess;
 
     private const MIGRATION = 'database/migrations/2026_11_30_130000_move_gym_exercise_overlay_into_exercises.php';
 
@@ -189,7 +190,7 @@ class MoveGymExerciseOverlayMigrationTest extends TestCase
 
         $this->migration()->up();
 
-        \Laravel\Sanctum\Sanctum::actingAs(\App\Models\User::factory()->create(), ['*']);
+        \Laravel\Sanctum\Sanctum::actingAs($this->asPrismProgrammer(\App\Models\User::factory()->create(), 'flagship'), ['*']);
         $feed = $this->withHeaders(['X-Device-Id' => 'dev-1'])
             ->getJson('/api/sync/prism/flagship/changes')
             ->assertOk()
