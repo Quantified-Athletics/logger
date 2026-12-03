@@ -20,7 +20,7 @@ class UserController extends Controller
     }
     public function index()
     {
-        $users = User::with('roles')->get();
+        $users = User::with(['roles', 'gym'])->get();
         
         $components = [];
 
@@ -41,6 +41,9 @@ class UserController extends Controller
             foreach ($users as $user) {
                 $line1 = $user->name;
                 $line2 = $user->roles->pluck('name')->join(', ') . ' • ' . $user->email;
+                if ($user->gym) {
+                    $line2 .= ' • ' . $user->gym->name;
+                }
 
                 $rowBuilder = $tableBuilder->row(
                     $user->id,
@@ -112,6 +115,7 @@ class UserController extends Controller
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
             'roles' => 'required|array',
+            'gym_id' => 'nullable|string|exists:gyms,id',
         ]);
 
         $user = User::create([
@@ -119,6 +123,9 @@ class UserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
+
+        $user->gym_id = $request->input('gym_id');
+        $user->save();
 
         // Seed the new user with default data
         $userSeederService->seedNewUser($user);
@@ -164,6 +171,7 @@ class UserController extends Controller
             'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $user->id,
             'password' => 'nullable|string|min:8|confirmed',
             'roles' => 'nullable|array',
+            'gym_id' => 'nullable|string|exists:gyms,id',
         ]);
 
         if ($request->has('name') || $request->has('email')) {
@@ -179,6 +187,11 @@ class UserController extends Controller
 
         if ($request->has('roles')) {
             $user->roles()->sync($request->input('roles'));
+        }
+
+        if ($request->has('gym_id')) {
+            $user->gym_id = $request->input('gym_id');
+            $user->save();
         }
 
         return redirect()->route('users.index')->with('success', 'User updated successfully.');
