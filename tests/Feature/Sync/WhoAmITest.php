@@ -28,7 +28,7 @@ class WhoAmITest extends TestCase
                 'id' => $user->id,
                 'name' => 'Owner',
                 'admin' => true,
-                'capabilities' => ['library_editor' => false, 'admin' => true],
+                'capabilities' => ['library_editor' => false, 'admin' => true, 'prism' => null, 'gym' => null],
             ]);
     }
 
@@ -43,7 +43,7 @@ class WhoAmITest extends TestCase
                 'id' => $user->id,
                 'name' => 'Athlete One',
                 'admin' => false,
-                'capabilities' => ['library_editor' => false, 'admin' => false],
+                'capabilities' => ['library_editor' => false, 'admin' => false, 'prism' => null, 'gym' => null],
             ]);
     }
 
@@ -73,7 +73,7 @@ class WhoAmITest extends TestCase
         $this->assertIsInt($response->json('id'));
         $this->assertIsString($response->json('name'));
         $this->assertIsBool($response->json('admin'));
-        $this->assertSame(['library_editor', 'admin'], array_keys($response->json('capabilities')));
+        $this->assertSame(['library_editor', 'admin', 'prism', 'gym'], array_keys($response->json('capabilities')));
         $this->assertStringNotContainsString($user->email, $response->getContent());
     }
 
