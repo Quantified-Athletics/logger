@@ -22,7 +22,7 @@ athletes use its Blade web UI; Prism and the Athlete app sync through its API.
 | Sync API routes | `routes/sync.php` |
 | Plans and execution prompts | `docs/plans/`; shipped work moves to `docs/plans/completed/` |
 | How plans and prompts are written and reviewed | `docs/architect-workflow.md` |
-| Executor rules | `docs/antigravity-steering.md` |
+| Executor rules (copied into every execution prompt) | `docs/plans/template-prompt.md` |
 
 ## Hard rules
 
@@ -35,7 +35,7 @@ athletes use its Blade web UI; Prism and the Athlete app sync through its API.
 3. **Existing web UI behavior is sacred.** A change to `LiftLog`, `LiftSet`, `User` or `Exercise` runs the full
    suite.
 4. **Trace every consumer of a data shape** before changing it, including API clients
-   (`docs/antigravity-steering.md` §12).
+   (`project-conventions.md`, "Consumer Impact Trace").
 5. **Logic lives in Actions and services,** not controllers. Side effects are dispatched as events. Validation
    lives in Form Requests. Use Eloquent, not the `DB::` facade.
 6. **Never run Pint, in any form, ever.** Never run a destructive database command either (`safe-operations.md`).

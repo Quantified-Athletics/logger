@@ -316,8 +316,7 @@ seeded once, by hand, with the targeted `GymSeeder`.
   `migrate:fresh` in any deploy/CI config. Every reference to seeding in the repo is in
   READMEs/docs/local-dev instructions only.
 - Repo convention already treats seeding as manual + approval-gated:
-  `safe-operations.md` → "`php artisan db:seed` — ask first (may duplicate data)";
-  `antigravity-steering.md` → `db:seed` requires approval.
+  `safe-operations.md` → "`php artisan db:seed` — ask first (may duplicate data)".
 
 ### Why you must NOT run `db:seed` generically on production
 

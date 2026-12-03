@@ -2,17 +2,29 @@
 
 1. Execute this plan sequentially, pausing to test ONLY at the designated Milestone checkpoints.
 
-2. CRITICAL SELF-CORRECTION LOOP: When you reach a testing step, run `php artisan test --parallel`. If the tests fail, immediately read the error output, fix the code, and re-run them.
+2. CRITICAL SELF-CORRECTION LOOP: When you reach a testing step, run `php artisan test --parallel > .test-output.txt 2>&1; tail -40 .test-output.txt`. If the tests fail, immediately read the error output, fix the code, re-run the affected test file, then the suite. Never re-run the suite just to see output you missed: read `.test-output.txt`. Never write output files outside the project tree. Fix a failure your change caused; note a failure that was there before your change and carry on, never silencing or deleting a test.
 
-3. Do not finish your execution turn or yield control back to the shell until the tests for the current milestone pass completely.
+3. Do not finish your execution turn or yield control back to the shell until the tests for the current milestone pass completely. Never report a failure and stop.
 
-4. When ALL milestones are complete and all success criteria are met AND the End-of-Run Cleanup Sweep is clean, write `.execute-handoff.md`, then print exactly this line as your final output. Do NOT commit or push: the automation commits what you leave in the worktree as the snapshot (`docs/antigravity-steering.md` §3):
+4. WORKSPACE: You run in an isolated git worktree already checked out to the issue's branch. Work in place: no clone, no other worktree, no `cd` elsewhere. Never create, rename or switch a branch. Do NOT commit or push: the automation commits everything git doesn't ignore as the `snapshot:`, verbatim, and pushes it. If you stop early, the automation saves your work as a `wip:` commit, and a retry starts with a `RESUME:` note naming it: continue from it, never redo or revert it. Never open, promote or merge a PR, never touch `main`, never add, remove or create GitHub labels.
+
+5. IMPLEMENTATION: Read a file before changing it. Match the closest existing pattern (sibling controllers, actions, Form Requests, tests). One logical change per phase. Zero behavioral change unless the prompt specifies it: a refactor leaves behavior and the web UI identical.
+
+6. END-OF-RUN CLEANUP SWEEP (a pass/fail gate; a green suite doesn't prove it). Pint is banned and there is no static analyser, so sweep the files you touched by inspection and grep:
+   - No orphaned code: when you removed the callers of a method, class or route, remove it too, and grep `app/` and `routes/` to confirm no reference remains.
+   - No unused `use` statements.
+   - No fallback or backward-compat shims, no dual reads, no commented-out code, no TODO/FIXME.
+   - No leftover artifacts: delete temp scripts, stray `dd()`/`dump()`/debug logging, and `.test-output.txt`.
+
+7. HANDOFF FILE: Before the completion line, write `.execute-handoff.md` at the repo root (gitignored; the automation posts it on the issue). Write it for a person, well under a screen, with paths, class names and spec ids only in the closing `<details>` block, in exactly these sections: `## What changed` (1–3 plain bullets: what and why; say so here if the change alters a shape other apps depend on, since cross-app contract tests aren't part of this run), `## Verify` (what the owner does in the web UI or API and what they should see; for a pure refactor, the invariant to confirm), `## Migrations` (what a migration does to production data when it auto-runs on deploy and why that's safe, or "None"), `## Evidence` (full-suite result, cleanup-sweep result), then `<details><summary>Details</summary>` … `</details>`.
+
+8. When ALL milestones are complete and all success criteria are met AND the cleanup sweep is clean AND `.execute-handoff.md` is written, print exactly this line as your final output, never earlier:
    ```
    AGY_COMPLETE: All milestones passed.
    ```
-   (Do NOT open/promote/merge a PR or touch `main`. Do NOT touch the Post-Execution Retro section: leave its `{placeholder}` values as-is; it is filled in later from the version-control history.)
+   Do NOT touch the Post-Execution Retro section: leave its `{placeholder}` values as-is; it is filled in later from the version-control history.
 
-5. CONTEXT BUDGET: Your context window is finite. If a milestone applies the same mechanical pattern to more than 5 files, write a temporary script, run it once, and delete it (`docs/antigravity-steering.md` §11).
+9. CONTEXT BUDGET: Your context window is finite. Read only what the edit needs: a section by offset, not the whole file. If a milestone applies the same mechanical pattern to more than 5 files, write a temporary script, run it once, and delete it; never script edits that need different reasoning per file.
 
 ---
 
@@ -33,7 +45,7 @@ Read these files in order. They contain everything you need to implement this fe
 
 ### 1. Steering (project rules — always follow)
 ```
-docs/antigravity-steering.md            → executor rules: worktree, testing, handoff, data integrity
+CLAUDE.md                               → what this app is, hard rules, where things live
 .claude/rules/safe-operations.md        → files to never touch, command safety, artisan safety
 .claude/rules/project-conventions.md    → architectural principles for this project
 .claude/rules/laravel-boost.md          → Laravel framework conventions (PHP style, testing)

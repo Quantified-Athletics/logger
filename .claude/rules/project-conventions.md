@@ -13,12 +13,51 @@ Architectural principles specific to this Laravel app. These apply to all work, 
 - **Deleting rows in a data migration: mind SoftDeletes and self-referential FKs.** Two traps, both real:
   - **SoftDeletes:** most core models (`LiftLog`, `LiftSet`, `Exercise`, `PersonalRecord`, …) use `SoftDeletes`, so an Eloquent `->delete()` (including inside services like `PRRecalculationService::recalculateAllPRsForExercise`) only sets `deleted_at` — the row is NOT physically removed. If a migration must eliminate rows (e.g. before dropping an enum value they use), hard-delete via the query builder (`DB::table('...')->where(...)->delete()`), which also bypasses the soft-delete scope. A raw `DB::table()->count()` still sees soft-deleted rows, so asserts built on it will trip over them.
   - **Self-referential FKs:** `personal_records.previous_pr_id` is a self-FK with `ON DELETE NO ACTION`. MySQL checks it row-by-row mid-statement, so a bulk `DELETE ... WHERE pr_type IN (...)` that removes a parent before its child in the same statement fails with a 1451 integrity violation — even when the end state would be consistent. Null out the inbound references first (`UPDATE ... SET previous_pr_id = NULL WHERE previous_pr_id IN (<ids to delete>)`), THEN delete. (SQLite in tests does not enforce this the same way, so the test can pass while MySQL fails — see the "run it" rule above.)
+- **Index and constraint names must fit MySQL's 64 characters.** SQLite has no limit, so tests pass while the
+  production deploy fails part-way through the migration. Laravel builds a name from the table and every column:
+  with a long table name or a multi-column index, pass a short name explicitly.
+- **A unique index counts soft-deleted rows.** Before repointing or creating a row under a unique key (such as
+  one user alias per user and exercise), look with `withTrashed()` too: a query that sees only live rows passes,
+  and the write then fails.
+- **A data migration runs today's code at its own place in the order.** A service it calls may only touch tables
+  and columns created by an earlier-dated migration: when such a service starts writing a new table, date that
+  table's migration before the data migration. A test database is empty when the data migration runs, so the
+  suite passes while a deploy with rows fails: test the two in file order, with rows seeded.
+- **A change that must keep a materialised value compares against the stored value.** Recomputing the "before"
+  from today's rules hides a row that is behind them, and saving that row then changes it. Test with a stale row.
+- **MySQL returns a JSON object's keys in its own order.** Eloquent's `array` cast compares maps order and all,
+  so compare a stored map without regard to key order before calling it changed. SQLite keeps the order.
+- **A form that shows a value as text must give it back unchanged.** Check the stored data for the separators the
+  text format uses (standard aliases hold commas), test a save of the page exactly as it was rendered, and never
+  write a field whose text came back untouched.
 
 ## Architecture
 
 - **Domain folders for isolated features.** New feature modules that don't belong in the existing web UI flow get their own `app/X/` directory (controllers, actions, services, models, middleware, commands). Don't scatter new feature code across `app/Http/Controllers/`, `app/Services/`, etc. unless it's genuinely shared.
 - **Existing web UI behavior is sacred.** Changes to shared models (LiftLog, LiftSet, User, Exercise) must not break existing views, controllers, or tests. If you modify a shared model, run the full test suite to verify.
-- **Dispatch events, don't inline side effects.** When an action has downstream consequences (PR detection, notifications), dispatch an event. Don't inline the logic in the controller or action. The event system decouples concerns.
+- **Dispatch events, don't inline side effects.** When an action has downstream consequences (PR detection, notifications), dispatch an event. Don't inline the logic in the controller or action. The event system decouples concerns. PR detection piggybacks on `LiftLogCompleted`.
+- **Logic belongs where its dependencies live.** Put new behavior in the layer that already owns everything it
+  needs (models, services, events, config); never route a decision through an extra parameter or callback just to
+  reach a dependency that lives elsewhere. For the Actions pattern that usually means the Action, which gets its
+  dependencies through constructor injection, not the controller that calls it.
+- **Resolve upstream.** Transform data at the earliest point in the pipeline where it is produced, not by patching
+  several downstream consumers.
+
+## Consumer Impact Trace
+
+Before a data shape changes (a model column added or removed, a cast, an API response body, a value moving
+between columns as cardio distance moved from `reps` to `distance`, an event payload), trace every consumer and
+answer, for each changed structure:
+
+1. **What reads it?** Every model accessor, controller, action, service (such as the `ExerciseType` strategies),
+   Blade view, API resource and test that uses the field, and every API client in the other apps.
+2. **What interprets it at display time?** Strategies and formatters that decode a column (such as
+   `CardioExerciseType` reading `reps` as meters) change in the same milestone.
+3. **Which tests assert the old shape?** Name them and how they change.
+
+Why: most fixes after a shape change were a consumer left behind: the producer was right, and a formatter,
+serializer or test still assumed the old shape. The riskiest version here is a column-semantics change with
+several readers (strategies, web UI, sync API).
 
 ## Infrastructure
 

@@ -28,7 +28,7 @@ Closed prefix set, shared with tq and the other Squirby repositories:
 | `fix(<area>):` | A bug fix, or a correction after review |
 | `feat(<area>):` | A feature built by hand |
 | `docs(<area>):` | Docs, retros, close-outs |
-| `steering(<area>):` | A change to a rule (`CLAUDE.md`, `.claude/rules/`, `docs/antigravity-steering.md`) |
+| `steering(<area>):` | A change to a rule (`CLAUDE.md`, `.claude/rules/`, `docs/architect-workflow.md`) |
 | `chore:` | Tooling, dependencies, cleanup |
 
 `<area>` is the feature slug. Keep the subject under about 70 characters, in the imperative, and put detail in
