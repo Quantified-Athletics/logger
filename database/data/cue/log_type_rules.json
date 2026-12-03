@@ -1,31 +1,338 @@
 {
   "_comment": "The log type rules (docs/cue.md §15.6 L0, squirby#137). A record's resolved log type is the logType of the first rule whose when conditions all hold; a record carries no logType of its own (Cue 3.0). A rule is { logType, when }, in the language of patterns.json (§15.3 M3): a condition names one record field and one test, any, has, anyOf or lacks; a single-valued field counts as a list of one, an absent field as none. A rule may name equipment as well as the movement fields, and an item of equipment that is an either-or list counts all its values. Equipment carries the implement count: dumbbell and kettlebell are one, dumbbells and kettlebells two. The order matters (§15.6 L0c): rest (none) first, since a rest is not logged whatever else it names; then members (barbell-complex); then the sled; cardio-calories before the two cardio rules; the carries; timed (timed-reps) before static-hold; static-hold before reps_only (bodyweight-reps); reps_only before the implement rules; the last rule has no conditions, so every record gets a log type. Every log type but added-weight has a rule (Cue 2.2); added-weight is read only and folds into bodyweight (log_types.json, §15.6 L0d): no rule produces it.",
   "rules": [
-    {"logType": "none", "when": [{"field": "kinds", "has": "rest"}]},
-    {"logType": "barbell-complex", "when": [{"field": "members", "any": true}]},
-    {"logType": "sled", "when": [{"field": "equipment", "anyOf": ["sled-push", "sled-pull"]}]},
-    {"logType": "cardio-calories", "when": [{"field": "motion", "has": "cyclical"}, {"field": "kinds", "has": "calories"}, {"field": "equipment", "anyOf": ["rower", "bike", "ski-erg", "cardio-machine"]}]},
-    {"logType": "cardio-calories", "when": [{"field": "kinds", "has": "cardio"}, {"field": "kinds", "has": "calories"}, {"field": "equipment", "anyOf": ["rower", "bike", "ski-erg", "cardio-machine"]}]},
-    {"logType": "cardio", "when": [{"field": "motion", "has": "cyclical"}, {"field": "equipment", "anyOf": ["rower", "bike", "ski-erg", "cardio-machine"]}]},
-    {"logType": "cardio", "when": [{"field": "kinds", "has": "cardio"}, {"field": "equipment", "anyOf": ["rower", "bike", "ski-erg", "cardio-machine"]}]},
-    {"logType": "cardio-distance", "when": [{"field": "motion", "has": "cyclical"}, {"field": "equipment", "has": "open-space"}]},
-    {"logType": "cardio-distance", "when": [{"field": "kinds", "has": "cardio"}, {"field": "equipment", "has": "open-space"}]},
-    {"logType": "weighted-carry-2-kb", "when": [{"field": "motion", "has": "carry"}, {"field": "equipment", "has": "kettlebells"}]},
-    {"logType": "weighted-carry-1-kb", "when": [{"field": "motion", "has": "carry"}, {"field": "equipment", "has": "kettlebell"}]},
-    {"logType": "weighted-carry-2-db", "when": [{"field": "motion", "has": "carry"}, {"field": "equipment", "has": "dumbbells"}]},
-    {"logType": "weighted-carry-1-db", "when": [{"field": "motion", "has": "carry"}, {"field": "equipment", "has": "dumbbell"}]},
-    {"logType": "weighted-carry-ball", "when": [{"field": "motion", "has": "carry"}, {"field": "equipment", "anyOf": ["d-ball", "slam-ball", "wall-ball"]}]},
-    {"logType": "weighted-carry", "when": [{"field": "motion", "has": "carry"}]},
-    {"logType": "timed-reps", "when": [{"field": "kinds", "has": "timed"}]},
-    {"logType": "static-hold", "when": [{"field": "motion", "has": "isometric"}]},
-    {"logType": "bodyweight-reps", "when": [{"field": "kinds", "has": "reps_only"}]},
-    {"logType": "barbell", "when": [{"field": "equipment", "anyOf": ["barbell", "safety-squat-bar"]}]},
-    {"logType": "kettlebell", "when": [{"field": "equipment", "anyOf": ["kettlebell", "kettlebells"]}]},
-    {"logType": "dual-dumbbell", "when": [{"field": "equipment", "has": "dumbbells"}]},
-    {"logType": "single-dumbbell", "when": [{"field": "equipment", "has": "dumbbell"}]},
-    {"logType": "ball", "when": [{"field": "equipment", "anyOf": ["d-ball", "slam-ball", "wall-ball"]}]},
-    {"logType": "machine", "when": [{"field": "equipment", "anyOf": ["machine", "cable-machine"]}, {"field": "equipment", "lacks": "band"}]},
-    {"logType": "banded", "when": [{"field": "equipment", "has": "band"}, {"field": "equipment", "lacks": "pull-up-bar"}, {"field": "equipment", "lacks": "matador"}]},
-    {"logType": "bodyweight", "when": []}
+    {
+      "logType": "none",
+      "when": [
+        {
+          "field": "kinds",
+          "has": "rest"
+        }
+      ]
+    },
+    {
+      "logType": "barbell-complex",
+      "when": [
+        {
+          "field": "members",
+          "any": true
+        }
+      ]
+    },
+    {
+      "logType": "sled",
+      "when": [
+        {
+          "field": "equipment",
+          "anyOf": [
+            "sled-push",
+            "sled-pull"
+          ]
+        }
+      ]
+    },
+    {
+      "logType": "cardio-calories",
+      "when": [
+        {
+          "field": "motion",
+          "has": "cyclical"
+        },
+        {
+          "field": "kinds",
+          "has": "calories"
+        },
+        {
+          "field": "equipment",
+          "anyOf": [
+            "rower",
+            "bike",
+            "ski-erg",
+            "cardio-machine"
+          ]
+        }
+      ]
+    },
+    {
+      "logType": "cardio-calories",
+      "when": [
+        {
+          "field": "kinds",
+          "has": "cardio"
+        },
+        {
+          "field": "kinds",
+          "has": "calories"
+        },
+        {
+          "field": "equipment",
+          "anyOf": [
+            "rower",
+            "bike",
+            "ski-erg",
+            "cardio-machine"
+          ]
+        }
+      ]
+    },
+    {
+      "logType": "cardio",
+      "when": [
+        {
+          "field": "motion",
+          "has": "cyclical"
+        },
+        {
+          "field": "equipment",
+          "anyOf": [
+            "rower",
+            "bike",
+            "ski-erg",
+            "cardio-machine"
+          ]
+        }
+      ]
+    },
+    {
+      "logType": "cardio",
+      "when": [
+        {
+          "field": "kinds",
+          "has": "cardio"
+        },
+        {
+          "field": "equipment",
+          "anyOf": [
+            "rower",
+            "bike",
+            "ski-erg",
+            "cardio-machine"
+          ]
+        }
+      ]
+    },
+    {
+      "logType": "cardio-distance",
+      "when": [
+        {
+          "field": "motion",
+          "has": "cyclical"
+        },
+        {
+          "field": "equipment",
+          "has": "open-space"
+        }
+      ]
+    },
+    {
+      "logType": "cardio-distance",
+      "when": [
+        {
+          "field": "kinds",
+          "has": "cardio"
+        },
+        {
+          "field": "equipment",
+          "has": "open-space"
+        }
+      ]
+    },
+    {
+      "logType": "weighted-carry-2-kb",
+      "when": [
+        {
+          "field": "motion",
+          "has": "carry"
+        },
+        {
+          "field": "equipment",
+          "has": "kettlebells"
+        }
+      ]
+    },
+    {
+      "logType": "weighted-carry-1-kb",
+      "when": [
+        {
+          "field": "motion",
+          "has": "carry"
+        },
+        {
+          "field": "equipment",
+          "has": "kettlebell"
+        }
+      ]
+    },
+    {
+      "logType": "weighted-carry-2-db",
+      "when": [
+        {
+          "field": "motion",
+          "has": "carry"
+        },
+        {
+          "field": "equipment",
+          "has": "dumbbells"
+        }
+      ]
+    },
+    {
+      "logType": "weighted-carry-1-db",
+      "when": [
+        {
+          "field": "motion",
+          "has": "carry"
+        },
+        {
+          "field": "equipment",
+          "has": "dumbbell"
+        }
+      ]
+    },
+    {
+      "logType": "weighted-carry-ball",
+      "when": [
+        {
+          "field": "motion",
+          "has": "carry"
+        },
+        {
+          "field": "equipment",
+          "anyOf": [
+            "d-ball",
+            "slam-ball",
+            "wall-ball"
+          ]
+        }
+      ]
+    },
+    {
+      "logType": "weighted-carry",
+      "when": [
+        {
+          "field": "motion",
+          "has": "carry"
+        }
+      ]
+    },
+    {
+      "logType": "timed-reps",
+      "when": [
+        {
+          "field": "kinds",
+          "has": "timed"
+        }
+      ]
+    },
+    {
+      "logType": "static-hold",
+      "when": [
+        {
+          "field": "motion",
+          "has": "isometric"
+        }
+      ]
+    },
+    {
+      "logType": "bodyweight-reps",
+      "when": [
+        {
+          "field": "kinds",
+          "has": "reps_only"
+        }
+      ]
+    },
+    {
+      "logType": "barbell",
+      "when": [
+        {
+          "field": "equipment",
+          "anyOf": [
+            "barbell",
+            "safety-squat-bar"
+          ]
+        }
+      ]
+    },
+    {
+      "logType": "kettlebell",
+      "when": [
+        {
+          "field": "equipment",
+          "anyOf": [
+            "kettlebell",
+            "kettlebells"
+          ]
+        }
+      ]
+    },
+    {
+      "logType": "dual-dumbbell",
+      "when": [
+        {
+          "field": "equipment",
+          "has": "dumbbells"
+        }
+      ]
+    },
+    {
+      "logType": "single-dumbbell",
+      "when": [
+        {
+          "field": "equipment",
+          "has": "dumbbell"
+        }
+      ]
+    },
+    {
+      "logType": "ball",
+      "when": [
+        {
+          "field": "equipment",
+          "anyOf": [
+            "d-ball",
+            "slam-ball",
+            "wall-ball"
+          ]
+        }
+      ]
+    },
+    {
+      "logType": "machine",
+      "when": [
+        {
+          "field": "equipment",
+          "anyOf": [
+            "machine",
+            "cable-machine"
+          ]
+        },
+        {
+          "field": "equipment",
+          "lacks": "band"
+        }
+      ]
+    },
+    {
+      "logType": "banded",
+      "when": [
+        {
+          "field": "equipment",
+          "has": "band"
+        },
+        {
+          "field": "equipment",
+          "lacks": "pull-up-bar"
+        },
+        {
+          "field": "equipment",
+          "lacks": "matador"
+        }
+      ]
+    },
+    {
+      "logType": "bodyweight",
+      "when": []
+    }
   ]
 }
