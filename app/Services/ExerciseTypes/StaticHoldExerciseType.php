@@ -326,15 +326,6 @@ class StaticHoldExerciseType extends BaseExerciseType
     }
     
     /**
-     * Format logged item display message for static hold exercises
-     * Uses static hold-appropriate terminology (duration × sets)
-     */
-    public function formatLoggedItemDisplay(LiftLog $liftLog): string
-    {
-        return $this->formatCompleteDisplay($liftLog);
-    }
-    
-    /**
      * Format form message display for static hold exercises
      * Uses static hold-appropriate terminology (duration × sets)
      */
@@ -363,42 +354,6 @@ class StaticHoldExerciseType extends BaseExerciseType
         return "{$durationDisplay} × {$sets} {$setsText}";
     }
     
-    /**
-     * Format table cell display for static hold exercises
-     * Returns the complete display as primary text with duration/sets breakdown
-     */
-    public function formatTableCellDisplay(LiftLog $liftLog): array
-    {
-        $duration = $liftLog->liftSets->first()?->time ?? 0;
-        $weight = $liftLog->display_weight;
-        $sets = $liftLog->display_rounds;
-        $loggedUnit = $liftLog->liftSets->first()->unit ?? 'lbs';
-        
-        $durationDisplay = $this->formatDuration($duration);
-        
-        // Add weight if present
-        if (is_numeric($weight) && $weight > 0) {
-            $weightFormatted = $this->unitResolver()->formatForUser($weight, $loggedUnit, $liftLog->user);
-            $durationDisplay .= " +{$weightFormatted}";
-        }
-        
-        $setsText = "{$sets} " . ($sets == 1 ? 'set' : 'sets');
-        
-        return [
-            'primary' => $durationDisplay,
-            'secondary' => $setsText
-        ];
-    }
-    
-    /**
-     * Format 1RM table cell display for static hold exercises
-     * Static hold exercises don't support 1RM calculation
-     */
-    public function format1RMTableCellDisplay(LiftLog $liftLog): string
-    {
-        return 'N/A (Static Hold)';
-    }
-
     /**
      * Get chart title for static hold exercises
      */

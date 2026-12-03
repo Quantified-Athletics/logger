@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\DB;
  * Replaces:
  * - ExerciseSelectionService::generateItemSelectionList (mobile-entry)
  * - ExerciseListService::generateMetricsExerciseList (lift-logs/index)
- * - WorkoutExerciseListService::generateExerciseSelectionList* (workout builder)
  * 
  * All differences are handled through configuration options.
  */
@@ -33,7 +32,7 @@ class UnifiedExerciseListService
      * 
      * @param int $userId
      * @param array $config Configuration options:
-     *   - 'context' => string: 'mobile-entry' | 'metrics' | 'workout-builder' (for documentation)
+     *   - 'context' => string: 'mobile-entry' | 'metrics' (for documentation)
      *   - 'date' => Carbon|null: Selected date (for mobile-entry, affects recency calculation)
      *   - 'filter_exercises' => string: 'all' | 'logged-only' (default: 'all')
      *   - 'show_popular' => bool: Show popular exercises for new users (default: false)

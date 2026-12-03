@@ -62,24 +62,6 @@ class LiftLogCreateTest extends TestCase
     }
 
     /** @test */
-    public function create_page_shows_back_button_to_workouts_when_redirect_param_is_workouts()
-    {
-        $exercise = Exercise::factory()->create(['user_id' => $this->user->id]);
-        $workout = \App\Models\Workout::factory()->create(['user_id' => $this->user->id]);
-
-        $response = $this->get(route('lift-logs.create', [
-            'exercise_id' => $exercise->id,
-            'date' => Carbon::today()->toDateString(),
-            'redirect_to' => 'workouts',
-            'workout_id' => $workout->id
-        ]));
-
-        $response->assertStatus(200);
-        // Check that the back button URL points to workouts
-        $response->assertSee(route('workouts.index', ['workout_id' => $workout->id]));
-    }
-
-    /** @test */
     public function create_page_displays_notes_from_previous_workout()
     {
         $exercise = Exercise::factory()->create(['user_id' => $this->user->id]);
@@ -217,20 +199,17 @@ class LiftLogCreateTest extends TestCase
     public function create_page_form_includes_redirect_parameters()
     {
         $exercise = Exercise::factory()->create(['user_id' => $this->user->id]);
-        $workout = \App\Models\Workout::factory()->create(['user_id' => $this->user->id]);
 
         $response = $this->get(route('lift-logs.create', [
             'exercise_id' => $exercise->id,
             'date' => Carbon::today()->toDateString(),
-            'redirect_to' => 'workouts',
-            'workout_id' => $workout->id
+            'redirect_to' => 'exercises-logs',
         ]));
 
         $response->assertStatus(200);
         // Check that redirect parameters are in the form
         $response->assertSee('redirect_to', false);
-        $response->assertSee('workouts', false);
-        $response->assertSee('workout_id', false);
+        $response->assertSee('exercises-logs', false);
     }
 
     /** @test */
@@ -298,29 +277,6 @@ class LiftLogCreateTest extends TestCase
         $response = $this->post(route('lift-logs.store'), $liftLogData);
 
         $response->assertRedirect(route('exercises.show-logs', ['exercise' => $exercise->id]));
-    }
-
-    /** @test */
-    public function submitting_lift_log_redirects_to_workouts_when_redirect_param_is_workouts()
-    {
-        $exercise = Exercise::factory()->create(['user_id' => $this->user->id]);
-        $workout = \App\Models\Workout::factory()->create(['user_id' => $this->user->id]);
-        $date = Carbon::today();
-
-        $liftLogData = [
-            'exercise_id' => $exercise->id,
-            'weight' => 135,
-            'reps' => 8,
-            'rounds' => 3,
-            'date' => $date->toDateString(),
-            'logged_at' => '14:30',
-            'redirect_to' => 'workouts',
-            'workout_id' => $workout->id
-        ];
-
-        $response = $this->post(route('lift-logs.store'), $liftLogData);
-
-        $response->assertRedirect(route('workouts.index', ['workout_id' => $workout->id]));
     }
 
     /** @test */

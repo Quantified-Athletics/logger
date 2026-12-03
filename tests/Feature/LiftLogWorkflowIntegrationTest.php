@@ -6,8 +6,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 use App\Models\User;
 use App\Models\Exercise;
-use App\Models\Workout;
-use App\Models\WorkoutExercise;
 use App\Models\LiftLog;
 use Carbon\Carbon;
 
@@ -22,67 +20,6 @@ class LiftLogWorkflowIntegrationTest extends TestCase
         parent::setUp();
         $this->user = User::factory()->create();
         $this->actingAs($this->user);
-    }
-
-    /** @test */
-    public function complete_workflow_from_workout_to_lift_log_and_back()
-    {
-        // Setup: Create a workout with an exercise
-        $exercise = Exercise::factory()->create(['user_id' => $this->user->id]);
-        $workout = Workout::factory()->create(['user_id' => $this->user->id]);
-        WorkoutExercise::create([
-            'workout_id' => $workout->id,
-            'exercise_id' => $exercise->id,
-            'order' => 1
-        ]);
-
-        // Step 1: View workouts page
-        $response = $this->get(route('workouts.index'));
-        $response->assertOk();
-        // Simple workouts show generated label, not stored name
-        $response->assertSee($exercise->name);
-
-        // Step 2: Click "Log now" button (simulated by following the link)
-        $response = $this->get(route('lift-logs.create', [
-            'exercise_id' => $exercise->id,
-            'date' => Carbon::today()->toDateString(),
-            'redirect_to' => 'workouts',
-            'workout_id' => $workout->id
-        ]));
-
-        $response->assertOk();
-        $response->assertSee('Log ' . $exercise->name);
-        $response->assertSee(route('workouts.index', ['workout_id' => $workout->id])); // Back button
-
-        // Step 3: Submit the lift log
-        $response = $this->post(route('lift-logs.store'), [
-            'exercise_id' => $exercise->id,
-            'weight' => 135,
-            'reps' => 8,
-            'rounds' => 3,
-            'comments' => 'Felt strong!',
-            'date' => Carbon::today()->toDateString(),
-            'logged_at' => '14:30',
-            'redirect_to' => 'workouts',
-            'workout_id' => $workout->id
-        ]);
-
-        // Should create the lift log
-        $this->assertDatabaseHas('lift_logs', [
-            'user_id' => $this->user->id,
-            'exercise_id' => $exercise->id,
-            'comments' => 'Felt strong!'
-        ]);
-
-        // Should redirect back to workouts page
-        $response->assertRedirect(route('workouts.index', ['workout_id' => $workout->id]));
-
-        // Step 4: Verify lift log was created (already checked in database assertion above)
-        $liftLog = LiftLog::where('user_id', $this->user->id)
-            ->where('exercise_id', $exercise->id)
-            ->first();
-        $this->assertNotNull($liftLog);
-        $this->assertEquals('Felt strong!', $liftLog->comments);
     }
 
     /** @test */
@@ -158,33 +95,6 @@ class LiftLogWorkflowIntegrationTest extends TestCase
 
         // Should not have created any lift log
         $this->assertDatabaseCount('lift_logs', 0);
-    }
-
-    /** @test */
-    public function workout_shows_edit_button_after_exercise_is_logged()
-    {
-        $exercise = Exercise::factory()->create(['user_id' => $this->user->id]);
-        $workout = Workout::factory()->create(['user_id' => $this->user->id]);
-        WorkoutExercise::create([
-            'workout_id' => $workout->id,
-            'exercise_id' => $exercise->id,
-            'order' => 1
-        ]);
-
-        // Log the exercise
-        $liftLog = LiftLog::factory()->create([
-            'user_id' => $this->user->id,
-            'exercise_id' => $exercise->id,
-            'logged_at' => Carbon::today()
-        ]);
-
-        // View workout edit page (where exercise actions are shown)
-        $response = $this->get(route('workouts.edit-simple', $workout->id));
-        $response->assertOk();
-
-        // Should show that exercise was logged (no play button, shows completed message)
-        $response->assertDontSee('fa-play');
-        $response->assertSee('Completed:');
     }
 
     /** @test */

@@ -398,23 +398,6 @@ interface ExerciseTypeInterface
     public function getFieldIncrements(?User $user = null): array;
     
     /**
-     * Format logged item display message for mobile entry
-     * 
-     * Formats the display message for logged items in the mobile entry interface.
-     * This combines weight/resistance display with reps/sets information in a
-     * format appropriate for the exercise type.
-     * 
-     * @param LiftLog $liftLog The lift log to format
-     * @return string Formatted display message
-     * 
-     * @example
-     * // Regular exercise: "135 lbs × 8 reps × 3 sets"
-     * // Cardio exercise: "500m × 3 rounds"
-     * // Bodyweight exercise: "Bodyweight × 10 reps × 3 sets"
-     */
-    public function formatLoggedItemDisplay(LiftLog $liftLog): string;
-    
-    /**
      * Format form message display for mobile entry
      * 
      * Formats the last session message for mobile entry forms.
@@ -431,38 +414,6 @@ interface ExerciseTypeInterface
      */
     public function formatFormMessageDisplay(array $lastSession): string;
     
-    /**
-     * Format table cell display for workouts table
-     * 
-     * Formats the weight/resistance information for display in table cells.
-     * Returns structured data that the view can format appropriately.
-     * 
-     * @param LiftLog $liftLog The lift log to format
-     * @return array|string Structured display data or simple string for cardio
-     * 
-     * @example
-     * // Regular exercise: ['primary' => '135 lbs', 'secondary' => '8 x 3']
-     * // Cardio exercise: "500m × 3 rounds"
-     * // Bodyweight exercise: ['primary' => 'Bodyweight', 'secondary' => '8 x 3', 'tertiary' => '+ 25 lbs']
-     */
-    public function formatTableCellDisplay(LiftLog $liftLog);
-    
-    /**
-     * Format 1RM table cell display
-     * 
-     * Formats the 1RM information for display in table cells.
-     * Returns appropriate text for exercise types that don't support 1RM.
-     * 
-     * @param LiftLog $liftLog The lift log to format
-     * @return string Formatted 1RM display or N/A message
-     * 
-     * @example
-     * // Regular exercise: "155 lbs"
-     * // Cardio exercise: "N/A (Cardio)"
-     * // Bodyweight exercise: "200 lbs (est. incl. BW)"
-     */
-    public function format1RMTableCellDisplay(LiftLog $liftLog): string;
-
     /**
      * Get chart title for exercise logs page
      * 

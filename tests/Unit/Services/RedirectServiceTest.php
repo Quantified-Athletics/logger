@@ -156,85 +156,11 @@ class RedirectServiceTest extends TestCase
     }
 
     /** @test */
-    public function it_handles_workouts_redirect()
-    {
-        $request = Request::create('/', 'POST', [
-            'redirect_to' => 'workouts',
-            'date' => '2024-01-15',
-            'workout_id' => 42,
-        ]);
-
-        $redirect = $this->redirectService->getRedirect(
-            'lift_logs',
-            'store',
-            $request,
-            ['submitted_lift_log_id' => 123],
-            'Success!'
-        );
-
-        $this->assertEquals(302, $redirect->getStatusCode());
-        $this->assertStringContainsString('workouts', $redirect->getTargetUrl());
-        $this->assertStringContainsString('workout_id=42', $redirect->getTargetUrl());
-    }
-
-    /** @test */
-    public function it_keeps_workout_id_as_query_parameter()
-    {
-        $request = Request::create('/', 'POST', [
-            'redirect_to' => 'workouts',
-            'date' => '2024-01-15',
-            'workout_id' => 5,
-        ]);
-
-        $redirect = $this->redirectService->getRedirect(
-            'lift_logs',
-            'store',
-            $request,
-            ['submitted_lift_log_id' => 123],
-            'Success!'
-        );
-
-        $this->assertEquals(302, $redirect->getStatusCode());
-        $url = $redirect->getTargetUrl();
-        $this->assertStringContainsString('workouts', $url);
-        // The workout_id should remain as 'workout_id' parameter
-        $this->assertStringContainsString('workout_id=5', $url);
-    }
-
-    /** @test */
-    public function it_maps_workout_id_from_context()
-    {
-        $request = Request::create('/', 'POST', [
-            'redirect_to' => 'workouts',
-            'date' => '2024-01-15',
-        ]);
-
-        $redirect = $this->redirectService->getRedirect(
-            'lift_logs',
-            'store',
-            $request,
-            [
-                'submitted_lift_log_id' => 123,
-                'workout_id' => 7,
-            ],
-            'Success!'
-        );
-
-        $this->assertEquals(302, $redirect->getStatusCode());
-        $url = $redirect->getTargetUrl();
-        $this->assertStringContainsString('workouts', $url);
-        // The workout_id from context should remain as 'workout_id' parameter
-        $this->assertStringContainsString('workout_id=7', $url);
-    }
-
-    /** @test */
     public function it_maps_template_id_to_id_parameter_for_legacy_support()
     {
-        // Note: template_id is legacy, but we need a redirect target that uses it
-        // Since workouts now uses workout_id, we'll test that template_id still works
-        // by checking if it gets mapped to 'id' parameter
+        // Note: template_id is legacy; a redirect target whose config does not list it leaves it out
         $request = Request::create('/', 'POST', [
-            'redirect_to' => 'workouts',
+            'redirect_to' => 'mobile-entry-lifts',
             'date' => '2024-01-15',
             'template_id' => 10,
         ]);
@@ -249,10 +175,7 @@ class RedirectServiceTest extends TestCase
 
         $this->assertEquals(302, $redirect->getStatusCode());
         $url = $redirect->getTargetUrl();
-        $this->assertStringContainsString('workouts', $url);
-        // The template_id should be mapped to 'id' parameter (legacy support)
-        // But since the config specifies workout_id, not template_id, this won't be included
-        // This test verifies the mapping exists but isn't used when not in config
+        $this->assertStringContainsString('mobile-entry/lifts', $url);
         $this->assertStringNotContainsString('template_id=10', $url);
     }
 

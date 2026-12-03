@@ -269,35 +269,6 @@ abstract class BaseExerciseType implements ExerciseTypeInterface
     }
     
     /**
-     * Format logged item display message for mobile entry
-     * Default implementation combines weight display with reps/sets
-     */
-    public function formatLoggedItemDisplay(LiftLog $liftLog): string
-    {
-        // For non-uniform sets, show the full multi-set summary
-        if (!$liftLog->hasUniformSets()) {
-            return $liftLog->formatSetsSummary();
-        }
-
-        $weightText = $this->formatWeightDisplay($liftLog);
-        $setCount = $liftLog->liftSets->count();
-        $firstSet = $liftLog->liftSets->first();
-        
-        if (!$firstSet) {
-            return $weightText;
-        }
-        
-        $repsSetsText = $setCount . ' x ' . $firstSet->reps;
-        
-        // For bodyweight with no additional weight, just show reps/sets
-        if ($this->getTypeName() === 'bodyweight' && $firstSet->weight == 0) {
-            return $repsSetsText;
-        }
-        
-        return $weightText . ' × ' . $repsSetsText;
-    }
-    
-    /**
      * Format form message display for mobile entry
      * Default implementation combines weight display with reps/sets using standard terminology
      */
@@ -327,34 +298,6 @@ abstract class BaseExerciseType implements ExerciseTypeInterface
         return $resistanceText . ' × ' . $lastSession['reps'] . ' reps × ' . $lastSession['sets'] . ' sets';
     }
     
-    /**
-     * Format table cell display for workouts table
-     * Returns array with primary and secondary text for table cell display
-     */
-    public function formatTableCellDisplay(LiftLog $liftLog): array
-    {
-        $weightText = $this->formatWeightDisplay($liftLog);
-        $repsText = $liftLog->display_reps . ' x ' . $liftLog->display_rounds;
-        
-        return [
-            'primary' => $weightText,
-            'secondary' => $repsText
-        ];
-    }
-    
-    /**
-     * Format 1RM table cell display
-     * Default implementation shows 1RM if supported, otherwise returns N/A
-     */
-    public function format1RMTableCellDisplay(LiftLog $liftLog): string
-    {
-        if (!$this->canCalculate1RM()) {
-            return 'N/A (' . ucfirst($this->getTypeName()) . ')';
-        }
-        
-        return round($liftLog->one_rep_max) . ' lbs';
-    }
-
     /**
      * Get chart title for exercise logs page
      * Default implementation returns 1RM Progress if supported, otherwise Volume Progress

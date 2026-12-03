@@ -257,24 +257,6 @@ class EveryLogReadsItsExerciseLogTypeTest extends TestCase
         $this->assertSame('100 lbs · 5 reps', $summary['weight']);
     }
 
-    #[Test]
-    public function a_cardio_exercises_table_cell_goes_by_its_type_and_the_sets_fields_not_the_logs_type(): void
-    {
-        $calories = Exercise::factory()->create(['user_id' => $this->athlete->id, 'log_type' => 'cardio-calories']);
-        $distanceLog = $this->logOn($calories, 'cardio-distance', '2026-11-01 09:00:00', ['weight' => 0, 'distance' => 1000, 'distance_unit' => 'm']);
-        $distance = Exercise::factory()->create(['user_id' => $this->athlete->id, 'log_type' => 'cardio-distance']);
-        $caloriesLog = $this->logOn($distance, 'cardio-distance', '2026-11-02 09:00:00', ['weight' => 0, 'calories' => 15]);
-
-        $this->assertSame(
-            '1,000m × 1 round',
-            $calories->fresh()->getTypeStrategy()->formatTableCellDisplay($distanceLog->fresh())['primary']
-        );
-        $this->assertSame(
-            '15 cal × 1 round',
-            $distance->fresh()->getTypeStrategy()->formatTableCellDisplay($caloriesLog->fresh())['primary']
-        );
-    }
-
     private function openPage(string $url): TestResponse
     {
         return $this->actingAs($this->athlete)->get($url)

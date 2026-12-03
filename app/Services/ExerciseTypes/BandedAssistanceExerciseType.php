@@ -145,21 +145,6 @@ class BandedAssistanceExerciseType extends BaseExerciseType
     }
     
     /**
-     * Format table cell display for banded assistance exercises
-     * Returns array with primary and secondary text
-     */
-    public function formatTableCellDisplay(LiftLog $liftLog): array
-    {
-        $bandDisplay = $this->formatWeightDisplay($liftLog);
-        $repsText = $liftLog->display_reps . ' x ' . $liftLog->display_rounds;
-        
-        return [
-            'primary' => $bandDisplay,
-            'secondary' => $repsText
-        ];
-    }
-
-    /**
      * Format a single set badge for banded assistance exercises.
      * Shows band color with assist context, e.g. "Green band".
      */

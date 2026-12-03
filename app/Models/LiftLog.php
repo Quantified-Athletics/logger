@@ -16,7 +16,7 @@ class LiftLog extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['exercise_id', 'comments', 'logged_at', 'user_id', 'workout_id'])
+            ->logOnly(['exercise_id', 'comments', 'logged_at', 'user_id'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }
@@ -29,7 +29,6 @@ class LiftLog extends Model
         'comments',
         'logged_at',
         'user_id',
-        'workout_id',
         'is_pr',
         'pr_count',
         'track',
@@ -161,11 +160,6 @@ class LiftLog extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function workout()
-    {
-        return $this->belongsTo(Workout::class);
     }
 
     public function personalRecords()

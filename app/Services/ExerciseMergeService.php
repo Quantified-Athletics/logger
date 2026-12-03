@@ -6,13 +6,11 @@ use App\ExerciseLibrary\ExerciseLibraryChangeSource;
 use App\ExerciseLibrary\ExerciseLibraryHistoryService;
 use App\Models\Exercise;
 use App\Models\ExerciseAlias;
-use App\Models\ExerciseMatchingAlias;
 use App\Models\ExerciseMergeLog;
 use App\Models\LiftLog;
 use App\Models\PersonalRecord;
 use App\Models\PRDetectionLog;
 use App\Models\User;
-use App\Models\WorkoutExercise;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -194,8 +192,8 @@ class ExerciseMergeService
      * `mergeExercises` only folds a user's exercise into a standard one and needs an admin, so the
      * library's standard-to-standard merges come here instead; that path is unchanged.
      *
-     * Every lift log (soft-deleted ones too), personal record, PR detection log, workout entry and
-     * matching alias moves to the target. A user alias moves unless that user already has one on the
+     * Every lift log (soft-deleted ones too), personal record and PR detection log moves to the
+     * target. A user alias moves unless that user already has one on the
      * target; where the user had deleted one there, that row still holds the one slot per user and
      * exercise, so it is restored under the moving alias's name instead. A standard alias moves unless the target already has that name, or the caller retires
      * the source's standard aliases because the same ops file sets the target's. The source is then
@@ -217,13 +215,6 @@ class ExerciseMergeService
             LiftLog::withTrashed()->where('exercise_id', $source->id)->update(['exercise_id' => $target->id]);
             PersonalRecord::withTrashed()->where('exercise_id', $source->id)->update(['exercise_id' => $target->id]);
             PRDetectionLog::query()->where('exercise_id', $source->id)->update(['exercise_id' => $target->id]);
-            WorkoutExercise::query()->where('exercise_id', $source->id)->update(['exercise_id' => $target->id]);
-
-            $targetMatchingAliases = ExerciseMatchingAlias::query()->where('exercise_id', $target->id)->pluck('alias')->all();
-            ExerciseMatchingAlias::query()
-                ->where('exercise_id', $source->id)
-                ->whereNotIn('alias', $targetMatchingAliases)
-                ->update(['exercise_id' => $target->id]);
 
             $movedAliasIds = [];
             $retiredAliasIds = [];

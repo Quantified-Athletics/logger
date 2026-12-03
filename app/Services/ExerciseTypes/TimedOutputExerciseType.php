@@ -62,11 +62,6 @@ class TimedOutputExerciseType extends BaseExerciseType
         return false;
     }
 
-    public function format1RMTableCellDisplay(LiftLog $liftLog): string
-    {
-        return 'N/A';
-    }
-
     public function getChartTitle(): string
     {
         return 'Duration Progress';

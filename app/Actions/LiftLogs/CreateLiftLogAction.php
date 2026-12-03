@@ -157,7 +157,6 @@ class CreateLiftLogAction
             'comments' => $request->input('comments'),
             'logged_at' => $loggedAt,
             'user_id' => $user->id,
-            'workout_id' => $request->input('workout_id'),
         ]);
     }
     

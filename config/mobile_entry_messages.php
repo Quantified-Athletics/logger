@@ -7,13 +7,13 @@ return [
     |--------------------------------------------------------------------------
     |
     | These messages are used throughout the mobile-entry workflow to guide
-    | users through adding exercises and logging workouts. You can customize
+    | users through adding exercises and logging lifts. You can customize
     | these messages to match your app's tone and branding.
     |
     */
 
     'success' => [
-        'exercise_added' => ':exercise added! Now scroll down to log your workout - adjust the weight/reps and tap \'Log :exercise\' when ready.',
+        'exercise_added' => ':exercise added! Now scroll down to log your lift - adjust the weight/reps and tap \'Log :exercise\' when ready.',
         'exercise_created' => 'Created \':exercise\'! Now scroll down to log your first set - the form is ready with default values you can adjust.',
         'form_removed' => 'Removed :exercise. You can add it back anytime using \'Add Lift\' below.',
         
@@ -28,8 +28,8 @@ return [
         'lift_deleted' => 'Removed :exercise.',
         'lift_deleted_mobile' => 'Removed :exercise.',
         
-        'bulk_deleted_single' => '1 workout entry removed.',
-        'bulk_deleted_multiple' => ':count workout entries removed.',
+        'bulk_deleted_single' => '1 lift entry removed.',
+        'bulk_deleted_multiple' => ':count lift entries removed.',
         
         // Food-specific success messages
         'food_added' => ':food added! Now scroll down to log your intake - adjust the quantity and tap \'Log :food\' when ready.',
@@ -59,7 +59,7 @@ return [
     'error' => [
         'exercise_not_found' => 'Exercise not found. Try searching for a different name or create a new exercise using the "+" button.',
         'exercise_already_exists' => '\':exercise\' already exists in your exercise library. Use the search above to find and add it instead.',
-        'exercise_already_in_program' => ':exercise is already ready to log below. Scroll down to find the entry and enter or modify your workout details.',
+        'exercise_already_in_program' => ':exercise is already ready to log below. Scroll down to find the entry and enter or modify your lift details.',
         'form_invalid_format' => 'Unable to remove form - invalid format.',
         'form_not_found' => 'Exercise form not found. It may have already been removed.',
         
@@ -85,7 +85,7 @@ return [
     ],
 
     'form_guidance' => [
-        'how_to_log' => 'Adjust the values below, then tap "Log :exercise" to record your workout.',
+        'how_to_log' => 'Adjust the values below, then tap "Log :exercise" to record your lift.',
         'last_workout' => 'Last workout (:date):',
         'your_last_notes' => 'Your last notes:',
         'todays_focus' => 'Today\'s focus:',

@@ -13,7 +13,6 @@ use App\Services\Components\Interactive\ButtonComponentBuilder;
 use App\Services\Components\Interactive\FormComponentBuilder;
 use App\Services\Components\Interactive\BulkActionFormComponentBuilder;
 use App\Services\Components\Interactive\SelectAllControlComponentBuilder;
-use App\Services\Components\Interactive\CodeEditorComponentBuilder;
 use App\Services\Components\Interactive\QuickActionsComponentBuilder;
 use App\Services\Components\Interactive\TabsComponentBuilder;
 use App\Services\Components\Interactive\ConnectionComponentBuilder;
@@ -203,14 +202,6 @@ class ComponentBuilder
     public static function calculatorGrid(string $title): CalculatorGridComponentBuilder
     {
         return new CalculatorGridComponentBuilder($title);
-    }
-    
-    /**
-     * Create a code editor component
-     */
-    public static function codeEditor(string $id, string $label): CodeEditorComponentBuilder
-    {
-        return new CodeEditorComponentBuilder($id, $label);
     }
     
     /**

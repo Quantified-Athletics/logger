@@ -47,10 +47,9 @@ return view('mobile-entry.flexible', compact('data'));
 10. **quick-actions** - Standardized action button grid
 11. **pr-cards** - Personal record tracking with visual highlights
 12. **calculator-grid** - Interactive calculation display
-13. **code-editor** - IDE-like syntax editor with highlighting
-14. **markdown** - Rich text rendering with custom styling
-15. **chart** - Chart.js integration with enhanced styling
-16. **tabs** - Tabbed interface with multiple content panels
+13. **markdown** - Rich text rendering with custom styling
+14. **chart** - Chart.js integration with enhanced styling
+15. **tabs** - Tabbed interface with multiple content panels
 
 ## Import
 

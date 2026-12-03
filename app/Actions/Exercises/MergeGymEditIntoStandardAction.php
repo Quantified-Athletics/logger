@@ -12,7 +12,6 @@ use App\Models\LiftLog;
 use App\Models\PersonalRecord;
 use App\Models\PRDetectionLog;
 use App\Models\User;
-use App\Models\WorkoutExercise;
 use App\Services\PRRecalculationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -24,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  * a gym edit that renames the exercise gives the standard its name, and the old standard name joins the
  * aliases.
  *
- * The gym row's lift logs (with its PRs, PR detection logs and workout entries) move to the standard
+ * The gym row's lift logs (with its PRs and PR detection logs) move to the standard
  * exercise, and those athletes' PRs are rebuilt on the soft-delete path. The gym row is then removed
  * through `GymExerciseRecordService::remove`, which writes the gym's `remove` change row (none for a
  * retired row) and leaves the tombstone Prism's feed sends. Another gym's edit of the same standard is
@@ -190,7 +189,6 @@ class MergeGymEditIntoStandardAction
         LiftLog::withTrashed()->where('exercise_id', $gymRow->id)->update(['exercise_id' => $standard->id]);
         PersonalRecord::withTrashed()->where('exercise_id', $gymRow->id)->update(['exercise_id' => $standard->id]);
         PRDetectionLog::query()->where('exercise_id', $gymRow->id)->update(['exercise_id' => $standard->id]);
-        WorkoutExercise::query()->where('exercise_id', $gymRow->id)->update(['exercise_id' => $standard->id]);
 
         return $athleteIds;
     }

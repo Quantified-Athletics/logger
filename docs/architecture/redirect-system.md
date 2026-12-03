@@ -34,10 +34,6 @@ All redirect configurations are stored in `config/redirects.php`. The structure 
             'route' => 'mobile-entry.lifts',
             'params' => ['date', 'submitted_lift_log_id'],
         ],
-        'workouts' => [
-            'route' => 'workouts.index',
-            'params' => ['workout_id'],
-        ],
         'default' => [
             'route' => 'exercises.show-logs',
             'params' => ['exercise_id'],
@@ -89,7 +85,6 @@ The service resolves route parameters in this order:
 3. **Special mappings** - Automatic conversions:
    - `exercise_id` → `exercise` (for exercise routes)
    - `template_id` → `id` (legacy support)
-   - `workout_id` → `id` (for workout routes)
 
 #### Dynamic Redirects
 
@@ -110,18 +105,18 @@ For cases where the redirect route is passed directly (like `food_logs.destroy`)
 ## Parameter Flow Implementation
 
 ### Problem Solved
-When clicking "Log Now" from workouts, the redirect parameters (`redirect_to` and `workout_id`) were being lost because the flow goes through an intermediate route (`add-lift-form`) before reaching the final form page (`mobile-entry.lifts`).
+When clicking "Log Now" from another page, the redirect parameter (`redirect_to`) was being lost because the flow goes through an intermediate route (`add-lift-form`) before reaching the final form page (`mobile-entry.lifts`).
 
 ### Solution
 Pass redirect parameters through the entire chain using URL parameters and hidden form fields.
 
 ### Complete Flow
 
-#### 1. Initial Click (Workouts)
+#### 1. Initial Click
 ```
-User clicks "Log Now" on workout
+User clicks "Log Now" on another page
 ↓
-URL: /mobile-entry/add-lift-form/{exercise}?date=2025-11-12&redirect_to=workouts&workout_id=5
+URL: /mobile-entry/add-lift-form/{exercise}?date=2025-11-12&redirect_to=mobile-entry-lifts
 ```
 
 #### 2. Add Lift Form (Intermediate Route)
@@ -137,10 +132,6 @@ if ($request->has('redirect_to')) {
     $redirectParams['redirect_to'] = $request->input('redirect_to');
 }
 
-if ($request->has('workout_id')) {
-    $redirectParams['workout_id'] = $request->input('workout_id');
-}
-
 return redirect()->route('mobile-entry.lifts', $redirectParams);
 ```
 
@@ -153,9 +144,6 @@ return redirect()->route('mobile-entry.lifts', $redirectParams);
 $redirectParams = [];
 if ($request->has('redirect_to')) {
     $redirectParams['redirect_to'] = $request->input('redirect_to');
-}
-if ($request->has('workout_id')) {
-    $redirectParams['workout_id'] = $request->input('workout_id');
 }
 
 $forms = $formService->generateForms(Auth::id(), $selectedDate, $redirectParams);
@@ -180,11 +168,6 @@ if (!empty($redirectParams['redirect_to'])) {
     if (!empty($redirectParams['template_id'])) {
         $hiddenFields['template_id'] = $redirectParams['template_id'];
     }
-    
-    // Add workout_id if it exists
-    if (!empty($redirectParams['workout_id'])) {
-        $hiddenFields['workout_id'] = $redirectParams['workout_id'];
-    }
 } else {
     $hiddenFields['redirect_to'] = 'mobile-entry-lifts';
 }
@@ -198,13 +181,8 @@ When user submits the lift log form:
 
 #### 6. Final Redirect
 **Service:** `RedirectService::getRedirect()`
-- Reads `redirect_to` and `workout_id` from request
-- Maps `workout_id` → `id` (since the route expects `id` parameter)
-- Redirects back to workouts with the workout expanded
-
-```
-Redirect to: /workouts?id=5
-```
+- Reads `redirect_to` from request
+- Redirects to the configured target, or to the action's default when the target is unknown
 
 ## Special Parameter Mappings
 
@@ -221,33 +199,6 @@ Exercise routes expect the parameter to be named `exercise`, but forms and confi
 route('exercises.show-logs', ['exercise' => 123])
 ```
 
-### `workout_id` → `id`
-Workout routes expect the parameter to be named `id`, but forms and configs use `workout_id` for clarity.
-
-```php
-// Config uses 'workout_id'
-'params' => ['workout_id']
-
-// Service maps to 'id' for the route
-route('workouts.index', ['id' => 5])
-```
-
-**Parameter Mapping in RedirectService:**
-```php
-// Special handling for workout_id parameter
-// The route expects 'id' but config uses 'workout_id'
-if ($paramName === 'workout_id') {
-    if (isset($context['workout_id'])) {
-        $params['id'] = $context['workout_id'];
-        continue;
-    }
-    if ($request->has('workout_id')) {
-        $params['id'] = $request->input('workout_id');
-        continue;
-    }
-}
-```
-
 ### `template_id` → `id` (Legacy)
 Legacy support for the old template naming convention.
 
@@ -256,7 +207,7 @@ Legacy support for the old template naming convention.
 'params' => ['template_id']
 
 // Service maps to 'id' for the route
-route('workouts.index', ['id' => 5])
+route('some.route', ['id' => 5])
 ```
 
 ## Benefits
@@ -330,16 +281,10 @@ This can be used in tests or validation logic.
 
 - `app/Http/Controllers/MobileEntryController.php` - Pass params through intermediate route
 - `app/Services/MobileEntry/LiftLogService.php` - Accept params and embed in hidden fields
-- `app/Services/RedirectService.php` - Map `workout_id` → `id` for route parameters
-- `config/redirects.php` - Configure workout redirect targets
+- `app/Services/RedirectService.php` - Map config params to route parameters
+- `config/redirects.php` - Configure redirect targets
 
 ## Common Use Cases
-
-### Workout Logging Flow
-1. User clicks "Log Now" from workout page
-2. Parameters flow through intermediate routes
-3. Form includes hidden redirect fields
-4. After logging, user returns to workout page with workout expanded
 
 ### Mobile Entry Flow
 1. User logs exercise from mobile entry

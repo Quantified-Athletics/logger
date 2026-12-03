@@ -22,14 +22,6 @@ return [
                 'route' => 'mobile-entry.lifts',
                 'params' => ['date', 'submitted_lift_log_id'],
             ],
-            'workouts' => [
-                'route' => 'workouts.index',
-                'params' => ['workout_id'],
-            ],
-            'simple-workout' => [
-                'route' => 'workouts.edit-simple',
-                'params' => ['workout_id'],
-            ],
             'exercises-logs' => [
                 'route' => 'exercises.show-logs',
                 'params' => ['exercise_id'],
@@ -48,14 +40,6 @@ return [
                 'route' => 'mobile-entry.lifts',
                 'params' => ['date', 'submitted_lift_log_id'],
             ],
-            'workouts' => [
-                'route' => 'workouts.index',
-                'params' => ['workout_id'],
-            ],
-            'simple-workout' => [
-                'route' => 'workouts.edit-simple',
-                'params' => ['workout_id'],
-            ],
             'exercises-logs' => [
                 'route' => 'exercises.show-logs',
                 'params' => ['exercise_id'],
@@ -73,10 +57,6 @@ return [
             'mobile-entry-lifts' => [
                 'route' => 'mobile-entry.lifts',
                 'params' => ['date'],
-            ],
-            'workouts' => [
-                'route' => 'workouts.index',
-                'params' => ['workout_id'],
             ],
             'exercises-logs' => [
                 'route' => 'exercises.show-logs',

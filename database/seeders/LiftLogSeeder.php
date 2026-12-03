@@ -18,7 +18,7 @@ class LiftLogSeeder extends Seeder
     {
         $adminUser = User::where('email', 'admin@example.com')->first();
 
-        $csvFile = fopen(base_path('database/seeders/csv/workouts_from_real_world.csv'), 'r');
+        $csvFile = fopen(base_path('database/seeders/csv/lift_logs_from_real_world.csv'), 'r');
         $firstline = true;
         while (($data = fgetcsv($csvFile, 2000, ",")) !== FALSE) {
             if (!$firstline) {

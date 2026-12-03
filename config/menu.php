@@ -46,7 +46,7 @@ return [
             'icon' => 'fa-dumbbell',
             'route' => 'mobile-entry.lifts',
             'patterns' => [ // Patterns for main item active state and sub-menu dispatch
-                'lift-logs.*', 'mobile-entry.lifts', 'workouts.*', 'exercises.show-logs',
+                'lift-logs.*', 'mobile-entry.lifts', 'exercises.show-logs',
             ],
             'children' => [ // Lifts Sub-Menu Items
                 [
@@ -62,12 +62,6 @@ return [
                     'route' => 'lift-logs.index',
                     'title' => 'My Metrics',
                     'patterns' => ['lift-logs.index', 'lift-logs.edit', 'exercises.show-logs'],
-                ],
-                [
-                    'label' => 'Workouts',
-                    'icon' => 'fa-clipboard-list',
-                    'route' => 'workouts.index',
-                    'patterns' => ['workouts.*'],
                 ],
 
             ],
