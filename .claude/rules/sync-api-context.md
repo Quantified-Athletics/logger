@@ -93,6 +93,6 @@ PR detection runs automatically when a `LiftLogCompleted` event is dispatched. T
 ## Testing conventions
 
 - PHPUnit only (no Pest). Use `php artisan make:test --phpunit`.
-- Run tests with `php artisan test --filter=TestName`.
+- Test commands, and when to run the full suite: `CLAUDE.md`.
 - Use model factories for test data.
 - Tests for sync code go in `tests/Unit/Sync/` and `tests/Feature/Sync/`.

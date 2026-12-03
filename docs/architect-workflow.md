@@ -30,7 +30,7 @@ A plan in `docs/plans/` has these sections:
 | **What You're Building** | Scope, why, end state. |
 | **Existing Code to Understand** | Files to read before modifying. |
 | **Execution Plan** | Numbered phases in execution order, with test checkpoints. |
-| **Hard Rules** | Never commit, never Pint, never destructive DB. |
+| **Hard Rules** | Never commit, plus the `safe-operations.md` lines the work comes near. |
 | **Implementation Rules** | Namespace, testing, style. |
 | **Success Criteria** | Concrete exit conditions, all verified before declaring done. |
 | **Do Not** | Feature-specific prohibitions. |
@@ -42,8 +42,8 @@ prefix), since the repository already scopes the app.
 
 ## Logger additions to every prompt
 
-- **Test checkpoints are `php artisan test --parallel`** in every milestone. If a data-shape milestone lands,
-  its checkpoint asserts the new shape.
+- **Every milestone ends on a full-suite test checkpoint** (the command and when it runs: `CLAUDE.md`). If a
+  data-shape milestone lands, its checkpoint asserts the new shape.
 - **Name destinations the Laravel way:** the exact path, the class and method signature (promoted constructor
   parameters, the `execute()` shape, the return type), and the domain folder, Action or Form Request it belongs
   in (`project-conventions.md`).
@@ -52,8 +52,9 @@ prefix), since the repository already scopes the app.
 - **Specify migrations exactly:** new columns nullable, added to `$fillable` and `casts()`, no repurposed columns,
   no modified historical migrations. A migration that re-shapes data states its exact selection query and its
   down-migration behavior. Never leave "migrate the old data" to the executor.
-- **State why a migration is safe to auto-apply.** It runs on production the moment the PR merges. Say so in the
-  prompt, and name the SoftDeletes and foreign-key behavior it relies on.
+- **State why a migration is safe to auto-apply** against the criteria in `project-conventions.md`, "Data
+  Integrity", and name the SoftDeletes and foreign-key behavior it relies on. It runs on production at the owner's
+  next deploy after the merge.
 - **Entity defaults for new stored records:** when the feature creates stored records (a new model, a default
   row, a generated payload), the prompt gives their exact initial shape as a code block: every field, default
   value, nullability and cast. Never leave "create a blank X" to the executor.
@@ -69,12 +70,11 @@ prefix), since the repository already scopes the app.
 
 On top of `execution-review.md`, a Logger review checks:
 
-- **Verify:** `php artisan test --parallel` passes. Confirm no Pint run.
+- **Verify:** the full suite passes (`CLAUDE.md`), and the work broke nothing in `safe-operations.md`, Pint
+  included.
 - **Migrations, every time one is in the diff:**
-  - Safe to auto-apply: additive and nullable, a reversible `down()`, no destructive data operation without
-    explicit intent, no edit to a migration that has already run.
-  - SQLite can't prove it. A green `RefreshDatabase` test doesn't catch MySQL-only failures such as
-    self-referential foreign keys, and soft-deleted rows can survive a delete (`project-conventions.md`).
+  - Safe to auto-apply, by the criteria in `project-conventions.md`, "Data Integrity". A green SQLite test
+    can't prove it; that section lists the MySQL-only traps to check by hand.
   - Say in the review, in plain words, that the change contains a migration and what it does to production data,
     so the owner sees it before merging.
 - **Conventions:** domain-folder placement, Action pattern, Form Requests, Eloquent over `DB::`, explicit return
