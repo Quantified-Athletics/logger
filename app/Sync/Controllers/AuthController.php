@@ -167,6 +167,8 @@ class AuthController
             googleId: null
         );
 
+        $this->grantStaffCoachRole->execute($user);
+
         return $this->authResponse($user, $validated['device_id']);
     }
 
@@ -352,12 +354,12 @@ class AuthController
     }
 
     /**
-     * Grant a staff user their Coach role, then generate a Sanctum token and return the unified auth
-     * response, whose capabilities already show the grant.
+     * Generate a Sanctum token and return the unified auth response. It grants no role: only the
+     * Google and Apple sign-ins, which vouch for the address, grant a staff user their Coach role
+     * (#152), before they call this.
      */
     private function authResponse(User $user, string $deviceId): JsonResponse
     {
-        $this->grantStaffCoachRole->execute($user);
         $token = $user->createToken($deviceId)->plainTextToken;
 
         return response()->json((new SignedInUser($user))->signInBody($token));
