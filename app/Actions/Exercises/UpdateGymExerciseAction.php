@@ -2,7 +2,6 @@
 
 namespace App\Actions\Exercises;
 
-use App\ExerciseLibrary\CategoryRegistry;
 use App\ExerciseLibrary\ExerciseLibraryChangeSource;
 use App\ExerciseLibrary\GymExerciseRecordService;
 use App\ExerciseLibrary\RecordFields;
@@ -27,7 +26,6 @@ class UpdateGymExerciseAction
 {
     public function __construct(
         private GymExerciseRecordService $records,
-        private CategoryRegistry $categories,
     ) {}
 
     /**
@@ -109,7 +107,6 @@ class UpdateGymExerciseAction
     private function fits(string $field, string $kind, mixed $value): bool
     {
         return match (true) {
-            $field === 'category' => is_string($value) && $this->categories->contains($value),
             $kind === RecordFields::KIND_INTEGER => is_int($value),
             $kind === RecordFields::KIND_BOOLEAN => is_bool($value),
             $kind === RecordFields::KIND_TIMESTAMP => is_string($value) && strtotime($value) !== false,

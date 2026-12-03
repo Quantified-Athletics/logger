@@ -8,6 +8,7 @@ use App\ExerciseLibrary\ExerciseLibraryExportService;
 use App\ExerciseLibrary\GymExerciseRecordService;
 use App\ExerciseLibrary\RecordFields;
 use App\ExerciseLibrary\RecordFieldText;
+use App\Http\Requests\UpdateGymExerciseRequest;
 use App\Models\Exercise;
 use App\Models\User;
 use App\Services\ComponentBuilder as C;
@@ -158,8 +159,9 @@ class ExerciseFormService
      * with the standard value as its description and a "Use the standard value" box that clears it, and
      * "From the standard library" holds every other field filled in with the standard value. The `aliases`
      * field holds the gym's own spellings, with the standard aliases as its description. A gym-only
-     * exercise has one section with every field. Read-only, with no submit button, for anyone who isn't
-     * an exercise-library editor. A last section holds an optional reason, kept in the change history (#91).
+     * exercise has one section with every field. The category isn't on the form (#154): a save keeps it.
+     * Read-only, with no submit button, for anyone who isn't an exercise-library editor. A last section
+     * holds an optional reason, kept in the change history (#91).
      */
     private function generateGymExerciseForm(Exercise $exercise, User $user, string $action, string $method): array
     {
@@ -188,7 +190,7 @@ class ExerciseFormService
 
         if ($standardRecord === null) {
             $form->section("{$gymName}'s exercise");
-            foreach (RecordFields::SETTABLE as $field => $definition) {
+            foreach (UpdateGymExerciseRequest::formFields() as $field => $definition) {
                 if ($field === self::LOGS_AS_BEFORE) {
                     $this->logTypeLine($form, $exercise);
                 }
@@ -202,7 +204,7 @@ class ExerciseFormService
                 : array_key_exists($field, $gymRecord);
 
             $form->section("Set by {$gymName}");
-            foreach (RecordFields::SETTABLE as $field => $definition) {
+            foreach (UpdateGymExerciseRequest::formFields() as $field => $definition) {
                 if (! $isSetByGym($field)) {
                     continue;
                 }
@@ -214,7 +216,7 @@ class ExerciseFormService
             }
 
             $form->section('From the standard library');
-            foreach (RecordFields::SETTABLE as $field => $definition) {
+            foreach (UpdateGymExerciseRequest::formFields() as $field => $definition) {
                 if ($field === self::LOGS_AS_BEFORE) {
                     $this->logTypeLine($form, $exercise);
                 }

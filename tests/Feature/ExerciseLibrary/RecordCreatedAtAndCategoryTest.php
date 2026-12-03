@@ -15,7 +15,7 @@ use Tests\TestCase;
 /**
  * M7b (#47): the record's `createdAt` (the date the exercise joined the library) lives in its own
  * column `record_created_at`, never in the row timestamp `created_at`, and the export reports it with
- * no row timestamps. A `category` outside `database/data/cue/categories.json` is refused.
+ * no row timestamps. A `category` is any string, unchecked: Logger keeps no list of categories (#154).
  */
 class RecordCreatedAtAndCategoryTest extends TestCase
 {
@@ -81,16 +81,6 @@ class RecordCreatedAtAndCategoryTest extends TestCase
         $this->assertSame(0, Artisan::call('exercise-library:export', ['--no-interaction' => true]));
 
         return json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function registryCategories(): array
-    {
-        $registry = json_decode((string) file_get_contents(base_path('database/data/cue/categories.json')), true, flags: JSON_THROW_ON_ERROR);
-
-        return $registry['categories'];
     }
 
     private function rawColumn(Exercise $exercise, string $column): mixed
@@ -215,84 +205,32 @@ class RecordCreatedAtAndCategoryTest extends TestCase
     }
 
     #[Test]
-    public function a_category_outside_the_registry_is_refused_under_check(): void
-    {
-        $this->standard('back_squat', 'Back Squat');
-        $before = $this->databaseSnapshot();
-
-        $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([[
-            'op' => 'update', 'id' => 'back_squat',
-            'set' => ['category' => 'Not A Registry Category'],
-            'reason' => 'a category the registry lacks',
-        ]]), '--check' => true])
-            ->expectsOutputToContain('database/data/cue/categories.json')
-            ->assertFailed();
-
-        $this->assertEquals($before, $this->databaseSnapshot());
-    }
-
-    #[Test]
-    public function a_category_outside_the_registry_is_refused_on_an_add_and_nothing_is_written(): void
-    {
-        $before = $this->databaseSnapshot();
-
-        $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([[
-            'op' => 'add', 'id' => 'sled_push',
-            'set' => ['name' => 'Sled Push', 'category' => 'compound · legs'],
-            'reason' => 'new',
-        ]])])->assertFailed();
-
-        $this->assertEquals($before, $this->databaseSnapshot());
-    }
-
-    #[Test]
-    public function a_category_in_the_registry_applies(): void
+    public function a_category_applies(): void
     {
         $exercise = $this->standard('back_squat', 'Back Squat');
-        $category = $this->registryCategories()[0];
 
         $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([[
-            'op' => 'update', 'id' => 'back_squat', 'set' => ['category' => $category], 'reason' => 'r',
+            'op' => 'update', 'id' => 'back_squat', 'set' => ['category' => 'Squat'], 'reason' => 'r',
         ]]), '--check' => true])->assertExitCode(0);
 
         $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([[
-            'op' => 'update', 'id' => 'back_squat', 'set' => ['category' => $category], 'reason' => 'r',
+            'op' => 'update', 'id' => 'back_squat', 'set' => ['category' => 'Squat'], 'reason' => 'r',
         ]])])->assertExitCode(0);
 
-        $this->assertSame($category, $exercise->fresh()->category);
+        $this->assertSame('Squat', $exercise->fresh()->category);
     }
 
     #[Test]
     public function a_category_can_be_removed(): void
     {
         $exercise = $this->standard('back_squat', 'Back Squat');
-        $exercise->update(['category' => $this->registryCategories()[0]]);
+        $exercise->update(['category' => 'Squat']);
 
         $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([[
             'op' => 'update', 'id' => 'back_squat', 'set' => ['category' => null], 'reason' => 'absent',
         ]])])->assertExitCode(0);
 
         $this->assertNull($exercise->fresh()->category);
-    }
-
-    #[Test]
-    public function every_category_the_data_file_sets_is_in_the_registry(): void
-    {
-        $document = json_decode(
-            (string) file_get_contents(database_path('data/exercise-library/2026-12-canonical.json')),
-            true,
-            flags: JSON_THROW_ON_ERROR,
-        );
-
-        $outside = [];
-        foreach ($document['ops'] as $op) {
-            $category = $op['set']['category'] ?? null;
-            if ($category !== null && ! in_array($category, $this->registryCategories(), true)) {
-                $outside[] = "{$op['id']}: {$category}";
-            }
-        }
-
-        $this->assertSame([], $outside);
     }
 
     #[Test]
