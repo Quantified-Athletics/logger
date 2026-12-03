@@ -3,7 +3,8 @@
 ## The one hard rule
 
 **Everything reaches `main` through a pull request.** Never push to `main`, never commit on it, and never
-merge into it. A push to `main` deploys to production (see Deployment).
+merge into it. A merge deploys nothing, but whatever is on `main` ships with the owner's next deploy, unreviewed
+again, so `main` must always be safe to deploy (see Deployment).
 
 Pushing any other branch is fine. Merging `origin/main` into your own branch is fine when that's the job.
 Only the owner merges a pull request.
@@ -45,8 +46,11 @@ the automation opens it. The owner merges.
 
 ## Deployment
 
-- Pushes to `main` trigger automatic production deploy via Laravel Forge, and migrations run as part of it.
-  There is no staging gate: a broken merge breaks production immediately.
+- A push or merge to `main` deploys nothing. Since 2026-12-01 the owner deploys by hand through Laravel Forge,
+  usually after a project's PRs have merged, and migrations run as part of that deploy. There is no staging gate:
+  a broken merge breaks production at the owner's next deploy.
+- Production can be behind `main`. An instruction or check written for production says which build it needs, or
+  asks the owner to confirm the server's commit first (`git log -1 --oneline` in `~/squirby.ai`).
 - Production domain: `squirby.ai`
 - Athlete app domain: `flagship.squirby.ai`
 - After config changes, the owner may need to run `php artisan config:clear` on the server if config caching

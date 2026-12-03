@@ -26,8 +26,9 @@ athletes use its Blade web UI; Prism and the Athlete app sync through its API.
 
 ## Hard rules
 
-1. **Everything reaches `main` through a pull request.** A push to `main` deploys to production with no staging
-   gate, and migrations run as part of that deploy (`git-workflow.md`).
+1. **Everything reaches `main` through a pull request.** A merge deploys nothing, but `main` must always be safe
+   to deploy: the owner's next deploy ships everything on it, migrations included, with no staging gate. Production
+   can be behind `main` (`git-workflow.md`).
 2. **A migration must be safe to auto-apply before it reaches `main`:** additive and nullable, a reversible
    `down()`, no destructive data operation without explicit intent. Never modify one that has already run.
    Green tests only prove it on SQLite (`project-conventions.md`).
