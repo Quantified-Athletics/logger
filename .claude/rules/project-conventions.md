@@ -16,6 +16,10 @@ Architectural principles specific to this Laravel app. These apply to all work, 
 - **Index and constraint names must fit MySQL's 64 characters.** SQLite has no limit, so tests pass while the
   production deploy fails part-way through the migration. Laravel builds a name from the table and every column:
   with a long table name or a multi-column index, pass a short name explicitly.
+- **MySQL keeps a constraint's name through a table rename, and names are unique per database.** `lift_logs` was
+  once `workouts` and still holds `workouts_user_id_foreign`, so a later `workouts` table can't take the default
+  name. A migration that recreates a table passes the names the schema really has. SQLite doesn't see this: run
+  the `down()` on MySQL.
 - **A unique index counts soft-deleted rows.** Before repointing or creating a row under a unique key (such as
   one user alias per user and exercise), look with `withTrashed()` too: a query that sees only live rows passes,
   and the write then fails.

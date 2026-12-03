@@ -31,13 +31,17 @@ return new class extends Migration
     /**
      * Recreates the tables and the column empty, with the structure the schema had before the drop. The data
      * is not restored.
+     *
+     * The foreign keys of `workouts` and `workout_exercises` are named after the `workout_templates` tables they
+     * were renamed from. The default `workouts_user_id_foreign` is taken on MySQL: `lift_logs` was the first
+     * `workouts` table and kept its constraint names through the rename.
      */
     public function down(): void
     {
         if (! Schema::hasTable('workouts')) {
             Schema::create('workouts', function (Blueprint $table) {
                 $table->id();
-                $table->foreignId('user_id')->constrained()->onDelete('cascade');
+                $table->foreignId('user_id')->constrained(indexName: 'workout_templates_user_id_foreign')->onDelete('cascade');
                 $table->string('name');
                 $table->text('description')->nullable();
                 $table->text('notes')->nullable();
@@ -64,8 +68,8 @@ return new class extends Migration
         if (! Schema::hasTable('workout_exercises')) {
             Schema::create('workout_exercises', function (Blueprint $table) {
                 $table->id();
-                $table->foreignId('workout_id')->constrained('workouts')->onDelete('cascade');
-                $table->foreignId('exercise_id')->constrained()->onDelete('cascade');
+                $table->foreignId('workout_id')->constrained('workouts', indexName: 'workout_template_exercises_workout_template_id_foreign')->onDelete('cascade');
+                $table->foreignId('exercise_id')->constrained(indexName: 'workout_template_exercises_exercise_id_foreign')->onDelete('cascade');
                 $table->integer('order');
                 $table->string('scheme')->nullable();
                 $table->timestamps();
