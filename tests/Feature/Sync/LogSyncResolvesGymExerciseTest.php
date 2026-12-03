@@ -71,7 +71,7 @@ class LogSyncResolvesGymExerciseTest extends TestCase
     #[Test]
     public function an_athlete_who_already_has_their_own_copy_keeps_logging_on_it(): void
     {
-        $own = Exercise::create([
+        $own = Exercise::factory()->create([
             'name' => 'Face Pull',
             'canonical_name' => 'face_pull',
             'log_type' => 'barbell',
@@ -87,7 +87,7 @@ class LogSyncResolvesGymExerciseTest extends TestCase
     #[Test]
     public function an_athlete_whose_own_copy_is_soft_deleted_gets_it_restored(): void
     {
-        $own = Exercise::create([
+        $own = Exercise::factory()->create([
             'name' => 'Face Pull',
             'canonical_name' => 'face_pull',
             'log_type' => 'barbell',
@@ -122,7 +122,7 @@ class LogSyncResolvesGymExerciseTest extends TestCase
     #[Test]
     public function a_standard_id_a_gym_has_edited_lands_on_the_standard_row(): void
     {
-        $standard = Exercise::create(['name' => 'Back Squat', 'canonical_name' => 'back_squat', 'log_type' => 'barbell']);
+        $standard = Exercise::factory()->create(['name' => 'Back Squat', 'canonical_name' => 'back_squat', 'log_type' => 'barbell']);
         Exercise::create(['name' => 'Flagship Back Squat', 'canonical_name' => 'back_squat', 'gym_id' => 'flagship']);
 
         $response = $this->pushLog($this->athlete, 'Flagship Back Squat', 'back_squat');
@@ -133,7 +133,7 @@ class LogSyncResolvesGymExerciseTest extends TestCase
     #[Test]
     public function the_name_of_a_gym_edit_of_a_standard_exercise_is_not_a_gym_only_match(): void
     {
-        $standard = Exercise::create(['name' => 'Back Squat', 'canonical_name' => 'back_squat', 'log_type' => 'barbell']);
+        $standard = Exercise::factory()->create(['name' => 'Back Squat', 'canonical_name' => 'back_squat', 'log_type' => 'barbell']);
         $gymEdit = Exercise::create(['name' => 'Flagship Squat', 'canonical_name' => 'back_squat', 'gym_id' => 'flagship']);
 
         $response = $this->pushLog($this->athlete, 'Flagship Squat', 'flagship_squat');
@@ -228,7 +228,7 @@ class LogSyncResolvesGymExerciseTest extends TestCase
     #[Test]
     public function a_standard_carry_row_stores_a_reps_and_weight_log_as_sent(): void
     {
-        $carry = Exercise::create(['name' => 'Farmer Carry', 'canonical_name' => 'farmer_carry', 'log_type' => 'weighted-carry']);
+        $carry = Exercise::factory()->create(['name' => 'Farmer Carry', 'canonical_name' => 'farmer_carry', 'log_type' => 'weighted-carry']);
 
         $this->withHeaders($this->headersFor($this->athlete))
             ->postJson('/api/sync/logs', $this->logPayload('Farmer Carry', 'farmer_carry'))
@@ -243,7 +243,7 @@ class LogSyncResolvesGymExerciseTest extends TestCase
     #[Test]
     public function an_athletes_own_carry_row_matched_by_name_stores_a_reps_and_weight_log_as_sent(): void
     {
-        $carry = Exercise::create(['name' => 'My Carry', 'canonical_name' => 'my_carry',
+        $carry = Exercise::factory()->create(['name' => 'My Carry', 'canonical_name' => 'my_carry',
             'user_id' => $this->athlete->id, 'log_type' => 'weighted-carry']);
 
         $this->withHeaders($this->headersFor($this->athlete))

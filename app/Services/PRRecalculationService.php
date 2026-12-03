@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\ExerciseLibrary\ExerciseLogTypes;
+use App\Models\Exercise;
 use App\Models\LiftLog;
 use App\Models\PersonalRecord;
 use App\Services\PR\PrEngine;
@@ -44,7 +46,7 @@ class PRRecalculationService
 
             // SINGLE-PASS rebuild: resolve the family once, walk the logs chronologically accumulating
             // history IN MEMORY, shape PRs from metrics we already have, then reconcile them against
-            // the stored rows. The per-save detectPRsWithDetails path is untouched.
+            // the stored rows. Every completed log comes through here too (#141).
             $exercise = $includeTrashedExercise
                 ? $logs->first()->exercise()->withTrashed()->first()
                 : $logs->first()->exercise;
@@ -224,8 +226,8 @@ class PRRecalculationService
      */
     private function recalcUserBatch(array $userBatch, ?array $exerciseIds, \Illuminate\Support\Carbon $now): void
     {
-        // Logs for these users, joined to exercises for family resolution, ordered so a linear scan
-        // yields chronological logs per (user, exercise).
+        // Logs for these users on exercises that still have a row (a soft-deleted one included), ordered
+        // so a linear scan yields chronological logs per (user, exercise).
         $logQuery = DB::table('lift_logs')
             ->join('exercises', 'exercises.id', '=', 'lift_logs.exercise_id')
             ->whereNull('lift_logs.deleted_at')
@@ -236,12 +238,13 @@ class PRRecalculationService
             ->orderBy('lift_logs.id')
             ->select([
                 'lift_logs.id', 'lift_logs.user_id', 'lift_logs.exercise_id', 'lift_logs.logged_at',
-                'exercises.log_type',
+                'lift_logs.is_pr', 'lift_logs.pr_count',
             ]);
         if ($exerciseIds !== null) {
             $logQuery->whereIn('lift_logs.exercise_id', $exerciseIds);
         }
         $logRows = $logQuery->get()->all();
+        $logTypes = $this->logTypesOf($logRows);
 
         // This batch's sets, grouped by lift_log_id.
         $logIds = array_map(fn ($l) => $l->id, $logRows);
@@ -278,7 +281,7 @@ class PRRecalculationService
             $first = $logRows[$i];
             $userId = $first->user_id;
             $exerciseId = $first->exercise_id;
-            $family = $this->prEngine->resolveFamilyForLogType($first->log_type);
+            $family = $this->prEngine->resolveFamilyForLogType($logTypes[$exerciseId] ?? null);
 
             $group = [];
             while ($i < $n && $logRows[$i]->user_id === $userId && $logRows[$i]->exercise_id === $exerciseId) {
@@ -301,17 +304,56 @@ class PRRecalculationService
             }
         }
 
-        // Flags: reset all this batch's logs, then set counts for scorers.
-        foreach (array_chunk($logIds, self::CHUNK) as $chunk) {
+        // Flags: write only the logs whose flags differ from the computed ones, so a rebuild that changes
+        // nothing writes nothing (#141): clear the ones that no longer score, then set the scorers' counts.
+        $toClear = [];
+        $toSet = [];
+        foreach ($logRows as $log) {
+            $count = $prCounts[$log->id] ?? 0;
+            if ((bool) $log->is_pr === $count > 0 && (int) $log->pr_count === $count) {
+                continue;
+            }
+            if ($count === 0) {
+                $toClear[] = $log->id;
+            } else {
+                $toSet[$log->id] = $count;
+            }
+        }
+        foreach (array_chunk($toClear, self::CHUNK) as $chunk) {
             DB::table('lift_logs')->whereIn('id', $chunk)->update(['is_pr' => false, 'pr_count' => 0]);
         }
-        foreach (array_chunk($prCounts, self::CHUNK, true) as $chunk) {
+        foreach (array_chunk($toSet, self::CHUNK, true) as $chunk) {
             $this->applyPrCountFlags($chunk);
         }
 
         foreach ($pairs as [$userId, $exerciseId, $rows, $chainKeys]) {
             DB::transaction(fn () => $this->reconcileStoredPrs($userId, $exerciseId, $rows, $chainKeys));
         }
+    }
+
+    /**
+     * The computed log type of each exercise the log rows are on, soft-deleted ones included, keyed by
+     * exercise id (#141): one query for the exercises and, through `ExerciseLogTypes::forMany`, one for
+     * the standard rows under any gym rows among them.
+     *
+     * @param  array<int, object{exercise_id: int}>  $logRows
+     * @return array<int, string>
+     */
+    private function logTypesOf(array $logRows): array
+    {
+        $exerciseIds = array_values(array_unique(array_map(fn ($l) => (int) $l->exercise_id, $logRows)));
+        if ($exerciseIds === []) {
+            return [];
+        }
+
+        $exercises = [];
+        foreach (array_chunk($exerciseIds, self::CHUNK) as $chunk) {
+            foreach (Exercise::withTrashed()->whereIn('id', $chunk)->get() as $exercise) {
+                $exercises[] = $exercise;
+            }
+        }
+
+        return app(ExerciseLogTypes::class)->forMany($exercises);
     }
 
     /**

@@ -6,7 +6,7 @@ use App\ExerciseLibrary\ExerciseLibraryChangeSource;
 use App\ExerciseLibrary\ExerciseLibraryHistoryService;
 use App\ExerciseLibrary\ExerciseLibraryOpsRefusedException;
 use App\ExerciseLibrary\ExerciseLibraryOpsService;
-use App\ExerciseLibrary\ExerciseLogTypeMaterialiser;
+use App\ExerciseLibrary\ExerciseLogTypes;
 use App\ExerciseLibrary\GymExerciseRecordService;
 use App\ExerciseLibrary\LogTypeRules;
 use App\Models\Exercise;
@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * Takes a gym-only exercise into the standard library in place (#100). The same row becomes standard
  * through one `add` op in `ExerciseLibraryOpsService`, source `admin` (`prism` from the Sync API, #104), with every record field it holds
- * and its aliases; its lift logs stay on it, and its log type is whatever the save resolves for it as a
+ * and its aliases; its lift logs stay on it, and its log type is what the rules give on its own record as a
  * standard row.
  *
  * The gym gets a `remove` change row (before = the gym's record as its feed sent it; none for a retired
@@ -39,7 +39,6 @@ class PromoteGymExerciseToStandardAction
         private ExerciseLibraryHistoryService $history,
         private GymExerciseRecordService $gymRecords,
         private ExerciseMergeService $mergeService,
-        private ExerciseLogTypeMaterialiser $logTypeMaterialiser,
         private LogTypeRules $logTypeRules,
     ) {}
 
@@ -52,12 +51,12 @@ class PromoteGymExerciseToStandardAction
     }
 
     /**
-     * The log type the exercise will get as a standard row: the rules on its own record, as the save
-     * resolves it on a promote.
+     * The log type the exercise will get as a standard row: the rules on its own record, as it is
+     * worked out once the row is standard.
      */
     public function logTypeAsStandard(Exercise $exercise): string
     {
-        return $this->logTypeRules->resolve($this->logTypeMaterialiser->record($exercise));
+        return $this->logTypeRules->resolve(app(ExerciseLogTypes::class)->record($exercise));
     }
 
     public function execute(Exercise $exercise, string $reason, User $user, ExerciseLibraryChangeSource $source = ExerciseLibraryChangeSource::Admin): Exercise

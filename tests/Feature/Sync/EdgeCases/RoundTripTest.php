@@ -67,7 +67,7 @@ class RoundTripTest extends TestCase
     public function test_logger_web_log_has_null_position_in_changes(): void
     {
         // Create a log directly (simulating Logger web UI — no track/block/movement)
-        $exercise = Exercise::create([
+        $exercise = Exercise::factory()->create([
             'name' => 'Bench Press',
             'canonical_name' => 'bench_press',
             'log_type' => 'barbell',

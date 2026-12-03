@@ -53,7 +53,7 @@ class ExerciseResolutionTest extends TestCase
      */
     public function test_exercise_resolved_by_alias_returns_aliased_exercise(): void
     {
-        $exercise = Exercise::create([
+        $exercise = Exercise::factory()->create([
             'name' => 'Back Squat',
             'canonical_name' => 'back_squat',
             'log_type' => 'barbell',
@@ -77,7 +77,7 @@ class ExerciseResolutionTest extends TestCase
      */
     public function test_changes_endpoint_always_includes_exercise_name(): void
     {
-        $exercise = Exercise::create([
+        $exercise = Exercise::factory()->create([
             'name' => 'Deadlift',
             'canonical_name' => 'deadlift',
             'log_type' => 'barbell',
@@ -111,7 +111,7 @@ class ExerciseResolutionTest extends TestCase
      */
     public function test_restore_endpoint_always_includes_exercise_name(): void
     {
-        $exercise = Exercise::create([
+        $exercise = Exercise::factory()->create([
             'name' => 'Overhead Press',
             'canonical_name' => 'overhead_press',
             'log_type' => 'barbell',
@@ -143,7 +143,7 @@ class ExerciseResolutionTest extends TestCase
      */
     public function test_exercise_title_update_reflected_in_changes(): void
     {
-        $exercise = Exercise::create([
+        $exercise = Exercise::factory()->create([
             'name' => 'Old Title',
             'canonical_name' => 'some_exercise',
             'log_type' => 'barbell',

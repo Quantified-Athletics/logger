@@ -194,7 +194,6 @@ class GymLogTypeResolutionTest extends TestCase
     public function a_gym_row_with_no_stored_log_type_takes_the_derivation_not_the_log_type_its_logs_fit(): void
     {
         $row = $this->saveGym('gym_db_press', ['name' => 'DB Press', 'equipment' => []]);
-        Exercise::query()->whereKey($row->id)->update(['log_type' => null]);
         LiftLog::withoutEvents(function () use ($row): void {
             $this->logOn($row, 'dual-dumbbell', '2026-11-01 09:00:00');
             $this->logOn($row, 'dual-dumbbell', '2026-11-02 09:00:00');
@@ -211,7 +210,6 @@ class GymLogTypeResolutionTest extends TestCase
     public function a_gym_row_with_no_stored_log_type_ignores_its_most_recent_logs_type(): void
     {
         $row = $this->saveGym('gym_db_press', ['name' => 'DB Press']);
-        Exercise::query()->whereKey($row->id)->update(['log_type' => null]);
         LiftLog::withoutEvents(function () use ($row): void {
             $this->logOn($row, 'barbell', '2026-11-01 09:00:00');
             $this->logOn($row, 'dual-dumbbell', '2026-11-03 09:00:00');
@@ -229,7 +227,6 @@ class GymLogTypeResolutionTest extends TestCase
     public function a_gym_row_with_no_stored_log_type_and_no_logs_takes_the_derivation(): void
     {
         $row = $this->saveGym('gym_db_press', ['name' => 'DB Press', 'equipment' => []]);
-        Exercise::query()->whereKey($row->id)->update(['log_type' => null]);
 
         $row = $this->saveGym('gym_db_press', ['name' => 'DB Press', 'video' => 'https://example.test/press']);
 
@@ -275,7 +272,7 @@ class GymLogTypeResolutionTest extends TestCase
     #[Test]
     public function a_log_on_a_row_written_with_a_log_type_changes_nothing(): void
     {
-        $row = Exercise::create(['name' => 'My Sled', 'canonical_name' => 'my_sled',
+        $row = Exercise::factory()->create(['name' => 'My Sled', 'canonical_name' => 'my_sled',
             'user_id' => User::factory()->create()->id, 'log_type' => 'sled']);
         $this->assertSame(['sled-push'], $row->equipment);
 

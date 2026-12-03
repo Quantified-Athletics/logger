@@ -14,7 +14,7 @@ class FormerIdLogPushTest extends TestCase
 
     public function test_a_log_pushed_under_a_former_id_lands_on_its_standard_exercise(): void
     {
-        $exercise = Exercise::create([
+        $exercise = Exercise::factory()->create([
             'name' => 'Pull-up',
             'canonical_name' => 'pull_up_bodyweight',
             'log_type' => 'bodyweight',

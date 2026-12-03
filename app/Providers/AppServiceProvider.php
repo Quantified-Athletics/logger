@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\Facades\View;
-use App\ExerciseLibrary\LogTypeChangePrRebuilder;
+use App\ExerciseLibrary\ExerciseLogTypes;
 use App\ExerciseLibrary\LogTypeRules;
 use Illuminate\Support\ServiceProvider;
 use App\Models\MeasurementType;
@@ -32,7 +32,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(LogTypeRules::class);
-        $this->app->scoped(LogTypeChangePrRebuilder::class);
+        $this->app->scoped(ExerciseLogTypes::class);
+        $this->app->rebinding(LogTypeRules::class, fn ($app) => $app->forgetInstance(ExerciseLogTypes::class));
     }
 
     /**

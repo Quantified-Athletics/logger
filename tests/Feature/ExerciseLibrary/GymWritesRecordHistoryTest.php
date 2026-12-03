@@ -287,7 +287,7 @@ class GymWritesRecordHistoryTest extends TestCase
     }
 
     #[Test]
-    public function a_re_resolved_gym_row_gets_an_activity_entry_but_no_change_row(): void
+    public function a_gym_row_follows_its_standard_row_with_no_activity_entry_and_no_change_row(): void
     {
         app(ExerciseLibraryOpsService::class)->apply(['ops' => [
             ['op' => 'add', 'id' => 'carry', 'set' => ['name' => 'Carry', 'equipment' => ['dumbbells'], 'motion' => 'carry'], 'reason' => 'new'],
@@ -302,12 +302,11 @@ class GymWritesRecordHistoryTest extends TestCase
 
         $this->assertSame('weighted-carry-2-kb', $row->fresh()->log_type);
         $this->assertSame($gymChanges, $this->gymChanges()->count());
-        $this->assertTrue(Activity::query()
+        $this->assertFalse(Activity::query()
             ->where('subject_type', Exercise::class)
             ->where('subject_id', $row->id)
             ->where('event', 'updated')
-            ->get()
-            ->contains(fn (Activity $activity): bool => ($activity->properties['attributes']['log_type'] ?? null) === 'weighted-carry-2-kb'));
+            ->exists(), 'The log type is worked out on read and not logged (#141).');
     }
 
     #[Test]

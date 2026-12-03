@@ -59,8 +59,12 @@ class ExerciseCreationSyncTest extends TestCase
             'canonical_name' => 'jefferson_squat',
             'name' => 'Jefferson Squat',
             'user_id' => $this->userA->id,
-            'log_type' => 'barbell',
         ]);
+        $this->assertSame('barbell', Exercise::withTrashed()->where([
+            'canonical_name' => 'jefferson_squat',
+            'name' => 'Jefferson Squat',
+            'user_id' => $this->userA->id,
+        ])->firstOrFail()->log_type);
     }
 
     /**
@@ -165,7 +169,7 @@ class ExerciseCreationSyncTest extends TestCase
     public function test_user_canonical_coexists_with_global_exercise(): void
     {
         // Create a global exercise
-        Exercise::create([
+        Exercise::factory()->create([
             'name' => 'Bench Press',
             'canonical_name' => 'bench_press',
             'log_type' => 'barbell',
@@ -280,7 +284,7 @@ class ExerciseCreationSyncTest extends TestCase
      */
     public function test_create_with_a_name_the_athlete_holds_under_another_canonical_answers_it(): void
     {
-        $own = Exercise::create([
+        $own = Exercise::factory()->create([
             'name' => 'Goblet Squat',
             'canonical_name' => 'goblet_squat_old',
             'log_type' => 'kettlebell',
@@ -308,7 +312,7 @@ class ExerciseCreationSyncTest extends TestCase
      */
     public function test_create_with_a_name_the_athlete_holds_on_a_deleted_exercise_restores_it(): void
     {
-        $own = Exercise::create([
+        $own = Exercise::factory()->create([
             'name' => 'Goblet Squat',
             'canonical_name' => 'goblet_squat_old',
             'log_type' => 'kettlebell',
@@ -335,7 +339,7 @@ class ExerciseCreationSyncTest extends TestCase
      */
     public function test_create_with_a_name_only_another_user_holds_makes_a_new_one(): void
     {
-        $theirs = Exercise::create([
+        $theirs = Exercise::factory()->create([
             'name' => 'Goblet Squat',
             'canonical_name' => 'goblet_squat_old',
             'log_type' => 'kettlebell',
@@ -363,13 +367,13 @@ class ExerciseCreationSyncTest extends TestCase
      */
     public function test_rename_onto_a_name_another_own_exercise_holds_keeps_the_old_name(): void
     {
-        $holder = Exercise::create([
+        $holder = Exercise::factory()->create([
             'name' => 'Goblet Squat',
             'canonical_name' => 'goblet_squat_old',
             'log_type' => 'kettlebell',
             'user_id' => $this->userA->id,
         ]);
-        $renamed = Exercise::create([
+        $renamed = Exercise::factory()->create([
             'name' => 'Cup Squat',
             'canonical_name' => 'cup_squat',
             'log_type' => 'kettlebell',

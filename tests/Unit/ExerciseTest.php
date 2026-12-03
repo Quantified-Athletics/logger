@@ -20,10 +20,7 @@ class ExerciseTest extends TestCase
         ]);
 
         $this->assertEquals('bodyweight', $exercise->strategyTypeName());
-        $this->assertDatabaseHas('exercises', [
-            'id' => $exercise->id,
-            'log_type' => 'bodyweight',
-        ]);
+        $this->assertSame('bodyweight', $exercise->fresh()->log_type);
     }
 
     /** @test */
@@ -35,10 +32,7 @@ class ExerciseTest extends TestCase
         ]);
 
         $this->assertEquals('regular', $exercise->strategyTypeName());
-        $this->assertDatabaseHas('exercises', [
-            'id' => $exercise->id,
-            'log_type' => 'barbell',
-        ]);
+        $this->assertSame('barbell', $exercise->fresh()->log_type);
     }
 
     /** @test */

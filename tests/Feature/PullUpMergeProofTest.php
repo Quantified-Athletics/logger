@@ -22,7 +22,7 @@ class PullUpMergeProofTest extends TestCase
         $user = User::factory()->create();
 
         // Target exercise: Strict Pull-Ups
-        $target = Exercise::create([
+        $target = Exercise::factory()->create([
             'user_id' => null,
             'name' => 'Strict Pull-Ups',
             'canonical_name' => 'strict_pull_up',
@@ -30,7 +30,7 @@ class PullUpMergeProofTest extends TestCase
         ]);
 
         // Historical source: Pull-Up (3 sessions, best max reps ~60)
-        $source1 = Exercise::create([
+        $source1 = Exercise::factory()->create([
             'user_id' => null,
             'name' => 'Pull-Up',
             'canonical_name' => 'pull_ups',
@@ -38,7 +38,7 @@ class PullUpMergeProofTest extends TestCase
         ]);
 
         // Recent source: Pull-Ups (1 session, 36 reps)
-        $source2 = Exercise::create([
+        $source2 = Exercise::factory()->create([
             'user_id' => null,
             'name' => 'Pull-Ups',
             'canonical_name' => 'pull_up',

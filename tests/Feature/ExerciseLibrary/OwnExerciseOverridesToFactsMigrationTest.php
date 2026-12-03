@@ -22,7 +22,8 @@ use Tests\TestCase;
  * The migration has run; since #132 nothing in `app/` reads the override, so the fixtures write it with
  * the query builder, and a save takes the rules' answer whatever the override holds.
  *
- * #132 S3 drops the column; each test first rolls that drop back, so the column is there again, empty.
+ * #132 S3 drops the override column and #141 S6 drops `log_type`; each test first rolls both drops
+ * back, so the columns are there again, empty.
  */
 class OwnExerciseOverridesToFactsMigrationTest extends TestCase
 {
@@ -48,6 +49,7 @@ class OwnExerciseOverridesToFactsMigrationTest extends TestCase
     {
         parent::setUp();
 
+        (require base_path('database/migrations/2026_12_02_220000_drop_log_type_from_exercises_table.php'))->down();
         (require base_path('database/migrations/2026_12_02_100000_drop_log_type_override_from_exercises_table.php'))->down();
 
         $this->athlete = User::factory()->create();
@@ -73,13 +75,22 @@ class OwnExerciseOverridesToFactsMigrationTest extends TestCase
         return $row->refresh();
     }
 
+    /**
+     * The row's stored `log_type` column, which this migration's era read as the row's log type; the
+     * model works it out on read now (#141).
+     */
+    private function stored(Exercise $exercise): ?string
+    {
+        return $exercise->getAttributes()['log_type'] ?? null;
+    }
+
     #[Test]
     public function it_converts_an_own_row_per_log_type_to_facts_and_keeps_its_log_type(): void
     {
         $rows = [];
         foreach (self::CONVERTIBLE as $logType) {
             $rows[$logType] = $this->ownRow($logType);
-            $this->assertSame($logType, $rows[$logType]->log_type);
+            $this->assertSame($logType, $this->stored($rows[$logType]));
         }
 
         $this->migration()->up();
@@ -107,9 +118,9 @@ class OwnExerciseOverridesToFactsMigrationTest extends TestCase
         $this->migration()->up();
 
         $this->assertSame('barbell-complex', $complex->refresh()->log_type_override);
-        $this->assertSame('barbell-complex', $complex->log_type);
+        $this->assertSame('barbell-complex', $this->stored($complex));
         $this->assertSame('added-weight', $addedWeight->refresh()->log_type_override);
-        $this->assertSame('added-weight', $addedWeight->log_type);
+        $this->assertSame('added-weight', $this->stored($addedWeight));
 
         $printed = $this->output->fetch();
         $this->assertStringContainsString('converted 0 own exercise row(s)', $printed);
@@ -141,7 +152,7 @@ class OwnExerciseOverridesToFactsMigrationTest extends TestCase
 
         $carry->refresh();
         $this->assertSame('barbell', $carry->log_type_override);
-        $this->assertSame('barbell', $carry->log_type);
+        $this->assertSame('barbell', $this->stored($carry));
         $this->assertSame(['trap-bar'], $carry->equipment, 'A kept row keeps its facts as they were.');
 
         $printed = $this->output->fetch();

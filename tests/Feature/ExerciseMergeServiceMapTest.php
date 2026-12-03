@@ -20,21 +20,21 @@ class ExerciseMergeServiceMapTest extends TestCase
         $user1 = User::factory()->create();
         $user2 = User::factory()->create();
 
-        $target = Exercise::create([
+        $target = Exercise::factory()->create([
             'user_id' => null,
             'name' => 'Strict Pull-Ups',
             'canonical_name' => 'strict_pull_up',
             'log_type' => 'bodyweight',
         ]);
 
-        $source1 = Exercise::create([
+        $source1 = Exercise::factory()->create([
             'user_id' => null,
             'name' => 'Pull-Up',
             'canonical_name' => 'pull_ups',
             'log_type' => 'bodyweight-reps',
         ]);
 
-        $source2 = Exercise::create([
+        $source2 = Exercise::factory()->create([
             'user_id' => null,
             'name' => 'Pull-Ups',
             'canonical_name' => 'pull_up',

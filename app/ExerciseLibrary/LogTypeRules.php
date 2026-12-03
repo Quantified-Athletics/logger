@@ -40,6 +40,14 @@ class LogTypeRules
     }
 
     /**
+     * The SHA-256 of the rules file, which changes when a new copy of the rules lands (#141).
+     */
+    public static function fingerprint(): string
+    {
+        return (string) hash_file('sha256', dirname(__DIR__, 2).'/'.self::RULES_PATH);
+    }
+
+    /**
      * @return list<array{logType: string, when: list<array<string, mixed>>}>
      */
     public function rules(): array

@@ -142,7 +142,7 @@ class EveryLogReadsItsExerciseLogTypeTest extends TestCase
     #[Test]
     public function pr_recalculation_on_a_gym_exercise_whose_oldest_log_is_banded_rebuilds_in_the_exercises_family(): void
     {
-        $gymExercise = Exercise::create([
+        $gymExercise = Exercise::factory()->create([
             'name' => 'Pull Apart',
             'canonical_name' => 'pull_apart',
             'gym_id' => 'the-cove',
@@ -183,7 +183,7 @@ class EveryLogReadsItsExerciseLogTypeTest extends TestCase
     #[Test]
     public function a_synced_log_that_fits_its_sent_type_but_not_a_gym_exercises_is_stored(): void
     {
-        $gymExercise = Exercise::create([
+        $gymExercise = Exercise::factory()->create([
             'name' => 'Cove Sled',
             'canonical_name' => 'cove_sled',
             'gym_id' => 'the-cove',

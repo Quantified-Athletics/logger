@@ -106,7 +106,7 @@ class GymExerciseLogAgainTest extends TestCase
     #[Test]
     public function a_gym_row_with_a_log_type_takes_its_own(): void
     {
-        $typed = Exercise::create([
+        $typed = Exercise::factory()->create([
             'name' => 'Side Plank',
             'canonical_name' => 'side_plank_cove',
             'gym_id' => 'the-cove',

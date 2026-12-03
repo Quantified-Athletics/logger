@@ -42,10 +42,7 @@ class NoExerciseTypeWritesTest extends TestCase
      *
      * @var list<string>
      */
-    private const ALLOWED_FILES = [
-        // Exports global exercises to a CSV whose column is still named exercise_type.
-        'app/Console/Commands/PersistGlobalExercises.php',
-    ];
+    private const ALLOWED_FILES = [];
 
     #[Test]
     public function no_code_writes_the_exercise_type_column(): void

@@ -37,8 +37,11 @@ class CreateExerciseWorkflowTest extends TestCase
         $this->assertDatabaseHas('exercises', [
             'name' => $exerciseName,
             'user_id' => $this->user->id,
-            'log_type' => 'barbell'
         ]);
+        $this->assertSame('barbell', Exercise::withTrashed()->where([
+            'name' => $exerciseName,
+            'user_id' => $this->user->id,
+        ])->firstOrFail()->log_type);
 
         // Should redirect to lift-logs/create (without date param for today)
         $exercise = Exercise::where('name', $exerciseName)->first();
@@ -106,7 +109,7 @@ class CreateExerciseWorkflowTest extends TestCase
     public function create_exercise_handles_duplicate_canonical_names_for_same_user()
     {
         // Create first exercise
-        Exercise::create([
+        Exercise::factory()->create([
             'user_id' => $this->user->id,
             'name' => 'Test Exercise',
             'canonical_name' => 'test_exercise',

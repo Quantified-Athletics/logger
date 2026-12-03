@@ -16,7 +16,8 @@ use Tests\TestCase;
  * whose `log_type` stays, and then drops the column. Rolling back re-adds the column nullable and empty.
  *
  * Each test first rolls the migration back, so the column is there to seed, and writes the rows with the
- * query builder so no model hook plays a part.
+ * query builder so no model hook plays a part. #141 S6 drops `log_type` after this migration, so that drop
+ * is rolled back first and the column is there again, empty.
  */
 class DropLogTypeOverrideMigrationTest extends TestCase
 {
@@ -28,6 +29,7 @@ class DropLogTypeOverrideMigrationTest extends TestCase
     {
         parent::setUp();
 
+        (require base_path('database/migrations/2026_12_02_220000_drop_log_type_from_exercises_table.php'))->down();
         $this->migration()->down();
     }
 

@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Exercise;
 use App\Models\LiftLog;
-use App\Models\PersonalRecord;
 use App\Models\User;
 use App\Services\PR\PrEngine;
 use App\Services\PR\PrSlot;
@@ -124,72 +123,6 @@ class PRDetectionService
         return array_unique($prLogIds);
     }
 
-    public function detectPRsWithDetails(LiftLog $liftLog): array
-    {
-        // Resolve the exercise even if it's soft-deleted — the log still belongs to it and its
-        // log_type drives family resolution. Without withTrashed(), a soft-deleted
-        // exercise (or user) makes the relation null and reading ->id/->log_type throws.
-        $exercise = $liftLog->exercise ?? $liftLog->exercise()->withTrashed()->first();
-
-        // A log with no resolvable exercise can't be scored — return no PRs (recalc then clears any
-        // stale rows for the pair). Use the log's own foreign keys for scoping, which are always
-        // present regardless of whether the parent user/exercise is soft-deleted.
-        if (!$exercise) {
-            return [];
-        }
-
-        $userId = $liftLog->user_id;
-        $family = $this->prEngine->resolveFamilyForLogType($exercise->log_type);
-
-        if (!$family) {
-            return [];
-        }
-
-        $previousLogs = LiftLog::where('exercise_id', $exercise->id)
-            ->where('user_id', $userId)
-            ->where(function ($q) use ($liftLog) {
-                $q->where('logged_at', '<', $liftLog->logged_at)
-                  ->orWhere(function ($q2) use ($liftLog) {
-                      $q2->where('logged_at', '=', $liftLog->logged_at)
-                         ->where('id', '<', $liftLog->id);
-                  });
-            })
-            ->with('liftSets')
-            ->orderBy('logged_at', 'asc')
-            ->orderBy('id', 'asc')
-            ->get();
-
-        $history = $this->buildHistoryFromPreviousLogs($previousLogs, $exercise, $family);
-        $currentMetrics = $this->prEngine->computeMetrics($liftLog, $family);
-        $result = $this->prEngine->detectPRs($currentMetrics, $history, $family);
-
-        $logUnit = $liftLog->liftSets->first()->unit ?? 'lbs';
-
-        // Shape the engine output into persistence-ready items (kg de-normalization + column mapping).
-        $detailedPrs = $this->shapeDetailedPRs($result['prs'], $logUnit, $liftLog->liftSets->count());
-
-        // Enrich previous_pr_id for the single-log-at-save path (recalc does NOT use this — its reconcile
-        // links the chains — so this per-PR lookup lives only here, not in shapeDetailedPRs). The previous
-        // PR is the latest live one with the same type and slot (#120).
-        foreach ($detailedPrs as $i => $prItem) {
-            if ($prItem['previous_value'] === null) {
-                continue;
-            }
-
-            $prevRecord = PersonalRecord::where('user_id', $userId)
-                ->where('exercise_id', $exercise->id)
-                ->where('pr_type', $prItem['type'])
-                ->where('pr_slot', $prItem['slot'])
-                ->latest('id')
-                ->first();
-            if ($prevRecord) {
-                $detailedPrs[$i]['previous_pr_id'] = $prevRecord->id;
-            }
-        }
-
-        return $detailedPrs;
-    }
-
     private function buildHistoryFromPreviousLogs(Collection $previousLogs, Exercise $exercise, string $family): array
     {
         $history = [];
@@ -259,9 +192,8 @@ class PRDetectionService
 
     /**
      * Shape the engine's raw PR output for one log into persistence-ready PR items (kg de-normalization,
-     * rep_count/weight column mapping, unit). This is the exact per-PR shaping detectPRsWithDetails does,
-     * WITHOUT the previous_pr_id lookup — recalc rebuilds chains via relinkPreviousPrChains, so that
-     * per-PR query is pure waste during a full rebuild. Exposed so recalc can shape PRs from metrics it
+     * rep_count/weight column mapping, unit), without a previous_pr_id lookup: recalc rebuilds chains via
+     * relinkPreviousPrChains. Exposed so recalc can shape PRs from metrics it
      * already computed in its single pass, avoiding a DB re-query per log.
      *
      * @param array $prs    Engine PR output ($result['prs'] from PrEngine::detectPRs)

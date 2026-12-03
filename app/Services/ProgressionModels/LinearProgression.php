@@ -2,6 +2,7 @@
 
 namespace App\Services\ProgressionModels;
 
+use App\Models\Exercise;
 use App\Models\LiftLog;
 use App\Services\ExerciseTypes\LogTypeTable;
 use App\Services\OneRepMaxCalculatorService;
@@ -23,14 +24,15 @@ class LinearProgression implements ProgressionModel
     public function suggest(int $userId, int $exerciseId, Carbon $forDate = null): ?object
     {
         $forDate = $forDate ?? Carbon::now();
+        if (! $this->suggestsFor($exerciseId)) {
+            return null;
+        }
+
         $recentLiftLogs = LiftLog::with('liftSets')
-            ->join('exercises', 'lift_logs.exercise_id', '=', 'exercises.id')
-            ->where('lift_logs.user_id', $userId)
-            ->where('lift_logs.exercise_id', $exerciseId)
-            ->where(fn ($query) => $query->whereNotIn('exercises.log_type', LogTypeTable::logTypesFor('bodyweight'))->orWhereNull('exercises.log_type'))
+            ->where('user_id', $userId)
+            ->where('exercise_id', $exerciseId)
             ->where('logged_at', '>=', $forDate->copy()->subWeeks(self::LOOKBACK_WEEKS))
             ->orderBy('logged_at', 'desc')
-            ->select('lift_logs.*')
             ->get()
             // A banded log, which a gym exercise can hold beside weighted ones, has no weight
             ->filter(fn (LiftLog $liftLog) => is_numeric($liftLog->display_weight))
@@ -71,14 +73,15 @@ class LinearProgression implements ProgressionModel
         $forDate = $forDate ?? Carbon::now();
 
         if ($recentLiftLogs === null) {
+            if (! $this->suggestsFor($exerciseId)) {
+                return false;
+            }
+
             $recentLiftLogs = LiftLog::with('liftSets')
-                ->join('exercises', 'lift_logs.exercise_id', '=', 'exercises.id')
-                ->where('lift_logs.user_id', $userId)
-                ->where('lift_logs.exercise_id', $exerciseId)
-                ->where(fn ($query) => $query->whereNotIn('exercises.log_type', LogTypeTable::logTypesFor('bodyweight'))->orWhereNull('exercises.log_type'))
+                ->where('user_id', $userId)
+                ->where('exercise_id', $exerciseId)
                 ->where('logged_at', '>=', $forDate->copy()->subWeeks(self::LOOKBACK_WEEKS))
                 ->orderBy('logged_at', 'desc')
-                ->select('lift_logs.*')
                 ->get();
         }
 
@@ -127,6 +130,18 @@ class LinearProgression implements ProgressionModel
         } else {
             return false;
         }
+    }
+
+    /**
+     * Whether the exercise takes a weight suggestion: it has a row, soft-deleted or not, and its log type
+     * is not a bodyweight one. A bodyweight exercise gets none, as it has no recent logs to suggest from.
+     */
+    private function suggestsFor(int $exerciseId): bool
+    {
+        $exercise = Exercise::withTrashed()->find($exerciseId);
+
+        return $exercise !== null
+            && ! in_array($exercise->log_type, LogTypeTable::logTypesFor('bodyweight'), true);
     }
 
     private function findClosestLiftLog(int $userId, int $exerciseId, Collection $recentLiftLogs = null): ?LiftLog

@@ -21,7 +21,7 @@ class CarryLogTypeMigrationTest extends TestCase
         $user = User::factory()->create();
 
         // 1. Existing carry exercise (non-split)
-        $farmersEx = Exercise::create([
+        $farmersEx = Exercise::factory()->create([
             'name' => "Farmer's Carry",
             'canonical_name' => 'farmers_carry',
             'log_type' => 'weighted-carry',
@@ -51,7 +51,7 @@ class CarryLogTypeMigrationTest extends TestCase
         ]);
 
         // 2. Retired original split exercise
-        $retiredEx = Exercise::create([
+        $retiredEx = Exercise::factory()->create([
             'name' => 'Mixed Rack Carry',
             'canonical_name' => 'mixed_rack_carry',
             'log_type' => 'weighted-carry',
@@ -72,7 +72,7 @@ class CarryLogTypeMigrationTest extends TestCase
         ]);
 
         // 3. Genuine static hold (must be UNTOUCHED)
-        $plankEx = Exercise::create([
+        $plankEx = Exercise::factory()->create([
             'name' => 'Plank',
             'canonical_name' => 'plank',
             'log_type' => 'static-hold',
@@ -95,6 +95,8 @@ class CarryLogTypeMigrationTest extends TestCase
         Schema::table('exercises', function (Blueprint $table) {
             $table->string('exercise_type', 50)->nullable();
         });
+        // It writes exercises.log_type too, which #141 S6 drops; put that back, empty
+        (require base_path('database/migrations/2026_12_02_220000_drop_log_type_from_exercises_table.php'))->down();
 
         // Run the migration
         $migration = include database_path('migrations/2026_09_04_113405_retype_carry_exercises_create_splits_and_purge_history.php');
@@ -103,7 +105,7 @@ class CarryLogTypeMigrationTest extends TestCase
         // (a) farmers_carry re-typed to load_output + weighted-carry-2-kb
         $farmersEx->refresh();
         $this->assertEquals('load_output', $farmersEx->strategyTypeName());
-        $this->assertEquals('weighted-carry-2-kb', $farmersEx->log_type);
+        $this->assertEquals('weighted-carry-2-kb', $farmersEx->getAttributes()['log_type'], 'The migration writes the stored column of its era.');
 
         // (b) The six split defs are NO LONGER created by this migration. They were moved to
         // GlobalExercisesSeeder (see that seeder's seedCarrySplitExercises()), because they are

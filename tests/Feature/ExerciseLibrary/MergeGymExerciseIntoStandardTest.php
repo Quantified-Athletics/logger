@@ -245,7 +245,7 @@ class MergeGymExerciseIntoStandardTest extends TestCase
     {
         $row = $this->gymOnly();
         $athlete = User::factory()->create(['name' => 'Al Athlete']);
-        $copy = Exercise::create([
+        $copy = Exercise::factory()->create([
             'name' => 'Pullover',
             'canonical_name' => 'db_pullover_1',
             'user_id' => $athlete->id,
@@ -253,7 +253,7 @@ class MergeGymExerciseIntoStandardTest extends TestCase
         ]);
         $copyLog = $this->logOn($copy, $athlete, '2026-11-03 09:00:00');
         $other = User::factory()->create(['name' => 'Bea Bodyweight']);
-        $otherType = Exercise::create([
+        $otherType = Exercise::factory()->create([
             'name' => 'Pullover',
             'canonical_name' => 'db_pullover_1',
             'user_id' => $other->id,

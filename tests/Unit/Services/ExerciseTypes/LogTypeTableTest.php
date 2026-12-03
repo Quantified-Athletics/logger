@@ -3,6 +3,7 @@
 namespace Tests\Unit\Services\ExerciseTypes;
 
 use App\Models\Exercise;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use App\Models\User;
 use App\Services\ExerciseTypes\ExerciseTypeFactory;
 use App\Services\ExerciseTypes\ExerciseTypeInterface;
@@ -84,7 +85,7 @@ class LogTypeTableTest extends TestCase
     public function the_tables_strategy_behaves_like_todays(string $logType, string $exerciseType): void
     {
         $today = $this->todaysStrategy($exerciseType);
-        $fromTable = ExerciseTypeFactory::create(new Exercise(['log_type' => $logType]));
+        $fromTable = ExerciseTypeFactory::create($this->exerciseLoggedAs($logType));
 
         $this->assertSame(get_class($today), get_class($fromTable));
 
@@ -208,6 +209,26 @@ class LogTypeTableTest extends TestCase
     {
         $this->assertNull(LogTypeTable::logTypeForExerciseType('not-a-type'));
         $this->assertNull(LogTypeTable::logTypeForExerciseType(null));
+    }
+
+    /**
+     * An exercise whose log type is the given one, whatever facts reach it: the model works its log type
+     * out from its facts (#141), and two measured log types (`barbell-complex`, `added-weight`) have none.
+     */
+    private function exerciseLoggedAs(string $logType): Exercise
+    {
+        $exercise = new class extends Exercise
+        {
+            public string $logTypeUnderTest = '';
+
+            protected function logType(): Attribute
+            {
+                return Attribute::get(fn (): string => $this->logTypeUnderTest);
+            }
+        };
+        $exercise->logTypeUnderTest = $logType;
+
+        return $exercise;
     }
 
     /**

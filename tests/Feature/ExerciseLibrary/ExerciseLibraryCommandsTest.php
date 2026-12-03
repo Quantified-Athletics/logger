@@ -9,9 +9,9 @@ use App\Models\ExerciseMergeLog;
 use App\Models\LiftLog;
 use App\Models\PersonalRecord;
 use App\Models\User;
-use App\Services\PRRecalculationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Spatie\Activitylog\Models\Activity;
@@ -585,21 +585,24 @@ class ExerciseLibraryCommandsTest extends TestCase
         $this->assertSame('https://example.test/v', $row['video']);
     }
 
+    /**
+     * #141 S4: the ops no longer rebuild PRs once they commit (`prs:follow-exercises` follows them), so
+     * the work that fails here is an after-commit callback of the test's own.
+     */
     #[Test]
-    public function a_pr_rebuild_that_fails_after_the_ops_commit_says_the_ops_were_applied(): void
+    public function work_that_fails_after_the_ops_commit_says_the_ops_were_applied(): void
     {
         $exercise = Exercise::factory()->create(['canonical_name' => 'back_squat', 'name' => 'Back Squat', 'log_type' => null, 'user_id' => null]);
         $this->assertSame('bodyweight', $exercise->refresh()->log_type);
-        LiftLog::factory()->create(['exercise_id' => $exercise->id]);
 
-        $this->mock(PRRecalculationService::class)
-            ->shouldReceive('recalculateAllPRsForExercise')
-            ->andThrow(new RuntimeException('Unknown column pr_slot'));
+        Exercise::saved(function (): void {
+            DB::afterCommit(fn () => throw new RuntimeException('Unknown column pr_slot'));
+        });
 
         $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([[
             'op' => 'update', 'id' => 'back_squat', 'set' => ['equipment' => ['barbell']], 'reason' => 'a back squat takes a barbell',
         ]])])
-            ->expectsOutputToContain('The ops were applied (0 added, 1 updated, 0 merged); rebuilding personal records failed: Unknown column pr_slot')
+            ->expectsOutputToContain('The ops were applied (0 added, 1 updated, 0 merged); work after the commit failed: Unknown column pr_slot')
             ->doesntExpectOutputToContain('nothing was written')
             ->assertFailed();
 

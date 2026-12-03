@@ -39,7 +39,7 @@ class ImportJsonLiftLogTest extends TestCase
 
     private function createGlobalExercise(string $title, string $canonicalName): Exercise
     {
-        return Exercise::create([
+        return Exercise::factory()->create([
             'name' => $title,
             'canonical_name' => $canonicalName,
             'description' => 'Test exercise',
@@ -299,8 +299,13 @@ class ImportJsonLiftLogTest extends TestCase
             'canonical_name' => 'new_exercise',
             'user_id' => $user->id,
             'description' => 'Imported from JSON file',
-            'log_type' => 'bodyweight'
         ]);
+        $this->assertSame('bodyweight', Exercise::withTrashed()->where([
+            'name' => 'New Exercise',
+            'canonical_name' => 'new_exercise',
+            'user_id' => $user->id,
+            'description' => 'Imported from JSON file',
+        ])->firstOrFail()->log_type);
         
         $this->assertEquals('New Exercise', $result->name);
         $this->assertEquals('new_exercise', $result->canonical_name);
@@ -1033,11 +1038,11 @@ class ImportJsonLiftLogTest extends TestCase
             
             // Verify user-specific exercise was created automatically
             $this->assertDatabaseHas('exercises', [
-            'name' => 'Auto Created Exercise',
+                'name' => 'Auto Created Exercise',
                 'canonical_name' => 'auto_created_exercise',
                 'user_id' => $user->id,
-            'log_type' => 'bodyweight'
-        ]);
+            ]);
+            $this->assertSame('bodyweight', Exercise::query()->where('canonical_name', 'auto_created_exercise')->where('user_id', $user->id)->firstOrFail()->log_type);
             
             // Verify lift log was created
             $this->assertDatabaseCount('lift_logs', 1);

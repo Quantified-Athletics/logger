@@ -4,13 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
-use App\ExerciseLibrary\ExerciseLogTypeMaterialiser;
-use App\ExerciseLibrary\LogTypeChangePrRebuilder;
+use App\ExerciseLibrary\ExerciseLogTypes;
 use App\ExerciseLibrary\UtcMillisecondDateTime;
 use App\Sync\Models\Gym;
 use App\Services\ExerciseTypes\ExerciseTypeFactory;
@@ -26,7 +27,7 @@ class Exercise extends Model
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
-            ->logOnly(['name', 'description', 'canonical_name', 'user_id', 'gym_id', 'log_type', ...self::RECORD_FIELD_COLUMNS])
+            ->logOnly(['name', 'description', 'canonical_name', 'user_id', 'gym_id', ...self::RECORD_FIELD_COLUMNS])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }
@@ -69,14 +70,12 @@ class Exercise extends Model
         'canonical_name',
         'user_id',
         'gym_id',
-        'log_type',
         'show_in_feed',
         'retired_at',
         ...self::RECORD_FIELD_COLUMNS,
     ];
 
     protected $casts = [
-        'log_type' => 'string',
         'show_in_feed' => 'boolean',
         'deleted_at' => 'datetime',
         'retired_at' => 'datetime',
@@ -112,21 +111,14 @@ class Exercise extends Model
 
         static::saving(function (Exercise $exercise) {
             static::refuseTwoOwners($exercise);
-            app(ExerciseLogTypeMaterialiser::class)->materialise($exercise);
-        });
-
-        static::updated(function (Exercise $exercise) {
-            if ($exercise->wasChanged('log_type')) {
-                app(LogTypeChangePrRebuilder::class)->logTypeChanged($exercise->id);
-            }
         });
 
         static::saved(function (Exercise $exercise) {
-            app(ExerciseLogTypeMaterialiser::class)->reresolveGymRowsOn($exercise);
+            app(ExerciseLogTypes::class)->forget($exercise);
         });
 
         static::deleted(function (Exercise $exercise) {
-            app(ExerciseLogTypeMaterialiser::class)->reresolveGymRowsOn($exercise);
+            app(ExerciseLogTypes::class)->forget($exercise);
         });
 
         static::deleting(function ($exercise) {
@@ -146,6 +138,27 @@ class Exercise extends Model
         if ($exercise->user_id !== null && $exercise->gym_id !== null) {
             throw new \InvalidArgumentException('An exercise belongs to a user or to a gym, never to both.');
         }
+    }
+
+    /**
+     * The exercise's log type, worked out from its record when it is read (#141, `ExerciseLogTypes`):
+     * the log type rules on the row's record, or on a gym row's layered record. Get-only and never null.
+     */
+    protected function logType(): Attribute
+    {
+        return Attribute::get(fn (): string => app(ExerciseLogTypes::class)->for($this));
+    }
+
+    /**
+     * Every query's rows pass here; the gym rows among them are noted so their log types resolve together.
+     *
+     * @param  array<int, static>  $models
+     */
+    public function newCollection(array $models = []): Collection
+    {
+        app(ExerciseLogTypes::class)->expect($models);
+
+        return parent::newCollection($models);
     }
 
     public function liftLogs()
@@ -323,63 +336,6 @@ class Exercise extends Model
     {
         $userId = $userId ?? Auth::id();
         return $query->where('user_id', $userId);
-    }
-
-    /**
-     * Scope to filter exercises whose log type uses a specific strategy type
-     */
-    public function scopeOfType($query, string $type)
-    {
-        return $query->whereIn('log_type', LogTypeTable::logTypesFor($type));
-    }
-
-    /**
-     * Scope to filter banded exercises (both resistance and assistance)
-     */
-    public function scopeBanded($query)
-    {
-        return $query->whereIn('log_type', LogTypeTable::logTypesFor('banded_resistance', 'banded_assistance'));
-    }
-
-    /**
-     * Scope to filter bodyweight exercises
-     */
-    public function scopeBodyweight($query)
-    {
-        return $query->whereIn('log_type', LogTypeTable::logTypesFor('bodyweight'));
-    }
-
-    /**
-     * Scope to filter regular exercises
-     */
-    public function scopeRegular($query)
-    {
-        return $query->whereIn('log_type', LogTypeTable::logTypesFor('regular'));
-    }
-
-    /**
-     * Scope to filter cardio exercises
-     */
-    public function scopeCardio($query)
-    {
-        return $query->whereIn('log_type', LogTypeTable::logTypesFor('cardio'));
-    }
-
-    /**
-     * Scope to filter non-cardio exercises
-     */
-    public function scopeNonCardio($query)
-    {
-        return $query->whereNotIn('log_type', LogTypeTable::logTypesFor('cardio'))
-                     ->orWhereNull('log_type');
-    }
-
-    /**
-     * Scope to filter static hold exercises
-     */
-    public function scopeStaticHold($query)
-    {
-        return $query->whereIn('log_type', LogTypeTable::logTypesFor('static_hold'));
     }
 
     /**

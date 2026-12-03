@@ -311,10 +311,15 @@ class LogTypeWritersTest extends TestCase
      * Puts back the exercises.exercise_type column that D1 (#71) dropped, so a migration written
      * before the drop can be replayed against the schema it was written for.
      */
+    /**
+     * Put back, empty, the columns of these migrations' era: `exercise_type`, dropped by D1 (#71), and
+     * `log_type`, dropped by #141 S6.
+     */
     private function restoreTheDroppedExerciseTypeColumn(): void
     {
         Schema::table('exercises', function (Blueprint $table) {
             $table->string('exercise_type', 50)->nullable();
         });
+        (require base_path('database/migrations/2026_12_02_220000_drop_log_type_from_exercises_table.php'))->down();
     }
 }

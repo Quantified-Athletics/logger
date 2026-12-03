@@ -27,7 +27,7 @@ class ExerciseResolverServiceTest extends TestCase
 
     public function test_exact_canonical_name_match(): void
     {
-        $exercise = Exercise::create([
+        $exercise = Exercise::factory()->create([
             'name' => 'Bench Press',
             'canonical_name' => 'bench_press',
             'log_type' => 'barbell',
@@ -42,7 +42,7 @@ class ExerciseResolverServiceTest extends TestCase
 
     public function test_case_insensitive_title_match(): void
     {
-        $exercise = Exercise::create([
+        $exercise = Exercise::factory()->create([
             'name' => 'Deadlift',
             'canonical_name' => 'deadlift',
             'log_type' => 'barbell',
@@ -57,7 +57,7 @@ class ExerciseResolverServiceTest extends TestCase
 
     public function test_case_insensitive_alias_match(): void
     {
-        $exercise = Exercise::create([
+        $exercise = Exercise::factory()->create([
             'name' => 'Back Squat',
             'canonical_name' => 'back_squat',
             'log_type' => 'barbell',
@@ -78,7 +78,7 @@ class ExerciseResolverServiceTest extends TestCase
 
     public function test_never_reads_or_changes_another_users_exercise(): void
     {
-        $ownExercise = Exercise::create([
+        $ownExercise = Exercise::factory()->create([
             'name' => 'User Push Up',
             'canonical_name' => 'user_push_up',
             'log_type' => 'bodyweight',
@@ -86,7 +86,7 @@ class ExerciseResolverServiceTest extends TestCase
         ]);
 
         $otherUser = User::factory()->create();
-        $otherExercise = Exercise::create([
+        $otherExercise = Exercise::factory()->create([
             'name' => 'Other Push Up',
             'canonical_name' => 'other_push_up',
             'log_type' => 'bodyweight',
@@ -106,7 +106,7 @@ class ExerciseResolverServiceTest extends TestCase
 
     public function test_resolve_with_canonical_name_param(): void
     {
-        $exercise = Exercise::create([
+        $exercise = Exercise::factory()->create([
             'name' => 'Barbell Bench Press',
             'canonical_name' => 'bb_bench_press',
             'log_type' => 'barbell',
@@ -120,7 +120,7 @@ class ExerciseResolverServiceTest extends TestCase
     public function test_resolve_leaves_a_standard_exercise_unchanged(): void
     {
         $this->travelTo(now()->subDay());
-        $exercise = Exercise::create([
+        $exercise = Exercise::factory()->create([
             'name' => 'Old Title',
             'canonical_name' => 'bench_press',
             'log_type' => 'barbell',
@@ -139,7 +139,7 @@ class ExerciseResolverServiceTest extends TestCase
 
     public function test_athletes_own_soft_deleted_exercise_is_restored_and_used(): void
     {
-        $own = Exercise::create([
+        $own = Exercise::factory()->create([
             'name' => 'Zercher Squat',
             'canonical_name' => 'zercher_squat',
             'log_type' => 'barbell',
@@ -159,7 +159,7 @@ class ExerciseResolverServiceTest extends TestCase
 
     public function test_soft_deleted_exclusion(): void
     {
-        $exercise = Exercise::create([
+        $exercise = Exercise::factory()->create([
             'name' => 'Soft Deleted Pull Up',
             'canonical_name' => 'soft_deleted_pull_up',
             'log_type' => 'bodyweight',
@@ -209,7 +209,7 @@ class ExerciseResolverServiceTest extends TestCase
 
     public function test_former_id_resolves_to_its_standard_exercise_without_creating_one(): void
     {
-        $exercise = Exercise::create([
+        $exercise = Exercise::factory()->create([
             'name' => 'Pull-up',
             'canonical_name' => 'pull_up_bodyweight',
             'log_type' => 'bodyweight',
@@ -227,7 +227,7 @@ class ExerciseResolverServiceTest extends TestCase
 
     public function test_former_id_derived_from_exercise_name_resolves(): void
     {
-        $exercise = Exercise::create([
+        $exercise = Exercise::factory()->create([
             'name' => 'Pull-up',
             'canonical_name' => 'pull_up_bodyweight',
             'log_type' => 'bodyweight',
@@ -242,13 +242,13 @@ class ExerciseResolverServiceTest extends TestCase
 
     public function test_exact_canonical_name_wins_over_former_id(): void
     {
-        $holder = Exercise::create([
+        $holder = Exercise::factory()->create([
             'name' => 'Front Squat',
             'canonical_name' => 'front_squat_barbell',
             'log_type' => 'barbell',
             'former_ids' => ['front_squat'],
         ]);
-        $exact = Exercise::create([
+        $exact = Exercise::factory()->create([
             'name' => 'Front Squat',
             'canonical_name' => 'front_squat',
             'log_type' => 'barbell',
@@ -262,14 +262,14 @@ class ExerciseResolverServiceTest extends TestCase
 
     public function test_former_id_ignores_user_owned_and_soft_deleted_rows(): void
     {
-        $userOwned = Exercise::create([
+        $userOwned = Exercise::factory()->create([
             'name' => 'Ring Row',
             'canonical_name' => 'ring_row_custom',
             'log_type' => 'bodyweight',
             'user_id' => $this->user->id,
             'former_ids' => ['ring_row'],
         ]);
-        $trashed = Exercise::create([
+        $trashed = Exercise::factory()->create([
             'name' => 'Ring Row',
             'canonical_name' => 'ring_row_old',
             'log_type' => 'bodyweight',
@@ -287,13 +287,13 @@ class ExerciseResolverServiceTest extends TestCase
     public function test_two_rows_claiming_a_former_id_take_the_lowest_id_and_warn(): void
     {
         Log::spy();
-        $first = Exercise::create([
+        $first = Exercise::factory()->create([
             'name' => 'Dip',
             'canonical_name' => 'dip_bodyweight',
             'log_type' => 'bodyweight',
             'former_ids' => ['dip'],
         ]);
-        Exercise::create([
+        Exercise::factory()->create([
             'name' => 'Dip Bars',
             'canonical_name' => 'dip_bars',
             'log_type' => 'bodyweight',
@@ -308,7 +308,7 @@ class ExerciseResolverServiceTest extends TestCase
 
     public function test_unknown_name_still_creates_a_new_exercise(): void
     {
-        Exercise::create([
+        Exercise::factory()->create([
             'name' => 'Pull-up',
             'canonical_name' => 'pull_up_bodyweight',
             'log_type' => 'bodyweight',

@@ -8,7 +8,6 @@ use App\Models\PersonalRecord;
 use App\Models\User;
 use App\Services\LiftLogTableRowBuilder\PRRecordsComponentAssembler;
 use App\Services\LiftLogTableRowBuilder\RowConfig;
-use App\Services\PRDetectionService;
 use App\Services\PRRecalculationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -169,10 +168,10 @@ class BodyweightVolumeSplitTest extends TestCase
         ]);
         $log->liftSets()->create(['weight' => 0, 'reps' => 25, 'unit' => 'kg']);
 
-        $prs = app(PRDetectionService::class)->detectPRsWithDetails($log);
-        $bwPr = collect($prs)->firstWhere('type', 'bodyweight_volume');
+        app(PRRecalculationService::class)->recalculateAllPRsForExercise($this->user->id, $this->dips->id);
+        $bwPr = PersonalRecord::query()->where('lift_log_id', $log->id)->where('pr_type', 'bodyweight_volume')->first();
 
         $this->assertNotNull($bwPr);
-        $this->assertEquals(25, $bwPr['value']);
+        $this->assertEquals(25, $bwPr->value);
     }
 }

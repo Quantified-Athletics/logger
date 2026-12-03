@@ -54,8 +54,7 @@ class GymExerciseLogsUseTheirOwnLogTypeTest extends TestCase
     {
         $this->assertSame($this->gymExercise->id, $this->liftLog->exercise_id);
         $this->assertSame('static-hold', $this->liftLog->log_type);
-        $this->assertSame('bodyweight', $this->gymRowBefore['log_type'], 'A thin gym row resolves to another log type than the hold.');
-        $this->assertSame('bodyweight', $this->gymExercise->fresh()->log_type);
+        $this->assertSame('bodyweight', $this->gymExercise->fresh()->log_type, 'A thin gym row resolves to another log type than the hold.');
         $this->assertSame(30, $this->liftLog->liftSets()->first()->time);
         $this->assertGymRowUnchanged();
     }
@@ -230,7 +229,7 @@ class GymExerciseLogsUseTheirOwnLogTypeTest extends TestCase
     #[Test]
     public function a_gym_row_with_a_log_type_shows_and_edits_its_logs_by_its_own(): void
     {
-        $gymWithType = Exercise::create([
+        $gymWithType = Exercise::factory()->create([
             'name' => 'Side Plank',
             'canonical_name' => 'side_plank_cove',
             'gym_id' => 'the-cove',

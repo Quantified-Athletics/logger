@@ -6,6 +6,7 @@ use App\ExerciseLibrary\ExerciseLibraryChangeSource;
 use App\ExerciseLibrary\ExerciseLibraryExportService;
 use App\ExerciseLibrary\ExerciseLibraryOpsService;
 use App\ExerciseLibrary\GymExerciseRecordService;
+use App\ExerciseLibrary\ExerciseFactsWriter;
 use App\Models\Exercise;
 use App\Models\LiftLog;
 use App\Models\Role;
@@ -122,8 +123,8 @@ class MaterialisedLogTypeTest extends TestCase
         $this->assertArrayNotHasKey('log_types_kept', $report);
 
         $activity = Activity::query()->where('subject_id', $row->id)->where('description', 'kettlebell now')->sole();
-        $this->assertSame('barbell', $activity->properties['old']['log_type']);
-        $this->assertSame('kettlebell', $activity->properties['attributes']['log_type']);
+        $this->assertArrayNotHasKey('log_type', $activity->properties['attributes'], 'A change row records no log type (#141).');
+        $this->assertArrayNotHasKey('log_type', $activity->properties['old']);
     }
 
     #[Test]
@@ -218,14 +219,16 @@ class MaterialisedLogTypeTest extends TestCase
     public function a_writer_setting_log_type_on_an_own_row_writes_its_facts(): void
     {
         $user = User::factory()->create();
-        $exercise = Exercise::create([
-            'name' => 'My Sled', 'user_id' => $user->id, 'log_type' => 'sled', 'equipment' => ['barbell'],
-        ]);
+        $writer = app(ExerciseFactsWriter::class);
+        $exercise = new Exercise(['name' => 'My Sled', 'user_id' => $user->id, 'equipment' => ['barbell']]);
+        $writer->write($exercise, [], 'sled');
+        $exercise->save();
 
         $this->assertSame('sled', $exercise->fresh()->log_type);
         $this->assertSame(['barbell', 'sled-push'], $exercise->fresh()->equipment);
 
-        $exercise->update(['log_type' => 'timed-reps']);
+        $writer->write($exercise, [], 'timed-reps');
+        $exercise->save();
 
         $this->assertSame('sled', $exercise->fresh()->log_type, 'Its facts lead to the sled, so the set log type is dropped.');
         $this->assertNull($exercise->fresh()->kinds);

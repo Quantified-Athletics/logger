@@ -20,7 +20,7 @@ class ImportJsonLiftLogOutputTest extends TestCase
         $user = User::factory()->create(['email' => 'test@example.com']);
         
         // Create a global exercise
-        Exercise::create([
+        Exercise::factory()->create([
             'name' => 'Bench Press',
             'canonical_name' => 'bench_press',
             'description' => 'Barbell bench press',
@@ -135,7 +135,7 @@ class ImportJsonLiftLogOutputTest extends TestCase
         $user = User::factory()->create(['email' => 'test@example.com']);
         
         // Create global exercises
-        Exercise::create([
+        Exercise::factory()->create([
             'name' => 'Bench Press',
             'canonical_name' => 'bench_press',
             'description' => 'Barbell bench press',
@@ -143,7 +143,7 @@ class ImportJsonLiftLogOutputTest extends TestCase
             'log_type' => 'barbell'
         ]);
 
-        Exercise::create([
+        Exercise::factory()->create([
             'name' => 'Squat',
             'canonical_name' => 'squat',
             'description' => 'Barbell squat',
@@ -194,7 +194,7 @@ class ImportJsonLiftLogOutputTest extends TestCase
         $user = User::factory()->create(['email' => 'test@example.com']);
         
         // Create a global exercise
-        $exercise = Exercise::create([
+        $exercise = Exercise::factory()->create([
             'name' => 'Bench Press',
             'canonical_name' => 'bench_press',
             'description' => 'Barbell bench press',
