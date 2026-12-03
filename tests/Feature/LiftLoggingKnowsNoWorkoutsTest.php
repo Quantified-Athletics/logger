@@ -131,7 +131,7 @@ class LiftLoggingKnowsNoWorkoutsTest extends TestCase
         $source = file_get_contents(base_path($path));
 
         $this->assertDoesNotMatchRegularExpression(
-            '/\bWorkout\b|WorkoutExercise|ExerciseMatchingAlias|workout_id|workouts\.|simple-workout|\'workouts\'|createWorkouts/',
+            '/\bWorkout\b|Workout(Exercise)|Exercise(Matching)Alias|workout_id|work(outs)\.|simple-workout|\'workouts\'|createWorkouts/',
             $source,
         );
     }

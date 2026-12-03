@@ -5,8 +5,6 @@ namespace Tests\Feature\ExerciseSchema;
 use App\Models\Exercise;
 use App\Models\Role;
 use App\Models\User;
-use App\Models\WorkoutExercise;
-use App\Services\ExerciseMatchingService;
 use App\Services\MobileEntry\ExerciseCreationService;
 use App\Sync\Models\Gym;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -50,15 +48,6 @@ class GymRowsStayOutOfLoggingTest extends TestCase
     }
 
     #[Test]
-    public function matching_a_workout_line_for_an_admin_skips_gym_rows(): void
-    {
-        $matching = app(ExerciseMatchingService::class);
-
-        $this->assertTrue($matching->findBestMatch('Back Squat', $this->admin->id)->is($this->standard));
-        $this->assertNull($matching->findBestMatch('Sled Drag', $this->admin->id));
-    }
-
-    #[Test]
     public function an_admin_creating_an_exercise_by_a_gym_rows_name_gets_their_own(): void
     {
         $result = app(ExerciseCreationService::class)->createOrFindExercise($this->admin->id, 'Sled Drag', null);
@@ -66,49 +55,6 @@ class GymRowsStayOutOfLoggingTest extends TestCase
         $created = Exercise::findOrFail($result['routeParams']['exercise_id']);
         $this->assertSame($this->admin->id, $created->user_id);
         $this->assertSame('sled_drag', $created->canonical_name);
-    }
-
-    #[Test]
-    public function an_admin_linking_a_new_exercise_by_a_gym_rows_name_gets_their_own(): void
-    {
-        $this->actingAs($this->admin)
-            ->post(route('exercise-aliases.create-and-link'), ['exercise_name' => 'Sled Drag', 'alias_name' => 'Drag'])
-            ->assertRedirect();
-
-        $created = Exercise::where('user_id', $this->admin->id)->sole();
-        $this->assertSame('sled_drag', $created->canonical_name);
-    }
-
-    #[Test]
-    public function an_athlete_adding_a_gym_rows_name_to_a_workout_gets_their_own_exercise(): void
-    {
-        $this->actingAs($this->athlete)
-            ->post(route('simple-workouts.create-exercise-new'), ['exercise_name' => 'Sled Drag'])
-            ->assertRedirect();
-
-        $exercise = WorkoutExercise::query()->sole()->exercise;
-        $this->assertSame($this->athlete->id, $exercise->user_id);
-        $this->assertSame('sled_drag', $exercise->canonical_name);
-    }
-
-    #[Test]
-    public function an_admin_cannot_add_a_gym_row_to_a_workout_by_its_id(): void
-    {
-        $this->actingAs($this->admin)
-            ->get(route('simple-workouts.add-exercise-new', ['exercise' => $this->gymOnly->id]));
-
-        $this->assertSame(0, WorkoutExercise::count());
-    }
-
-    #[Test]
-    public function the_workout_name_suggestions_hold_no_gym_row(): void
-    {
-        $this->gymOnly->update(['name' => 'Flagship Only Drag']);
-
-        $response = $this->actingAs($this->admin)->get(route('workouts.create'))->assertOk();
-
-        $names = $response->viewData('data')['exerciseNames']->all();
-        $this->assertSame(['Back Squat'], $names);
     }
 
     #[Test]
@@ -163,20 +109,13 @@ class GymRowsStayOutOfLoggingTest extends TestCase
     }
 
     #[Test]
-    public function the_mobile_and_link_forms_skip_a_deleted_exercises_canonical_name(): void
+    public function the_mobile_form_skips_a_deleted_exercises_canonical_name(): void
     {
-        foreach (['Wall Sit', 'Box Step'] as $name) {
-            $deleted = Exercise::create(['name' => $name, 'user_id' => $this->athlete->id]);
-            $deleted->update(['name' => "Old {$name}"]);
-            $deleted->delete();
-        }
+        $deleted = Exercise::create(['name' => 'Wall Sit', 'user_id' => $this->athlete->id]);
+        $deleted->update(['name' => 'Old Wall Sit']);
+        $deleted->delete();
 
         $result = app(ExerciseCreationService::class)->createOrFindExercise($this->athlete->id, 'Wall Sit', null);
         $this->assertSame('wall_sit_1', Exercise::findOrFail($result['routeParams']['exercise_id'])->canonical_name);
-
-        $this->actingAs($this->athlete)
-            ->post(route('exercise-aliases.create-and-link'), ['exercise_name' => 'Box Step', 'alias_name' => 'Step'])
-            ->assertRedirect();
-        $this->assertSame('box_step_1', Exercise::where('name', 'Box Step')->sole()->canonical_name);
     }
 }

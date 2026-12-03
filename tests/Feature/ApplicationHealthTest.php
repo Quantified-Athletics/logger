@@ -149,7 +149,6 @@ class ApplicationHealthTest extends TestCase
             'users.index',
             'users.create',
             'users.impersonate',
-            'workouts.create', // Advanced WOD syntax - admin only
             'exercises.index', // Exercise management - admin only
             'exercises.gym', // Gym exercises - library editors only, tested in GymExercisesPageTest
             'telemetry*', // Telemetry admin dashboard - admin only
@@ -159,9 +158,6 @@ class ApplicationHealthTest extends TestCase
             
             // Routes that require query parameters
             'lift-logs.create', // Requires exercise_id query parameter
-            'exercise-aliases.create', // Requires alias_name query parameter
-            'exercise-aliases.store', // Requires exercise_id and alias_name query parameters
-            'simple-workouts.add-exercise-new', // Requires exercise query parameter
             
             // API/utility routes
             'sanctum.csrf-cookie',

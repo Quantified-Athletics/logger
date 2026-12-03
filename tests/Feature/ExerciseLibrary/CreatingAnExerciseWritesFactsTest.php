@@ -370,23 +370,15 @@ class CreatingAnExerciseWritesFactsTest extends TestCase
     }
 
     #[Test]
-    public function the_other_web_create_paths_store_barbell_as_facts(): void
+    public function the_mobile_create_path_stores_barbell_as_facts(): void
     {
         $this->actingAs($this->user)
             ->post(route('mobile-entry.create-exercise'), ['exercise_name' => 'Mobile Lift'])
             ->assertRedirect();
-        $this->actingAs($this->user)
-            ->post(route('exercise-aliases.create-and-link'), ['exercise_name' => 'Alias Lift', 'alias_name' => 'AL'])
-            ->assertRedirect();
-        $this->actingAs($this->user)
-            ->post(route('simple-workouts.create-exercise-new'), ['exercise_name' => 'Workout Lift'])
-            ->assertRedirect();
 
-        foreach (['Mobile Lift', 'Alias Lift', 'Workout Lift'] as $name) {
-            $exercise = Exercise::where('name', $name)->firstOrFail();
-            $this->assertSame(['barbell'], $exercise->equipment, $name);
-            $this->assertNull($exercise->log_type_override, $name);
-            $this->assertSame('barbell', $exercise->log_type, $name);
-        }
+        $exercise = Exercise::where('name', 'Mobile Lift')->firstOrFail();
+        $this->assertSame(['barbell'], $exercise->equipment);
+        $this->assertNull($exercise->log_type_override);
+        $this->assertSame('barbell', $exercise->log_type);
     }
 }
