@@ -309,9 +309,9 @@ seeded once, by hand, with the targeted `GymSeeder`.
 
 ### What the deploy actually does
 
-- The only automated DB step is `php artisan migrate --graceful` (see `composer.json` post-install
-  hook). On Forge, pushing to `main` triggers the deploy and migrations run forward against the
-  production MySQL automatically (per `project-conventions.md`).
+- The only automated DB step is the forward migration. When a deploy happens:
+  `.claude/rules/git-workflow.md`, "Deployment". How migrations run in it:
+  `.claude/rules/project-conventions.md`, "Data Integrity".
 - **No seeding runs on deploy.** There is no `db:seed`, no `migrate --seed`, and no
   `migrate:fresh` in any deploy/CI config. Every reference to seeding in the repo is in
   READMEs/docs/local-dev instructions only.
@@ -371,6 +371,4 @@ gyms so the Prism round-trip works:
 php artisan db:seed --class=GymSeeder
 ```
 
-A full `php artisan migrate:fresh --seed` is fine **locally** (it's a disposable DB) and is the
-documented local bootstrap, but is NEVER acceptable against production (it drops all tables — see
-`safe-operations.md`).
+Local setup is in `README.md`. Which database commands need approval: `.claude/rules/safe-operations.md`.

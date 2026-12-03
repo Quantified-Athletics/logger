@@ -52,7 +52,7 @@ each turn prompt; this file and `docs/architect-workflow.md` are Logger's ground
 pull requests and what an automated turn may do with them: `git-workflow.md`.
 
 - In an automated turn, never start a long-running server. The owner serves and reviews.
-- A tq worktree's environment file: `safe-operations.md`, "Environment files".
+- A tq worktree's environment file: `safe-operations.md`, "Environment files and production data".
 - Cross-app contract tests live outside this repository and aren't part of an automated turn. If a change
   alters a shape other apps depend on, say so in your handoff or reply so the owner can check it.
 

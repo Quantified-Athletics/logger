@@ -10,7 +10,7 @@
 
 5. IMPLEMENTATION: Read a file before changing it. Match the closest existing pattern (sibling controllers, actions, Form Requests, tests). One logical change per phase. Zero behavioral change unless the prompt specifies it: a refactor leaves behavior and the web UI identical.
 
-6. END-OF-RUN CLEANUP SWEEP (a pass/fail gate; a green suite doesn't prove it). Pint is banned and there is no static analyser, so sweep the files you touched by inspection and grep:
+6. END-OF-RUN CLEANUP SWEEP (a pass/fail gate; a green suite doesn't prove it). Pint is banned and there is no static analyser, so run no formatter: sweep the files you touched by inspection and grep, and after fixing what you find, re-run the affected tests:
    - No orphaned code: when you removed the callers of a method, class or route, remove it too, and grep `app/` and `routes/` to confirm no reference remains.
    - No unused `use` statements.
    - No fallback or backward-compat shims, no dual reads, no commented-out code, no TODO/FIXME.
