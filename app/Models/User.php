@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -11,6 +12,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Activitylog\LogOptions;
+use App\Sync\Models\Gym;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -187,6 +189,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Role::class);
+    }
+
+    /**
+     * The gym whose Prism programs the user works on (#150). None means no gym, though an Admin may
+     * open any. Not mass assignable: only the staff-domain rules and the owner set it.
+     */
+    public function gym(): BelongsTo
+    {
+        return $this->belongsTo(Gym::class);
     }
 
     public function hasRole(string $role): bool

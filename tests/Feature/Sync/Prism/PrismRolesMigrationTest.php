@@ -6,7 +6,6 @@ use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\GymSeeder;
 use Database\Seeders\RoleSeeder;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
@@ -16,16 +15,20 @@ use Tests\TestCase;
  * S1 (#150): one migration adds the Programmer and Coach roles and `users.gym_id`, makes every user on a
  * staff domain a Programmer of that gym and every Admin a Programmer without a gym, and touches nobody
  * else. Rolling it back leaves every user with the roles they had.
+ *
+ * No RefreshDatabase: SQLite rebuilds `users` to add or drop the foreign key, and inside the test's
+ * transaction that rebuild would cascade into `role_user`, which the migration itself never runs inside.
+ * Each test migrates its own fresh in-memory database instead.
  */
 class PrismRolesMigrationTest extends TestCase
 {
-    use RefreshDatabase;
-
     private const MIGRATION = 'database/migrations/2026_12_03_120000_add_prism_roles_and_gym_to_users.php';
 
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
 
         config(['prism_access.staff_domains' => [
             'staff-one.example.test' => 'flagship',
