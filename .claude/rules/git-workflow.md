@@ -7,28 +7,27 @@ merge into it. A merge deploys nothing, but whatever is on `main` ships with the
 again, so `main` must always be safe to deploy (see Deployment).
 
 Pushing any other branch is fine. Merging `origin/main` into your own branch is fine when that's the job.
-Only the owner merges a pull request.
+The manager merges pull requests for the owner.
 
 ## Branches
 
-- **Issues driven by tq:** one issue, one branch, `issue/<n>-<slug>`, created and owned by the automation. In
-  an automated turn the branch is already checked out: never create, rename or switch one.
+- **Issues driven by tq:** one issue, one branch, `issue/<n>-<slug>`, created and owned by the automation. An
+  automated turn never merges, never opens a pull request, and never creates or switches a branch: the branch is
+  already checked out.
 - **Work by hand:** branch from `main` as `fix/<topic>`, `chore/<topic>` or `feature/<topic>`, lowercase
   kebab-case.
 
 ## Commits
 
-Closed prefix set, shared with tq and the other Squirby repositories:
+tq's conventions own the commit prefixes, including every prefix the automation writes (`snapshot:`, `red:`,
+`wip:`, `cleanup:`, `fix:`, `prompt:`, `plan(<area>):`, `docs(<area>):`, the "Harden … after review" form and the
+rest). They arrive in every turn prompt. Logger adds:
 
 | Prefix | Use for |
 |--------|---------|
-| `plan(<area>):` | A plan document |
-| `prompt(<area>):` | Writing or revising an execution prompt |
-| `snapshot:` | Verbatim executor output, written by the automation; never amended |
-| `fix(<area>):` | A bug fix, or a correction after review |
+| `fix(<area>):` | A bug fix by hand, or a correction after review |
 | `feat(<area>):` | A feature built by hand |
-| `docs(<area>):` | Docs, retros, close-outs |
-| `steering(<area>):` | A change to a rule (`CLAUDE.md`, `.claude/rules/`, `docs/antigravity-steering.md`) |
+| `steering(<area>):` | A change to a rule (`CLAUDE.md`, `.claude/rules/`, `docs/architect-workflow.md`) |
 | `chore:` | Tooling, dependencies, cleanup |
 
 `<area>` is the feature slug. Keep the subject under about 70 characters, in the imperative, and put detail in
@@ -37,7 +36,7 @@ the body.
 ## Pull requests
 
 One issue, one branch, one pull request, opened when the work is finished and reviewed. On an issue tq owns,
-the automation opens it. The owner merges.
+the automation opens it. The manager merges it for the owner.
 
 ## Rewriting history
 
@@ -47,8 +46,8 @@ the automation opens it. The owner merges.
 ## Deployment
 
 - A push or merge to `main` deploys nothing. Since 2026-12-01 the owner deploys by hand through Laravel Forge,
-  usually after a project's PRs have merged, and migrations run as part of that deploy. There is no staging gate:
-  a broken merge breaks production at the owner's next deploy.
+  usually after a project's PRs have merged, and migrations run as part of that deploy (`project-conventions.md`,
+  "Data Integrity"). There is no staging gate: a broken merge breaks production at the owner's next deploy.
 - Production can be behind `main`. An instruction or check written for production says which build it needs, or
   asks the owner to confirm the server's commit first (`git log -1 --oneline` in `~/squirby.ai`).
 - Production domain: `squirby.ai`

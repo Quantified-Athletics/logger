@@ -15,8 +15,8 @@ scarce" rule in `project-conventions.md` is the WHY; this file is the HOW for te
 
 ## Performance model (the core constraint)
 
-Logger runs on **Forge Hobby, shared with the production backend/DB**. The telemetry dashboard must be
-cheap on the request path. The model:
+The telemetry dashboard must be cheap on the request path (why: `project-conventions.md`, "Infrastructure").
+The model:
 
 - **Overview aggregates** (device counts, blueprint distribution, median dwell) are computed by an
   **hourly `telemetry:rollup` Artisan command** (scheduled `->hourly()`), written to a **cache with a

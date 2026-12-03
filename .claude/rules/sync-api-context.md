@@ -44,6 +44,12 @@ Operations and monitoring are documented in `docs/sync/sync-api-operations-and-m
 3. **Routes live in `routes/sync.php`**, registered separately in the RouteServiceProvider. Not in `routes/api.php` or `routes/web.php`.
 4. **Sanctum is used for API auth only.** The web UI continues to use session auth. Adding `HasApiTokens` to the User model is the only change to existing auth.
 5. **No new composer dependencies without approval** (exception: `laravel/sanctum` is pre-approved for this feature).
+6. **A header a browser client sends or reads goes in `config/cors.php`.** The web apps call the sync API from
+   other origins: a new request header (such as `If-None-Match`) belongs in `allowed_headers`, and a response
+   header the script reads (such as `ETag`) in `exposed_headers`. A feature test passes without either.
+7. **A sync write that accepts empty input must refuse an unreadable body.** Laravel parses broken or non-JSON
+   content as no input, so a Form Request that defaults missing lists to `[]` answers `200` and the client
+   believes its data was saved. Check the raw body, and test it with a truncated one.
 
 ## Data model awareness
 
@@ -87,6 +93,6 @@ PR detection runs automatically when a `LiftLogCompleted` event is dispatched. T
 ## Testing conventions
 
 - PHPUnit only (no Pest). Use `php artisan make:test --phpunit`.
-- Run tests with `php artisan test --filter=TestName`.
+- Test commands, and when to run the full suite: `CLAUDE.md`.
 - Use model factories for test data.
 - Tests for sync code go in `tests/Unit/Sync/` and `tests/Feature/Sync/`.
