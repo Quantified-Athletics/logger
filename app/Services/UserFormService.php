@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\Role;
+use App\Sync\Models\Gym;
 use App\Services\ComponentBuilder as C;
 
 class UserFormService
@@ -18,7 +19,8 @@ class UserFormService
             ->textField('name', 'Name', old('name', ''))
             ->textField('email', 'Email', old('email', ''))
             ->passwordField('password', 'Password')
-            ->passwordField('password_confirmation', 'Confirm Password');
+            ->passwordField('password_confirmation', 'Confirm Password')
+            ->selectField('gym_id', 'Gym', $this->gymOptions(), (string) old('gym_id', ''));
 
         // Add a checkbox for each role
         foreach ($roles as $role) {
@@ -47,6 +49,9 @@ class UserFormService
             if ($errors->has('password_confirmation')) {
                 $form->message('error', $errors->first('password_confirmation'));
             }
+            if ($errors->has('gym_id')) {
+                $form->message('error', $errors->first('gym_id'));
+            }
             if ($errors->has('roles')) {
                 $form->message('error', $errors->first('roles'));
             }
@@ -67,7 +72,8 @@ class UserFormService
             ->formAction(route('users.update', $user->id))
             ->hiddenField('_method', 'PUT')
             ->textField('name', 'Name', old('name', $user->name))
-            ->textField('email', 'Email', old('email', $user->email));
+            ->textField('email', 'Email', old('email', $user->email))
+            ->selectField('gym_id', 'Gym', $this->gymOptions(), (string) old('gym_id', $user->gym_id ?? ''));
 
         // Add a checkbox for each role
         foreach ($roles as $role) {
@@ -90,12 +96,29 @@ class UserFormService
             if ($errors->has('email')) {
                 $form->message('error', $errors->first('email'));
             }
+            if ($errors->has('gym_id')) {
+                $form->message('error', $errors->first('gym_id'));
+            }
             if ($errors->has('roles')) {
                 $form->message('error', $errors->first('roles'));
             }
         }
 
         return $form->build();
+    }
+
+    /**
+     * The gym choices: "None" first, then every gym by name.
+     *
+     * @return list<array{value: string, label: string}>
+     */
+    private function gymOptions(): array
+    {
+        $gyms = Gym::query()->orderBy('name')->get()
+            ->map(fn (Gym $gym): array => ['value' => $gym->id, 'label' => $gym->name])
+            ->all();
+
+        return [['value' => '', 'label' => 'None'], ...$gyms];
     }
 
     /**
