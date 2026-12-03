@@ -55,7 +55,7 @@ the `snapshot:` and pushes it.**
   snapshot is verbatim executor output, never amended.
 - **If you stop early, your work is still kept.** The automation saves whatever you leave as a `wip:` commit,
   and a retry starts with a `RESUME:` note naming that commit: continue from it, never redo or revert it.
-- **Do NOT open, promote, or merge a PR, and never touch `main`.** A push to `main` deploys to production.
+- **Do NOT open, promote, or merge a PR, and never touch `main`.** Whatever is on `main` ships with the next deploy.
 - **Never add, remove, or create GitHub labels.** The automation owns every label and status comment.
 
 ---
