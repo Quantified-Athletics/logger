@@ -17,8 +17,9 @@ use Tests\TestCase;
 
 /**
  * S2 (#150): a user on a staff domain who has neither `Programmer` nor `Coach` becomes a `Coach` of
- * that gym on every successful sync sign-in. No role is ever removed or changed, and nobody on another
- * domain is touched.
+ * that gym on every successful Google or Apple sign-in. A password login or registration never grants
+ * a role: it doesn't prove the address (#152). No role is ever removed or changed, and nobody on
+ * another domain is touched.
  */
 class StaffCoachOnSignInTest extends TestCase
 {
@@ -113,17 +114,17 @@ class StaffCoachOnSignInTest extends TestCase
     }
 
     #[Test]
-    public function a_new_staff_registration_becomes_a_coach_of_its_gym(): void
+    public function a_new_staff_password_registration_gets_no_role(): void
     {
         $this->postJson('/api/sync/register', [
             'email' => 'new.coach@staff-one.example.test',
             'password' => 'secret123',
             'name' => 'New Coach',
             'device_id' => 'test-device',
-        ])->assertOk();
+        ])->assertOk()->assertJsonPath('capabilities.prism', null);
 
-        $this->assertSame(['Coach'], $this->rolesOf('new.coach@staff-one.example.test'));
-        $this->assertSame('gym-one', $this->gymOf('new.coach@staff-one.example.test'));
+        $this->assertSame([], $this->rolesOf('new.coach@staff-one.example.test'));
+        $this->assertNull($this->gymOf('new.coach@staff-one.example.test'));
     }
 
     #[Test]
@@ -136,11 +137,26 @@ class StaffCoachOnSignInTest extends TestCase
     }
 
     #[Test]
-    public function an_existing_staff_athlete_signing_in_with_a_password_becomes_a_coach_and_keeps_athlete(): void
+    public function an_existing_staff_athlete_signing_in_with_a_password_gets_no_role(): void
     {
         $this->user('Sam@Staff-One.Example.Test', ['Athlete']);
 
-        $this->login('Sam@Staff-One.Example.Test');
+        $this->postJson('/api/sync/login', [
+            'email' => 'Sam@Staff-One.Example.Test',
+            'password' => 'secret123',
+            'device_id' => 'test-device',
+        ])->assertOk()->assertJsonPath('capabilities.prism', null);
+
+        $this->assertSame(['Athlete'], $this->rolesOf('Sam@Staff-One.Example.Test'));
+        $this->assertNull($this->gymOf('Sam@Staff-One.Example.Test'));
+    }
+
+    #[Test]
+    public function an_existing_staff_athlete_signing_in_with_google_becomes_a_coach_and_keeps_athlete(): void
+    {
+        $this->user('Sam@Staff-One.Example.Test', ['Athlete']);
+
+        $this->googleSignIn('Sam@Staff-One.Example.Test');
 
         $this->assertSame(['Athlete', 'Coach'], $this->rolesOf('Sam@Staff-One.Example.Test'));
         $this->assertSame('gym-one', $this->gymOf('Sam@Staff-One.Example.Test'));
@@ -173,7 +189,7 @@ class StaffCoachOnSignInTest extends TestCase
     {
         $this->user('prog@staff-one.example.test', ['Programmer', 'Admin'], null);
 
-        $this->login('prog@staff-one.example.test');
+        $this->googleSignIn('prog@staff-one.example.test');
 
         $this->assertSame(['Admin', 'Programmer'], $this->rolesOf('prog@staff-one.example.test'));
         $this->assertNull($this->gymOf('prog@staff-one.example.test'));
@@ -184,8 +200,8 @@ class StaffCoachOnSignInTest extends TestCase
     {
         $this->user('coach@staff-one.example.test', ['Coach'], 'gym-one');
 
-        $this->login('coach@staff-one.example.test');
-        $this->login('coach@staff-one.example.test');
+        $this->googleSignIn('coach@staff-one.example.test');
+        $this->appleSignIn('coach@staff-one.example.test');
 
         $this->assertSame(['Coach'], $this->rolesOf('coach@staff-one.example.test'));
         $this->assertSame('gym-one', $this->gymOf('coach@staff-one.example.test'));
@@ -217,7 +233,7 @@ class StaffCoachOnSignInTest extends TestCase
     {
         $this->user('staff-one.example.test@other.example.test');
 
-        $this->login('staff-one.example.test@other.example.test');
+        $this->googleSignIn('staff-one.example.test@other.example.test');
 
         $this->assertSame([], $this->rolesOf('staff-one.example.test@other.example.test'));
     }

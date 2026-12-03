@@ -5,6 +5,7 @@ namespace Tests\Feature\Sync\Prism;
 use App\Models\Role;
 use App\Models\User;
 use App\Sync\Models\Gym;
+use App\Sync\Services\AppleJwtVerifier;
 use App\Sync\SignedInUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -19,7 +20,8 @@ use Tests\TestCase;
  * S3 (#150): the capabilities tell a sync client the user's Prism level and gym, as two more keys
  * beside `library_editor` and `admin`: `prism` is `"editor"` with `Programmer` (it wins over `Coach`),
  * `"viewer"` with `Coach`, else null; `gym` is the user's `gym_id`. The sign-in body, the Google
- * redirect query, `GET /me` and the `X-Capabilities` header carry the same object.
+ * redirect query, `GET /me` and the `X-Capabilities` header carry the same object. Only a Google or
+ * Apple sign-in makes a staff user a Coach; a password sign-in grants nothing (#152).
  */
 class PrismCapabilitiesTest extends TestCase
 {
@@ -130,7 +132,7 @@ class PrismCapabilitiesTest extends TestCase
     }
 
     #[Test]
-    public function a_new_staff_registration_answers_as_a_viewer_of_its_gym(): void
+    public function a_new_staff_password_registration_answers_with_no_prism_level(): void
     {
         $response = $this->postJson('/api/sync/register', [
             'email' => 'new@staff-one.example.test',
@@ -138,6 +140,39 @@ class PrismCapabilitiesTest extends TestCase
             'name' => 'New Coach',
             'device_id' => 'test-device',
         ])->assertOk();
+
+        $this->assertSame(
+            ['library_editor' => false, 'admin' => false, 'prism' => null, 'gym' => null],
+            $response->json('capabilities'),
+        );
+    }
+
+    #[Test]
+    public function a_staff_password_login_answers_with_no_prism_level(): void
+    {
+        $this->user('sam@staff-one.example.test', ['Athlete']);
+
+        $response = $this->postJson('/api/sync/login', [
+            'email' => 'sam@staff-one.example.test',
+            'password' => 'secret123',
+            'device_id' => 'test-device',
+        ])->assertOk();
+
+        $this->assertSame(
+            ['library_editor' => false, 'admin' => false, 'prism' => null, 'gym' => null],
+            $response->json('capabilities'),
+        );
+    }
+
+    #[Test]
+    public function a_staff_apple_sign_in_answers_as_a_viewer_of_its_gym(): void
+    {
+        $this->mock(AppleJwtVerifier::class, function ($mock): void {
+            $mock->shouldReceive('verify')->andReturn(['email' => 'new@staff-one.example.test', 'name' => 'New Coach', 'sub' => 'apple-sub']);
+        });
+
+        $response = $this->postJson('/api/sync/auth/apple', ['identity_token' => 'valid', 'device_id' => 'test-device'])
+            ->assertOk();
 
         $this->assertSame(
             ['library_editor' => false, 'admin' => false, 'prism' => 'viewer', 'gym' => 'gym-one'],

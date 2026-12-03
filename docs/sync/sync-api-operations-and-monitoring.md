@@ -203,8 +203,9 @@ each of these carries the same object:
 | `gym` | The user's `gym_id`, else `null`. An `Admin` with no gym may open any gym (#150) |
 
 Clients ignore keys they don't know, so new keys may be added. Existing keys are never renamed or moved.
-A staff-domain user without `Programmer` or `Coach` becomes a `Coach` of that gym when they sign in, and
-the answer to that sign-in already shows it.
+A staff-domain user without `Programmer` or `Coach` becomes a `Coach` of that gym when they sign in with
+Google or Apple, and the answer to that sign-in already shows it. A password login or registration never
+grants a role, because it doesn't prove the address (#152).
 
 ### Prism access (#150)
 

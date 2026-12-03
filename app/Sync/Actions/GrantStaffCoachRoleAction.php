@@ -8,8 +8,8 @@ use App\Sync\Models\Gym;
 use App\Sync\StaffDomainGyms;
 
 /**
- * On a successful sync sign-in (#150): a user on a staff domain who has neither `Programmer` nor
- * `Coach` becomes a `Coach` of that domain's gym. It never removes or changes a role the user has,
+ * On a successful Google or Apple sync sign-in (#150, #152): a user on a staff domain who has neither
+ * `Programmer` nor `Coach` becomes a `Coach` of that domain's gym. It never removes or changes a role the user has,
  * and never touches a user on another domain. The user's roles are reloaded, so capabilities built
  * from the same model show the grant at once.
  */
