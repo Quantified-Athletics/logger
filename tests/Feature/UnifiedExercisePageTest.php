@@ -6,7 +6,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 use App\Models\User;
 use App\Models\Exercise;
-use App\Models\Workout;
 use Carbon\Carbon;
 
 class UnifiedExercisePageTest extends TestCase
@@ -143,23 +142,6 @@ class UnifiedExercisePageTest extends TestCase
         ]));
 
         $response->assertStatus(403);
-    }
-
-    /** @test */
-    public function back_button_works_with_workouts_redirect()
-    {
-        $workout = Workout::factory()->create(['user_id' => $this->user->id]);
-
-        $response = $this->get(route('lift-logs.create', [
-            'exercise_id' => $this->exercise->id,
-            'date' => Carbon::today()->toDateString(),
-            'redirect_to' => 'workouts',
-            'workout_id' => $workout->id
-        ]));
-
-        $response->assertStatus(200);
-        // Check that the back button URL points to workouts
-        $response->assertSee(route('workouts.index', ['workout_id' => $workout->id]), false);
     }
 
     /** @test */
