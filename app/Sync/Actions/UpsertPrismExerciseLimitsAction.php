@@ -2,139 +2,59 @@
 
 namespace App\Sync\Actions;
 
-use App\Sync\Models\PrismExerciseCap;
 use App\Sync\Models\PrismExerciseFamily;
-use App\Sync\Models\PrismExerciseFamilyMember;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class UpsertPrismExerciseLimitsAction
 {
-    private const REMOVAL_UPDATE_COLUMNS = ['device_id', 'deleted_at', 'updated_at'];
-
     /**
-     * Upsert and remove exercise families, family members and exercise caps in one transaction. Every touched
-     * row shares the returned timestamp as its updated_at (and deleted_at for removals).
+     * Upsert and remove a gym's exercise families in one transaction. A live row is the gym's whole family,
+     * a null limit meaning "no limit". Every touched row shares the returned timestamp as its updated_at (and
+     * deleted_at for removals); a removal keeps the row's stored name and limits.
      *
-     * @param  array{upserts: array<int, array{family_id: string, name: string, cap_count: ?int, cap_period: ?string}>, removals: array<int, array{family_id: string}>}  $families
-     * @param  array{upserts: array<int, array{family_id: string, exercise_id: string, is_member: bool}>, removals: array<int, array{family_id: string, exercise_id: string}>}  $members
-     * @param  array{upserts: array<int, array{exercise_id: string, cap_count: ?int, cap_period: ?string}>, removals: array<int, array{exercise_id: string}>}  $caps
+     * @param  list<array{family_id: string, name: string, weekly_limit: ?int, program_limit: ?int, min_weeks_between: ?int}>  $upserts
+     * @param  list<array{family_id: string}>  $removals
      */
-    public function execute(string $gymId, array $families, array $members, array $caps, ?string $deviceId): Carbon
+    public function execute(string $gymId, array $upserts, array $removals, ?string $deviceId): Carbon
     {
         $now = Carbon::now();
         $timestamp = $now->format('Y-m-d H:i:s.u');
 
-        DB::transaction(function () use ($gymId, $families, $members, $caps, $deviceId, $timestamp): void {
-            $this->writeFamilies($gymId, $families, $deviceId, $timestamp);
-            $this->writeMembers($gymId, $members, $deviceId, $timestamp);
-            $this->writeCaps($gymId, $caps, $deviceId, $timestamp);
+        DB::transaction(function () use ($gymId, $upserts, $removals, $deviceId, $timestamp): void {
+            PrismExerciseFamily::upsert(
+                array_map(fn (array $row): array => [
+                    'gym_id' => $gymId,
+                    'family_id' => $row['family_id'],
+                    'name' => $row['name'],
+                    'weekly_limit' => $row['weekly_limit'],
+                    'program_limit' => $row['program_limit'],
+                    'min_weeks_between' => $row['min_weeks_between'],
+                    'device_id' => $deviceId,
+                    'deleted_at' => null,
+                    'updated_at' => $timestamp,
+                ], $upserts),
+                ['gym_id', 'family_id'],
+                ['name', 'weekly_limit', 'program_limit', 'min_weeks_between', 'device_id', 'deleted_at', 'updated_at'],
+            );
+
+            PrismExerciseFamily::upsert(
+                array_map(fn (array $row): array => [
+                    'gym_id' => $gymId,
+                    'family_id' => $row['family_id'],
+                    'name' => '',
+                    'weekly_limit' => null,
+                    'program_limit' => null,
+                    'min_weeks_between' => null,
+                    'device_id' => $deviceId,
+                    'deleted_at' => $timestamp,
+                    'updated_at' => $timestamp,
+                ], $removals),
+                ['gym_id', 'family_id'],
+                ['device_id', 'deleted_at', 'updated_at'],
+            );
         });
 
         return $now;
-    }
-
-    /**
-     * @param  array{upserts: array<int, array<string, mixed>>, removals: array<int, array<string, mixed>>}  $group
-     */
-    private function writeFamilies(string $gymId, array $group, ?string $deviceId, string $timestamp): void
-    {
-        PrismExerciseFamily::upsert(
-            array_map(fn (array $row): array => [
-                'gym_id' => $gymId,
-                'family_id' => (string) $row['family_id'],
-                'name' => $row['name'],
-                'cap_count' => $row['cap_count'],
-                'cap_period' => $row['cap_period'],
-                'device_id' => $deviceId,
-                'deleted_at' => null,
-                'updated_at' => $timestamp,
-            ], $group['upserts']),
-            ['gym_id', 'family_id'],
-            ['name', 'cap_count', 'cap_period', 'device_id', 'deleted_at', 'updated_at'],
-        );
-
-        PrismExerciseFamily::upsert(
-            array_map(fn (array $row): array => [
-                'gym_id' => $gymId,
-                'family_id' => (string) $row['family_id'],
-                'name' => '',
-                'cap_count' => null,
-                'cap_period' => null,
-                'device_id' => $deviceId,
-                'deleted_at' => $timestamp,
-                'updated_at' => $timestamp,
-            ], $group['removals']),
-            ['gym_id', 'family_id'],
-            self::REMOVAL_UPDATE_COLUMNS,
-        );
-    }
-
-    /**
-     * @param  array{upserts: array<int, array<string, mixed>>, removals: array<int, array<string, mixed>>}  $group
-     */
-    private function writeMembers(string $gymId, array $group, ?string $deviceId, string $timestamp): void
-    {
-        PrismExerciseFamilyMember::upsert(
-            array_map(fn (array $row): array => [
-                'gym_id' => $gymId,
-                'exercise_id' => (string) $row['exercise_id'],
-                'family_id' => (string) $row['family_id'],
-                'is_member' => $row['is_member'],
-                'device_id' => $deviceId,
-                'deleted_at' => null,
-                'updated_at' => $timestamp,
-            ], $group['upserts']),
-            ['gym_id', 'exercise_id', 'family_id'],
-            ['is_member', 'device_id', 'deleted_at', 'updated_at'],
-        );
-
-        PrismExerciseFamilyMember::upsert(
-            array_map(fn (array $row): array => [
-                'gym_id' => $gymId,
-                'exercise_id' => (string) $row['exercise_id'],
-                'family_id' => (string) $row['family_id'],
-                'is_member' => false,
-                'device_id' => $deviceId,
-                'deleted_at' => $timestamp,
-                'updated_at' => $timestamp,
-            ], $group['removals']),
-            ['gym_id', 'exercise_id', 'family_id'],
-            self::REMOVAL_UPDATE_COLUMNS,
-        );
-    }
-
-    /**
-     * @param  array{upserts: array<int, array<string, mixed>>, removals: array<int, array<string, mixed>>}  $group
-     */
-    private function writeCaps(string $gymId, array $group, ?string $deviceId, string $timestamp): void
-    {
-        PrismExerciseCap::upsert(
-            array_map(fn (array $row): array => [
-                'gym_id' => $gymId,
-                'exercise_id' => (string) $row['exercise_id'],
-                'cap_count' => $row['cap_count'],
-                'cap_period' => $row['cap_period'],
-                'device_id' => $deviceId,
-                'deleted_at' => null,
-                'updated_at' => $timestamp,
-            ], $group['upserts']),
-            ['gym_id', 'exercise_id'],
-            ['cap_count', 'cap_period', 'device_id', 'deleted_at', 'updated_at'],
-        );
-
-        PrismExerciseCap::upsert(
-            array_map(fn (array $row): array => [
-                'gym_id' => $gymId,
-                'exercise_id' => (string) $row['exercise_id'],
-                'cap_count' => null,
-                'cap_period' => null,
-                'device_id' => $deviceId,
-                'deleted_at' => $timestamp,
-                'updated_at' => $timestamp,
-            ], $group['removals']),
-            ['gym_id', 'exercise_id'],
-            self::REMOVAL_UPDATE_COLUMNS,
-        );
     }
 }

@@ -13,8 +13,9 @@ class PrismExerciseFamily extends Model
         'gym_id',
         'family_id',
         'name',
-        'cap_count',
-        'cap_period',
+        'weekly_limit',
+        'program_limit',
+        'min_weeks_between',
         'device_id',
         'deleted_at',
     ];
@@ -22,7 +23,9 @@ class PrismExerciseFamily extends Model
     protected function casts(): array
     {
         return [
-            'cap_count' => 'integer',
+            'weekly_limit' => 'integer',
+            'program_limit' => 'integer',
+            'min_weeks_between' => 'integer',
             'deleted_at' => 'datetime',
         ];
     }
