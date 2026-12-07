@@ -150,12 +150,34 @@ class ExerciseLibraryEditTest extends TestCase
     #[Test]
     public function the_editors_config_reads_a_comma_separated_list(): void
     {
-        putenv('EXERCISE_LIBRARY_EDITORS= one@example.test, ,Two@example.test ');
+        $key = 'EXERCISE_LIBRARY_EDITORS';
+        $value = ' one@example.test, ,Two@example.test ';
+        $previousPutenv = getenv($key, true);
+        $hadEnv = array_key_exists($key, $_ENV);
+        $previousEnv = $_ENV[$key] ?? null;
+        $hadServer = array_key_exists($key, $_SERVER);
+        $previousServer = $_SERVER[$key] ?? null;
+
+        putenv("{$key}={$value}");
+        $_ENV[$key] = $value;
+        $_SERVER[$key] = $value;
 
         try {
             $editors = (require config_path('exercise_library.php'))['editors'];
         } finally {
-            putenv('EXERCISE_LIBRARY_EDITORS');
+            putenv($previousPutenv === false ? $key : "{$key}={$previousPutenv}");
+
+            if ($hadEnv) {
+                $_ENV[$key] = $previousEnv;
+            } else {
+                unset($_ENV[$key]);
+            }
+
+            if ($hadServer) {
+                $_SERVER[$key] = $previousServer;
+            } else {
+                unset($_SERVER[$key]);
+            }
         }
 
         $this->assertSame(['one@example.test', 'two@example.test'], $editors);
