@@ -10,8 +10,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * #160 S2: a gym record may carry `clears`, the record fields whose standard value the gym removes
  * (`docs/cue.md` §15.7 Y2a). The diff keeps them sorted and once each, only for fields the standard
- * record holds, and none on a gym-only record. The layered record reads a cleared field as absent, unless
- * the gym also sets it.
+ * record holds, and none on a gym-only record or for a field the gym also sets (#166). The layered record
+ * reads a cleared field as absent, unless the gym also sets it.
  */
 class GymClearsTest extends TestCase
 {
@@ -109,13 +109,65 @@ class GymClearsTest extends TestCase
     }
 
     #[Test]
-    public function a_cleared_field_set_to_the_standard_value_keeps_the_set_value(): void
+    public function a_cleared_field_set_to_the_standard_value_follows_the_standard(): void
     {
         $diff = GymRecordDiff::of(['id' => 'jump_rope', 'weeklyLimit' => 2, 'clears' => ['weeklyLimit']], self::STANDARD);
 
-        $this->assertSame(2, $diff['weeklyLimit']);
-        $this->assertSame(['weeklyLimit'], $diff['clears']);
+        $this->assertArrayNotHasKey('weeklyLimit', $diff);
+        $this->assertArrayNotHasKey('clears', $diff);
         $this->assertSame(2, GymLayeredRecord::of($diff, self::STANDARD)['weeklyLimit']);
+    }
+
+    #[Test]
+    public function a_field_the_gym_both_clears_and_sets_leaves_clears_and_keeps_the_set_value(): void
+    {
+        $diff = GymRecordDiff::of(['id' => 'jump_rope', 'weeklyLimit' => 3, 'clears' => ['weeklyLimit']], self::STANDARD);
+
+        $this->assertSame(['aliases' => [], 'weeklyLimit' => 3], $diff);
+        $this->assertSame(3, GymLayeredRecord::of($diff, self::STANDARD)['weeklyLimit']);
+    }
+
+    #[Test]
+    public function a_set_field_leaves_clears_while_the_other_cleared_fields_stay(): void
+    {
+        $diff = GymRecordDiff::of(
+            ['id' => 'jump_rope', 'weeklyLimit' => 3, 'clears' => ['weeklyLimit', 'minWeeksBetween']],
+            self::STANDARD,
+        );
+
+        $this->assertSame(3, $diff['weeklyLimit']);
+        $this->assertSame(['minWeeksBetween'], $diff['clears']);
+    }
+
+    #[Test]
+    public function a_cleared_field_the_gym_leaves_null_or_empty_stays_cleared(): void
+    {
+        $diff = GymRecordDiff::of(
+            ['id' => 'jump_rope', 'weeklyLimit' => null, 'families' => [], 'clears' => ['weeklyLimit', 'families']],
+            self::STANDARD,
+        );
+
+        $this->assertSame(['families', 'weeklyLimit'], $diff['clears']);
+        $this->assertArrayNotHasKey('weeklyLimit', $diff);
+        $this->assertArrayNotHasKey('families', $diff);
+    }
+
+    #[Test]
+    public function a_cleared_map_set_to_an_empty_map_leaves_clears(): void
+    {
+        $standard = self::STANDARD + ['regionsLoaded' => ['knee' => 'high']];
+
+        $diff = GymRecordDiff::of(['id' => 'jump_rope', 'regionsLoaded' => [], 'clears' => ['regionsLoaded']], $standard);
+
+        $this->assertSame(['aliases' => [], 'regionsLoaded' => []], $diff);
+    }
+
+    #[Test]
+    public function a_clear_alone_keeps_clears(): void
+    {
+        $diff = GymRecordDiff::of(['id' => 'jump_rope', 'clears' => ['weeklyLimit']], self::STANDARD);
+
+        $this->assertSame(['aliases' => [], 'clears' => ['weeklyLimit']], $diff);
     }
 
     #[Test]

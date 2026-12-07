@@ -16,9 +16,10 @@ namespace App\ExerciseLibrary;
  *
  * A gym record on a standard id may carry `clears` (#160, `docs/cue.md` §15.7 Y2a): the record fields
  * whose standard value the gym removes. The diff keeps them sorted and once each, and only those the
- * standard record holds (a value other than null or an empty list) and a gym may clear
- * (`RecordFields::isClearable`); a gym-only record keeps none. A field both cleared and set keeps its set
- * value even when it equals the standard's, since the clear would otherwise remove it.
+ * standard record holds (a value other than null or an empty list), a gym may clear
+ * (`RecordFields::isClearable`) and the gym's record doesn't set (#166, as Prism's `gymRecordDiff`); a
+ * gym-only record keeps none. A field both cleared and set takes the set value, so the set field leaves
+ * `clears`, and one set to the standard's own value is no edit either: the record follows the standard.
  *
  * The result holds the gym's fields under their record names, in the record's field order, with
  * `aliases` always present, then `clears` when it names any field.
@@ -33,7 +34,7 @@ class GymRecordDiff
     public static function of(array $gymRecord, ?array $standardRecord): array
     {
         $fields = [];
-        $clears = $standardRecord === null ? [] : self::clears($gymRecord[RecordFields::CLEARS] ?? [], $standardRecord);
+        $clears = $standardRecord === null ? [] : self::clears($gymRecord, $standardRecord);
 
         foreach (RecordFields::SETTABLE as $field => $definition) {
             if ($definition['kind'] === RecordFields::KIND_ALIASES) {
@@ -62,7 +63,7 @@ class GymRecordDiff
                 continue;
             }
 
-            if (! in_array($field, $clears, true) && self::same($definition['kind'], $value, $standardRecord[$field] ?? null)) {
+            if (self::same($definition['kind'], $value, $standardRecord[$field] ?? null)) {
                 continue;
             }
 
@@ -77,13 +78,16 @@ class GymRecordDiff
     }
 
     /**
-     * The fields of a gym's `clears` that it may clear and the standard record holds, sorted, once each.
+     * The fields of a gym's `clears` that it may clear, the standard record holds and the gym's record doesn't
+     * set, sorted, once each.
      *
+     * @param  array<string, mixed>  $gymRecord
      * @param  array<string, mixed>  $standardRecord
      * @return list<string>
      */
-    private static function clears(mixed $clears, array $standardRecord): array
+    private static function clears(array $gymRecord, array $standardRecord): array
     {
+        $clears = $gymRecord[RecordFields::CLEARS] ?? [];
         if (! is_array($clears)) {
             return [];
         }
@@ -91,7 +95,8 @@ class GymRecordDiff
         $kept = array_values(array_unique(array_filter(
             $clears,
             fn (mixed $field): bool => is_string($field) && RecordFields::isClearable($field)
-                && ($standardRecord[$field] ?? null) !== null && $standardRecord[$field] !== [],
+                && ($standardRecord[$field] ?? null) !== null && $standardRecord[$field] !== []
+                && ! self::sets($gymRecord, $field),
         )));
         sort($kept);
 
@@ -113,6 +118,19 @@ class GymRecordDiff
             fn (string $key): bool => $key !== 'id' && $key !== RecordFields::CLEARS && ! array_key_exists($key, RecordFields::SETTABLE)
                 && ! in_array($key, RecordFields::RETIRED_FIELDS, true),
         ));
+    }
+
+    /**
+     * Whether the gym's record sets the field: a value other than null or, on a list field, an empty list.
+     * An empty map is a set value, as it is to `of()` and to `GymLayeredRecord`.
+     *
+     * @param  array<string, mixed>  $gymRecord
+     */
+    private static function sets(array $gymRecord, string $field): bool
+    {
+        $value = $gymRecord[$field] ?? null;
+
+        return $value !== null && ! self::isEmptyList(RecordFields::SETTABLE[$field]['kind'], $value);
     }
 
     private static function isEmptyList(string $kind, mixed $value): bool
