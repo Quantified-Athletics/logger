@@ -322,6 +322,39 @@ class ExerciseLimitFieldsTest extends TestCase
     }
 
     /**
+     * @return array<string, array{string, mixed}>
+     */
+    public static function unfitGymLimits(): array
+    {
+        return [
+            'weekly limit 0' => ['weeklyLimit', 0],
+            'weekly limit 500' => ['weeklyLimit', 500],
+            'program limit 100' => ['programLimit', 100],
+            'weeks between -1' => ['minWeeksBetween', -1],
+            'weekly limit as text' => ['weeklyLimit', 'twice'],
+            'suggestable as text' => ['suggestable', 'no'],
+        ];
+    }
+
+    /**
+     * The limit columns are small unsigned integers, so MySQL fails the write of a value SQLite would keep.
+     */
+    #[Test]
+    #[DataProvider('unfitGymLimits')]
+    public function a_gym_push_with_a_limit_that_does_not_fit_is_refused(string $field, mixed $value): void
+    {
+        Gym::create(['id' => 'the-cove', 'name' => 'The Cove']);
+        Sanctum::actingAs($this->asPrismProgrammer(User::factory()->create(), 'the-cove'), ['*']);
+
+        $this->withHeaders(['X-Device-Id' => 'dev-uuid-1'])->postJson('/api/sync/prism/the-cove/exercises', [
+            'upserts' => [['exercise_id' => 'cove_carry', 'record' => ['id' => 'cove_carry', 'name' => 'Cove Carry', $field => $value]]],
+            'removals' => [],
+        ])->assertUnprocessable()->assertSee($field);
+
+        $this->assertSame(0, Exercise::query()->where('gym_id', 'the-cove')->count());
+    }
+
+    /**
      * The 2026-11-28 data migrations replay these files through the ops service, which refuses the Cue
      * 3.0 limit fields, so the files carry their values as Cue 4.0 limits (#160, decision 5).
      */
