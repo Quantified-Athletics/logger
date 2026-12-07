@@ -143,7 +143,8 @@ class ExerciseLogTypes
     }
 
     /**
-     * The record the rules resolve the row on: for a gym row, its layered record.
+     * The record the rules resolve the row on: for a gym row, its layered record, with the fields it clears
+     * read as absent (#160).
      *
      * @param  array<string, array<string, mixed>>  $standardRecords  live standard records by `canonical_name`
      * @return array<string, mixed>
@@ -156,7 +157,10 @@ class ExerciseLogTypes
             return $record;
         }
 
-        return GymLayeredRecord::of($record, $standardRecords[$exercise->canonical_name] ?? null);
+        return GymLayeredRecord::of(
+            [...$record, RecordFields::CLEARS => $exercise->cleared_fields ?? []],
+            $standardRecords[$exercise->canonical_name] ?? null,
+        );
     }
 
     /**

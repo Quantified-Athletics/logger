@@ -40,6 +40,18 @@ class RecordFields
     public const RETIRED_FIELDS = ['maxPerWeek', 'repeatCooldown', 'suggestionCount', 'suggestionPeriod'];
 
     /**
+     * The gym record's key for the record fields whose standard value the gym removes (#160,
+     * `docs/cue.md` §15.7 Y2a). It is layer metadata, not a record field: a gym row stores it in
+     * `cleared_fields`, and a standard record never carries it.
+     */
+    public const CLEARS = 'clears';
+
+    /**
+     * The fields a gym can never clear: the record's identity and spellings.
+     */
+    public const UNCLEARABLE = ['id', 'name', 'aliases', 'formerIds'];
+
+    /**
      * Every field an op may set, in the record's order, with its column and kind. An integer field names
      * the whole numbers it may hold (`min`, `max`). The limits are Cue 4.0's (#160, `docs/cue.md` §15.9):
      * `maxPerWeek`, `repeatCooldown`, `suggestionCount` and `suggestionPeriod` are no longer fields.
@@ -98,5 +110,13 @@ class RecordFields
     public static function inRange(array $definition, int $value): bool
     {
         return $value >= ($definition['min'] ?? 0) && $value <= ($definition['max'] ?? PHP_INT_MAX);
+    }
+
+    /**
+     * Whether a gym may clear the field: a record field other than the record's identity and spellings.
+     */
+    public static function isClearable(string $field): bool
+    {
+        return array_key_exists($field, self::SETTABLE) && ! in_array($field, self::UNCLEARABLE, true);
     }
 }

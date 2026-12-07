@@ -54,6 +54,7 @@ class Exercise extends Model
         'program_limit',
         'min_weeks_between',
         'suggestable',
+        'cleared_fields',
         'video',
         'generator_eligible',
         'historic_reps',
@@ -111,6 +112,7 @@ class Exercise extends Model
         'program_limit' => 'integer',
         'min_weeks_between' => 'integer',
         'suggestable' => 'boolean',
+        'cleared_fields' => 'array',
         'generator_eligible' => 'boolean',
         'record_created_at' => UtcMillisecondDateTime::class,
     ];

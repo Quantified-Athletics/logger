@@ -111,7 +111,8 @@ class GymClearsFieldTest extends TestCase
     {
         $this->push(['clears' => ['name']])
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['upserts.0.record']);
+            ->assertJson(['status' => 'error'])
+            ->assertSee('cannot clear: name', false);
 
         $this->assertSame(0, Exercise::withTrashed()->where('gym_id', 'flagship')->count());
     }
@@ -201,6 +202,22 @@ class GymClearsFieldTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         $this->assertNull($row->refresh()->cleared_fields);
+    }
+
+    #[Test]
+    public function merging_a_gym_edit_into_the_standard_removes_the_fields_it_clears(): void
+    {
+        $service = app(GymExerciseRecordService::class);
+        $row = $service->save('flagship', 'jump_rope', ['id' => 'jump_rope', 'minWeeksBetween' => 3, 'clears' => ['minWeeksBetween', 'weeklyLimit']], $service->standardRecordsFor(['jump_rope'])['jump_rope'], Carbon::now());
+
+        $this->actingAs($this->admin())->post(route('exercises.promote', $row), ['reason' => 'the gym had it right'])
+            ->assertSessionHasNoErrors();
+
+        $standard = Exercise::query()->standard()->where('canonical_name', 'jump_rope')->sole();
+        $this->assertNull($standard->weekly_limit);
+        $this->assertSame(3, $standard->min_weeks_between);
+        $this->assertNull($standard->cleared_fields);
+        $this->assertSame(['jump_rope'], $standard->families);
     }
 
     private function admin(): User

@@ -21,6 +21,9 @@ use Illuminate\Validation\ValidationException;
  * writes one change row from `admin`, with the form's optional reason (#91). A retired exercise is
  * refused: only a new save from the gym brings it back (#97). The record carries no log type: the rules
  * derive it from the facts (#128 S4, #132), and `UpdateGymExerciseRequest` refuses a `log_type`.
+ *
+ * The gym's `clears` (#160) survive the save: a cleared field the form leaves empty stays cleared, a value
+ * typed into it is set over the clear, and its "Use the standard value" box removes the clear.
  */
 class UpdateGymExerciseAction
 {
@@ -64,20 +67,26 @@ class UpdateGymExerciseAction
     private function wantedRecord(Exercise $exercise, array $validated, ?array $standardRecord): array
     {
         $gymRecord = $this->records->feedRecord($exercise) ?? [];
+        $clears = $gymRecord[RecordFields::CLEARS] ?? [];
         $record = ['id' => $exercise->canonical_name];
         $refusals = [];
 
         foreach (RecordFields::SETTABLE as $field => $definition) {
             $input = $definition['column'] ?? 'aliases';
             $kind = $definition['kind'];
+            $isCleared = in_array($field, $clears, true);
 
             if ($standardRecord !== null && ! empty($validated['use_standard_'.$input])) {
+                $clears = array_values(array_diff($clears, [$field]));
+
                 continue;
             }
 
-            $current = $kind === RecordFields::KIND_ALIASES
-                ? ($gymRecord['aliases'] ?? [])
-                : ($gymRecord[$field] ?? $standardRecord[$field] ?? null);
+            $current = match (true) {
+                $kind === RecordFields::KIND_ALIASES => $gymRecord['aliases'] ?? [],
+                $isCleared => $gymRecord[$field] ?? null,
+                default => $gymRecord[$field] ?? $standardRecord[$field] ?? null,
+            };
 
             if (! array_key_exists($input, $validated) || RecordFieldText::unchanged($kind, $current, $validated[$input])) {
                 $value = $current;
@@ -91,6 +100,10 @@ class UpdateGymExerciseAction
             if ($value !== null) {
                 $record[$field] = $value;
             }
+        }
+
+        if ($clears !== []) {
+            $record[RecordFields::CLEARS] = $clears;
         }
 
         if ($standardRecord === null && ! isset($record['name'])) {

@@ -8,6 +8,10 @@ namespace App\ExerciseLibrary;
  * when it holds one, else the standard's. An empty list in a list field means the standard value too
  * (#106): it keeps the standard's list. A gym-only row (no live standard record) holds its whole record.
  *
+ * A field the gym's `clears` names (#160, Cue Y2a) reads as absent instead of the standard's value, unless
+ * the gym also sets it: a field both cleared and set takes the set value. The record's identity and
+ * spellings can't be cleared (`RecordFields::isClearable`). The layered record carries no `clears`.
+ *
  * Pure: it reads two records in the Cue record shape and touches no database or model.
  */
 class GymLayeredRecord
@@ -19,6 +23,9 @@ class GymLayeredRecord
      */
     public static function of(array $gymRecord, ?array $standardRecord): array
     {
+        $clears = $gymRecord[RecordFields::CLEARS] ?? [];
+        unset($gymRecord[RecordFields::CLEARS]);
+
         if ($standardRecord === null) {
             return $gymRecord;
         }
@@ -27,6 +34,13 @@ class GymLayeredRecord
         foreach ($gymRecord as $field => $value) {
             if (! array_key_exists($field, $layered) || ! self::meansTheStandardValue($field, $value)) {
                 $layered[$field] = $value;
+            }
+        }
+
+        foreach (is_array($clears) ? $clears : [] as $field) {
+            if (is_string($field) && RecordFields::isClearable($field)
+                && self::meansTheStandardValue($field, $gymRecord[$field] ?? null)) {
+                unset($layered[$field]);
             }
         }
 
