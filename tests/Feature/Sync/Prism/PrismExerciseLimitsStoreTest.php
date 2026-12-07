@@ -17,6 +17,11 @@ use RuntimeException;
 use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
+/**
+ * #160 S3 (decision 4): the limits endpoint carries gym families only, each with `weekly_limit`,
+ * `program_limit` and `min_weeks_between`. A body that still carries `caps` or `members` groups is answered
+ * 200 and those groups change nothing, so an un-updated Prism's queue never jams.
+ */
 class PrismExerciseLimitsStoreTest extends TestCase
 {
     use RefreshDatabase, GrantsPrismAccess;
@@ -28,37 +33,41 @@ class PrismExerciseLimitsStoreTest extends TestCase
     }
 
     /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private static function family(array $overrides = []): array
+    {
+        return array_merge([
+            'family_id' => 'f',
+            'name' => 'F',
+            'weekly_limit' => null,
+            'program_limit' => null,
+            'min_weeks_between' => null,
+        ], $overrides);
+    }
+
+    /**
      * @return array<string, array<int, mixed>>
      */
     public static function invalidPayloads(): array
     {
-        $noCapCountKey = ['family_id' => 'f', 'name' => 'F', 'cap_period' => null];
-        $noCapPeriodKey = ['exercise_id' => 'e', 'cap_count' => null];
-        $withoutCapsGroup = self::limitsPayload();
-        unset($withoutCapsGroup['caps']);
-        $withoutRemovals = self::limitsPayload();
-        unset($withoutRemovals['members']['removals']);
-
         return [
-            'family count negative' => ['families.upserts.0.cap_count', self::limitsPayload(['families' => ['upserts' => [['family_id' => 'f', 'name' => 'F', 'cap_count' => -1, 'cap_period' => 'week']]]])],
-            'family count as string' => ['families.upserts.0.cap_count', self::limitsPayload(['families' => ['upserts' => [['family_id' => 'f', 'name' => 'F', 'cap_count' => '2', 'cap_period' => 'week']]]])],
-            'family count without period and without count key' => ['families.upserts.0.cap_count', self::limitsPayload(['families' => ['upserts' => [$noCapCountKey]]])],
-            'cap count negative' => ['caps.upserts.0.cap_count', self::limitsPayload(['caps' => ['upserts' => [['exercise_id' => 'e', 'cap_count' => -1, 'cap_period' => 'week']]]])],
-            'cap count above uint32' => ['caps.upserts.0.cap_count', self::limitsPayload(['caps' => ['upserts' => [['exercise_id' => 'e', 'cap_count' => 4294967296, 'cap_period' => 'week']]]])],
-            'cap count null with period' => ['caps.upserts.0.cap_count', self::limitsPayload(['caps' => ['upserts' => [['exercise_id' => 'e', 'cap_count' => null, 'cap_period' => 'week']]]])],
-            'family period null with count' => ['families.upserts.0.cap_period', self::limitsPayload(['families' => ['upserts' => [['family_id' => 'f', 'name' => 'F', 'cap_count' => 2, 'cap_period' => null]]]])],
-            'cap period not allowed' => ['caps.upserts.0.cap_period', self::limitsPayload(['caps' => ['upserts' => [['exercise_id' => 'e', 'cap_count' => 2, 'cap_period' => 'month']]]])],
-            'cap period null with count' => ['caps.upserts.0.cap_period', self::limitsPayload(['caps' => ['upserts' => [['exercise_id' => 'e', 'cap_count' => 2, 'cap_period' => null]]]])],
-            'cap without count and period keys' => ['caps.upserts.0.cap_period', self::limitsPayload(['caps' => ['upserts' => [$noCapPeriodKey]]])],
-            'family name null' => ['families.upserts.0.name', self::limitsPayload(['families' => ['upserts' => [['family_id' => 'f', 'name' => null, 'cap_count' => null, 'cap_period' => null]]]])],
-            'family name missing' => ['families.upserts.0.name', self::limitsPayload(['families' => ['upserts' => [['family_id' => 'f', 'cap_count' => null, 'cap_period' => null]]]])],
-            'family name too long' => ['families.upserts.0.name', self::limitsPayload(['families' => ['upserts' => [['family_id' => 'f', 'name' => str_repeat('n', 256), 'cap_count' => null, 'cap_period' => null]]]])],
-            'member is_member as string' => ['members.upserts.0.is_member', self::limitsPayload(['members' => ['upserts' => [['exercise_id' => 'e', 'family_id' => 'f', 'is_member' => '1']]]])],
-            'member is_member missing' => ['members.upserts.0.is_member', self::limitsPayload(['members' => ['upserts' => [['exercise_id' => 'e', 'family_id' => 'f']]]])],
-            'cap exercise_id too long' => ['caps.upserts.0.exercise_id', self::limitsPayload(['caps' => ['upserts' => [['exercise_id' => str_repeat('e', 256), 'cap_count' => null, 'cap_period' => null]]]])],
-            'member removal without family_id' => ['members.removals.0.family_id', self::limitsPayload(['members' => ['removals' => [['exercise_id' => 'e']]]])],
-            'caps group missing' => ['caps', $withoutCapsGroup],
-            'member removals missing' => ['members.removals', $withoutRemovals],
+            'weekly limit zero' => ['families.upserts.0.weekly_limit', self::limitsPayload(['families' => ['upserts' => [self::family(['weekly_limit' => 0])]]])],
+            'weekly limit above 99' => ['families.upserts.0.weekly_limit', self::limitsPayload(['families' => ['upserts' => [self::family(['weekly_limit' => 100])]]])],
+            'weekly limit as string' => ['families.upserts.0.weekly_limit', self::limitsPayload(['families' => ['upserts' => [self::family(['weekly_limit' => '2'])]]])],
+            'program limit zero' => ['families.upserts.0.program_limit', self::limitsPayload(['families' => ['upserts' => [self::family(['program_limit' => 0])]]])],
+            'program limit above 99' => ['families.upserts.0.program_limit', self::limitsPayload(['families' => ['upserts' => [self::family(['program_limit' => 100])]]])],
+            'min weeks between negative' => ['families.upserts.0.min_weeks_between', self::limitsPayload(['families' => ['upserts' => [self::family(['min_weeks_between' => -1])]]])],
+            'min weeks between above 99' => ['families.upserts.0.min_weeks_between', self::limitsPayload(['families' => ['upserts' => [self::family(['min_weeks_between' => 100])]]])],
+            'min weeks between as float' => ['families.upserts.0.min_weeks_between', self::limitsPayload(['families' => ['upserts' => [self::family(['min_weeks_between' => 1.5])]]])],
+            'family name null' => ['families.upserts.0.name', self::limitsPayload(['families' => ['upserts' => [self::family(['name' => null])]]])],
+            'family name missing' => ['families.upserts.0.name', self::limitsPayload(['families' => ['upserts' => [array_diff_key(self::family(), ['name' => true])]]])],
+            'family name too long' => ['families.upserts.0.name', self::limitsPayload(['families' => ['upserts' => [self::family(['name' => str_repeat('n', 256)])]]])],
+            'family id too long' => ['families.upserts.0.family_id', self::limitsPayload(['families' => ['upserts' => [self::family(['family_id' => str_repeat('f', 256)])]]])],
+            'removal without family id' => ['families.removals.0.family_id', self::limitsPayload(['families' => ['removals' => [[]]]])],
+            'families group missing' => ['families', []],
+            'family removals missing' => ['families.removals', ['families' => ['upserts' => []]]],
         ];
     }
 
@@ -70,8 +79,6 @@ class PrismExerciseLimitsStoreTest extends TestCase
     {
         return array_replace_recursive([
             'families' => ['upserts' => [], 'removals' => []],
-            'members' => ['upserts' => [], 'removals' => []],
-            'caps' => ['upserts' => [], 'removals' => []],
         ], $overrides);
     }
 
@@ -81,21 +88,7 @@ class PrismExerciseLimitsStoreTest extends TestCase
     private static function samplePayload(): array
     {
         return self::limitsPayload([
-            'families' => ['upserts' => [['family_id' => 'burpees', 'name' => 'Burpees', 'cap_count' => 2, 'cap_period' => 'week']]],
-            'members' => ['upserts' => [['family_id' => 'clean', 'exercise_id' => 'clean-and-jerk', 'is_member' => true]]],
-            'caps' => ['upserts' => [['exercise_id' => 'burpee-box-jump', 'cap_count' => 1, 'cap_period' => 'program']]],
-        ]);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private static function sampleRemovalPayload(): array
-    {
-        return self::limitsPayload([
-            'families' => ['removals' => [['family_id' => 'burpees']]],
-            'members' => ['removals' => [['family_id' => 'clean', 'exercise_id' => 'clean-and-jerk']]],
-            'caps' => ['removals' => [['exercise_id' => 'burpee-box-jump']]],
+            'families' => ['upserts' => [self::family(['family_id' => 'jump_rope', 'name' => 'Jump Rope', 'weekly_limit' => 2, 'program_limit' => 6, 'min_weeks_between' => 1])]],
         ]);
     }
 
@@ -112,45 +105,73 @@ class PrismExerciseLimitsStoreTest extends TestCase
             ->postJson("/api/sync/prism/{$gym}/exercise-limits", $payload);
     }
 
-    private function seedSampleRows(string $deviceId = 'dev-old'): void
+    private function seedFamily(string $familyId = 'jump_rope', string $deviceId = 'dev-old'): PrismExerciseFamily
     {
-        PrismExerciseFamily::create(['gym_id' => 'the-cove', 'family_id' => 'burpees', 'name' => 'Burpees', 'cap_count' => 2, 'cap_period' => 'week', 'device_id' => $deviceId]);
-        PrismExerciseFamilyMember::create(['gym_id' => 'the-cove', 'family_id' => 'clean', 'exercise_id' => 'clean-and-jerk', 'is_member' => true, 'device_id' => $deviceId]);
-        PrismExerciseCap::create(['gym_id' => 'the-cove', 'exercise_id' => 'burpee-box-jump', 'cap_count' => 1, 'cap_period' => 'program', 'device_id' => $deviceId]);
+        return PrismExerciseFamily::create([
+            'gym_id' => 'the-cove',
+            'family_id' => $familyId,
+            'name' => 'Jump Rope',
+            'weekly_limit' => 2,
+            'program_limit' => 6,
+            'min_weeks_between' => 1,
+            'device_id' => $deviceId,
+        ]);
     }
 
-    private function assertTablesEmpty(): void
+    public function test_an_upsert_stores_the_family_with_its_three_limits(): void
     {
-        $this->assertSame(0, PrismExerciseFamily::query()->count());
-        $this->assertSame(0, PrismExerciseFamilyMember::query()->count());
-        $this->assertSame(0, PrismExerciseCap::query()->count());
-    }
-
-    public function test_upserts_store_a_row_in_each_table(): void
-    {
-        $response = $this->postLimits(self::samplePayload());
-
-        $response->assertOk()
+        $this->postLimits(self::samplePayload())
+            ->assertOk()
             ->assertJsonPath('status', 'ok')
             ->assertJsonStructure(['updated_at']);
 
-        $family = PrismExerciseFamily::query()->where('gym_id', 'the-cove')->where('family_id', 'burpees')->firstOrFail();
-        $this->assertSame('Burpees', $family->name);
-        $this->assertSame(2, $family->cap_count);
-        $this->assertSame('week', $family->cap_period);
+        $family = PrismExerciseFamily::query()->where('gym_id', 'the-cove')->where('family_id', 'jump_rope')->sole();
+        $this->assertSame('Jump Rope', $family->name);
+        $this->assertSame(2, $family->weekly_limit);
+        $this->assertSame(6, $family->program_limit);
+        $this->assertSame(1, $family->min_weeks_between);
         $this->assertSame('dev-1', $family->device_id);
         $this->assertNull($family->deleted_at);
+    }
 
-        $member = PrismExerciseFamilyMember::query()->where('gym_id', 'the-cove')->where('exercise_id', 'clean-and-jerk')->where('family_id', 'clean')->firstOrFail();
-        $this->assertTrue($member->is_member);
-        $this->assertSame('dev-1', $member->device_id);
-        $this->assertNull($member->deleted_at);
+    public function test_the_limits_take_their_range_ends(): void
+    {
+        $this->postLimits(self::limitsPayload(['families' => ['upserts' => [
+            self::family(['family_id' => 'low', 'weekly_limit' => 1, 'program_limit' => 1, 'min_weeks_between' => 0]),
+            self::family(['family_id' => 'high', 'weekly_limit' => 99, 'program_limit' => 99, 'min_weeks_between' => 99]),
+        ]]]))->assertOk();
 
-        $cap = PrismExerciseCap::query()->where('gym_id', 'the-cove')->where('exercise_id', 'burpee-box-jump')->firstOrFail();
-        $this->assertSame(1, $cap->cap_count);
-        $this->assertSame('program', $cap->cap_period);
-        $this->assertSame('dev-1', $cap->device_id);
-        $this->assertNull($cap->deleted_at);
+        $low = PrismExerciseFamily::query()->where('family_id', 'low')->sole();
+        $this->assertSame([1, 1, 0], [$low->weekly_limit, $low->program_limit, $low->min_weeks_between]);
+        $high = PrismExerciseFamily::query()->where('family_id', 'high')->sole();
+        $this->assertSame([99, 99, 99], [$high->weekly_limit, $high->program_limit, $high->min_weeks_between]);
+    }
+
+    public function test_a_live_family_with_no_limits_is_kept_live(): void
+    {
+        $this->postLimits(self::limitsPayload(['families' => ['upserts' => [self::family()]]]))->assertOk();
+
+        $family = PrismExerciseFamily::query()->where('family_id', 'f')->sole();
+        $this->assertNull($family->weekly_limit);
+        $this->assertNull($family->program_limit);
+        $this->assertNull($family->min_weeks_between);
+        $this->assertNull($family->deleted_at);
+    }
+
+    public function test_an_upsert_overwrites_every_limit_in_place(): void
+    {
+        $this->seedFamily();
+
+        $this->postLimits(self::limitsPayload(['families' => ['upserts' => [
+            self::family(['family_id' => 'jump_rope', 'name' => 'Rope', 'program_limit' => 3]),
+        ]]]))->assertOk();
+
+        $family = PrismExerciseFamily::query()->where('family_id', 'jump_rope')->sole();
+        $this->assertSame('Rope', $family->name);
+        $this->assertNull($family->weekly_limit);
+        $this->assertSame(3, $family->program_limit);
+        $this->assertNull($family->min_weeks_between);
+        $this->assertSame('dev-1', $family->device_id);
     }
 
     public function test_empty_lists_are_a_no_op(): void
@@ -159,252 +180,179 @@ class PrismExerciseLimitsStoreTest extends TestCase
             ->assertOk()
             ->assertJsonStructure(['updated_at']);
 
-        $this->assertTablesEmpty();
+        $this->assertSame(0, PrismExerciseFamily::query()->count());
     }
 
     public function test_removal_writes_a_tombstone_and_keeps_stored_values(): void
     {
-        $this->seedSampleRows();
+        $this->seedFamily();
 
-        $this->postLimits(self::sampleRemovalPayload())->assertOk();
+        $this->postLimits(self::limitsPayload(['families' => ['removals' => [['family_id' => 'jump_rope']]]]))->assertOk();
 
-        $family = PrismExerciseFamily::query()->where('family_id', 'burpees')->firstOrFail();
+        $family = PrismExerciseFamily::query()->where('family_id', 'jump_rope')->sole();
         $this->assertNotNull($family->deleted_at);
         $this->assertSame('dev-1', $family->device_id);
-        $this->assertSame('Burpees', $family->name);
-        $this->assertSame(2, $family->cap_count);
-        $this->assertSame('week', $family->cap_period);
-
-        $member = PrismExerciseFamilyMember::query()->where('exercise_id', 'clean-and-jerk')->firstOrFail();
-        $this->assertNotNull($member->deleted_at);
-        $this->assertSame('dev-1', $member->device_id);
-        $this->assertTrue($member->is_member);
-
-        $cap = PrismExerciseCap::query()->where('exercise_id', 'burpee-box-jump')->firstOrFail();
-        $this->assertNotNull($cap->deleted_at);
-        $this->assertSame('dev-1', $cap->device_id);
-        $this->assertSame(1, $cap->cap_count);
-        $this->assertSame('program', $cap->cap_period);
+        $this->assertSame('Jump Rope', $family->name);
+        $this->assertSame(2, $family->weekly_limit);
+        $this->assertSame(6, $family->program_limit);
+        $this->assertSame(1, $family->min_weeks_between);
     }
 
     public function test_removal_with_no_prior_row_writes_a_placeholder_tombstone(): void
     {
-        $this->postLimits(self::sampleRemovalPayload())->assertOk();
+        $this->postLimits(self::limitsPayload(['families' => ['removals' => [['family_id' => 'jump_rope']]]]))->assertOk();
 
-        $family = PrismExerciseFamily::query()->where('family_id', 'burpees')->firstOrFail();
+        $family = PrismExerciseFamily::query()->where('family_id', 'jump_rope')->sole();
         $this->assertSame('', $family->name);
-        $this->assertNull($family->cap_count);
-        $this->assertNull($family->cap_period);
+        $this->assertNull($family->weekly_limit);
+        $this->assertNull($family->program_limit);
+        $this->assertNull($family->min_weeks_between);
         $this->assertNotNull($family->deleted_at);
-
-        $member = PrismExerciseFamilyMember::query()->where('exercise_id', 'clean-and-jerk')->firstOrFail();
-        $this->assertFalse($member->is_member);
-        $this->assertNotNull($member->deleted_at);
-
-        $cap = PrismExerciseCap::query()->where('exercise_id', 'burpee-box-jump')->firstOrFail();
-        $this->assertNull($cap->cap_count);
-        $this->assertNull($cap->cap_period);
-        $this->assertNotNull($cap->deleted_at);
     }
 
     public function test_upsert_clears_a_tombstone(): void
     {
-        $this->postLimits(self::sampleRemovalPayload())->assertOk();
+        $this->postLimits(self::limitsPayload(['families' => ['removals' => [['family_id' => 'jump_rope']]]]))->assertOk();
 
         $this->postLimits(self::samplePayload())->assertOk();
 
-        $this->assertSame(1, PrismExerciseFamily::query()->where('family_id', 'burpees')->count());
-        $this->assertSame(1, PrismExerciseFamilyMember::query()->where('exercise_id', 'clean-and-jerk')->count());
-        $this->assertSame(1, PrismExerciseCap::query()->where('exercise_id', 'burpee-box-jump')->count());
-
-        $family = PrismExerciseFamily::query()->where('family_id', 'burpees')->firstOrFail();
+        $family = PrismExerciseFamily::query()->where('family_id', 'jump_rope')->sole();
         $this->assertNull($family->deleted_at);
-        $this->assertSame('Burpees', $family->name);
-        $this->assertSame(2, $family->cap_count);
-
-        $this->assertNull(PrismExerciseFamilyMember::query()->where('exercise_id', 'clean-and-jerk')->firstOrFail()->deleted_at);
-        $this->assertNull(PrismExerciseCap::query()->where('exercise_id', 'burpee-box-jump')->firstOrFail()->deleted_at);
+        $this->assertSame('Jump Rope', $family->name);
+        $this->assertSame(2, $family->weekly_limit);
     }
 
     public function test_key_in_both_lists_ends_up_removed(): void
     {
-        $payload = self::limitsPayload([
-            'families' => [
-                'upserts' => [['family_id' => 'burpees', 'name' => 'Burpees', 'cap_count' => null, 'cap_period' => null]],
-                'removals' => [['family_id' => 'burpees']],
-            ],
-            'members' => [
-                'upserts' => [['family_id' => 'clean', 'exercise_id' => 'clean-and-jerk', 'is_member' => true]],
-                'removals' => [['family_id' => 'clean', 'exercise_id' => 'clean-and-jerk']],
-            ],
-            'caps' => [
-                'upserts' => [['exercise_id' => 'burpee-box-jump', 'cap_count' => 1, 'cap_period' => 'week']],
-                'removals' => [['exercise_id' => 'burpee-box-jump']],
-            ],
-        ]);
+        $this->postLimits(self::limitsPayload(['families' => [
+            'upserts' => [self::family(['family_id' => 'jump_rope'])],
+            'removals' => [['family_id' => 'jump_rope']],
+        ]]))->assertOk();
 
-        $this->postLimits($payload)->assertOk();
-
-        $this->assertNotNull(PrismExerciseFamily::query()->where('family_id', 'burpees')->firstOrFail()->deleted_at);
-        $this->assertNotNull(PrismExerciseFamilyMember::query()->where('exercise_id', 'clean-and-jerk')->firstOrFail()->deleted_at);
-        $this->assertNotNull(PrismExerciseCap::query()->where('exercise_id', 'burpee-box-jump')->firstOrFail()->deleted_at);
-    }
-
-    public function test_live_null_cap_is_distinct_from_a_tombstone(): void
-    {
-        $this->postLimits(self::limitsPayload([
-            'families' => ['upserts' => [['family_id' => 'f', 'name' => 'F', 'cap_count' => null, 'cap_period' => null]]],
-            'caps' => ['upserts' => [['exercise_id' => 'e', 'cap_count' => null, 'cap_period' => null]]],
-        ]))->assertOk();
-
-        $family = PrismExerciseFamily::query()->where('family_id', 'f')->firstOrFail();
-        $this->assertNull($family->cap_count);
-        $this->assertNull($family->deleted_at);
-
-        $cap = PrismExerciseCap::query()->where('exercise_id', 'e')->firstOrFail();
-        $this->assertNull($cap->cap_count);
-        $this->assertNull($cap->deleted_at);
-    }
-
-    public function test_zero_cap_is_stored_and_reaches_the_feed_as_zero(): void
-    {
-        $this->postLimits(self::limitsPayload([
-            'families' => ['upserts' => [['family_id' => 'f', 'name' => 'F', 'cap_count' => 0, 'cap_period' => 'week']]],
-            'caps' => ['upserts' => [['exercise_id' => 'e', 'cap_count' => 0, 'cap_period' => 'program']]],
-        ]))->assertOk();
-
-        $this->assertSame(0, PrismExerciseFamily::query()->where('family_id', 'f')->firstOrFail()->cap_count);
-        $cap = PrismExerciseCap::query()->where('exercise_id', 'e')->firstOrFail();
-        $this->assertSame(0, $cap->cap_count);
-        $this->assertNull($cap->deleted_at);
-
-        $feed = $this->withHeaders(['X-Device-Id' => 'dev-1'])
-            ->getJson('/api/sync/prism/the-cove/changes')
-            ->assertOk();
-
-        $this->assertSame(0, $feed->json('exercise_families.0.cap_count'));
-        $this->assertSame(0, $feed->json('exercise_caps.0.cap_count'));
-    }
-
-    public function test_zero_cap_overwrites_an_existing_cap_in_place(): void
-    {
-        $this->postLimits(self::limitsPayload([
-            'caps' => ['upserts' => [['exercise_id' => 'e', 'cap_count' => 2, 'cap_period' => 'week']]],
-        ]))->assertOk();
-
-        $this->postLimits(self::limitsPayload([
-            'caps' => ['upserts' => [['exercise_id' => 'e', 'cap_count' => 0, 'cap_period' => 'week']]],
-        ]))->assertOk();
-
-        $cap = PrismExerciseCap::query()->where('exercise_id', 'e')->sole();
-        $this->assertSame(0, $cap->cap_count);
-        $this->assertNull($cap->deleted_at);
-    }
-
-    public function test_live_non_member_is_distinct_from_a_tombstone(): void
-    {
-        $this->postLimits(self::limitsPayload([
-            'members' => ['upserts' => [['family_id' => 'clean', 'exercise_id' => 'clean-and-jerk', 'is_member' => false]]],
-        ]))->assertOk();
-
-        $member = PrismExerciseFamilyMember::query()->where('exercise_id', 'clean-and-jerk')->firstOrFail();
-        $this->assertFalse($member->is_member);
-        $this->assertNull($member->deleted_at);
-    }
-
-    public function test_removing_a_family_leaves_its_member_rows_live(): void
-    {
-        PrismExerciseFamily::create(['gym_id' => 'the-cove', 'family_id' => 'burpees', 'name' => 'Burpees', 'device_id' => 'dev-old']);
-        PrismExerciseFamilyMember::create(['gym_id' => 'the-cove', 'family_id' => 'burpees', 'exercise_id' => 'air-squat', 'is_member' => true, 'device_id' => 'dev-old']);
-
-        $this->postLimits(self::limitsPayload([
-            'families' => ['removals' => [['family_id' => 'burpees']]],
-        ]))->assertOk();
-
-        $this->assertNotNull(PrismExerciseFamily::query()->where('family_id', 'burpees')->firstOrFail()->deleted_at);
-        $this->assertNull(PrismExerciseFamilyMember::query()->where('exercise_id', 'air-squat')->firstOrFail()->deleted_at);
+        $this->assertNotNull(PrismExerciseFamily::query()->where('family_id', 'jump_rope')->sole()->deleted_at);
     }
 
     public function test_family_ids_are_case_and_accent_sensitive(): void
     {
         $this->postLimits(self::limitsPayload([
             'families' => ['upserts' => [
-                ['family_id' => 'burpees', 'name' => 'one', 'cap_count' => null, 'cap_period' => null],
-                ['family_id' => 'Burpees', 'name' => 'two', 'cap_count' => null, 'cap_period' => null],
-                ['family_id' => 'burpées', 'name' => 'three', 'cap_count' => null, 'cap_period' => null],
+                self::family(['family_id' => 'burpees', 'name' => 'one']),
+                self::family(['family_id' => 'Burpees', 'name' => 'two']),
+                self::family(['family_id' => 'burpées', 'name' => 'three']),
             ]],
         ]))->assertOk();
 
         $this->assertSame(3, PrismExerciseFamily::query()->count());
-        $this->assertSame('one', PrismExerciseFamily::query()->where('family_id', 'burpees')->firstOrFail()->name);
-        $this->assertSame('two', PrismExerciseFamily::query()->where('family_id', 'Burpees')->firstOrFail()->name);
-        $this->assertSame('three', PrismExerciseFamily::query()->where('family_id', 'burpées')->firstOrFail()->name);
+        $this->assertSame('one', PrismExerciseFamily::query()->where('family_id', 'burpees')->sole()->name);
+        $this->assertSame('two', PrismExerciseFamily::query()->where('family_id', 'Burpees')->sole()->name);
+        $this->assertSame('three', PrismExerciseFamily::query()->where('family_id', 'burpées')->sole()->name);
     }
 
-    public function test_member_can_name_a_family_with_no_row(): void
+    public function test_an_old_body_with_caps_and_members_is_answered_200_and_those_groups_change_nothing(): void
     {
-        $this->postLimits(self::limitsPayload([
-            'members' => ['upserts' => [['family_id' => 'ghost-family', 'exercise_id' => 'air-squat', 'is_member' => true]]],
-        ]))->assertOk();
+        PrismExerciseFamilyMember::create(['gym_id' => 'the-cove', 'family_id' => 'clean', 'exercise_id' => 'clean-and-jerk', 'is_member' => true, 'device_id' => 'dev-old']);
+        PrismExerciseCap::create(['gym_id' => 'the-cove', 'exercise_id' => 'burpee-box-jump', 'cap_count' => 1, 'cap_period' => 'program', 'device_id' => 'dev-old']);
+        $membersBefore = PrismExerciseFamilyMember::query()->get()->toArray();
+        $capsBefore = PrismExerciseCap::query()->get()->toArray();
 
-        $this->assertSame(1, PrismExerciseFamilyMember::query()->where('family_id', 'ghost-family')->count());
-        $this->assertSame(0, PrismExerciseFamily::query()->count());
+        $this->postLimits([
+            'families' => ['upserts' => [self::family(['family_id' => 'jump_rope', 'name' => 'Jump Rope', 'weekly_limit' => 2])], 'removals' => []],
+            'members' => [
+                'upserts' => [['family_id' => 'squats', 'exercise_id' => 'air-squat', 'is_member' => true]],
+                'removals' => [['family_id' => 'clean', 'exercise_id' => 'clean-and-jerk']],
+            ],
+            'caps' => [
+                'upserts' => [['exercise_id' => 'wall-ball', 'cap_count' => 2, 'cap_period' => 'week']],
+                'removals' => [['exercise_id' => 'burpee-box-jump']],
+            ],
+        ])->assertOk()->assertJsonPath('status', 'ok');
+
+        $this->assertSame($membersBefore, PrismExerciseFamilyMember::query()->get()->toArray());
+        $this->assertSame($capsBefore, PrismExerciseCap::query()->get()->toArray());
+        $this->assertSame(2, PrismExerciseFamily::query()->where('family_id', 'jump_rope')->sole()->weekly_limit);
     }
 
-    public function test_one_exercise_can_belong_to_two_families(): void
+    public function test_old_groups_are_ignored_even_when_they_would_have_been_invalid(): void
     {
-        $this->postLimits(self::limitsPayload([
-            'members' => ['upserts' => [
-                ['family_id' => 'squats', 'exercise_id' => 'air-squat', 'is_member' => true],
-                ['family_id' => 'legs', 'exercise_id' => 'air-squat', 'is_member' => true],
-            ]],
-        ]))->assertOk();
+        $this->postLimits([
+            'families' => ['upserts' => [], 'removals' => []],
+            'members' => 'not a group',
+            'caps' => ['upserts' => [['exercise_id' => 'e', 'cap_count' => -1, 'cap_period' => 'month']]],
+        ])->assertOk();
 
-        $this->postLimits(self::limitsPayload([
-            'members' => ['removals' => [['family_id' => 'squats', 'exercise_id' => 'air-squat']]],
-        ]))->assertOk();
-
-        $this->assertSame(2, PrismExerciseFamilyMember::query()->count());
-        $this->assertNotNull(PrismExerciseFamilyMember::query()->where('family_id', 'squats')->firstOrFail()->deleted_at);
-        $this->assertNull(PrismExerciseFamilyMember::query()->where('family_id', 'legs')->firstOrFail()->deleted_at);
+        $this->assertSame(0, PrismExerciseCap::query()->count());
+        $this->assertSame(0, PrismExerciseFamilyMember::query()->count());
     }
 
-    public function test_failure_part_way_leaves_all_three_tables_unchanged(): void
+    /**
+     * @return array<string, array{0: array<string, mixed>, 1: array{0: ?int, 1: ?int}}>
+     */
+    public static function oldFamilyShapes(): array
     {
-        PrismExerciseFamily::create(['gym_id' => 'the-cove', 'family_id' => 'seeded', 'name' => 'Seeded', 'cap_count' => 1, 'cap_period' => 'week', 'device_id' => 'dev-old']);
-        PrismExerciseFamilyMember::create(['gym_id' => 'the-cove', 'family_id' => 'seeded', 'exercise_id' => 'air-squat', 'is_member' => true, 'device_id' => 'dev-old']);
-        PrismExerciseCap::create(['gym_id' => 'the-cove', 'exercise_id' => 'air-squat', 'cap_count' => 1, 'cap_period' => 'week', 'device_id' => 'dev-old']);
+        return [
+            'weekly cap' => [['cap_count' => 2, 'cap_period' => 'week'], [2, null]],
+            'program cap' => [['cap_count' => 5, 'cap_period' => 'program'], [null, 5]],
+            'zero cap is no limit' => [['cap_count' => 0, 'cap_period' => 'week'], [null, null]],
+            'cap above 99 is held at 99' => [['cap_count' => 150, 'cap_period' => 'week'], [99, null]],
+            'no cap' => [['cap_count' => null, 'cap_period' => null], [null, null]],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $old
+     * @param  array{0: ?int, 1: ?int}  $expected
+     */
+    #[DataProvider('oldFamilyShapes')]
+    public function test_an_old_family_shape_is_read_as_the_new_limits(array $old, array $expected): void
+    {
+        $this->postLimits(self::limitsPayload(['families' => ['upserts' => [
+            array_merge(['family_id' => 'jump_rope', 'name' => 'Jump Rope'], $old),
+        ]]]))->assertOk();
+
+        $family = PrismExerciseFamily::query()->where('family_id', 'jump_rope')->sole();
+        $this->assertSame($expected, [$family->weekly_limit, $family->program_limit]);
+        $this->assertNull($family->min_weeks_between);
+    }
+
+    public function test_new_limit_keys_win_over_old_cap_keys(): void
+    {
+        $this->postLimits(self::limitsPayload(['families' => ['upserts' => [
+            self::family(['family_id' => 'jump_rope', 'weekly_limit' => 3, 'cap_count' => 7, 'cap_period' => 'program']),
+        ]]]))->assertOk();
+
+        $family = PrismExerciseFamily::query()->where('family_id', 'jump_rope')->sole();
+        $this->assertSame(3, $family->weekly_limit);
+        $this->assertNull($family->program_limit);
+    }
+
+    public function test_failure_part_way_leaves_the_families_unchanged(): void
+    {
+        $this->seedFamily('seeded');
 
         $thrown = false;
-        DB::listen(function (QueryExecuted $query) use (&$thrown): void {
-            if (! $thrown && str_contains($query->sql, 'prism_exercise_caps')) {
+        $families = 0;
+        DB::listen(function (QueryExecuted $query) use (&$thrown, &$families): void {
+            if (! $thrown && str_contains($query->sql, 'prism_exercise_families') && ++$families === 2) {
                 $thrown = true;
                 throw new RuntimeException('forced failure');
             }
         });
 
-        $this->postLimits(self::limitsPayload([
-            'families' => ['upserts' => [
-                ['family_id' => 'seeded', 'name' => 'Renamed', 'cap_count' => 1, 'cap_period' => 'week'],
-                ['family_id' => 'second', 'name' => 'Second', 'cap_count' => null, 'cap_period' => null],
-            ]],
-            'members' => ['upserts' => [['family_id' => 'seeded', 'exercise_id' => 'air-squat', 'is_member' => false]]],
-            'caps' => ['upserts' => [['exercise_id' => 'air-squat', 'cap_count' => 5, 'cap_period' => 'week']]],
-        ]))->assertStatus(500);
+        $this->postLimits(self::limitsPayload(['families' => [
+            'upserts' => [self::family(['family_id' => 'seeded', 'name' => 'Renamed', 'weekly_limit' => 9])],
+            'removals' => [['family_id' => 'other']],
+        ]]))->assertStatus(500);
 
         $this->assertTrue($thrown);
-        $this->assertSame(1, PrismExerciseFamily::query()->count());
-        $this->assertSame('Seeded', PrismExerciseFamily::query()->where('family_id', 'seeded')->firstOrFail()->name);
-        $this->assertSame('dev-old', PrismExerciseFamily::query()->where('family_id', 'seeded')->firstOrFail()->device_id);
-        $this->assertTrue(PrismExerciseFamilyMember::query()->where('family_id', 'seeded')->firstOrFail()->is_member);
-        $this->assertSame(1, PrismExerciseCap::query()->where('exercise_id', 'air-squat')->firstOrFail()->cap_count);
+        $family = PrismExerciseFamily::query()->sole();
+        $this->assertSame('Jump Rope', $family->name);
+        $this->assertSame(2, $family->weekly_limit);
+        $this->assertSame('dev-old', $family->device_id);
     }
 
     public function test_response_updated_at_matches_the_feed_row(): void
     {
-        $response = $this->postLimits(self::limitsPayload([
-            'families' => ['upserts' => [['family_id' => 'burpees', 'name' => 'Burpees', 'cap_count' => null, 'cap_period' => null]]],
-        ]));
+        $response = $this->postLimits(self::samplePayload());
         $response->assertOk();
 
         $feed = $this->withHeaders(['X-Device-Id' => 'dev-1'])
@@ -433,6 +381,6 @@ class PrismExerciseLimitsStoreTest extends TestCase
             ->assertJson(['status' => 'error']);
 
         $this->assertStringContainsString($errorKey, $response->json('message'));
-        $this->assertTablesEmpty();
+        $this->assertSame(0, PrismExerciseFamily::query()->count());
     }
 }
