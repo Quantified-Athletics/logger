@@ -453,6 +453,20 @@ class ExerciseLimitsDataMigrationTest extends TestCase
     }
 
     #[Test]
+    public function a_removed_gym_record_with_nothing_to_hold_stays_removed(): void
+    {
+        $this->standard('jump_rope', ['max_per_week' => 1]);
+        $this->gymRow('the-cove', 'jump_rope', ['name' => 'Old Name', 'deleted_at' => '2026-11-02 08:00:00']);
+        $this->cap('the-cove', 'jump_rope', 1, 'week');
+
+        $this->migrate();
+
+        $gymRow = $this->gymRowOf('the-cove', 'jump_rope');
+        $this->assertNotNull($gymRow->deleted_at);
+        $this->assertSame('Old Name', $gymRow->name);
+    }
+
+    #[Test]
     public function the_migrated_records_read_through_the_model(): void
     {
         $this->standard('jump_rope', ['max_per_week' => 1, 'repeat_cooldown' => 2]);

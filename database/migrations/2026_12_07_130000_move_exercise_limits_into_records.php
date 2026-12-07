@@ -27,7 +27,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  *    `families` the record's current families minus the `false` rows plus the `true` rows; none left
  *    clears `families`. On a standard id the gym's row holds a diff, so a value equal to the standard's is
  *    not stored, and a field is cleared only when the standard holds it; a gym with no row gets one, and a
- *    removed row comes back holding only these fields. A gym-only record takes them in its own row and
+ *    removed row comes back holding only these fields, or stays removed when there are none to hold. A gym-only record takes them in its own row and
  *    clears nothing. A row under a merged-away id (`formerIds`) applies to the record it merged into; a
  *    row for an id no live record has, or with an unknown period, is skipped with a printed line.
  *    Tombstones are skipped. A count is printed per gym.
@@ -236,6 +236,7 @@ return new class extends Migration
     {
         $gymRow = Exercise::withTrashed()->where('gym_id', $gymId)->where('canonical_name', $recordId)->first();
         $before = $gymRow === null ? null : $this->gymExercises->feedRecord($gymRow);
+        $isNewOrRemoved = $gymRow === null || $gymRow->trashed();
 
         if ($gymRow === null) {
             $gymRow = new Exercise(['gym_id' => $gymId, 'canonical_name' => $recordId]);
@@ -298,7 +299,7 @@ return new class extends Migration
 
         $gymRow->cleared_fields = $standard === null || $clears === [] ? null : $clears;
 
-        if (! $gymRow->exists && ! $this->holdsAnything($gymRow)) {
+        if ($isNewOrRemoved && ! $this->holdsAnything($gymRow)) {
             return;
         }
 
