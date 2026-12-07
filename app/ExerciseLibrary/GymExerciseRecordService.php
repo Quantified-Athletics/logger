@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
  * `canonical_name`. A row on a standard id holds only what differs from the standard record
  * (`GymRecordDiff`); every other record column is null, meaning "the standard value". A gym-only row
  * holds its whole record. The gym's spellings are
- * `exercise_aliases` rows on the gym row.
+ * `exercise_aliases` rows on the gym row. A row on a standard id may also clear standard fields: its
+ * `clears` (#160, Cue Y2a) is stored in `cleared_fields` and sent after the record fields.
  *
  * Every save and removal that changes the gym's own record (`feedRecord()`) writes one
  * `exercise_library_changes` row with the gym's id, in the same transaction (#91), and the row and its
@@ -105,6 +106,7 @@ class GymExerciseRecordService
             );
         }
 
+        $row->cleared_fields = $fields[RecordFields::CLEARS] ?? null;
         $row->deleted_at = null;
         $row->retired_at = null;
         $row->updated_at = $at;
@@ -279,7 +281,7 @@ class GymExerciseRecordService
 
     /**
      * The record a gym row holds, in the feed's shape, whether or not the feed sends it: what a retired
-     * row's logs still read (#97).
+     * row's logs still read (#97). The row's `clears` follows the record fields when it names any.
      *
      * @return array<string, mixed>
      */
@@ -303,6 +305,10 @@ class GymExerciseRecordService
             $record[$field] = $definition['kind'] === RecordFields::KIND_TIMESTAMP
                 ? $value->copy()->utc()->format('Y-m-d\TH:i:s.v\Z')
                 : $value;
+        }
+
+        if (! empty($row->cleared_fields)) {
+            $record[RecordFields::CLEARS] = $row->cleared_fields;
         }
 
         return $record;

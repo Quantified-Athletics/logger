@@ -6,6 +6,7 @@ use App\ExerciseLibrary\ExerciseLibraryChangeSource;
 use App\ExerciseLibrary\ExerciseLibraryOpsRefusedException;
 use App\ExerciseLibrary\ExerciseLibraryOpsService;
 use App\ExerciseLibrary\GymExerciseRecordService;
+use App\ExerciseLibrary\RecordFields;
 use App\Models\Exercise;
 use App\Models\ExerciseAlias;
 use App\Models\LiftLog;
@@ -95,7 +96,8 @@ class MergeGymEditIntoStandardAction
      * The gym row's record fields for the standard's `update` op, with the merged aliases. A list field
      * the gym row stores as empty means the standard value and is left out (#108), so it never empties
      * the standard's list. A renamed gym edit keeps the standard's old name as an alias; the new name is
-     * no alias of itself.
+     * no alias of itself. A field the gym clears (#160) and doesn't set is removed from the standard (a
+     * null in the op), so the standard reads as the gym's record did.
      *
      * @param  array<string, mixed>  $gymRecord
      * @return array<string, mixed>
@@ -103,7 +105,13 @@ class MergeGymEditIntoStandardAction
     private function mergedFields(array $gymRecord, Exercise $standard): array
     {
         $set = GymExerciseRecordService::withoutEmptyLists($gymRecord);
-        unset($set['id']);
+        unset($set['id'], $set[RecordFields::CLEARS]);
+
+        foreach ($gymRecord[RecordFields::CLEARS] ?? [] as $cleared) {
+            if (! array_key_exists($cleared, $set)) {
+                $set[$cleared] = null;
+            }
+        }
 
         $name = $set['name'] ?? $standard->name;
         $renamed = $this->renamesStandard($set, $standard);

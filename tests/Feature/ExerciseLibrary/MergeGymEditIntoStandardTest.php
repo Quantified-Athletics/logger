@@ -170,11 +170,11 @@ class MergeGymEditIntoStandardTest extends TestCase
             'aliases' => ['DB Carry', 'Farmer Walk', 'kb carry'],
             'equipment' => ['kettlebells'],
             'video' => 'https://example.test/carry',
-            'maxPerWeek' => 3,
+            'weeklyLimit' => 3,
             'primaryMuscles' => ['grip', 'traps'],
         ]);
         $held = app(GymExerciseRecordService::class)->storedRecord($row);
-        $this->assertSame(['id', 'aliases', 'equipment', 'primaryMuscles', 'maxPerWeek', 'video'], array_keys($held), 'The gym row holds only its diff.');
+        $this->assertSame(['id', 'aliases', 'equipment', 'primaryMuscles', 'weeklyLimit', 'video'], array_keys($held), 'The gym row holds only its diff.');
         $since = ExerciseLibraryChange::currentVersion();
 
         $this->merge($row)
@@ -303,7 +303,7 @@ class MergeGymEditIntoStandardTest extends TestCase
     {
         $this->standard();
         $row = $this->gymEdit('flagship', ['video' => 'https://example.test/carry']);
-        $cove = $this->gymEdit('the-cove', ['name' => 'Cove Carry', 'maxPerWeek' => 1]);
+        $cove = $this->gymEdit('the-cove', ['name' => 'Cove Carry', 'weeklyLimit' => 1]);
         $coveBefore = app(GymExerciseRecordService::class)->storedRecord($cove);
         $since = ExerciseLibraryChange::currentVersion();
 

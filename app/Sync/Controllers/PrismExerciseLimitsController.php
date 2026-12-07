@@ -17,7 +17,8 @@ class PrismExerciseLimitsController
     }
 
     /**
-     * Store or update Prism exercise families, family memberships and exercise caps, and write tombstones for removals.
+     * Store or update a gym's exercise families and write tombstones for removals. Old `caps` and `members`
+     * groups are ignored.
      */
     public function store(StorePrismExerciseLimitsRequest $request, string $gym): JsonResponse
     {
@@ -27,9 +28,8 @@ class PrismExerciseLimitsController
 
         $updatedAt = $this->upsertLimitsAction->execute(
             $gym,
-            $request->validated('families'),
-            $request->validated('members'),
-            $request->validated('caps'),
+            $request->familyUpserts(),
+            $request->familyRemovals(),
             $deviceId,
         );
 

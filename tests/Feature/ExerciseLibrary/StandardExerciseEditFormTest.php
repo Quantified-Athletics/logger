@@ -30,7 +30,7 @@ class StandardExerciseEditFormTest extends TestCase
             'user_id' => null,
             'video' => 'squat.mp4',
             'primary_muscles' => ['quads'],
-            'max_per_week' => 2,
+            'weekly_limit' => 2,
         ]);
         ExerciseAlias::create(['user_id' => null, 'exercise_id' => $exercise->id, 'alias_name' => 'Squat']);
 
@@ -97,7 +97,7 @@ class StandardExerciseEditFormTest extends TestCase
             'primary_muscles' => 'quads, glutes',
             'equipment' => 'band|cable-machine, wall',
             'regions_loaded' => "lower=heavy\nupper=",
-            'max_per_week' => '3',
+            'weekly_limit' => '3',
             'generator_eligible' => 'true',
             'reason' => 'fuller record',
         ]);
@@ -118,7 +118,7 @@ class StandardExerciseEditFormTest extends TestCase
         $this->assertSame(['quads', 'glutes'], $row->after['primaryMuscles']);
         $this->assertSame([['band', 'cable-machine'], 'wall'], $row->after['equipment']);
         $this->assertSame(['lower' => 'heavy', 'upper' => null], $row->after['regionsLoaded']);
-        $this->assertSame(3, $row->after['maxPerWeek']);
+        $this->assertSame(3, $row->after['weeklyLimit']);
         $this->assertTrue($row->after['generatorEligible']);
         $this->assertSame(['BB Squat', 'Squat'], $row->after['aliases']);
         $this->assertSame(1, ExerciseLibraryChange::currentVersion());
@@ -137,7 +137,7 @@ class StandardExerciseEditFormTest extends TestCase
             'aliases' => 'Squat',
             'video' => 'squat.mp4',
             'primary_muscles' => 'quads',
-            'max_per_week' => '2',
+            'weekly_limit' => '2',
             'motion' => 'squat',
             'description' => $exercise->description,
             'reason' => 'add a motion',
@@ -172,12 +172,12 @@ class StandardExerciseEditFormTest extends TestCase
             'name' => 'Barbell Back Squat',
             'log_type' => 'barbell',
             'description' => 'Changed',
-            'max_per_week' => 'lots',
+            'weekly_limit' => 'lots',
             'reason' => 'bad number',
         ]);
 
         $response->assertSessionHasErrors('library');
-        $this->assertStringContainsString('maxPerWeek holds', session('errors')->first('library'));
+        $this->assertStringContainsString('weeklyLimit holds', session('errors')->first('library'));
         $this->assertSame('Back Squat', $exercise->fresh()->name);
         $this->assertNotSame('Changed', $exercise->fresh()->description);
         $this->assertSame(0, ExerciseLibraryChange::query()->count());

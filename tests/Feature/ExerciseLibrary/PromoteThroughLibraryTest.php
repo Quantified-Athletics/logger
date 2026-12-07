@@ -44,7 +44,7 @@ class PromoteThroughLibraryTest extends TestCase
             'log_type' => 'machine',
             'user_id' => $owner->id,
             'primary_muscles' => ['biceps'],
-            'max_per_week' => 2,
+            'weekly_limit' => 2,
         ]);
     }
 
@@ -83,7 +83,7 @@ class PromoteThroughLibraryTest extends TestCase
         $this->assertSame('Bicep Curl Machine', $row->after['name']);
         $this->assertArrayNotHasKey('logType', $row->after);
         $this->assertSame(['biceps'], $row->after['primaryMuscles']);
-        $this->assertSame(2, $row->after['maxPerWeek']);
+        $this->assertSame(2, $row->after['weeklyLimit']);
         $this->assertSame($since + 1, ExerciseLibraryChange::currentVersion());
 
         Sanctum::actingAs(User::factory()->create(), ['*']);
@@ -144,12 +144,12 @@ class PromoteThroughLibraryTest extends TestCase
     public function a_promote_the_ops_service_refuses_shows_its_message_and_changes_nothing(): void
     {
         $exercise = $this->usersExercise();
-        $exercise->forceFill(['max_per_week' => -1])->save();
+        $exercise->forceFill(['weekly_limit' => 0])->save();
 
         $response = $this->actingAs($this->admin(true))->post(route('exercises.promote', $exercise), ['reason' => 'a common machine']);
 
         $response->assertSessionHasErrors('library');
-        $this->assertStringContainsString('maxPerWeek holds -1', session('errors')->first('library'));
+        $this->assertStringContainsString('weeklyLimit holds 0', session('errors')->first('library'));
         $this->assertSame($exercise->user_id, $exercise->fresh()->user_id);
         $this->assertSame(0, ExerciseLibraryChange::query()->count());
     }

@@ -199,9 +199,10 @@ class ExerciseFormService
                 $this->recordField($form, $field, $definition, $value, null);
             }
         } else {
+            $cleared = $gymRecord[RecordFields::CLEARS] ?? [];
             $isSetByGym = fn (string $field): bool => $field === 'aliases'
                 ? ($gymRecord['aliases'] ?? []) !== []
-                : array_key_exists($field, $gymRecord);
+                : array_key_exists($field, $gymRecord) || in_array($field, $cleared, true);
 
             $form->section("Set by {$gymName}");
             foreach (UpdateGymExerciseRequest::formFields() as $field => $definition) {
@@ -209,7 +210,7 @@ class ExerciseFormService
                     continue;
                 }
 
-                $this->recordField($form, $field, $definition, $gymRecord[$field], $this->standardDescription($definition['kind'], $standardRecord[$field] ?? null));
+                $this->recordField($form, $field, $definition, $gymRecord[$field] ?? null, $this->standardDescription($definition['kind'], $standardRecord[$field] ?? null));
                 if ($field !== 'aliases') {
                     $form->checkboxField('use_standard_'.$definition['column'], 'Use the standard value', false);
                 }

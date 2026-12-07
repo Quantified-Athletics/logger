@@ -20,6 +20,8 @@ Architectural principles specific to this Laravel app. These apply to all work, 
   once `workouts` and still holds `workouts_user_id_foreign`, so a later `workouts` table can't take the default
   name. A migration that recreates a table passes the names the schema really has. SQLite doesn't see this: run
   the `down()` on MySQL.
+- **SQLite doesn't enforce a column's size or type.** A value too big for a small integer column passes the tests
+  and fails the write on MySQL. Every path that writes such a column checks the range, sync pushes included.
 - **A unique index counts soft-deleted rows.** Before repointing or creating a row under a unique key (such as
   one user alias per user and exercise), look with `withTrashed()` too: a query that sees only live rows passes,
   and the write then fails.

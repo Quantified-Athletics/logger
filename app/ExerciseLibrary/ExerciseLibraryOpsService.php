@@ -403,6 +403,8 @@ class ExerciseLibraryOpsService
 
             if (! $this->valueFits($definition['kind'], $value)) {
                 $refusals[] = "{$label}: {$field} holds ".json_encode($value).", not a {$definition['kind']}.";
+            } elseif ($definition['kind'] === RecordFields::KIND_INTEGER && ! RecordFields::inRange($definition, $value)) {
+                $refusals[] = "{$label}: {$field} holds {$value}, outside ".($definition['min'] ?? 0).'–'.($definition['max'] ?? 'any').'.';
             }
         }
 
@@ -413,7 +415,7 @@ class ExerciseLibraryOpsService
     {
         return match ($kind) {
             RecordFields::KIND_STRING => is_string($value) && $value !== '',
-            RecordFields::KIND_INTEGER => is_int($value) && $value >= 0,
+            RecordFields::KIND_INTEGER => is_int($value),
             RecordFields::KIND_BOOLEAN => is_bool($value),
             RecordFields::KIND_TIMESTAMP => is_string($value) && strtotime($value) !== false,
             RecordFields::KIND_ALIASES => $this->isListOfStrings($value),

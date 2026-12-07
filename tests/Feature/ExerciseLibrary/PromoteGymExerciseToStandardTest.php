@@ -71,7 +71,7 @@ class PromoteGymExerciseToStandardTest extends TestCase
             'aliases' => ['SB Shoulder'],
             'equipment' => ['sandbag'],
             'primaryMuscles' => ['glutes', 'back'],
-            'maxPerWeek' => 2,
+            'weeklyLimit' => 2,
             ...$extra,
         ], null, Carbon::now(), ExerciseLibraryChangeSource::Prism);
     }
@@ -161,7 +161,7 @@ class PromoteGymExerciseToStandardTest extends TestCase
         $this->assertSame('every gym carries sandbags', $add->reason);
         $this->assertSame('Sandbag Shoulder', $add->after['name']);
         $this->assertSame(['sandbag'], $add->after['equipment']);
-        $this->assertSame(2, $add->after['maxPerWeek']);
+        $this->assertSame(2, $add->after['weeklyLimit']);
         $this->assertSame(['SB Shoulder'], $add->after['aliases']);
         $this->assertGreaterThan($since, ExerciseLibraryChange::currentVersion());
 

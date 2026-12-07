@@ -14,8 +14,14 @@ namespace App\ExerciseLibrary;
  * case-insensitively; a standard alias missing from the gym's record is not a removal. On an id no
  * standard record has, the whole record is the gym's.
  *
+ * A gym record on a standard id may carry `clears` (#160, `docs/cue.md` §15.7 Y2a): the record fields
+ * whose standard value the gym removes. The diff keeps them sorted and once each, and only those the
+ * standard record holds (a value other than null or an empty list) and a gym may clear
+ * (`RecordFields::isClearable`); a gym-only record keeps none. A field both cleared and set keeps its set
+ * value even when it equals the standard's, since the clear would otherwise remove it.
+ *
  * The result holds the gym's fields under their record names, in the record's field order, with
- * `aliases` always present.
+ * `aliases` always present, then `clears` when it names any field.
  */
 class GymRecordDiff
 {
@@ -27,6 +33,7 @@ class GymRecordDiff
     public static function of(array $gymRecord, ?array $standardRecord): array
     {
         $fields = [];
+        $clears = $standardRecord === null ? [] : self::clears($gymRecord[RecordFields::CLEARS] ?? [], $standardRecord);
 
         foreach (RecordFields::SETTABLE as $field => $definition) {
             if ($definition['kind'] === RecordFields::KIND_ALIASES) {
@@ -51,19 +58,50 @@ class GymRecordDiff
                 continue;
             }
 
-            if ($value === null || self::isEmptyList($definition['kind'], $value)
-                || self::same($definition['kind'], $value, $standardRecord[$field] ?? null)) {
+            if ($value === null || self::isEmptyList($definition['kind'], $value)) {
+                continue;
+            }
+
+            if (! in_array($field, $clears, true) && self::same($definition['kind'], $value, $standardRecord[$field] ?? null)) {
                 continue;
             }
 
             $fields[$field] = $value;
         }
 
+        if ($clears !== []) {
+            $fields[RecordFields::CLEARS] = $clears;
+        }
+
         return $fields;
     }
 
     /**
-     * The record's keys that are neither a record field nor `id`, in the record's order.
+     * The fields of a gym's `clears` that it may clear and the standard record holds, sorted, once each.
+     *
+     * @param  array<string, mixed>  $standardRecord
+     * @return list<string>
+     */
+    private static function clears(mixed $clears, array $standardRecord): array
+    {
+        if (! is_array($clears)) {
+            return [];
+        }
+
+        $kept = array_values(array_unique(array_filter(
+            $clears,
+            fn (mixed $field): bool => is_string($field) && RecordFields::isClearable($field)
+                && ($standardRecord[$field] ?? null) !== null && $standardRecord[$field] !== [],
+        )));
+        sort($kept);
+
+        return $kept;
+    }
+
+    /**
+     * The record's keys that are neither a record field, `id` nor `clears`, in the record's order. A retired limit
+     * field (`RecordFields::RETIRED_FIELDS`) isn't one of them: `of()` drops it like any key it doesn't
+     * read, so a record from an un-updated Prism still saves.
      *
      * @param  array<string, mixed>  $record
      * @return list<string>
@@ -72,7 +110,8 @@ class GymRecordDiff
     {
         return array_values(array_filter(
             array_map('strval', array_keys($record)),
-            fn (string $key): bool => $key !== 'id' && ! array_key_exists($key, RecordFields::SETTABLE),
+            fn (string $key): bool => $key !== 'id' && $key !== RecordFields::CLEARS && ! array_key_exists($key, RecordFields::SETTABLE)
+                && ! in_array($key, RecordFields::RETIRED_FIELDS, true),
         ));
     }
 

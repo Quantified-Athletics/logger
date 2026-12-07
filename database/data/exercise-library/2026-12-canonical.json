@@ -64,7 +64,6 @@
           "strength"
         ],
         "category": "Core · Rotation",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10",
@@ -110,7 +109,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5-8",
@@ -146,8 +144,7 @@
           "conditioning"
         ],
         "category": "Bodyweight · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "9",
@@ -189,7 +186,6 @@
           "gymnastics"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-15"
@@ -233,7 +229,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "4",
@@ -289,8 +284,7 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "3",
@@ -345,7 +339,6 @@
           "conditioning"
         ],
         "category": "Power · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -419,7 +412,6 @@
           "rotational"
         ],
         "category": "Core · Rotation",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "8-10",
@@ -456,7 +448,6 @@
           "isolation"
         ],
         "category": "Isolation · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "30s",
@@ -497,7 +488,6 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-15"
@@ -542,7 +532,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -604,7 +593,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-12",
@@ -663,8 +651,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Compound",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "video": "https://www.youtube.com/watch?v=OCg3UXgzftc",
         "generatorEligible": false,
         "historicReps": [
@@ -718,7 +705,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "3",
@@ -775,8 +761,7 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "3",
@@ -837,8 +822,7 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "4-6",
@@ -876,7 +860,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=6gGFnXo_BQ0",
         "generatorEligible": true,
         "createdAt": "2026-04-24T17:13:53.635Z"
@@ -919,7 +902,6 @@
           "conditioning"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-07-24T16:16:54.135Z"
       },
@@ -959,8 +941,7 @@
           "strength"
         ],
         "category": "Functional · Stability",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "10"
@@ -998,8 +979,7 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "3",
@@ -1109,7 +1089,6 @@
           "cardio"
         ],
         "category": "Conditioning · Engine",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "2",
@@ -1161,7 +1140,6 @@
           "conditioning"
         ],
         "category": "Conditioning · Plyometric",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "2",
@@ -1210,7 +1188,6 @@
           "conditioning"
         ],
         "category": "Plyometric · Power",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "3",
@@ -1258,7 +1235,6 @@
           "gymnastics"
         ],
         "category": "Compound · Upper Body",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=EgY9WFxPFNU",
         "generatorEligible": true,
         "historicReps": [
@@ -1313,7 +1289,6 @@
           "conditioning"
         ],
         "category": "Conditioning · Plyometric",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5",
@@ -1353,8 +1328,7 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible"
@@ -1386,7 +1360,6 @@
           "conditioning"
         ],
         "category": "Conditioning · Plyometric",
-        "maxPerWeek": 2,
         "generatorEligible": false,
         "createdAt": "2026-07-24T18:57:34.987Z"
       },
@@ -1428,8 +1401,7 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, repeatCooldown, generatorEligible"
@@ -1459,7 +1431,6 @@
           "burpees"
         ],
         "category": "Conditioning · Plyometric",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan §5.2: the canonical record's logType, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible"
@@ -1485,7 +1456,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10"
@@ -1522,7 +1492,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=auBLPXO8Fww",
         "generatorEligible": true,
         "historicReps": [
@@ -1567,7 +1536,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "4"
@@ -1600,7 +1568,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -1631,7 +1598,6 @@
           "strength"
         ],
         "category": "Isolation · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -1664,7 +1630,6 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -1705,7 +1670,6 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible"
@@ -1741,7 +1705,6 @@
           "cardio"
         ],
         "category": "Conditioning · Engine",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8",
@@ -1772,7 +1735,6 @@
           "cardio"
         ],
         "category": "Conditioning · Engine",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -1836,7 +1798,6 @@
           "cardio"
         ],
         "category": "Conditioning · Engine",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "3",
@@ -1901,7 +1862,6 @@
           "strength"
         ],
         "category": "Isolation · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -1955,8 +1915,7 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "video": "https://www.youtube.com/watch?v=9vFzQxEB9oU",
         "generatorEligible": true,
         "historicReps": [
@@ -2002,8 +1961,7 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -2041,7 +1999,6 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -2088,7 +2045,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=AyPTCEXTjOo",
         "generatorEligible": false
       },
@@ -2134,7 +2090,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible"
@@ -2164,7 +2119,6 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -2204,7 +2158,6 @@
           "isolation"
         ],
         "category": "Isolation · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10-15"
@@ -2254,7 +2207,6 @@
           "jerk"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10"
@@ -2286,7 +2238,7 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's logType, equipment, primaryMuscles, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible"
@@ -2318,7 +2270,7 @@
           "clean"
         ],
         "category": "Olympic · Complex",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": false,
         "createdAt": "2026-09-08T00:29:54.626Z",
         "members": [
@@ -2357,7 +2309,7 @@
           "clean"
         ],
         "category": "Olympic · Complex",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": false,
         "createdAt": "2026-09-08T00:29:54.626Z",
         "members": [
@@ -2396,8 +2348,7 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6",
@@ -2435,7 +2386,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-15"
@@ -2498,7 +2448,6 @@
           "elbow_plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "modifier": "/side"
       },
@@ -2535,7 +2484,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "1",
@@ -2583,7 +2531,6 @@
           "gymnastics"
         ],
         "category": "Core · Rotation",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5-10",
@@ -2656,7 +2603,6 @@
           "strength"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -2713,8 +2659,7 @@
           "strength"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -2763,7 +2708,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "6-8",
@@ -2821,7 +2765,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -2868,7 +2811,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -2934,7 +2876,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -2982,7 +2923,6 @@
           "jerk"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10"
@@ -3021,7 +2961,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5-6",
@@ -3064,7 +3003,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10",
@@ -3101,7 +3039,6 @@
           "isolation"
         ],
         "category": "Isolation · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-12",
@@ -3163,8 +3100,7 @@
           "strength"
         ],
         "category": "Isolation · Glutes",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -3208,8 +3144,7 @@
           "snatch"
         ],
         "category": "Power · Full Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "3"
@@ -3265,8 +3200,7 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "4-6",
@@ -3336,7 +3270,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "1",
@@ -3391,7 +3324,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "20"
@@ -3435,7 +3367,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10"
@@ -3489,7 +3420,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5",
@@ -3536,7 +3466,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10"
@@ -3595,7 +3524,6 @@
           "isolation"
         ],
         "category": "Isolation · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5-6",
@@ -3647,8 +3575,7 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "3"
@@ -3701,8 +3628,7 @@
           "strength"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -3769,7 +3695,6 @@
           "snatch"
         ],
         "category": "Olympic · Unilateral",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "2",
@@ -3835,8 +3760,7 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "4",
@@ -3894,7 +3818,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10"
@@ -3948,8 +3871,7 @@
           "strength"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -3990,8 +3912,7 @@
           "strength"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false,
         "historicReps": [
           "3",
@@ -4065,8 +3986,7 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -4128,7 +4048,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10",
@@ -4174,8 +4093,7 @@
           "strength"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "4-5",
@@ -4233,7 +4151,6 @@
           "jerk"
         ],
         "category": "Power · Full Body",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=fbJKXfCI-JA",
         "generatorEligible": true,
         "historicReps": [
@@ -4285,7 +4202,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -4328,8 +4244,8 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 1,
-        "repeatCooldown": 0,
+        "weeklyLimit": 1,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "2-3",
@@ -4378,7 +4294,6 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.996Z"
       },
@@ -4419,7 +4334,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=qbRbM6d5ddM",
         "generatorEligible": true
       },
@@ -4457,7 +4371,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-07-24T18:57:34.986Z"
       },
@@ -4497,7 +4410,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=B68Foe2DkfI",
         "generatorEligible": true,
         "historicReps": [
@@ -4543,8 +4455,7 @@
           "gymnastics"
         ],
         "category": "Compound · Upper Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "video": "https://www.youtube.com/watch?v=o2qX3Zb5mvg",
         "generatorEligible": true,
         "historicReps": [
@@ -4591,7 +4502,6 @@
           "cardio"
         ],
         "category": "Conditioning · Skill",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=9FLc4h5mhrk",
         "generatorEligible": false,
         "historicReps": [
@@ -4653,8 +4563,7 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -4704,8 +4613,7 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -4755,7 +4663,6 @@
           "isolation"
         ],
         "category": "Isolation · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -4805,8 +4712,7 @@
           "strength"
         ],
         "category": "Compound · Power",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "5",
@@ -4895,8 +4801,7 @@
           "pull_h"
         ],
         "category": "Corrective · Posterior Chain",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -4954,8 +4859,7 @@
           "strength"
         ],
         "category": "Functional · Grip",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, coreMuscles, coreMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible"
@@ -4992,8 +4896,7 @@
           "strength"
         ],
         "category": "Isolation · Glutes",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -5046,7 +4949,6 @@
           "gymnastics"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10"
@@ -5087,7 +4989,6 @@
           "isolation"
         ],
         "category": "Isolation · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10"
@@ -5133,7 +5034,6 @@
           "strength"
         ],
         "category": "Compound · Quad Dominant",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "1",
@@ -5182,7 +5082,6 @@
           "strength"
         ],
         "category": "Compound · Quad Dominant",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-07-24T18:57:34.987Z"
       },
@@ -5216,7 +5115,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's aliases, formerIds, logType, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, category, maxPerWeek, generatorEligible"
@@ -5243,7 +5141,6 @@
           "strength"
         ],
         "category": "Isolation · Glutes",
-        "maxPerWeek": 4,
         "generatorEligible": true,
         "createdAt": "2026-06-17T18:54:48.650Z"
       },
@@ -5276,7 +5173,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 4,
         "generatorEligible": false,
         "historicReps": [
           "10-15"
@@ -5301,7 +5197,6 @@
           "strength"
         ],
         "category": "Isolation · Glutes",
-        "maxPerWeek": 4,
         "generatorEligible": true,
         "createdAt": "2026-06-17T18:54:48.650Z"
       },
@@ -5326,7 +5221,6 @@
           "strength"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -5368,7 +5262,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-09-20T16:13:13.484Z"
       },
@@ -5416,8 +5309,7 @@
           "conditioning"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "3",
@@ -5470,7 +5362,6 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6"
@@ -5515,8 +5406,7 @@
           "strength"
         ],
         "category": "Compound · Back (per side)",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "video": "https://youtu.be/Prwa0uFbSYU?si=ytdsv3IoqQ6C_ksE",
         "generatorEligible": true,
         "historicReps": [
@@ -5564,7 +5454,6 @@
           "strength"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, generatorEligible"
@@ -5611,7 +5500,6 @@
           "strength"
         ],
         "category": "Core · Rotation",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-12"
@@ -5674,7 +5562,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "3",
@@ -5737,7 +5624,6 @@
           "overhead_hold"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan §5.2: handstand_hold is a record Logger lacks; handstand merge into it"
@@ -5771,7 +5657,6 @@
           "overhead_hold"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible"
@@ -5818,7 +5703,6 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "1",
@@ -5870,7 +5754,7 @@
           "snatch"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible"
@@ -5918,7 +5802,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=_jLskVdzS4o",
         "generatorEligible": true,
         "historicReps": [
@@ -5954,7 +5837,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=jJaP6Zed0LI",
         "generatorEligible": true,
         "historicReps": [
@@ -5991,7 +5873,6 @@
           "isolation"
         ],
         "category": "Isolation · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -6036,8 +5917,7 @@
           "strength"
         ],
         "category": "Compound · Glutes",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "5-6",
@@ -6088,7 +5968,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "8-10",
@@ -6129,7 +6008,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10"
@@ -6164,7 +6042,6 @@
           "gymnastics"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=4xRpGgttca8",
         "generatorEligible": true,
         "historicReps": [
@@ -6212,7 +6089,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10-12",
@@ -6261,7 +6137,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=FdgJ9jZIT-Q",
         "generatorEligible": false
       },
@@ -6307,8 +6182,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "video": "https://www.youtube.com/watch?v=0wDEO6shVjc",
         "generatorEligible": true,
         "historicReps": [
@@ -6362,7 +6236,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10"
@@ -6395,7 +6268,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "4-5",
@@ -6438,7 +6310,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -6477,7 +6348,6 @@
           "conditioning"
         ],
         "category": "Conditioning · Plyometric",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan §5.2: jumping_air_squat is a record Logger lacks; squat_jumps merge into it"
@@ -6520,7 +6390,6 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-12"
@@ -6567,7 +6436,6 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10"
@@ -6615,7 +6483,6 @@
           "strength"
         ],
         "category": "Core · Anti-Extension",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-09-27T18:10:57.818Z"
       },
@@ -6651,7 +6518,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8"
@@ -6695,8 +6561,7 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible"
@@ -6745,8 +6610,7 @@
           "conditioning"
         ],
         "category": "Power · Posterior Chain",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "2",
@@ -6795,7 +6659,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-07-24T18:57:34.987Z"
       },
@@ -6838,7 +6701,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Core · Strength",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=CMEuSfYf1Eg",
         "generatorEligible": false,
         "createdAt": "2026-04-24T22:49:34.637Z"
@@ -6887,8 +6749,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Upper Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false,
         "historicReps": [
           "21"
@@ -6936,7 +6797,6 @@
           "rotational_ball_slams"
         ],
         "category": "Core · Power",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, families, category, maxPerWeek, generatorEligible"
@@ -6971,7 +6831,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan §5.2: l_sit is a record Logger lacks; l_sit_tucked_floor merge into it"
@@ -7008,7 +6867,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Core",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=cu0fHp8HCDo",
         "generatorEligible": true,
         "createdAt": "2026-04-24T23:21:37.888Z"
@@ -7066,7 +6924,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Core",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-07-24T18:57:34.987Z"
       },
@@ -7106,8 +6963,7 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -7155,8 +7011,7 @@
           "strength"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -7198,8 +7053,7 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -7294,8 +7148,7 @@
           "strength"
         ],
         "category": "Compound · Upper Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "video": "https://www.youtube.com/watch?v=pZjQiDVepaA",
         "generatorEligible": true,
         "historicReps": [
@@ -7340,7 +7193,6 @@
           "conditioning"
         ],
         "category": "Conditioning · Plyometric",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "20"
@@ -7390,8 +7242,7 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -7435,7 +7286,6 @@
           "strength"
         ],
         "category": "Core · Power",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "5-6",
@@ -7475,7 +7325,6 @@
           "isolation"
         ],
         "category": "Isolation · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -7509,7 +7358,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-12"
@@ -7539,7 +7387,6 @@
           "isolation"
         ],
         "category": "Isolation · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -7572,7 +7419,6 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -7628,8 +7474,7 @@
           "strength"
         ],
         "category": "Functional · Stability",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false,
         "modifier": "/side",
         "createdAt": "2026-09-04T18:43:08.958Z"
@@ -7670,8 +7515,7 @@
           "strength"
         ],
         "category": "Functional · Stability",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false,
         "modifier": "/side",
         "createdAt": "2026-09-04T18:43:08.957Z"
@@ -7707,7 +7551,6 @@
           "snatch"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-07-24T18:57:34.987Z"
       },
@@ -7761,8 +7604,7 @@
           "overhead_hold"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "5"
@@ -7808,7 +7650,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10",
@@ -7845,7 +7686,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-03T18:12:34.415Z"
       },
@@ -7881,7 +7721,6 @@
           "strength"
         ],
         "category": "Core · Power",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10"
@@ -7915,8 +7754,7 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible"
@@ -7959,7 +7797,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8",
@@ -7998,7 +7835,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=qDcniqddTeE",
         "generatorEligible": true,
         "historicReps": [
@@ -8040,7 +7876,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "1",
@@ -8090,7 +7925,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=C6At19Q9i2Q",
         "generatorEligible": true,
         "historicReps": [
@@ -8133,7 +7967,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan §5.2: the canonical record's aliases, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible"
@@ -8177,7 +8010,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, laterality, category, maxPerWeek, generatorEligible"
@@ -8229,7 +8061,6 @@
           "overhead_hold"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5",
@@ -8269,7 +8100,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-12",
@@ -8319,7 +8149,6 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=KwYJTpQ_x5A",
         "generatorEligible": true,
         "historicReps": [
@@ -8370,7 +8199,6 @@
           "snatch"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible"
@@ -8403,7 +8231,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -8444,7 +8271,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -8473,7 +8299,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10-15"
@@ -8526,7 +8351,7 @@
           "jerk"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": true,
         "historicReps": [
           "1",
@@ -8571,8 +8396,7 @@
           "strength"
         ],
         "category": "Compound · Power",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "2-3",
@@ -8637,7 +8461,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "1",
@@ -8702,7 +8525,7 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": true,
         "historicReps": [
           "4",
@@ -8754,8 +8577,7 @@
           "strength"
         ],
         "category": "Compound · Full Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "5-8",
@@ -8770,7 +8592,7 @@
       "id": "rest",
       "set": {
         "category": "Recovery",
-        "maxPerWeek": 7,
+        "suggestable": false,
         "generatorEligible": false,
         "historicReps": [
           "1"
@@ -8809,7 +8631,6 @@
           "strength"
         ],
         "category": "Isolation · Back",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -8854,7 +8675,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's aliases, formerIds, primaryMuscles, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, families, category, maxPerWeek, generatorEligible"
@@ -8890,8 +8710,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Upper Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "video": "https://www.youtube.com/watch?v=EznLCDBAPIU",
         "generatorEligible": true,
         "historicReps": [
@@ -8949,7 +8768,6 @@
           "gymnastics"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -8996,7 +8814,6 @@
           "gymnastics"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=sEAOZc77wk8",
         "generatorEligible": true,
         "historicReps": [
@@ -9058,7 +8875,6 @@
           "rotational_ball_slams"
         ],
         "category": "Power · Core",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "8-10",
@@ -9103,7 +8919,6 @@
           "cardio"
         ],
         "category": "Conditioning · Engine",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-09-02T21:42:31.107Z"
       },
@@ -9151,7 +8966,6 @@
           "isolation"
         ],
         "category": "Isolation · Hamstrings",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -9206,7 +9020,6 @@
           "cardio"
         ],
         "category": "Conditioning · Engine",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "30-40",
@@ -9254,7 +9067,6 @@
           "strength"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "3",
@@ -9303,7 +9115,6 @@
           "strength"
         ],
         "category": "Functional · Core",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "modifier": "/side"
       },
@@ -9346,8 +9157,7 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "3",
@@ -9401,7 +9211,6 @@
           "strength"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -9436,7 +9245,6 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -9493,7 +9301,6 @@
           "strength"
         ],
         "category": "Compound · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "1",
@@ -9552,7 +9359,6 @@
           "strength"
         ],
         "category": "Compound · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10",
@@ -9595,7 +9401,6 @@
           "elbow_plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "15"
@@ -9638,7 +9443,6 @@
           "elbow_plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -9679,7 +9483,6 @@
           "elbow_plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -9724,8 +9527,7 @@
           "overhead_hold"
         ],
         "category": "Functional · Stability",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false,
         "modifier": "/side",
         "createdAt": "2026-09-04T18:43:08.958Z"
@@ -9779,8 +9581,7 @@
           "overhead_hold"
         ],
         "category": "Functional · Stability",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false,
         "modifier": "/side",
         "createdAt": "2026-09-04T18:43:08.958Z"
@@ -9823,7 +9624,6 @@
           "overhead_hold"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=XloaOPf1MTk",
         "generatorEligible": true,
         "historicReps": [
@@ -9866,7 +9666,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10"
@@ -9911,7 +9710,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -9944,7 +9742,6 @@
           "cardio"
         ],
         "category": "Conditioning · Skill",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=hCuXYrTOMxI",
         "generatorEligible": true,
         "historicReps": [
@@ -9995,7 +9792,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6",
@@ -10035,7 +9831,6 @@
           "cardio"
         ],
         "category": "Conditioning · Engine",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-09-02T21:42:31.108Z"
       },
@@ -10093,7 +9888,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5-6",
@@ -10133,7 +9927,6 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -10175,7 +9968,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5",
@@ -10210,7 +10002,6 @@
           "cardio"
         ],
         "category": "Conditioning · Power",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible"
@@ -10237,7 +10028,6 @@
           "cardio"
         ],
         "category": "Conditioning · Power",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, motion, modalities, kinds, category, maxPerWeek, generatorEligible"
@@ -10276,7 +10066,7 @@
           "snatch"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": true,
         "historicReps": [
           "2-3",
@@ -10318,7 +10108,7 @@
           "snatch"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's name, aliases, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, families, category, maxPerWeek, generatorEligible"
@@ -10347,7 +10137,7 @@
           "snatch"
         ],
         "category": "Olympic · Complex",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": false,
         "createdAt": "2026-09-08T00:29:54.626Z"
       },
@@ -10388,7 +10178,6 @@
           "jerk"
         ],
         "category": "Olympic · Power",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-06-17T18:54:48.649Z"
       },
@@ -10442,7 +10231,6 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=Ty14ogq_Vok",
         "generatorEligible": true
       },
@@ -10500,8 +10288,7 @@
           "strength"
         ],
         "category": "Compound · Upper Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "2-3",
@@ -10555,8 +10342,7 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "3",
@@ -10637,7 +10423,6 @@
           "gymnastics"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=lzRo-4pq_AY",
         "generatorEligible": true,
         "historicReps": [
@@ -10689,7 +10474,6 @@
           "strength"
         ],
         "category": "Functional · Core",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-09-04T18:43:08.958Z"
       },
@@ -10722,7 +10506,6 @@
           "strength"
         ],
         "category": "Functional · Core",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-09-04T18:43:08.958Z"
       },
@@ -10753,8 +10536,7 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible"
@@ -10783,8 +10565,7 @@
           "strength"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, category, maxPerWeek, repeatCooldown, generatorEligible"
@@ -10832,8 +10613,7 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -10878,7 +10658,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan §5.2: supinated_chin_over_bar_hold is a record Logger lacks; chin_over_bar_hold_supinated merge into it"
@@ -10917,7 +10696,6 @@
           "gymnastics"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's name, aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible"
@@ -10941,7 +10719,6 @@
           "squat"
         ],
         "category": "Compound · Quad Dominant",
-        "maxPerWeek": 3,
         "createdAt": "2026-10-05T01:15:14.553Z"
       },
       "reason": "plan §5.2: the canonical record's primaryMuscles, regionsLoaded, primaryMovements, category, maxPerWeek, createdAt"
@@ -10969,7 +10746,6 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 2,
         "generatorEligible": false,
         "createdAt": "2026-10-05T02:02:56.446Z"
       },
@@ -11008,7 +10784,7 @@
           "conditioning"
         ],
         "category": "Compound · Full Body",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": false,
         "historicReps": [
           "5",
@@ -11061,7 +10837,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Core",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=kjYuPnmMjfo",
         "generatorEligible": false,
         "historicReps": [
@@ -11122,7 +10897,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-12",
@@ -11160,7 +10934,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-15"
@@ -11197,7 +10970,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -11228,7 +11000,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -11277,7 +11048,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -11334,7 +11104,6 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5-6",
@@ -11397,7 +11166,6 @@
           "isolation"
         ],
         "category": "Isolation · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -11446,7 +11214,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, regionsLoaded, primaryMovements, motion, modalities, laterality, category, maxPerWeek, generatorEligible"
@@ -11490,7 +11257,6 @@
           "strength"
         ],
         "category": "Functional · Core",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, primaryMuscles, coreMuscles, regionsLoaded, motion, modalities, category, maxPerWeek, generatorEligible"
@@ -11528,7 +11294,6 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-12",
@@ -11565,7 +11330,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "2",
@@ -11617,7 +11381,6 @@
           "overhead_hold"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-09-08T16:03:12.128Z"
       },
@@ -11656,7 +11419,6 @@
           "conditioning"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "1",
@@ -11702,7 +11464,6 @@
           "overhead_hold"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan §5.2: the canonical record's equipment, primaryMuscles, coreMuscles, regionsLoaded, primaryMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible"
@@ -11734,8 +11495,7 @@
           "strength"
         ],
         "category": "Isometric · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "10"
@@ -11784,8 +11544,7 @@
           "overhead_hold"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "video": "https://www.youtube.com/watch?v=NK_OcHEm8yM",
         "generatorEligible": true,
         "historicReps": [
@@ -11840,7 +11599,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan §5.2: the canonical record's aliases, formerIds, equipment, coreMuscles, regionsLoaded, coreMovements, motion, modalities, kinds, category, maxPerWeek, generatorEligible"
@@ -11878,7 +11636,6 @@
           "gymnastics"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=OwCO9UTVyXE",
         "generatorEligible": true
       },
@@ -11914,7 +11671,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "3",
@@ -11960,7 +11716,6 @@
           "strength"
         ],
         "category": "Compound · Quad Dominant",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-06-17T18:54:48.650Z"
       },
