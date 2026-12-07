@@ -153,6 +153,16 @@ class GymClearsTest extends TestCase
     }
 
     #[Test]
+    public function a_cleared_map_set_to_an_empty_map_leaves_clears(): void
+    {
+        $standard = self::STANDARD + ['regionsLoaded' => ['knee' => 'high']];
+
+        $diff = GymRecordDiff::of(['id' => 'jump_rope', 'regionsLoaded' => [], 'clears' => ['regionsLoaded']], $standard);
+
+        $this->assertSame(['aliases' => [], 'regionsLoaded' => []], $diff);
+    }
+
+    #[Test]
     public function a_clear_alone_keeps_clears(): void
     {
         $diff = GymRecordDiff::of(['id' => 'jump_rope', 'clears' => ['weeklyLimit']], self::STANDARD);

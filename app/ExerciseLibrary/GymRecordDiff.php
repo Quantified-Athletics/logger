@@ -95,7 +95,8 @@ class GymRecordDiff
         $kept = array_values(array_unique(array_filter(
             $clears,
             fn (mixed $field): bool => is_string($field) && RecordFields::isClearable($field)
-                && self::holds($standardRecord, $field) && ! self::holds($gymRecord, $field),
+                && ($standardRecord[$field] ?? null) !== null && $standardRecord[$field] !== []
+                && ! self::sets($gymRecord, $field),
         )));
         sort($kept);
 
@@ -120,13 +121,16 @@ class GymRecordDiff
     }
 
     /**
-     * Whether the record holds a value for the field: one other than null or an empty list.
+     * Whether the gym's record sets the field: a value other than null or, on a list field, an empty list.
+     * An empty map is a set value, as it is to `of()` and to `GymLayeredRecord`.
      *
-     * @param  array<string, mixed>  $record
+     * @param  array<string, mixed>  $gymRecord
      */
-    private static function holds(array $record, string $field): bool
+    private static function sets(array $gymRecord, string $field): bool
     {
-        return ($record[$field] ?? null) !== null && $record[$field] !== [];
+        $value = $gymRecord[$field] ?? null;
+
+        return $value !== null && ! self::isEmptyList(RecordFields::SETTABLE[$field]['kind'], $value);
     }
 
     private static function isEmptyList(string $kind, mixed $value): bool
