@@ -304,10 +304,9 @@ class ExerciseLimitFieldsTest extends TestCase
         $row = Exercise::query()->where('gym_id', 'the-cove')->sole();
         $this->assertSame('Cove Carry', $row->name);
         $this->assertSame(2, $row->weekly_limit);
-        $this->assertNull($row->max_per_week);
-        $this->assertNull($row->repeat_cooldown);
-        $this->assertNull($row->suggestion_count);
-        $this->assertNull($row->suggestion_period);
+        foreach (['max_per_week', 'repeat_cooldown', 'suggestion_count', 'suggestion_period'] as $old) {
+            $this->assertArrayNotHasKey($old, $row->getAttributes());
+        }
     }
 
     #[Test]

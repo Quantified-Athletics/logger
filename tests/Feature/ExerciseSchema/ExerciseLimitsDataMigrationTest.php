@@ -21,7 +21,8 @@ use Tests\TestCase;
  * the record it merged into, an unknown id and a tombstone are skipped, and the migration prints each
  * skipped row and a count of rows moved per gym.
  *
- * The rows are seeded with the query builder, the old columns and tables as they are before the migration.
+ * The rows are seeded with the query builder, the old columns and tables as they are before the migration:
+ * each test first rolls back S5's drops (`DROPS`), which re-add them empty.
  */
 class ExerciseLimitsDataMigrationTest extends TestCase
 {
@@ -29,11 +30,24 @@ class ExerciseLimitsDataMigrationTest extends TestCase
 
     private const MIGRATION = 'database/migrations/2026_12_07_130000_move_exercise_limits_into_records.php';
 
+    /**
+     * #160 S5's migrations, newest first, which drop what this migration reads.
+     */
+    private const DROPS = [
+        'database/migrations/2026_12_07_140200_drop_gym_exercise_cap_and_membership_tables.php',
+        'database/migrations/2026_12_07_140100_drop_cap_columns_from_prism_exercise_families_table.php',
+        'database/migrations/2026_12_07_140000_drop_old_limit_columns_from_exercises_table.php',
+    ];
+
     private BufferedOutput $output;
 
     protected function setUp(): void
     {
         parent::setUp();
+
+        foreach (self::DROPS as $drop) {
+            (require base_path($drop))->down();
+        }
 
         Gym::create(['id' => 'the-cove', 'name' => 'The Cove']);
         Gym::create(['id' => 'north-yard', 'name' => 'North Yard']);

@@ -24,6 +24,11 @@ class RecordFieldColumnsTest extends TestCase
     private const MIGRATION = 'database/migrations/2026_11_28_120000_add_record_fields_to_exercises_table.php';
 
     /**
+     * #160 S5 drops four of the columns this migration added; rolling back past it re-adds them empty.
+     */
+    private const OLD_LIMIT_COLUMNS_DROP = 'database/migrations/2026_12_07_140000_drop_old_limit_columns_from_exercises_table.php';
+
+    /**
      * The shared record's fields (§5.2), in the order the issue lists them.
      */
     private const RECORD_FIELDS = [
@@ -195,6 +200,8 @@ class RecordFieldColumnsTest extends TestCase
     {
         $exercise = Exercise::create(['name' => 'Air Squat', 'primary_muscles' => ['quads']]);
 
+        $drop = require base_path(self::OLD_LIMIT_COLUMNS_DROP);
+        $drop->down();
         $migration = require base_path(self::MIGRATION);
         $migration->down();
 
@@ -204,6 +211,7 @@ class RecordFieldColumnsTest extends TestCase
         $this->assertSame('Air Squat', Exercise::query()->toBase()->where('id', $exercise->id)->value('name'));
 
         $migration->up();
+        $drop->up();
 
         $this->assertNull($exercise->fresh()->primary_muscles);
     }

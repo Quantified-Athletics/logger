@@ -65,17 +65,6 @@ class Exercise extends Model
         'record_created_at',
     ];
 
-    /**
-     * The limit columns of Cue 3.0. No longer record fields (#160 S1): nothing exports or sets them, and
-     * #160 S5 drops them once their values have moved to the Cue 4.0 limits.
-     */
-    public const RETIRING_LIMIT_COLUMNS = [
-        'max_per_week',
-        'repeat_cooldown',
-        'suggestion_count',
-        'suggestion_period',
-    ];
-
     protected $fillable = [
         'name',
         'description',
@@ -85,7 +74,6 @@ class Exercise extends Model
         'show_in_feed',
         'retired_at',
         ...self::RECORD_FIELD_COLUMNS,
-        ...self::RETIRING_LIMIT_COLUMNS,
     ];
 
     protected $casts = [
@@ -105,9 +93,6 @@ class Exercise extends Model
         'historic_reps' => 'array',
         'members' => 'array',
         'tags' => 'array',
-        'max_per_week' => 'integer',
-        'repeat_cooldown' => 'integer',
-        'suggestion_count' => 'integer',
         'weekly_limit' => 'integer',
         'program_limit' => 'integer',
         'min_weeks_between' => 'integer',

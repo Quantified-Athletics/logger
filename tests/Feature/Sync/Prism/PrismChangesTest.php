@@ -5,9 +5,7 @@ namespace Tests\Feature\Sync\Prism;
 use App\Models\Exercise;
 use App\Models\User;
 use App\Sync\Models\Gym;
-use App\Sync\Models\PrismExerciseCap;
 use App\Sync\Models\PrismExerciseFamily;
-use App\Sync\Models\PrismExerciseFamilyMember;
 use App\Sync\Models\PrismPreference;
 use App\Sync\Models\PrismProgram;
 use App\Sync\Models\PrismProgramCell;
@@ -954,8 +952,6 @@ class PrismChangesTest extends TestCase
     {
         Sanctum::actingAs($this->asPrismProgrammer(User::factory()->create(), 'the-cove'), ['*']);
 
-        $this->createAtTime(PrismExerciseFamilyMember::class, ['gym_id' => 'the-cove', 'exercise_id' => 'clean-and-jerk', 'family_id' => 'clean', 'is_member' => true, 'device_id' => 'dev-1'], '2026-09-01 15:00:00');
-        $this->createAtTime(PrismExerciseCap::class, ['gym_id' => 'the-cove', 'exercise_id' => 'burpee-box-jump', 'cap_count' => 1, 'cap_period' => 'program', 'device_id' => 'dev-1', 'deleted_at' => '2026-09-01 16:00:00'], '2026-09-01 15:00:00');
         $this->createAtTime(PrismExerciseFamily::class, ['gym_id' => 'the-cove', 'family_id' => 'burpees', 'name' => 'Burpees', 'device_id' => 'dev-1'], '2026-09-01 10:00:00');
 
         $response = $this->withHeaders(['X-Device-Id' => 'dev-1'])

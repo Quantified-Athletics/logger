@@ -2,11 +2,10 @@
 
 namespace Tests\Feature\Sync\Prism;
 
+use App\Models\Exercise;
 use App\Models\User;
 use App\Sync\Models\Gym;
-use App\Sync\Models\PrismExerciseCap;
 use App\Sync\Models\PrismExerciseFamily;
-use App\Sync\Models\PrismExerciseFamilyMember;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -250,10 +249,7 @@ class PrismExerciseLimitsStoreTest extends TestCase
 
     public function test_an_old_body_with_caps_and_members_is_answered_200_and_those_groups_change_nothing(): void
     {
-        PrismExerciseFamilyMember::create(['gym_id' => 'the-cove', 'family_id' => 'clean', 'exercise_id' => 'clean-and-jerk', 'is_member' => true, 'device_id' => 'dev-old']);
-        PrismExerciseCap::create(['gym_id' => 'the-cove', 'exercise_id' => 'burpee-box-jump', 'cap_count' => 1, 'cap_period' => 'program', 'device_id' => 'dev-old']);
-        $membersBefore = PrismExerciseFamilyMember::query()->get()->toArray();
-        $capsBefore = PrismExerciseCap::query()->get()->toArray();
+        $exercisesBefore = Exercise::query()->get()->toArray();
 
         $this->postLimits([
             'families' => ['upserts' => [self::family(['family_id' => 'jump_rope', 'name' => 'Jump Rope', 'weekly_limit' => 2])], 'removals' => []],
@@ -267,8 +263,8 @@ class PrismExerciseLimitsStoreTest extends TestCase
             ],
         ])->assertOk()->assertJsonPath('status', 'ok');
 
-        $this->assertSame($membersBefore, PrismExerciseFamilyMember::query()->get()->toArray());
-        $this->assertSame($capsBefore, PrismExerciseCap::query()->get()->toArray());
+        $this->assertSame($exercisesBefore, Exercise::query()->get()->toArray());
+        $this->assertSame(['jump_rope'], PrismExerciseFamily::query()->pluck('family_id')->all());
         $this->assertSame(2, PrismExerciseFamily::query()->where('family_id', 'jump_rope')->sole()->weekly_limit);
     }
 
@@ -280,8 +276,8 @@ class PrismExerciseLimitsStoreTest extends TestCase
             'caps' => ['upserts' => [['exercise_id' => 'e', 'cap_count' => -1, 'cap_period' => 'month']]],
         ])->assertOk();
 
-        $this->assertSame(0, PrismExerciseCap::query()->count());
-        $this->assertSame(0, PrismExerciseFamilyMember::query()->count());
+        $this->assertSame(0, PrismExerciseFamily::query()->count());
+        $this->assertSame(0, Exercise::query()->count());
     }
 
     /**

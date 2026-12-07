@@ -15,8 +15,8 @@ use Tests\TestCase;
  * converted from `cap_count`/`cap_period`: a count with period `week` becomes `weekly_limit`, with `program`
  * `program_limit`; a count of 0 becomes no limit. `cap_count`/`cap_period` stay until S5 drops them.
  *
- * Each test rolls the migration back first, so the rows are seeded as they are before it, with the query
- * builder so no model plays a part.
+ * Each test rolls back S5's drop of `cap_count`/`cap_period` and then the migration, so the rows are
+ * seeded as they are before it, with the query builder so no model plays a part.
  */
 class PrismFamilyLimitsMigrationTest extends TestCase
 {
@@ -24,17 +24,20 @@ class PrismFamilyLimitsMigrationTest extends TestCase
 
     private const MIGRATION = 'database/migrations/2026_12_07_120000_add_limits_to_prism_exercise_families_table.php';
 
+    private const CAP_COLUMNS_DROP = 'database/migrations/2026_12_07_140100_drop_cap_columns_from_prism_exercise_families_table.php';
+
     protected function setUp(): void
     {
         parent::setUp();
 
         DB::table('gyms')->insert(['id' => 'the-cove', 'name' => 'The Cove', 'created_at' => now(), 'updated_at' => now()]);
+        $this->migration(self::CAP_COLUMNS_DROP)->down();
         $this->migration()->down();
     }
 
-    private function migration(): Migration
+    private function migration(string $path = self::MIGRATION): Migration
     {
-        return require base_path(self::MIGRATION);
+        return require base_path($path);
     }
 
     private function family(string $familyId, ?int $count, ?string $period, ?string $deletedAt = null): void
