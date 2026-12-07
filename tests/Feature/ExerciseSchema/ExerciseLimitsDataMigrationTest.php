@@ -203,7 +203,7 @@ class ExerciseLimitsDataMigrationTest extends TestCase
         $this->assertSame('update', $change->op);
         $this->assertSame('migration', $change->source);
         $this->assertSame(1, $change->after['weeklyLimit']);
-        $this->assertArrayNotHasKey('weeklyLimit', $change->before);
+        $this->assertNull($change->before['weeklyLimit']);
         $this->assertFalse(ExerciseLibraryChange::query()->where('canonical_name', 'back_squat')->exists());
     }
 
@@ -448,5 +448,50 @@ class ExerciseLimitsDataMigrationTest extends TestCase
         $exercise = Exercise::query()->where('canonical_name', 'jump_rope')->sole();
         $this->assertSame(1, $exercise->weekly_limit);
         $this->assertSame(2, $exercise->min_weeks_between);
+    }
+
+    #[Test]
+    public function a_gym_rows_old_limits_convert_too_keeping_only_what_differs_from_the_standard(): void
+    {
+        $this->standard('jump_rope', ['max_per_week' => 1, 'repeat_cooldown' => 1]);
+        $this->gymRow('the-cove', 'jump_rope', ['max_per_week' => 1, 'repeat_cooldown' => 2]);
+
+        $this->migrate();
+
+        $this->assertSame(
+            $this->nothingBut(['min_weeks_between' => 2]),
+            $this->limitsOf($this->gymRowOf('the-cove', 'jump_rope')),
+        );
+    }
+
+    #[Test]
+    public function a_second_run_changes_nothing(): void
+    {
+        $this->standard('jump_rope', ['max_per_week' => 1, 'families' => ['conditioning']]);
+        $this->cap('the-cove', 'jump_rope', 3, 'week');
+        $this->cap('north-yard', 'jump_rope', null, null);
+        $this->member('the-cove', 'jump_rope', 'conditioning', false);
+
+        $this->migrate();
+        $rows = DB::table('exercises')->orderBy('id')->get()->toArray();
+        $changes = ExerciseLibraryChange::query()->count();
+
+        $this->migrate();
+
+        $this->assertEquals($rows, DB::table('exercises')->orderBy('id')->get()->toArray());
+        $this->assertSame($changes, ExerciseLibraryChange::query()->count());
+    }
+
+    #[Test]
+    public function the_migration_s_down_takes_back_its_change_rows(): void
+    {
+        $this->standard('jump_rope', ['max_per_week' => 1]);
+        $this->cap('the-cove', 'jump_rope', 3, 'week');
+        $this->migrate();
+        $this->assertSame(2, ExerciseLibraryChange::query()->count());
+
+        (require base_path(self::MIGRATION))->down();
+
+        $this->assertSame(0, ExerciseLibraryChange::query()->count());
     }
 }
