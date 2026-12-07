@@ -116,7 +116,7 @@ class ExerciseLibraryChangeHistoryTest extends TestCase
         $this->standard('back_squat', 'Back Squat');
 
         $this->artisan('exercise-library:apply', ['--ops' => $this->opsFile([
-            ['op' => 'update', 'id' => 'back_squat', 'set' => ['maxPerWeek' => 2], 'reason' => 'twice a week'],
+            ['op' => 'update', 'id' => 'back_squat', 'set' => ['weeklyLimit' => 2], 'reason' => 'twice a week'],
         ])])->assertExitCode(0);
 
         $after = ExerciseLibraryChange::query()->sole()->after;
@@ -124,7 +124,7 @@ class ExerciseLibraryChangeHistoryTest extends TestCase
             ['id', ...array_keys(\App\ExerciseLibrary\RecordFields::SETTABLE)],
             array_keys($after),
         );
-        $this->assertSame(2, $after['maxPerWeek']);
+        $this->assertSame(2, $after['weeklyLimit']);
     }
 
     #[Test]

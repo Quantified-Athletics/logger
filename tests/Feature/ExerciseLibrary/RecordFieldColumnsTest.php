@@ -29,7 +29,7 @@ class RecordFieldColumnsTest extends TestCase
     private const RECORD_FIELDS = [
         'id', 'name', 'aliases', 'formerIds', 'logType', 'equipment', 'primaryMuscles', 'coreMuscles',
         'regionsLoaded', 'primaryMovements', 'coreMovements', 'motion', 'modalities', 'kinds', 'laterality',
-        'families', 'category', 'maxPerWeek', 'repeatCooldown', 'suggestionCount', 'suggestionPeriod', 'video',
+        'families', 'category', 'weeklyLimit', 'programLimit', 'minWeeksBetween', 'suggestable', 'video',
         'generatorEligible', 'historicReps', 'modifier', 'createdAt', 'members', 'bucket', 'tags',
     ];
 
@@ -40,14 +40,19 @@ class RecordFieldColumnsTest extends TestCase
     private const FIELDS_WITHOUT_A_COLUMN = ['id', 'name', 'aliases', 'logType'];
 
     /**
-     * The columns this step adds: every record field Logger lacked.
+     * The record fields' columns: every record field Logger lacked (#42), with the limits of Cue 4.0 (#160).
      */
     private const ADDED_COLUMNS = [
         'former_ids', 'equipment', 'primary_muscles', 'core_muscles', 'regions_loaded', 'primary_movements',
-        'core_movements', 'motion', 'modalities', 'kinds', 'laterality', 'families', 'category', 'max_per_week',
-        'repeat_cooldown', 'suggestion_count', 'suggestion_period', 'video', 'generator_eligible',
+        'core_movements', 'motion', 'modalities', 'kinds', 'laterality', 'families', 'category', 'weekly_limit',
+        'program_limit', 'min_weeks_between', 'suggestable', 'video', 'generator_eligible',
         'historic_reps', 'modifier', 'members', 'bucket', 'tags',
     ];
+
+    /**
+     * The limit columns of Cue 4.0, added by their own migration (#160), not by `self::MIGRATION`.
+     */
+    private const LIMIT_COLUMNS = ['weekly_limit', 'program_limit', 'min_weeks_between', 'suggestable'];
 
     /**
      * The columns holding a list, an either-or list or a map.
@@ -78,7 +83,7 @@ class RecordFieldColumnsTest extends TestCase
         $this->assertSame('log_type', $this->snakeCase('logType'));
         $this->assertSame('primary_muscles', $this->snakeCase('primaryMuscles'));
         $this->assertSame('former_ids', $this->snakeCase('formerIds'));
-        $this->assertSame('max_per_week', $this->snakeCase('maxPerWeek'));
+        $this->assertSame('weekly_limit', $this->snakeCase('weeklyLimit'));
     }
 
     #[Test]
@@ -138,10 +143,10 @@ class RecordFieldColumnsTest extends TestCase
             'motion' => 'grind',
             'laterality' => 'unilateral',
             'category' => 'Core · Rotation',
-            'max_per_week' => 3,
-            'repeat_cooldown' => 0,
-            'suggestion_count' => 2,
-            'suggestion_period' => 'week',
+            'weekly_limit' => 3,
+            'program_limit' => 6,
+            'min_weeks_between' => 0,
+            'suggestable' => false,
             'video' => 'https://www.youtube.com/watch?v=OCg3UXgzftc',
             'generator_eligible' => true,
             'modifier' => '/side',
@@ -175,14 +180,14 @@ class RecordFieldColumnsTest extends TestCase
     public function the_activity_log_keeps_the_old_value_of_a_record_field(): void
     {
         $exercise = Exercise::create(['name' => 'Air Squat', 'primary_muscles' => ['quads']]);
-        $exercise->update(['primary_muscles' => ['quads', 'glutes'], 'max_per_week' => 3]);
+        $exercise->update(['primary_muscles' => ['quads', 'glutes'], 'weekly_limit' => 3]);
 
         $changes = $exercise->activities()->latest('id')->first()->properties;
 
         $this->assertSame(['quads'], $changes['old']['primary_muscles']);
         $this->assertSame(['quads', 'glutes'], $changes['attributes']['primary_muscles']);
-        $this->assertNull($changes['old']['max_per_week']);
-        $this->assertSame(3, $changes['attributes']['max_per_week']);
+        $this->assertNull($changes['old']['weekly_limit']);
+        $this->assertSame(3, $changes['attributes']['weekly_limit']);
     }
 
     #[Test]
@@ -193,7 +198,7 @@ class RecordFieldColumnsTest extends TestCase
         $migration = require base_path(self::MIGRATION);
         $migration->down();
 
-        foreach (self::ADDED_COLUMNS as $column) {
+        foreach (array_diff(self::ADDED_COLUMNS, self::LIMIT_COLUMNS) as $column) {
             $this->assertFalse(Schema::hasColumn('exercises', $column), "{$column} survived the rollback.");
         }
         $this->assertSame('Air Squat', Exercise::query()->toBase()->where('id', $exercise->id)->value('name'));

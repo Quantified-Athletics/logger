@@ -122,7 +122,7 @@ class ExerciseLibraryCommandsTest extends TestCase
                 'name' => 'Barbell Back Squat',
                 'primaryMuscles' => ['quads', 'glutes'],
                 'regionsLoaded' => ['lower-back' => 'heavy'],
-                'maxPerWeek' => 2,
+                'weeklyLimit' => 2,
                 'generatorEligible' => true,
                 'motion' => 'squat',
             ],
@@ -133,7 +133,7 @@ class ExerciseLibraryCommandsTest extends TestCase
         $this->assertSame('Barbell Back Squat', $exercise->name);
         $this->assertSame(['quads', 'glutes'], $exercise->primary_muscles);
         $this->assertSame(['lower-back' => 'heavy'], $exercise->regions_loaded);
-        $this->assertSame(2, $exercise->max_per_week);
+        $this->assertSame(2, $exercise->weekly_limit);
         $this->assertTrue($exercise->generator_eligible);
         $this->assertSame('squat', $exercise->motion);
     }
@@ -177,7 +177,7 @@ class ExerciseLibraryCommandsTest extends TestCase
         $this->standard('back_squat', 'Back Squat');
 
         foreach ([
-            ['maxPerWeek' => 'two'],
+            ['weeklyLimit' => 'two'],
             ['equipment' => 'barbell'],
             ['equipment' => [['barbell', 3]]],
             ['regionsLoaded' => ['neck' => ['light']]],
@@ -518,7 +518,7 @@ class ExerciseLibraryCommandsTest extends TestCase
     public function export_prints_the_standard_exercises_in_the_contract_shape(): void
     {
         $squat = $this->standard('back_squat', 'Back Squat');
-        $squat->update(['primary_muscles' => ['quads'], 'regions_loaded' => ['lower-back' => 'heavy'], 'max_per_week' => 2]);
+        $squat->update(['primary_muscles' => ['quads'], 'regions_loaded' => ['lower-back' => 'heavy'], 'weekly_limit' => 2]);
         $this->standardAlias($squat, 'Squat');
         $user = User::factory()->create();
         ExerciseAlias::create(['user_id' => $user->id, 'exercise_id' => $squat->id, 'alias_name' => 'My Squat']);
@@ -533,8 +533,8 @@ class ExerciseLibraryCommandsTest extends TestCase
         $expectedKeys = [
             'canonical_name', 'name', 'aliases', 'former_ids', 'equipment', 'primary_muscles',
             'core_muscles', 'regions_loaded', 'primary_movements', 'core_movements', 'motion', 'modalities',
-            'kinds', 'laterality', 'families', 'category', 'max_per_week', 'repeat_cooldown', 'suggestion_count',
-            'suggestion_period', 'video', 'generator_eligible', 'historic_reps', 'modifier', 'record_created_at',
+            'kinds', 'laterality', 'families', 'category', 'weekly_limit', 'program_limit', 'min_weeks_between',
+            'suggestable', 'video', 'generator_eligible', 'historic_reps', 'modifier', 'record_created_at',
             'members', 'bucket', 'tags',
         ];
         $this->assertEqualsCanonicalizing($expectedKeys, array_keys($rows[1]));
@@ -543,7 +543,7 @@ class ExerciseLibraryCommandsTest extends TestCase
         $this->assertSame(['Squat'], $rows[1]['aliases']);
         $this->assertSame(['quads'], $rows[1]['primary_muscles']);
         $this->assertSame(['lower-back' => 'heavy'], $rows[1]['regions_loaded']);
-        $this->assertSame(2, $rows[1]['max_per_week']);
+        $this->assertSame(2, $rows[1]['weekly_limit']);
         $this->assertNull($rows[1]['motion']);
         $this->assertSame(['barbell'], $rows[1]['equipment'], 'The fixture\'s barbell log type is written as its facts (#132).');
         $this->assertSame([], $rows[0]['aliases']);

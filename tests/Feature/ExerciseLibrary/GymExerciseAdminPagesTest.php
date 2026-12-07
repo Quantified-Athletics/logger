@@ -85,7 +85,7 @@ class GymExerciseAdminPagesTest extends TestCase
             'aliases' => ['SB Shoulder'],
             'equipment' => ['sandbag'],
             'primaryMuscles' => ['glutes', 'back'],
-            'maxPerWeek' => 2,
+            'weeklyLimit' => 2,
         ]);
     }
 
@@ -297,9 +297,9 @@ class GymExerciseAdminPagesTest extends TestCase
         $this->assertSame(["Flagship's exercise", 'Reason'], array_keys($sections), 'One section for the record, then the optional reason (#91).');
         $this->assertContains('name', $sections["Flagship's exercise"]);
         $this->assertContains('aliases', $sections["Flagship's exercise"]);
-        $this->assertContains('max_per_week', $sections["Flagship's exercise"]);
+        $this->assertContains('weekly_limit', $sections["Flagship's exercise"]);
         $this->assertSame('Sandbag Shoulder', $this->formField($response, 'name')['defaultValue']);
-        $this->assertSame('2', $this->formField($response, 'max_per_week')['defaultValue']);
+        $this->assertSame('2', $this->formField($response, 'weekly_limit')['defaultValue']);
     }
 
     #[Test]
@@ -362,7 +362,7 @@ class GymExerciseAdminPagesTest extends TestCase
             'aliases' => 'SB Shoulder',
             'equipment' => 'sandbag',
             'primary_muscles' => 'glutes, back',
-            'max_per_week' => '3',
+            'weekly_limit' => '3',
         ])->assertSessionHasNoErrors();
 
         $this->assertSame([
@@ -371,7 +371,7 @@ class GymExerciseAdminPagesTest extends TestCase
             'aliases' => ['SB Shoulder'],
             'equipment' => ['sandbag'],
             'primaryMuscles' => ['glutes', 'back'],
-            'maxPerWeek' => 3,
+            'weeklyLimit' => 3,
         ], $this->feedRecord('flagship', 'sandbag_shoulder'));
     }
 
@@ -382,10 +382,10 @@ class GymExerciseAdminPagesTest extends TestCase
 
         $this->actingAs($this->admin())->put(route('exercises.update', $row), [
             'name' => 'Sandbag Shoulder',
-            'max_per_week' => 'often',
-        ])->assertSessionHasErrors('max_per_week');
+            'weekly_limit' => 'often',
+        ])->assertSessionHasErrors('weekly_limit');
 
-        $this->assertSame(2, $row->fresh()->max_per_week);
+        $this->assertSame(2, $row->fresh()->weekly_limit);
     }
 
     #[Test]

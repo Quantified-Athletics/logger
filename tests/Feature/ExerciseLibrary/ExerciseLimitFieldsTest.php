@@ -9,9 +9,11 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use App\Sync\Models\Gym;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Helpers\GrantsPrismAccess;
 use Tests\TestCase;
 
 /**
@@ -22,7 +24,7 @@ use Tests\TestCase;
  */
 class ExerciseLimitFieldsTest extends TestCase
 {
-    use RefreshDatabase;
+    use GrantsPrismAccess, RefreshDatabase;
 
     private function standard(): Exercise
     {
@@ -271,5 +273,70 @@ class ExerciseLimitFieldsTest extends TestCase
         $this->assertStringContainsString('weeklyLimit', session('errors')->first('library'));
         $this->assertNull($exercise->fresh()->weekly_limit);
         $this->assertSame(0, ExerciseLibraryChange::query()->count());
+    }
+
+    /**
+     * An un-updated Prism still sends the Cue 3.0 limit fields in a gym record. They are dropped, not
+     * refused, so its queue never jams; the rest of the record is saved.
+     */
+    #[Test]
+    public function a_gym_push_drops_the_old_limit_fields_and_keeps_the_new_ones(): void
+    {
+        Gym::create(['id' => 'the-cove', 'name' => 'The Cove']);
+        Sanctum::actingAs($this->asPrismProgrammer(User::factory()->create(), 'the-cove'), ['*']);
+
+        $this->withHeaders(['X-Device-Id' => 'dev-uuid-1'])->postJson('/api/sync/prism/the-cove/exercises', [
+            'upserts' => [[
+                'exercise_id' => 'cove_carry',
+                'record' => [
+                    'id' => 'cove_carry',
+                    'name' => 'Cove Carry',
+                    'maxPerWeek' => 3,
+                    'repeatCooldown' => 1,
+                    'suggestionCount' => 0,
+                    'suggestionPeriod' => 'week',
+                    'weeklyLimit' => 2,
+                ],
+            ]],
+            'removals' => [],
+        ])->assertOk();
+
+        $row = Exercise::query()->where('gym_id', 'the-cove')->sole();
+        $this->assertSame('Cove Carry', $row->name);
+        $this->assertSame(2, $row->weekly_limit);
+        $this->assertNull($row->max_per_week);
+        $this->assertNull($row->repeat_cooldown);
+        $this->assertNull($row->suggestion_count);
+        $this->assertNull($row->suggestion_period);
+    }
+
+    #[Test]
+    public function a_gym_push_still_refuses_a_key_that_was_never_a_field(): void
+    {
+        Gym::create(['id' => 'the-cove', 'name' => 'The Cove']);
+        Sanctum::actingAs($this->asPrismProgrammer(User::factory()->create(), 'the-cove'), ['*']);
+
+        $this->withHeaders(['X-Device-Id' => 'dev-uuid-1'])->postJson('/api/sync/prism/the-cove/exercises', [
+            'upserts' => [['exercise_id' => 'cove_carry', 'record' => ['id' => 'cove_carry', 'name' => 'Cove Carry', 'maxPerMonth' => 3]]],
+            'removals' => [],
+        ])->assertUnprocessable();
+    }
+
+    /**
+     * The 2026-11-28 data migrations replay these files through the ops service, which refuses the Cue
+     * 3.0 limit fields, so the files carry their values as Cue 4.0 limits (#160, decision 5).
+     */
+    #[Test]
+    public function the_historical_ops_files_set_no_old_limit_field(): void
+    {
+        foreach (['2026-12-canonical.json', '2026-12-library-all.json'] as $file) {
+            $document = json_decode((string) file_get_contents(database_path("data/exercise-library/{$file}")), true, flags: JSON_THROW_ON_ERROR);
+
+            foreach ($document['ops'] as $op) {
+                foreach (['maxPerWeek', 'repeatCooldown', 'suggestionCount', 'suggestionPeriod'] as $old) {
+                    $this->assertArrayNotHasKey($old, $op['set'] ?? [], "{$file}: {$op['id']} still sets {$old}.");
+                }
+            }
+        }
     }
 }

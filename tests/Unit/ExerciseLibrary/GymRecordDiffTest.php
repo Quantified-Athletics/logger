@@ -34,7 +34,7 @@ class GymRecordDiffTest extends TestCase
             'modalities' => ['strength'],
             'kinds' => null,
             'video' => 'https://example.test/push-up',
-            'maxPerWeek' => 3,
+            'weeklyLimit' => 3,
         ];
     }
 
@@ -104,7 +104,7 @@ class GymRecordDiffTest extends TestCase
     public function a_field_missing_from_the_gyms_record_is_not_the_gyms(): void
     {
         $gym = $this->standard();
-        unset($gym['video'], $gym['equipment'], $gym['maxPerWeek']);
+        unset($gym['video'], $gym['equipment'], $gym['weeklyLimit']);
 
         $this->assertSame(['aliases' => []], GymRecordDiff::of($gym, $this->standard()));
     }
@@ -120,10 +120,10 @@ class GymRecordDiffTest extends TestCase
     #[Test]
     public function a_scalar_field_that_differs_is_the_gyms(): void
     {
-        $gym = ['maxPerWeek' => 2, 'motion' => 'horizontal', 'video' => 'https://example.test/other'] + $this->standard();
+        $gym = ['weeklyLimit' => 2, 'motion' => 'horizontal', 'video' => 'https://example.test/other'] + $this->standard();
 
         $this->assertSame(
-            ['aliases' => [], 'motion' => 'horizontal', 'maxPerWeek' => 2, 'video' => 'https://example.test/other'],
+            ['aliases' => [], 'motion' => 'horizontal', 'weeklyLimit' => 2, 'video' => 'https://example.test/other'],
             GymRecordDiff::of($gym, $this->standard()),
         );
     }

@@ -6,7 +6,7 @@
       "set": {
         "name": "Adductor Smash",
         "category": "Soft Tissue",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false
       },
       "reason": "plan L1: adductor_smash is a canonical record Logger lacks"
@@ -48,7 +48,6 @@
           "strength"
         ],
         "category": "Compound · Upper Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6",
@@ -91,7 +90,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: alt_bicep_curls is a canonical record Logger lacks"
@@ -121,7 +119,6 @@
           "clean"
         ],
         "category": "Power · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.383Z"
       },
@@ -162,7 +159,6 @@
           "jerk"
         ],
         "category": "Olympic · Unilateral",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: alt_db_hang_power_clean_and_jerk is a canonical record Logger lacks"
@@ -198,7 +194,6 @@
           "clean"
         ],
         "category": "Olympic · Unilateral",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: alt_db_hang_power_cleans is a canonical record Logger lacks"
@@ -233,7 +228,6 @@
           "strength"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: alt_kb_z_press is a canonical record Logger lacks"
@@ -247,7 +241,7 @@
           "shoulders"
         ],
         "category": "Soft Tissue",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false
       },
       "reason": "plan L1: anterior_shoulder_smash is a canonical record Logger lacks"
@@ -275,7 +269,6 @@
           "gymnastics"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T01:38:42.932Z"
       },
@@ -310,7 +303,6 @@
           "gymnastics"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: arch_rock is a canonical record Logger lacks"
@@ -341,7 +333,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "video": "https://www.youtube.com/watch?v=tn4sS4nT7fQ",
         "generatorEligible": false
       },
@@ -377,7 +369,6 @@
           "gymnastics"
         ],
         "category": "Core · Posterior",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10"
@@ -413,7 +404,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: around_the_world_plank is a canonical record Logger lacks"
@@ -445,7 +435,7 @@
           "conditioning"
         ],
         "category": "Compound · Conditioning",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false,
         "createdAt": "2026-05-14T20:39:29.019Z"
       },
@@ -470,7 +460,7 @@
           "mobility"
         ],
         "category": "Mobility · Lower Body",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false,
         "historicReps": [
           "10",
@@ -498,7 +488,7 @@
           "mobility"
         ],
         "category": "Mobility · Lower Body",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false,
         "historicReps": [
           "10",
@@ -544,8 +534,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: band_assisted_pull_ups is a canonical record Logger lacks"
@@ -590,8 +579,7 @@
           "strength"
         ],
         "category": "Corrective · Posterior Chain",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false,
         "historicReps": [
           "15-20",
@@ -618,7 +606,7 @@
           "mobility"
         ],
         "category": "Mobility · Lower Body",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false,
         "historicReps": [
           "60s",
@@ -662,7 +650,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Compound",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: banded_bar_muscle_up is a canonical record Logger lacks"
@@ -698,7 +685,6 @@
           "pull_v"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "modifier": "/side",
         "createdAt": "2026-11-26T01:38:42.932Z"
@@ -737,7 +723,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: banded_curls is a canonical record Logger lacks"
@@ -770,7 +755,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Upper Body",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=reSsrrPI9dk",
         "generatorEligible": true
       },
@@ -796,8 +780,7 @@
           "hinge"
         ],
         "motion": "grind",
-        "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3
+        "category": "Compound · Posterior Chain"
       },
       "reason": "plan L1: banded_good_morning is a canonical record Logger lacks"
     },
@@ -830,7 +813,6 @@
           "isolation"
         ],
         "category": "Isolation · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-15",
@@ -865,7 +847,6 @@
           "isolation"
         ],
         "category": "Activation · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: banded_lateral_walk is a canonical record Logger lacks"
@@ -901,7 +882,6 @@
           "strength"
         ],
         "category": "Core · Rotation",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: banded_low_to_high_chop is a canonical record Logger lacks"
@@ -940,7 +920,6 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: banded_or_cable_row_to_chest is a canonical record Logger lacks"
@@ -972,7 +951,6 @@
           "push_h"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T02:28:23.712Z"
       },
@@ -1011,7 +989,6 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "6-8",
@@ -1041,7 +1018,7 @@
           "isolation"
         ],
         "category": "Corrective · Lower Body",
-        "maxPerWeek": 7,
+        "suggestable": false,
         "video": "https://www.youtube.com/watch?v=h0MR4PumBe0",
         "generatorEligible": false,
         "createdAt": "2026-09-30T23:14:28.823Z"
@@ -1075,8 +1052,7 @@
           "strength"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: banded_squat is a canonical record Logger lacks"
@@ -1112,8 +1088,7 @@
           "strength"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: banded_strict_press is a canonical record Logger lacks"
@@ -1159,7 +1134,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-12"
@@ -1199,7 +1173,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Compound",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: bar_muscle_up_negative is a canonical record Logger lacks"
@@ -1240,7 +1213,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "1",
@@ -1286,7 +1258,6 @@
           "strength"
         ],
         "category": "Compound · Upper Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: barbell_curl_and_press is a canonical record Logger lacks"
@@ -1320,8 +1291,7 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: barbell_rack_pull is a canonical record Logger lacks"
@@ -1353,7 +1323,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=3C1TRMJveXo",
         "generatorEligible": true,
         "createdAt": "2026-04-24T17:13:53.635Z"
@@ -1399,7 +1368,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -1450,7 +1418,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: bb_overhead_lunge is a canonical record Logger lacks"
@@ -1490,7 +1457,7 @@
           "snatch"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": true
       },
       "reason": "plan L1: bb_snatch is a canonical record Logger lacks"
@@ -1523,7 +1490,6 @@
           "isolation"
         ],
         "category": "Isolation · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10-12"
@@ -1554,7 +1520,6 @@
           "conditioning"
         ],
         "category": "Activation · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: bear_crawl is a canonical record Logger lacks"
@@ -1594,8 +1559,7 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: bear_hug_lunge is a canonical record Logger lacks"
@@ -1647,8 +1611,7 @@
           "conditioning"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -1691,8 +1654,7 @@
           "strength"
         ],
         "category": "Functional · Stability",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: bearhug_hold is a canonical record Logger lacks"
@@ -1706,7 +1668,7 @@
           "biceps"
         ],
         "category": "Soft Tissue",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false
       },
       "reason": "plan L1: bicep_smash is a canonical record Logger lacks"
@@ -1733,7 +1695,7 @@
           "flexion"
         ],
         "category": "Core · Flexion",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": true,
         "createdAt": "2026-05-05T01:55:34.406Z"
       },
@@ -1769,7 +1731,6 @@
           "cardio"
         ],
         "category": "Conditioning · Engine",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: bike_cals_arms_only is a canonical record Logger lacks"
@@ -1798,7 +1759,7 @@
           "cardio"
         ],
         "category": "Conditioning · Engine",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": true,
         "createdAt": "2026-05-04T22:18:05.724Z"
       },
@@ -1828,8 +1789,7 @@
         "kinds": [
           "cardio"
         ],
-        "category": "Conditioning · Engine",
-        "maxPerWeek": 3
+        "category": "Conditioning · Engine"
       },
       "reason": "plan L1: bike_sprint is a canonical record Logger lacks"
     },
@@ -1854,7 +1814,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "modifier": "/side"
       },
@@ -1884,7 +1843,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "modifier": "/side"
       },
@@ -1926,7 +1884,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "6"
@@ -1972,7 +1929,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6"
@@ -2011,7 +1967,6 @@
           "strength"
         ],
         "category": "Functional · Grip",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "modifier": "/side"
       },
@@ -2048,8 +2003,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "video": "https://www.youtube.com/watch?v=8ah5Dnc8v8Q",
         "generatorEligible": true,
         "historicReps": [
@@ -2090,7 +2044,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "3-5"
@@ -2132,7 +2085,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "9",
@@ -2186,7 +2138,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6",
@@ -2235,7 +2186,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-12"
@@ -2275,7 +2225,6 @@
           "conditioning"
         ],
         "category": "Conditioning · Plyometric",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "3-5",
@@ -2319,7 +2268,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5",
@@ -2356,7 +2304,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10",
@@ -2391,7 +2338,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: burpee_box_step_overs is a canonical record Logger lacks"
@@ -2421,7 +2367,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-05-05T23:37:47.641Z"
       },
@@ -2449,7 +2394,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: burpee_lateral_jump is a canonical record Logger lacks"
@@ -2479,7 +2423,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: burpee_over_db is a canonical record Logger lacks"
@@ -2518,7 +2461,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "1",
@@ -2551,7 +2493,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: burpee_to_box_jump is a canonical record Logger lacks"
@@ -2579,7 +2520,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: burpee_to_gtoh is a canonical record Logger lacks"
@@ -2616,7 +2556,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8"
@@ -2659,7 +2598,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: burpees_over_the_rower is a canonical record Logger lacks"
@@ -2686,7 +2624,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: burpees_to_target is a canonical record Logger lacks"
@@ -2719,7 +2656,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: butterfly_pull_ups is a canonical record Logger lacks"
@@ -2753,8 +2689,7 @@
           "strength"
         ],
         "category": "Accessory · Knee Health",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: bw_box_step_down is a canonical record Logger lacks"
@@ -2787,7 +2722,6 @@
           "strength"
         ],
         "category": "Core · Rotation",
-        "maxPerWeek": 3,
         "modifier": "/side",
         "createdAt": "2026-09-20T17:41:05.633Z"
       },
@@ -2823,7 +2757,6 @@
           "isolation"
         ],
         "category": "Isolation · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: cable_flyes is a canonical record Logger lacks"
@@ -2860,7 +2793,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: cable_lateral_raise is a canonical record Logger lacks"
@@ -2894,7 +2826,6 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-07-16T17:52:45.997Z"
       },
@@ -2920,7 +2851,6 @@
           "isolation"
         ],
         "category": "Isolation · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-15",
@@ -2939,7 +2869,7 @@
           "calves"
         ],
         "category": "Soft Tissue",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false
       },
       "reason": "plan L1: calf_smash is a canonical record Logger lacks"
@@ -2967,7 +2897,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-09-08T16:03:12.128Z"
       },
@@ -3002,7 +2931,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "8",
@@ -3040,7 +2968,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: chest_to_ring_hold is a canonical record Logger lacks"
@@ -3075,7 +3002,7 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": true
       },
       "reason": "plan L1: clean is a canonical record Logger lacks"
@@ -3108,7 +3035,7 @@
           "clean"
         ],
         "category": "Olympic · Complex",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": false,
         "createdAt": "2026-09-08T00:29:54.625Z",
         "members": [
@@ -3147,7 +3074,7 @@
           "clean"
         ],
         "category": "Olympic · Complex",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": false,
         "createdAt": "2026-09-08T00:29:54.625Z",
         "members": [
@@ -3186,7 +3113,7 @@
           "clean"
         ],
         "category": "Olympic · Complex",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": false,
         "createdAt": "2026-09-08T00:29:54.625Z",
         "members": [
@@ -3225,7 +3152,7 @@
           "clean"
         ],
         "category": "Olympic · Complex",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": false,
         "createdAt": "2026-09-27T17:54:52.053Z",
         "members": [
@@ -3257,7 +3184,7 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": false,
         "createdAt": "2026-10-26T16:24:13.939Z",
         "members": [
@@ -3296,7 +3223,7 @@
           "clean"
         ],
         "category": "Olympic · Complex",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": false,
         "createdAt": "2026-09-19T22:40:09.657Z",
         "members": [
@@ -3333,8 +3260,7 @@
           "clean"
         ],
         "category": "Olympic · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "1"
@@ -3366,7 +3292,7 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": true,
         "historicReps": [
           "2"
@@ -3400,7 +3326,7 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": true,
         "historicReps": [
           "1"
@@ -3424,7 +3350,7 @@
           "mobility"
         ],
         "category": "Mobility · Lower Body",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false,
         "historicReps": [
           "60s",
@@ -3466,7 +3392,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -3509,7 +3434,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Core",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: crossbody_t2b is a canonical record Logger lacks"
@@ -3533,7 +3457,6 @@
         ],
         "motion": "grind",
         "category": "Core · Flexion",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T02:28:23.712Z"
       },
@@ -3574,7 +3497,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: crush_grip_db_curl is a canonical record Logger lacks"
@@ -3608,7 +3530,6 @@
           "jerk"
         ],
         "category": "Olympic · Complex",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=thOPF9ayqb4",
         "generatorEligible": true,
         "historicReps": [
@@ -3648,7 +3569,6 @@
           "strength"
         ],
         "category": "Unilateral · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "modifier": "/side",
         "createdAt": "2026-09-27T18:10:57.819Z"
@@ -3686,8 +3606,7 @@
         ],
         "laterality": "unilateral",
         "category": "Conditioning · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: db_box_step_over is a canonical record Logger lacks"
@@ -3732,7 +3651,6 @@
           "jerk"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: db_clean_and_jerk is a canonical record Logger lacks"
@@ -3761,7 +3679,6 @@
           "push_h"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T02:28:23.712Z"
       },
@@ -3798,7 +3715,6 @@
           "strength"
         ],
         "category": "Compound · Upper Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10"
@@ -3843,7 +3759,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8"
@@ -3894,8 +3809,7 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: db_front_rack_lunge is a canonical record Logger lacks"
@@ -3931,7 +3845,6 @@
           "strength"
         ],
         "category": "Isolation · Glutes",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-09-21T00:48:38.655Z"
       },
@@ -3975,7 +3888,6 @@
           "jerk"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: db_ground_to_overhead is a canonical record Logger lacks"
@@ -4016,8 +3928,7 @@
           "clean"
         ],
         "category": "Power · Full Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: db_hang_clean is a canonical record Logger lacks"
@@ -4060,7 +3971,6 @@
           "jerk"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: db_hang_clean_and_press_jerk is a canonical record Logger lacks"
@@ -4104,8 +4014,7 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: db_lateral_step_up is a canonical record Logger lacks"
@@ -4141,7 +4050,6 @@
           "conditioning"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: db_man_maker is a canonical record Logger lacks"
@@ -4187,7 +4095,6 @@
           "overhead_hold"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8",
@@ -4243,7 +4150,6 @@
           "plank"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10-12",
@@ -4282,7 +4188,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "12-15"
@@ -4326,7 +4231,6 @@
           "snatch"
         ],
         "category": "Olympic · Unilateral",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: db_power_snatch is a canonical record Logger lacks"
@@ -4370,7 +4274,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -4410,7 +4313,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-12"
@@ -4459,7 +4361,6 @@
         ],
         "laterality": "unilateral",
         "category": "Compound · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: db_row_from_lunge is a canonical record Logger lacks"
@@ -4490,7 +4391,6 @@
           "isolation"
         ],
         "category": "Isolation · Upper Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: db_shrug is a canonical record Logger lacks"
@@ -4531,8 +4431,7 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false,
         "historicReps": [
           "10-15"
@@ -4592,7 +4491,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: db_single_arm_oh_lunge is a canonical record Logger lacks"
@@ -4631,7 +4529,6 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -4673,8 +4570,7 @@
           "clean"
         ],
         "category": "Power · Full Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: db_squat_clean is a canonical record Logger lacks"
@@ -4712,7 +4608,6 @@
           "conditioning"
         ],
         "category": "Compound · Power",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10"
@@ -4755,7 +4650,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -4803,7 +4697,6 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: db_sumo_stance_row is a canonical record Logger lacks"
@@ -4842,7 +4735,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: db_tricep_extension is a canonical record Logger lacks"
@@ -4887,8 +4779,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Foundation",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "video": "https://www.youtube.com/watch?v=NdMmJk41NU8",
         "generatorEligible": false,
         "historicReps": [
@@ -4918,7 +4809,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: deadbug_hold is a canonical record Logger lacks"
@@ -4958,7 +4848,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: deficit_bb_reverse_lunge is a canonical record Logger lacks"
@@ -4982,7 +4871,6 @@
           "isolation"
         ],
         "category": "Isolation · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: deficit_calf_raise is a canonical record Logger lacks"
@@ -5011,8 +4899,8 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 1,
-        "repeatCooldown": 0,
+        "weeklyLimit": 1,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: deficit_deadlift is a canonical record Logger lacks"
@@ -5052,8 +4940,7 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: deficit_reverse_lunge is a canonical record Logger lacks"
@@ -5067,7 +4954,7 @@
           "shoulders"
         ],
         "category": "Soft Tissue",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false
       },
       "reason": "plan L1: deltoid_smash is a canonical record Logger lacks"
@@ -5117,8 +5004,7 @@
           "conditioning"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "1",
@@ -5153,7 +5039,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: diamond_push_ups is a canonical record Logger lacks"
@@ -5183,7 +5068,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=b6scsMCIRjE",
         "generatorEligible": false
       },
@@ -5222,7 +5106,6 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: double_db_hang_cleans is a canonical record Logger lacks"
@@ -5252,7 +5135,6 @@
           "conditioning"
         ],
         "category": "Power · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.383Z"
       },
@@ -5287,7 +5169,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5-10",
@@ -5329,7 +5210,6 @@
           "cardio"
         ],
         "category": "Conditioning · Skill",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: double_under_practice is a canonical record Logger lacks"
@@ -5365,7 +5245,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.383Z"
       },
@@ -5391,7 +5270,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=MvEfdPOyX1E",
         "generatorEligible": false,
         "historicReps": [
@@ -5437,7 +5315,6 @@
           "clean"
         ],
         "category": "Compound · Power",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=myc1taX-uBs",
         "generatorEligible": true,
         "historicReps": [
@@ -5481,7 +5358,6 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "19"
@@ -5518,7 +5394,6 @@
           "elbow_plank"
         ],
         "category": "Core · Conditioning",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "20"
@@ -5557,7 +5432,6 @@
           "elbow_plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: elbow_plank is a canonical record Logger lacks"
@@ -5596,7 +5470,6 @@
           "elbow_plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6"
@@ -5632,7 +5505,6 @@
           "elbow_plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: elbow_plank_rainbow_hip_dips is a canonical record Logger lacks"
@@ -5671,7 +5543,6 @@
           "conditioning"
         ],
         "category": "Conditioning · Plyometric",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10"
@@ -5710,7 +5581,6 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T01:38:42.932Z"
       },
@@ -5752,7 +5622,6 @@
           "conditioning"
         ],
         "category": "Plyometric · Power",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5"
@@ -5802,8 +5671,7 @@
           "strength"
         ],
         "category": "Functional · Stability",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: farmers_carry_march is a canonical record Logger lacks"
@@ -5844,8 +5712,7 @@
           "strength"
         ],
         "category": "Bodyweight · Upper Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6-8"
@@ -5882,7 +5749,6 @@
           "strength"
         ],
         "category": "Functional · Stability",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=vcGJvXUYG2c",
         "generatorEligible": false,
         "modifier": "25/side",
@@ -5923,7 +5789,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: fr_cossack_squat is a canonical record Logger lacks"
@@ -5954,7 +5819,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: free_handstand_kick_ups is a canonical record Logger lacks"
@@ -5986,8 +5850,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: free_hspu_negatives is a canonical record Logger lacks"
@@ -6025,7 +5888,6 @@
           "overhead_hold"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: freestanding_handstand_hold is a canonical record Logger lacks"
@@ -6056,7 +5918,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-09-08T16:03:12.128Z"
       },
@@ -6096,7 +5957,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8"
@@ -6140,7 +6000,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8"
@@ -6172,7 +6031,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-15"
@@ -6208,7 +6066,6 @@
           "strength"
         ],
         "category": "Functional · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: get_up is a canonical record Logger lacks"
@@ -6255,8 +6112,7 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: ghd_back_extension is a canonical record Logger lacks"
@@ -6285,8 +6141,7 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: ghd_hip_extension is a canonical record Logger lacks"
@@ -6320,7 +6175,6 @@
           "strength"
         ],
         "category": "Core · Rotation",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: ghd_oblique_sit_up is a canonical record Logger lacks"
@@ -6349,7 +6203,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: ghd_weighted_sit_up is a canonical record Logger lacks"
@@ -6387,7 +6240,6 @@
           "strength"
         ],
         "category": "Isolation · Glutes",
-        "maxPerWeek": 3,
         "historicReps": [
           "5",
           "8-10"
@@ -6405,7 +6257,7 @@
           "glutes"
         ],
         "category": "Soft Tissue",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false
       },
       "reason": "plan L1: glute_smash is a canonical record Logger lacks"
@@ -6451,7 +6303,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6",
@@ -6497,7 +6348,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -6541,7 +6391,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -6585,8 +6434,7 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6-8"
@@ -6623,8 +6471,7 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: goblet_reverse_lunge is a canonical record Logger lacks"
@@ -6654,7 +6501,6 @@
         ],
         "laterality": "unilateral",
         "category": "Compound · Legs",
-        "maxPerWeek": 3,
         "historicReps": [
           "10"
         ],
@@ -6697,7 +6543,6 @@
           "jerk"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "1",
@@ -6731,8 +6576,7 @@
         ],
         "motion": "grind",
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: hack_squat is a canonical record Logger lacks"
@@ -6765,7 +6609,6 @@
           "strength"
         ],
         "category": "Core · Power",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: half_kneeling_ball_slam is a canonical record Logger lacks"
@@ -6806,7 +6649,6 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: half_kneeling_banded_row is a canonical record Logger lacks"
@@ -6845,7 +6687,6 @@
           "strength"
         ],
         "category": "Core · Rotation",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: half_kneeling_high_low_chop is a canonical record Logger lacks"
@@ -6888,7 +6729,6 @@
           "strength"
         ],
         "category": "Core · Rotation",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: half_kneeling_plate_or_db_chop is a canonical record Logger lacks"
@@ -6923,7 +6763,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=wjYNzITBDqg",
         "generatorEligible": false,
         "historicReps": [
@@ -6960,7 +6799,6 @@
         ],
         "motion": "grind",
         "category": "Isolation · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: hamstring_curl is a canonical record Logger lacks"
@@ -6974,7 +6812,7 @@
           "hamstrings"
         ],
         "category": "Soft Tissue",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false
       },
       "reason": "plan L1: hamstring_smash is a canonical record Logger lacks"
@@ -7008,7 +6846,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "9",
@@ -7044,7 +6881,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: handstand_skill_work is a canonical record Logger lacks"
@@ -7079,7 +6915,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-06-11T16:16:37.273Z"
       },
@@ -7121,7 +6956,6 @@
           "snatch"
         ],
         "category": "Olympic · Unilateral",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5"
@@ -7162,7 +6996,7 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": true
       },
       "reason": "plan L1: hang_clean is a canonical record Logger lacks"
@@ -7191,7 +7025,7 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": true,
         "historicReps": [
           "1"
@@ -7228,7 +7062,6 @@
           "jerk"
         ],
         "category": "Olympic · Power",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "1"
@@ -7261,7 +7094,6 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-09-19T22:40:09.656Z"
       },
@@ -7313,7 +7145,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=iC_fu-XjNPo",
         "generatorEligible": true,
         "historicReps": [
@@ -7363,7 +7194,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: hanging_l_sit is a canonical record Logger lacks"
@@ -7396,7 +7226,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: hanging_l_sit_hold is a canonical record Logger lacks"
@@ -7436,7 +7265,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: hanging_leg_raise_med_ball is a canonical record Logger lacks"
@@ -7467,7 +7295,6 @@
           "strength"
         ],
         "category": "Core · Rotation",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: hanging_oblique_crunches is a canonical record Logger lacks"
@@ -7495,7 +7322,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T01:38:42.932Z"
       },
@@ -7531,7 +7357,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-06-11T16:16:37.273Z"
       },
@@ -7571,7 +7396,6 @@
           "strength"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T01:38:42.932Z"
       },
@@ -7606,7 +7430,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "modifier": "/side",
         "createdAt": "2026-09-20T16:50:17.541Z"
@@ -7629,7 +7452,6 @@
         ],
         "motion": "grind",
         "category": "Core · Flexion",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.383Z"
       },
@@ -7656,7 +7478,6 @@
           "conditioning"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: heels_elevated_air_squat is a canonical record Logger lacks"
@@ -7693,7 +7514,6 @@
           "snatch"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 2,
         "generatorEligible": false,
         "createdAt": "2026-07-27T00:05:50.568Z"
       },
@@ -7722,7 +7542,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: hollow_body_sit_ups is a canonical record Logger lacks"
@@ -7764,7 +7583,6 @@
           "gymnastics"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6",
@@ -7804,8 +7622,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "video": "https://www.youtube.com/watch?v=RKlbLQVEYyA",
         "generatorEligible": true,
         "historicReps": [
@@ -7852,7 +7669,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "20"
@@ -7895,7 +7711,6 @@
           "gymnastics"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "20"
@@ -7935,7 +7750,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8"
@@ -7979,7 +7793,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=HmZcKSDlIYc",
         "generatorEligible": true,
         "createdAt": "2026-05-26T15:43:30.724Z"
@@ -8010,7 +7823,6 @@
           "conditioning"
         ],
         "category": "Conditioning · Plyometric",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: jump_to_plate is a canonical record Logger lacks"
@@ -8053,7 +7865,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Compound",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: jumping_bar_muscle_up is a canonical record Logger lacks"
@@ -8085,7 +7896,6 @@
           "conditioning"
         ],
         "category": "Plyometric · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10"
@@ -8125,7 +7935,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=1jq_Bkch9SA",
         "generatorEligible": false
       },
@@ -8160,7 +7969,6 @@
           "strength"
         ],
         "category": "Functional · Grip",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: kb_bottoms_up_hold is a canonical record Logger lacks"
@@ -8197,7 +8005,6 @@
           "strength"
         ],
         "category": "Functional · Grip",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: kb_bottoms_up_hold_walk is a canonical record Logger lacks"
@@ -8230,8 +8037,7 @@
           "clean"
         ],
         "category": "Compound · Full Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: kb_clean_and_press is a canonical record Logger lacks"
@@ -8262,7 +8068,6 @@
           "strength"
         ],
         "category": "Functional · Grip",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: kb_farmers_hold is a canonical record Logger lacks"
@@ -8298,7 +8103,6 @@
           "strength"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: kb_front_rack_squat is a canonical record Logger lacks"
@@ -8337,7 +8141,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: kb_goblet_split_squat is a canonical record Logger lacks"
@@ -8371,8 +8174,7 @@
           "strength"
         ],
         "category": "Power · Full Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: kb_high_pull is a canonical record Logger lacks"
@@ -8408,7 +8210,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "8-10",
@@ -8440,7 +8241,6 @@
           "strength"
         ],
         "category": "Accessory · Carry",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-05-03T16:57:42.777Z"
       },
@@ -8483,7 +8283,6 @@
           "overhead_hold"
         ],
         "category": "Functional · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "modifier": "/side"
       },
@@ -8520,8 +8319,7 @@
           "strength"
         ],
         "category": "Compound · Power",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: kb_push_press is a canonical record Logger lacks"
@@ -8555,7 +8353,6 @@
           "strength"
         ],
         "category": "Functional · Core",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: kb_rack_carry is a canonical record Logger lacks"
@@ -8592,7 +8389,6 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
         "createdAt": "2026-07-06T04:13:04.908Z"
       },
       "reason": "plan L1: kb_rdl is a canonical record Logger lacks"
@@ -8637,7 +8433,6 @@
           "strength"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6",
@@ -8674,8 +8469,7 @@
           "strength"
         ],
         "category": "Unilateral · Posterior Chain",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: kb_single_leg_deadlift is a canonical record Logger lacks"
@@ -8711,8 +8505,7 @@
           "snatch"
         ],
         "category": "Power · Full Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: kb_snatch is a canonical record Logger lacks"
@@ -8750,8 +8543,7 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6-8"
@@ -8789,8 +8581,7 @@
           "strength"
         ],
         "category": "Compound · Full Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: kb_sumo_deadlift_high_pull is a canonical record Logger lacks"
@@ -8825,8 +8616,7 @@
           "conditioning"
         ],
         "category": "Compound · Full Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: kb_thruster is a canonical record Logger lacks"
@@ -8861,7 +8651,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: kb_windmill is a canonical record Logger lacks"
@@ -8896,7 +8685,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Core · Strength",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=5-JGHhVTmgQ",
         "generatorEligible": false,
         "createdAt": "2026-04-24T22:51:54.527Z"
@@ -8932,7 +8720,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Core · Strength",
-        "maxPerWeek": 4,
         "generatorEligible": false,
         "createdAt": "2026-05-12T23:46:59.902Z"
       },
@@ -8962,7 +8749,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=jWxvty2KROs",
         "generatorEligible": false,
         "createdAt": "2026-05-26T15:43:30.724Z"
@@ -8997,7 +8783,6 @@
           "strength"
         ],
         "category": "Core · Power",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10"
@@ -9039,7 +8824,6 @@
           "strength"
         ],
         "category": "Core · Rotation",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-15"
@@ -9079,7 +8863,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Core",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.383Z"
       },
@@ -9112,7 +8895,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: l_hang is a canonical record Logger lacks"
@@ -9148,7 +8930,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Core",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=n3R-MPRb5lk",
         "generatorEligible": true
       },
@@ -9179,7 +8960,6 @@
           "strength"
         ],
         "category": "Core · Rotation",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: landmine_core_rotation is a canonical record Logger lacks"
@@ -9213,7 +8993,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: landmine_reverse_lunge is a canonical record Logger lacks"
@@ -9253,7 +9032,6 @@
           "strength"
         ],
         "category": "Core · Rotational",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5-8",
@@ -9331,8 +9109,7 @@
           "strength"
         ],
         "category": "Isolation · Back",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "5-6",
@@ -9352,7 +9129,7 @@
           "lats"
         ],
         "category": "Soft Tissue",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false,
         "createdAt": "2026-06-11T16:22:52.793Z"
       },
@@ -9384,7 +9161,6 @@
           "strength"
         ],
         "category": "Core · Power",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: lateral_ball_slam is a canonical record Logger lacks"
@@ -9419,7 +9195,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "3"
@@ -9472,7 +9247,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "3",
@@ -9516,7 +9290,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "4",
@@ -9541,7 +9314,7 @@
           "mobility"
         ],
         "category": "Mobility · Lower Body",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false,
         "createdAt": "2026-06-11T16:22:52.793Z"
       },
@@ -9574,7 +9347,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6"
@@ -9617,7 +9389,6 @@
         "motion": "grind",
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "modifier": "/side",
         "createdAt": "2026-11-26T01:38:42.932Z"
@@ -9657,7 +9428,6 @@
           "strength"
         ],
         "category": "Core · Power",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "5-6",
@@ -9689,7 +9459,7 @@
           "cardio"
         ],
         "category": "Conditioning · Agility",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false,
         "createdAt": "2026-05-05T02:58:25.104Z"
       },
@@ -9718,7 +9488,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-12"
@@ -9764,7 +9533,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=rfr-Tw3Pxh8",
         "generatorEligible": false
       },
@@ -9790,7 +9558,6 @@
         ],
         "laterality": "unilateral",
         "category": "Mobility · Lower Body",
-        "maxPerWeek": 4,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -9819,7 +9586,6 @@
           "conditioning"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "modifier": "/side",
         "createdAt": "2026-10-26T16:31:42.841Z"
@@ -9859,7 +9625,6 @@
           "cardio"
         ],
         "category": "Conditioning · Engine",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: max_bike_rpm is a canonical record Logger lacks"
@@ -9891,7 +9656,6 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "modifier": "/side",
         "createdAt": "2026-11-26T18:00:33.383Z"
@@ -9941,7 +9705,6 @@
           "jerk"
         ],
         "category": "Power · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: med_ball_over_shoulder is a canonical record Logger lacks"
@@ -9973,7 +9736,6 @@
           "strength"
         ],
         "category": "Core · Power",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: med_ball_sit_up_throw is a canonical record Logger lacks"
@@ -10008,7 +9770,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.383Z"
       },
@@ -10042,7 +9803,6 @@
           "conditioning"
         ],
         "category": "Power · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: med_ball_wall_throw is a canonical record Logger lacks"
@@ -10081,7 +9841,6 @@
           "isolation"
         ],
         "category": "Isolation · Hamstrings",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-12",
@@ -10128,7 +9887,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "25"
@@ -10167,7 +9925,6 @@
           "conditioning"
         ],
         "category": "Conditioning · Core",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10",
@@ -10200,7 +9957,6 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.383Z"
       },
@@ -10239,8 +9995,7 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: neutral_grip_db_row is a canonical record Logger lacks"
@@ -10269,7 +10024,6 @@
           "gymnastics"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.383Z"
       },
@@ -10301,7 +10055,6 @@
           "hinge"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "30"
@@ -10331,7 +10084,6 @@
           "jerk"
         ],
         "category": "Power · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "30"
@@ -10375,7 +10127,6 @@
           "strength"
         ],
         "category": "Unilateral · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "40"
@@ -10415,7 +10166,6 @@
           "strength"
         ],
         "category": "Core · Anti-Rotation",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=LqQnpi_Jcf8",
         "generatorEligible": false,
         "historicReps": [
@@ -10455,8 +10205,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "video": "https://www.youtube.com/watch?v=vKDOq0LXbww",
         "generatorEligible": true
       },
@@ -10493,8 +10242,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: parallettes_hspu_negatives is a canonical record Logger lacks"
@@ -10536,8 +10284,7 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false,
         "historicReps": [
           "3",
@@ -10576,8 +10323,7 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: pause_bench_press is a canonical record Logger lacks"
@@ -10607,7 +10353,7 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": false
       },
       "reason": "plan L1: pause_clean is a canonical record Logger lacks"
@@ -10638,8 +10384,7 @@
           "strength"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: pause_goblet_squat is a canonical record Logger lacks"
@@ -10669,8 +10414,7 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: pause_strict_press is a canonical record Logger lacks"
@@ -10699,8 +10443,8 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 1,
-        "repeatCooldown": 0,
+        "weeklyLimit": 1,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: paused_deadlift is a canonical record Logger lacks"
@@ -10728,7 +10472,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.383Z"
       },
@@ -10762,7 +10505,6 @@
           "overhead_hold"
         ],
         "category": "Gymnastics · Stability",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=nq8qm2voMhI",
         "generatorEligible": false,
         "createdAt": "2026-05-25T04:09:21.365Z"
@@ -10795,7 +10537,6 @@
           "plank"
         ],
         "category": "Core · Conditioning",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "20"
@@ -10858,7 +10599,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-15",
@@ -10898,7 +10638,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10"
@@ -10929,7 +10668,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-09-21T00:48:38.656Z"
       },
@@ -10963,7 +10701,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "20-25"
@@ -11001,7 +10738,6 @@
           "elbow_plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: plank_rainbows is a canonical record Logger lacks"
@@ -11034,7 +10770,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: plank_reaches is a canonical record Logger lacks"
@@ -11067,7 +10802,6 @@
           "plank"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: plank_to_push_up is a canonical record Logger lacks"
@@ -11093,7 +10827,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "modifier": "/side",
         "createdAt": "2026-11-26T02:28:23.712Z"
@@ -11128,7 +10861,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "6-10",
@@ -11177,7 +10909,6 @@
           "strength"
         ],
         "category": "Core · Rotational",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -11211,7 +10942,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "15-25"
@@ -11247,7 +10977,6 @@
           "jerk"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: plate_ground_to_overhead is a canonical record Logger lacks"
@@ -11278,7 +11007,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: plate_lateral_raise is a canonical record Logger lacks"
@@ -11312,7 +11040,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "modifier": "/side",
         "createdAt": "2026-09-20T16:50:17.542Z"
@@ -11342,7 +11069,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: plate_skull_crushers is a canonical record Logger lacks"
@@ -11377,7 +11103,6 @@
           "isolation"
         ],
         "category": "Isolation · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "15-20"
@@ -11394,7 +11119,7 @@
           "shoulders"
         ],
         "category": "Soft Tissue",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false
       },
       "reason": "plan L1: posterior_shoulder_smash is a canonical record Logger lacks"
@@ -11439,7 +11164,7 @@
           "jerk"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": true,
         "historicReps": [
           "1",
@@ -11481,7 +11206,6 @@
           "clean"
         ],
         "category": "Olympic · Power",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "1",
@@ -11517,7 +11241,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: prone_swimmers is a canonical record Logger lacks"
@@ -11528,7 +11251,7 @@
       "set": {
         "name": "Psoas Smash",
         "category": "Soft Tissue",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false
       },
       "reason": "plan L1: psoas_smash is a canonical record Logger lacks"
@@ -11568,7 +11291,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: pull_skill_strength_work is a canonical record Logger lacks"
@@ -11614,8 +11336,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: pull_up_iso_hold is a canonical record Logger lacks"
@@ -11660,7 +11381,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "2-3",
@@ -11678,7 +11398,7 @@
           "quads"
         ],
         "category": "Soft Tissue",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false
       },
       "reason": "plan L1: quad_smash is a canonical record Logger lacks"
@@ -11720,7 +11440,6 @@
           "isolation"
         ],
         "category": "Isolation · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "12-15",
@@ -11744,7 +11463,6 @@
           "pull_h"
         ],
         "category": "Isolation · Back",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T01:38:42.932Z"
       },
@@ -11782,7 +11500,6 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.383Z"
       },
@@ -11827,7 +11544,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5-6",
@@ -11871,7 +11587,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -11915,7 +11630,6 @@
         ],
         "motion": "grind",
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.383Z"
       },
@@ -11952,7 +11666,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: reverse_lunges is a canonical record Logger lacks"
@@ -11981,7 +11694,7 @@
           "knee_flexion"
         ],
         "category": "Isolation · Lower Body",
-        "maxPerWeek": 7,
+        "suggestable": false,
         "video": "https://www.youtube.com/watch?v=AYN-U5nZieY",
         "generatorEligible": false,
         "createdAt": "2026-09-30T23:14:28.824Z"
@@ -12014,7 +11727,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Core",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.383Z"
       },
@@ -12046,7 +11758,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Core",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: ring_l_sit_hold is a canonical record Logger lacks"
@@ -12092,8 +11803,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Compound",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "video": "https://www.youtube.com/watch?v=G8W0BhzrWcs",
         "generatorEligible": false
       },
@@ -12129,7 +11839,6 @@
           "gymnastics"
         ],
         "category": "Core · Gymnastics",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=2CCMATTo01A",
         "generatorEligible": true,
         "createdAt": "2026-04-24T17:13:53.635Z"
@@ -12164,7 +11873,6 @@
           "gymnastics"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: ring_pull_up is a canonical record Logger lacks"
@@ -12202,8 +11910,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Upper Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "8-10"
@@ -12244,7 +11951,6 @@
           "gymnastics"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: ring_row_hold is a canonical record Logger lacks"
@@ -12276,7 +11982,6 @@
           "gymnastics"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: ring_row_to_chest_hold is a canonical record Logger lacks"
@@ -12315,7 +12020,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=Pa4QUC9AvuA",
         "generatorEligible": false
       },
@@ -12346,7 +12050,6 @@
           "strength"
         ],
         "category": "Core · Rotation",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: rotational_plate_punches is a canonical record Logger lacks"
@@ -12374,7 +12077,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: rower_pike_ups is a canonical record Logger lacks"
@@ -12406,7 +12108,6 @@
           "cardio"
         ],
         "category": "Conditioning · Engine",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: run_intervals is a canonical record Logger lacks"
@@ -12438,7 +12139,6 @@
           "strength"
         ],
         "category": "Core · Rotational",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: russian_twist is a canonical record Logger lacks"
@@ -12470,7 +12170,6 @@
           "push_h"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "8-10"
@@ -12500,7 +12199,6 @@
           "push_v"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "modifier": "/side",
         "createdAt": "2026-11-26T01:38:42.932Z"
@@ -12549,7 +12247,6 @@
           "strength"
         ],
         "category": "Compound · Power",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "3",
@@ -12603,7 +12300,6 @@
           "conditioning"
         ],
         "category": "Compound · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "5",
@@ -12654,7 +12350,6 @@
           "conditioning"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "modifier": "alternating"
       },
@@ -12698,7 +12393,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "2"
@@ -12755,7 +12449,6 @@
           "strength"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6"
@@ -12799,7 +12492,6 @@
           "gymnastics"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "8-10"
@@ -12843,8 +12535,7 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "3",
@@ -12885,8 +12576,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Activation",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: scapular_pull_ups is a canonical record Logger lacks"
@@ -12914,7 +12604,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: scissor_v_ups is a canonical record Logger lacks"
@@ -12938,7 +12627,6 @@
           "push_v"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T01:38:42.932Z"
       },
@@ -12974,7 +12662,7 @@
           "strength"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 1,
+        "weeklyLimit": 1,
         "generatorEligible": true,
         "historicReps": [
           "3-4",
@@ -13008,7 +12696,6 @@
           "push_v"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T01:38:42.932Z"
       },
@@ -13043,7 +12730,6 @@
           "strength"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8"
@@ -13080,7 +12766,7 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "video": "https://www.youtube.com/watch?v=g-UdUi0FEy4",
         "generatorEligible": false
       },
@@ -13109,7 +12795,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: seated_l_sit is a canonical record Logger lacks"
@@ -13135,7 +12820,6 @@
           "push_h"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T02:28:23.711Z"
       },
@@ -13172,7 +12856,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-05-03T16:48:30.552Z"
       },
@@ -13211,7 +12894,6 @@
           "clean"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "1"
@@ -13259,7 +12941,6 @@
           "strength"
         ],
         "category": "Compound · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "5",
@@ -13302,7 +12983,6 @@
           "cardio"
         ],
         "category": "Conditioning · Engine",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "5",
@@ -13340,7 +13020,6 @@
           "elbow_plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10"
@@ -13383,7 +13062,6 @@
           "elbow_plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: side_plank_hip_dip is a canonical record Logger lacks"
@@ -13417,7 +13095,6 @@
           "elbow_plank"
         ],
         "category": "Core · Rotation",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10"
@@ -13455,7 +13132,6 @@
           "elbow_plank"
         ],
         "category": "Core · Rotation",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10"
@@ -13493,7 +13169,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10"
@@ -13525,8 +13200,7 @@
           "strength"
         ],
         "category": "Compound · Upper Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: single_arm_chin_up is a canonical record Logger lacks"
@@ -13560,7 +13234,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: single_arm_incline_bench_press is a canonical record Logger lacks"
@@ -13590,8 +13263,7 @@
           "strength"
         ],
         "category": "Unilateral · Stability",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: single_arm_kb_press is a canonical record Logger lacks"
@@ -13628,7 +13300,6 @@
           "conditioning"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "6",
@@ -13673,7 +13344,6 @@
           "overhead_hold"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: single_arm_overhead_squat is a canonical record Logger lacks"
@@ -13710,7 +13380,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.383Z"
       },
@@ -13748,7 +13417,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "4-8",
@@ -13794,7 +13462,6 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: single_leg_db_hip_thrust is a canonical record Logger lacks"
@@ -13834,8 +13501,7 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Posterior Chain",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -13873,7 +13539,6 @@
           "elbow_plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: single_leg_elbow_plank is a canonical record Logger lacks"
@@ -13902,7 +13567,6 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "modifier": "/side"
       },
@@ -13945,7 +13609,6 @@
           "strength"
         ],
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-12"
@@ -13981,7 +13644,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.383Z"
       },
@@ -14016,7 +13678,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: single_leg_plank is a canonical record Logger lacks"
@@ -14047,7 +13708,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: single_leg_plank_hold is a canonical record Logger lacks"
@@ -14088,8 +13748,7 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Posterior Chain",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: single_leg_rdl_wall_press is a canonical record Logger lacks"
@@ -14131,7 +13790,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "5-10",
@@ -14171,7 +13829,6 @@
           "gymnastics"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: single_leg_v_ups is a canonical record Logger lacks"
@@ -14196,7 +13853,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10"
@@ -14230,7 +13886,6 @@
         ],
         "laterality": "unilateral",
         "category": "Plyometric · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8",
@@ -14260,7 +13915,6 @@
           "conditioning"
         ],
         "category": "Plyometric · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: skater_jumps is a canonical record Logger lacks"
@@ -14298,7 +13952,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: sl_landmine_rdl is a canonical record Logger lacks"
@@ -14328,7 +13981,6 @@
           "push_v"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "8-10"
@@ -14369,7 +14021,6 @@
           "strength"
         ],
         "category": "Core · Power",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10"
@@ -14410,7 +14061,6 @@
           "snatch"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: squat_snatch is a canonical record Logger lacks"
@@ -14436,7 +14086,6 @@
         ],
         "motion": "grind",
         "category": "Upper Body · Push",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: squeeze_press is a canonical record Logger lacks"
@@ -14478,7 +14127,6 @@
           "isolation"
         ],
         "category": "Isolation · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -14514,7 +14162,7 @@
           "strength"
         ],
         "category": "Core · Flexion",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false,
         "historicReps": [
           "10"
@@ -14552,7 +14200,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8",
@@ -14597,7 +14244,6 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6-8",
@@ -14627,7 +14273,7 @@
           "mobility"
         ],
         "category": "Mobility · Lower Body",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false,
         "historicReps": [
           "60s",
@@ -14663,7 +14309,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=_EWPzlCMCGo",
         "generatorEligible": true
       },
@@ -14695,7 +14340,6 @@
           "plank"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: straight_arm_plank_hold is a canonical record Logger lacks"
@@ -14731,7 +14375,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5-8"
@@ -14770,7 +14413,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Compound",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: strict_bar_muscle_ups is a canonical record Logger lacks"
@@ -14805,7 +14447,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5-8",
@@ -14851,7 +14492,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Core · Strength",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=xX9Hzi7Onnw",
         "generatorEligible": true,
         "historicReps": [
@@ -14885,7 +14525,6 @@
           "flexion"
         ],
         "category": "Core · Flexion",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "8-10"
@@ -14921,7 +14560,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10"
@@ -14956,7 +14594,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "modifier": "/side",
         "createdAt": "2026-11-26T01:38:42.932Z"
@@ -14997,7 +14634,6 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10"
@@ -15026,7 +14662,6 @@
         ],
         "motion": "grind",
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.383Z"
       },
@@ -15056,7 +14691,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: superman_hold is a canonical record Logger lacks"
@@ -15099,7 +14733,6 @@
           "strength"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: supinated_lat_pulldowns is a canonical record Logger lacks"
@@ -15132,7 +14765,6 @@
           "strength"
         ],
         "category": "Isolation · Strength",
-        "maxPerWeek": 2,
         "generatorEligible": false,
         "createdAt": "2026-05-16T05:55:33.063Z"
       },
@@ -15172,7 +14804,6 @@
           "conditioning"
         ],
         "category": "Plyometric · Power",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "3-5",
@@ -15205,7 +14836,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: tate_press is a canonical record Logger lacks"
@@ -15245,8 +14875,7 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: tempo_back_squat is a canonical record Logger lacks"
@@ -15275,8 +14904,7 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: tempo_bench_press is a canonical record Logger lacks"
@@ -15305,8 +14933,8 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 1,
-        "repeatCooldown": 0,
+        "weeklyLimit": 1,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: tempo_deadlift is a canonical record Logger lacks"
@@ -15337,8 +14965,7 @@
           "strength"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: tempo_goblet_squat is a canonical record Logger lacks"
@@ -15363,7 +14990,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: tempo_push_ups is a canonical record Logger lacks"
@@ -15395,7 +15021,6 @@
           "gymnastics"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: tempo_ring_rows is a canonical record Logger lacks"
@@ -15427,7 +15052,6 @@
           "cardio"
         ],
         "category": "Conditioning · Aerobic",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: tempo_run is a canonical record Logger lacks"
@@ -15464,7 +15088,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: tempo_single_leg_rdl is a canonical record Logger lacks"
@@ -15499,8 +15122,7 @@
         ],
         "laterality": "unilateral",
         "category": "Accessory · Knee Health",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": false
       },
       "reason": "plan L1: tempo_step_down is a canonical record Logger lacks"
@@ -15526,7 +15148,6 @@
           "strength"
         ],
         "category": "Core · Rotation",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: thread_the_needle is a canonical record Logger lacks"
@@ -15540,7 +15161,7 @@
           "upper_back"
         ],
         "category": "Soft Tissue",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false
       },
       "reason": "plan L1: trap_smash is a canonical record Logger lacks"
@@ -15554,7 +15175,7 @@
           "triceps"
         ],
         "category": "Soft Tissue",
-        "maxPerWeek": 5,
+        "suggestable": false,
         "generatorEligible": false
       },
       "reason": "plan L1: tricep_smash is a canonical record Logger lacks"
@@ -15585,7 +15206,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: tripod_hold is a canonical record Logger lacks"
@@ -15610,7 +15230,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: tuck_hold is a canonical record Logger lacks"
@@ -15635,7 +15254,6 @@
           "conditioning"
         ],
         "category": "Plyometric · Power",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: tuck_jumps is a canonical record Logger lacks"
@@ -15663,7 +15281,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Core",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=Jb5_jIiEl8E",
         "generatorEligible": true,
         "createdAt": "2026-04-24T23:21:37.888Z"
@@ -15694,7 +15311,6 @@
           "strength"
         ],
         "category": "Calisthenics · Hold",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "20s",
@@ -15723,7 +15339,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: tuck_ups is a canonical record Logger lacks"
@@ -15764,7 +15379,6 @@
         ],
         "laterality": "unilateral",
         "category": "Functional · Strength",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=saYKvqSscuY",
         "generatorEligible": true,
         "createdAt": "2026-05-08T20:19:03.567Z"
@@ -15807,7 +15421,6 @@
           "burpees"
         ],
         "category": "Conditioning · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: two_db_burpee_deadlift is a canonical record Logger lacks"
@@ -15851,7 +15464,6 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10"
@@ -15897,7 +15509,6 @@
           "conditioning"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6",
@@ -15946,7 +15557,6 @@
           "snatch"
         ],
         "category": "Olympic · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "3"
@@ -15994,7 +15604,6 @@
           "strength"
         ],
         "category": "Compound · Posterior Chain",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: two_db_rdl is a canonical record Logger lacks"
@@ -16043,7 +15652,6 @@
           "strength"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -16090,7 +15698,6 @@
         ],
         "laterality": "unilateral",
         "category": "Unilateral · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5-6",
@@ -16136,7 +15743,6 @@
           "conditioning"
         ],
         "category": "Compound · Full Body",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "8-10"
@@ -16175,7 +15781,6 @@
           "isolation"
         ],
         "category": "Isolation · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.383Z"
       },
@@ -16211,7 +15816,6 @@
           "overhead_hold"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-09-08T16:03:12.127Z"
       },
@@ -16237,7 +15841,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: wall_press is a canonical record Logger lacks"
@@ -16264,7 +15867,6 @@
           "strength"
         ],
         "category": "Compound · Lower Body",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: wall_sit_march is a canonical record Logger lacks"
@@ -16298,7 +15900,6 @@
           "isolation"
         ],
         "category": "Compound · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10"
@@ -16337,7 +15938,6 @@
           "strength"
         ],
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "10"
@@ -16380,7 +15980,6 @@
           "overhead_hold"
         ],
         "category": "Gymnastics · Skill",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: wall_walk_handstand_float is a canonical record Logger lacks"
@@ -16422,7 +16021,6 @@
           "strength"
         ],
         "category": "Core · Strength",
-        "maxPerWeek": 3,
         "historicReps": [
           "7",
           "12-15",
@@ -16462,7 +16060,6 @@
           "strength"
         ],
         "category": "Compound · Chest",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "5-8",
@@ -16502,7 +16099,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Upper Body",
-        "maxPerWeek": 3,
         "video": "https://www.youtube.com/watch?v=mJ8zRgRAhz0",
         "generatorEligible": true
       },
@@ -16536,7 +16132,6 @@
           "cardio"
         ],
         "category": "Conditioning · Engine",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "historicReps": [
           "400"
@@ -16571,7 +16166,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "createdAt": "2026-09-12T05:23:30.644Z",
         "tags": [
@@ -16601,7 +16195,6 @@
         ],
         "motion": "grind",
         "category": "Compound · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.384Z"
       },
@@ -16635,7 +16228,6 @@
           "gymnastics"
         ],
         "category": "Gymnastics · Strength",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: wide_grip_chin_over_bar_hold is a canonical record Logger lacks"
@@ -16668,7 +16260,6 @@
           "gymnastics"
         ],
         "category": "Compound · Back",
-        "maxPerWeek": 3,
         "generatorEligible": true
       },
       "reason": "plan L1: wide_grip_pull_up is a canonical record Logger lacks"
@@ -16706,8 +16297,7 @@
           "strength"
         ],
         "category": "Bodyweight · Upper Body",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true
       },
       "reason": "plan L1: wide_grip_push_up is a canonical record Logger lacks"
@@ -16742,7 +16332,6 @@
           "isolation"
         ],
         "category": "Corrective · Shoulders",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "6"
@@ -16778,8 +16367,7 @@
           "strength"
         ],
         "category": "Compound · Shoulders",
-        "maxPerWeek": 3,
-        "repeatCooldown": 0,
+        "minWeeksBetween": 0,
         "generatorEligible": true,
         "historicReps": [
           "8-10",
@@ -16812,7 +16400,6 @@
         ],
         "motion": "grind",
         "category": "Compound · Quad Dominant",
-        "maxPerWeek": 3,
         "generatorEligible": false,
         "createdAt": "2026-11-26T18:00:33.384Z"
       },
@@ -16842,7 +16429,6 @@
           "strength"
         ],
         "category": "Core · Stability",
-        "maxPerWeek": 3,
         "generatorEligible": false
       },
       "reason": "plan L1: zombie_march is a canonical record Logger lacks"
@@ -16870,7 +16456,6 @@
           "isolation"
         ],
         "category": "Isolation · Accessory",
-        "maxPerWeek": 3,
         "generatorEligible": true,
         "historicReps": [
           "10-12"

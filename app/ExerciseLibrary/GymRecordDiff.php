@@ -63,7 +63,9 @@ class GymRecordDiff
     }
 
     /**
-     * The record's keys that are neither a record field nor `id`, in the record's order.
+     * The record's keys that are neither a record field nor `id`, in the record's order. A retired limit
+     * field (`RecordFields::RETIRED_FIELDS`) isn't one of them: `of()` drops it like any key it doesn't
+     * read, so a record from an un-updated Prism still saves.
      *
      * @param  array<string, mixed>  $record
      * @return list<string>
@@ -72,7 +74,8 @@ class GymRecordDiff
     {
         return array_values(array_filter(
             array_map('strval', array_keys($record)),
-            fn (string $key): bool => $key !== 'id' && ! array_key_exists($key, RecordFields::SETTABLE),
+            fn (string $key): bool => $key !== 'id' && ! array_key_exists($key, RecordFields::SETTABLE)
+                && ! in_array($key, RecordFields::RETIRED_FIELDS, true),
         ));
     }
 

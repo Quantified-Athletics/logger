@@ -107,7 +107,7 @@ class UpdateGymExerciseAction
     private function fits(string $field, string $kind, mixed $value): bool
     {
         return match (true) {
-            $kind === RecordFields::KIND_INTEGER => is_int($value),
+            $kind === RecordFields::KIND_INTEGER => is_int($value) && RecordFields::inRange(RecordFields::SETTABLE[$field], $value),
             $kind === RecordFields::KIND_BOOLEAN => is_bool($value),
             $kind === RecordFields::KIND_TIMESTAMP => is_string($value) && strtotime($value) !== false,
             $kind === RecordFields::KIND_MAP => is_array($value) && ($value === [] || ! array_is_list($value)),
