@@ -85,7 +85,19 @@ class GymClearsFieldTest extends TestCase
         $record = $this->feedRecord();
 
         $this->assertSame(3, $record['weeklyLimit']);
-        $this->assertSame(['minWeeksBetween', 'weeklyLimit'], $record['clears']);
+        $this->assertSame(['minWeeksBetween'], $record['clears']);
+        $this->assertSame(['minWeeksBetween'], $this->gymRow()->cleared_fields);
+    }
+
+    #[Test]
+    public function a_field_the_gym_clears_and_sets_stores_and_feeds_no_clears(): void
+    {
+        $this->push(['weeklyLimit' => 3, 'clears' => ['weeklyLimit']])->assertOk();
+
+        $this->assertNull($this->gymRow()->cleared_fields);
+        $record = $this->feedRecord();
+        $this->assertSame(3, $record['weeklyLimit']);
+        $this->assertArrayNotHasKey('clears', $record);
     }
 
     #[Test]
