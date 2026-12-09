@@ -291,6 +291,34 @@ class PrismProgramDestinationsStoreTest extends TestCase
         $this->assertDatabaseCount('prism_program_destinations', 1);
     }
 
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function newMomenceTracks(): array
+    {
+        return ['hyrox' => ['hyrox'], 'sweat' => ['sweat']];
+    }
+
+    #[DataProvider('newMomenceTracks')]
+    public function test_momence_tracks_hyrox_and_sweat_are_accepted(string $track): void
+    {
+        $this->pushDestinations([$this->momence(['momence_track' => $track])])->assertStatus(200);
+
+        $this->assertSame($track, PrismProgramDestination::query()->sole()->momence_track);
+    }
+
+    public function test_momence_track_crossfit_is_refused(): void
+    {
+        $this->pushDestinations([$this->momence(['momence_track' => 'crossfit'])])->assertStatus(422);
+
+        $this->assertDatabaseCount('prism_program_destinations', 0);
+    }
+
+    public function test_the_four_momence_tracks_are_in_order(): void
+    {
+        $this->assertSame(['peak', 'sa', 'hyrox', 'sweat'], PrismProgramDestination::MOMENCE_TRACKS);
+    }
+
     public function test_momence_cycle_prefix_is_required_and_non_empty_after_trim(): void
     {
         $this->pushDestinations([array_diff_key($this->momence(), ['momence_cycle_prefix' => true])])->assertStatus(422);

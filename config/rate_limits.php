@@ -80,6 +80,13 @@ return [
         'per_hour' => 600,
     ],
 
+    // Unauthenticated gym display read (a TV polling a gym's programs). Keyed on device id, falling back to
+    // IP, like track_programs.
+    'prism_display' => [
+        'per_minute' => 10,
+        'per_hour' => 300,
+    ],
+
     // Prism write endpoints. Generous write ceiling; cheap keyed upserts. Keyed per user.
     'prism_write' => [
         'per_minute' => 120,

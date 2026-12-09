@@ -13,6 +13,7 @@ use App\Sync\Controllers\PrismAthletePublicationController;
 use App\Sync\Controllers\PrismChangesController;
 use App\Sync\Controllers\PrismCoachPublicationController;
 use App\Sync\Controllers\PrismCommentController;
+use App\Sync\Controllers\PrismDisplayChangesController;
 use App\Sync\Controllers\PrismExerciseController;
 use App\Sync\Controllers\PrismExerciseLimitsController;
 use App\Sync\Controllers\PrismInterferenceDismissalController;
@@ -38,6 +39,9 @@ Route::post('/telemetry', [\App\Sync\Controllers\TelemetryController::class, 'st
     ->middleware(['device-id', 'throttle:telemetry', 'log-sync-request']);
 Route::get('/gyms/{gym}/track-programs', [TrackProgramController::class, 'index'])
     ->middleware(['device-id', 'throttle:track-programs']);
+// A gym display (a TV) reads the gym's programs, cells and Momence destinations without sign-in (#172).
+Route::get('/prism/{gym}/display/changes', [PrismDisplayChangesController::class, 'index'])
+    ->middleware(['device-id', 'throttle:prism-display']);
 // The standard library is public: Athlete pulls it signed out. A token, Relay's read token included, is ignored.
 Route::get('/library', [ExerciseLibraryController::class, 'index'])
     ->middleware(['device-id', 'throttle:library']);
