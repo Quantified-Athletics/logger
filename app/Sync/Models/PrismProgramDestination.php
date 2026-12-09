@@ -13,7 +13,7 @@ class PrismProgramDestination extends Model
     public const TYPE_MOMENCE = 'momence';
 
     /** Momence tracks a `momence` destination can publish to. */
-    public const MOMENCE_TRACKS = ['peak', 'sa'];
+    public const MOMENCE_TRACKS = ['peak', 'sa', 'hyrox', 'sweat'];
 
     /** Destination types the server accepts; matches Prism's publishDestinationRegistry ids. */
     public const TYPES = [self::TYPE_GOOGLE_SHEETS, self::TYPE_MOMENCE];

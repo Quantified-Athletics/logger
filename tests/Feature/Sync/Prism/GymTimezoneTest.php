@@ -87,7 +87,7 @@ class GymTimezoneTest extends TestCase
         $this->assertFalse(Schema::hasColumn('gyms', 'timezone'));
 
         foreach (['flagship' => 'Flagship', 'the-cove' => 'The Cove', 'maurits' => 'Maurits PT'] as $id => $name) {
-            DB::table('gyms')->insert(['id' => $id, 'name' => $name, 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('gyms')->updateOrInsert(['id' => $id], ['name' => $name, 'created_at' => now(), 'updated_at' => now()]);
         }
 
         $migration->up();
