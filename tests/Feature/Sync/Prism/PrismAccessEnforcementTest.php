@@ -207,6 +207,9 @@ class PrismAccessEnforcementTest extends TestCase
         );
     }
 
+    /** The one public Prism route: a gym display reads it without sign-in (#172, `PrismDisplayChangesTest`). */
+    private const PUBLIC_DISPLAY_URI = 'api/sync/prism/{gym}/display/changes';
+
     #[Test]
     public function every_prism_route_carries_the_middleware_at_its_level(): void
     {
@@ -249,6 +252,7 @@ class PrismAccessEnforcementTest extends TestCase
         return array_values(array_filter(
             Route::getRoutes()->getRoutes(),
             fn (RoutingRoute $route) => str_starts_with($route->uri(), 'api/sync/prism/')
+                && $route->uri() !== self::PUBLIC_DISPLAY_URI
         ));
     }
 
