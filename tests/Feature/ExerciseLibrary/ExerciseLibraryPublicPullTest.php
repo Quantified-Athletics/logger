@@ -102,6 +102,26 @@ class ExerciseLibraryPublicPullTest extends TestCase
         $this->assertContains('front_squat', array_column($response->json('records'), 'id'));
     }
 
+    /**
+     * A restored database reuses change ids, so the same version number can stand for another history. A
+     * client that cached an answer from before the restore must get the new one, not a 304.
+     */
+    public function test_a_rewound_history_at_the_same_version_gives_a_new_etag(): void
+    {
+        $this->addFrontSquat();
+        $version = ExerciseLibraryChange::currentVersion();
+        $etag = $this->getJson('/api/sync/library?since=0')->headers->get('ETag');
+
+        ExerciseLibraryChange::query()->whereKey($version)->update([
+            'canonical_name' => 'back_squat',
+            'created_at' => now()->addMinute(),
+        ]);
+
+        $response = $this->withHeaders(['If-None-Match' => $etag])->getJson('/api/sync/library?since=0');
+        $response->assertOk()->assertJsonPath('version', $version);
+        $this->assertNotSame($etag, $response->headers->get('ETag'));
+    }
+
     public function test_the_etag_differs_per_since(): void
     {
         $this->addFrontSquat();

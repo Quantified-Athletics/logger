@@ -24,7 +24,8 @@ class ExerciseLibraryController
     /**
      * The standard library, in full or changed since a library version, with a `gym` part holding that
      * gym's own records when `gym` is given (#94). Public: it needs no token. The ETag hashes `since`, the
-     * current library version and the gym, so a 304 is answered from one query; an unknown gym is a 404.
+     * history's mark (its latest change's id and time, so a restored database never matches an answer
+     * cached before the restore) and the gym, so a 304 is answered from one query; an unknown gym is a 404.
      *
      * GET /api/sync/library?since=<version>&gym=<gym>
      */
@@ -32,7 +33,7 @@ class ExerciseLibraryController
     {
         $since = $request->sinceVersion();
         $gymId = $request->gymId();
-        $etag = hash('sha256', 'library:'.($since ?? 'none').':'.ExerciseLibraryChange::currentVersion().($gymId === null ? '' : ':gym:'.$gymId));
+        $etag = hash('sha256', 'library:'.($since ?? 'none').':'.ExerciseLibraryChange::historyMark().($gymId === null ? '' : ':gym:'.$gymId));
 
         $notModified = response()->noContent()->setEtag($etag);
         if ($notModified->isNotModified($request)) {

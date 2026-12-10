@@ -63,6 +63,19 @@ class ExerciseLibraryChange extends Model
     }
 
     /**
+     * What names this history for a cache: the latest row's id and when it was written, '0' while the
+     * history is empty. The version alone is not enough: a database restored from a backup reuses ids, so
+     * the same version can stand for another history, and a client's cached answer from before the restore
+     * would be answered with a 304. One primary-key read.
+     */
+    public static function historyMark(): string
+    {
+        $latest = static::query()->orderByDesc('id')->first(['id', 'created_at']);
+
+        return $latest === null ? '0' : $latest->id.'@'.$latest->created_at?->format('Y-m-d\TH:i:s.uP');
+    }
+
+    /**
      * Only the standard library's history: rows with no `gym_id` (#91). Every reader of the standard
      * history goes through this; the version alone stays over the whole table.
      *
