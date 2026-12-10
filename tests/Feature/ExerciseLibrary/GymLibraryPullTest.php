@@ -106,6 +106,7 @@ class GymLibraryPullTest extends TestCase
 
         $expected = json_encode([
             'version' => $version,
+            'mark' => ExerciseLibraryChange::historyMark(),
             'full' => true,
             'records' => app(ExerciseLibraryExportService::class)->standardRecords(),
             'merged' => [],
@@ -117,7 +118,7 @@ class GymLibraryPullTest extends TestCase
         }
 
         $delta = $this->withHeaders(['X-Device-Id' => 'dev-athlete'])->getJson('/api/sync/library?since=1')->assertOk();
-        $this->assertSame(['version', 'full', 'records', 'merged'], array_keys($delta->json()));
+        $this->assertSame(['version', 'mark', 'full', 'records', 'merged'], array_keys($delta->json()));
     }
 
     #[Test]
@@ -130,7 +131,7 @@ class GymLibraryPullTest extends TestCase
         foreach (['gym=flagship', 'since=0&gym=flagship', 'since=99999&gym=flagship'] as $query) {
             $body = $this->pull($query);
 
-            $this->assertSame(['version', 'full', 'records', 'merged', 'gym'], array_keys($body));
+            $this->assertSame(['version', 'mark', 'full', 'records', 'merged', 'gym'], array_keys($body));
             $this->assertTrue($body['full']);
             $this->assertSame(['back_squat', 'banded_push_up'], array_column($body['records'], 'id'));
             $this->assertSame([
@@ -160,7 +161,7 @@ class GymLibraryPullTest extends TestCase
 
         $body = $this->pull("since={$since}&gym=flagship");
 
-        $this->assertSame(['version' => $version, 'full' => false, 'records' => [], 'merged' => []], array_diff_key($body, ['gym' => true]));
+        $this->assertSame(['version' => $version, 'mark' => ExerciseLibraryChange::historyMark(), 'full' => false, 'records' => [], 'merged' => []], array_diff_key($body, ['gym' => true]));
         $this->assertSame([
             'id' => 'flagship',
             'full' => false,
@@ -170,7 +171,7 @@ class GymLibraryPullTest extends TestCase
         $this->assertSame('Farmer Carry', $body['gym']['records'][0]['name']);
 
         $this->assertSame(
-            ['version' => $version, 'full' => false, 'records' => [], 'merged' => []],
+            ['version' => $version, 'mark' => ExerciseLibraryChange::historyMark(), 'full' => false, 'records' => [], 'merged' => []],
             $this->pull("since={$since}"),
             'A standard-only client\'s delta stays empty.',
         );

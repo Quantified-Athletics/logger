@@ -91,6 +91,7 @@ class PromoteThroughLibraryTest extends TestCase
             ->assertOk()
             ->assertExactJson([
                 'version' => $since + 1,
+                'mark' => ExerciseLibraryChange::historyMark(),
                 'full' => false,
                 'records' => [app(ExerciseLibraryExportService::class)->record($promoted)],
                 'merged' => [],

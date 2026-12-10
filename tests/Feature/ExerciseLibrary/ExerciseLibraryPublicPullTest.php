@@ -47,7 +47,7 @@ class ExerciseLibraryPublicPullTest extends TestCase
     {
         $response = $this->getJson('/api/sync/library?since=0')->assertOk();
 
-        $this->assertSame(['version', 'full', 'records', 'merged'], array_keys($response->json()));
+        $this->assertSame(['version', 'mark', 'full', 'records', 'merged'], array_keys($response->json()));
         $response->assertJsonPath('version', 0)->assertJsonPath('full', true)->assertJsonPath('merged', []);
         $this->assertSame(['back_squat'], array_column($response->json('records'), 'id'));
     }

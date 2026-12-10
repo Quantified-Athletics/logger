@@ -37,6 +37,14 @@ Operations and monitoring are documented in `docs/sync/sync-api-operations-and-m
 
 `GET /api/sync/library?since=<version>&gym=<gym>` (public, `device-id`, `throttle:library`) answers the standard library as without `gym`, then one more key, `"gym": {"id", "full", "records", "removed"}` (#94). `records` holds the gym's own record (`GymExerciseRecordService::feedRecord()`: sparse on a standard id, whole on a gym-only one) for every gym exercise changed after `since`, by id; `removed` the ids it removed after `since`. When the standard part is full, so is the gym part: every live gym record, nothing removed. The records aren't layered: Athlete layers them over its standard records itself. One `version` covers both parts, and the ETag hashes the gym too. An unknown gym is a 404. Without `gym` the body is the standard pull alone. Only Athlete reads the gym part; never serve anything from the Prism changes feed through it.
 
+### The library mark
+
+Change ids are the library version, and a database restored from a backup reuses them, so a version alone can name two
+histories. Every pull answers `mark` (`ExerciseLibraryChange::state()`: the latest change's id and UTC time, `"0"` with
+no history), and the Prism changes feed sends it as `libraryMark` beside `libraryVersion`. A client keeps the mark with
+the version and sends it back as `&mark=`; when it isn't the history's mark at `since` (`markAt()`), the answer is full.
+No `mark` is the old behaviour. The pull's ETag hashes the history's mark and the client's, never the version alone.
+
 ## Key architectural rules
 
 1. **All sync code lives in `app/Sync/`** — controllers, actions, services, models, middleware, commands. Do not scatter sync-related files into `app/Http/Controllers/`, `app/Services/`, etc.

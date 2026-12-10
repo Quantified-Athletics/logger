@@ -77,6 +77,7 @@ class ExerciseLibraryPullTest extends TestCase
 
         $response->assertExactJson([
             'version' => ExerciseLibraryChange::currentVersion(),
+            'mark' => ExerciseLibraryChange::historyMark(),
             'full' => true,
             'records' => [$this->recordOf('back_squat'), $this->recordOf('strict_pull_up')],
             'merged' => [],
@@ -94,6 +95,7 @@ class ExerciseLibraryPullTest extends TestCase
             ->assertOk()
             ->assertExactJson([
                 'version' => 0,
+                'mark' => ExerciseLibraryChange::historyMark(),
                 'full' => true,
                 'records' => [$this->recordOf('back_squat')],
                 'merged' => [],
@@ -122,6 +124,7 @@ class ExerciseLibraryPullTest extends TestCase
             ->assertOk()
             ->assertExactJson([
                 'version' => ExerciseLibraryChange::currentVersion(),
+                'mark' => ExerciseLibraryChange::historyMark(),
                 'full' => false,
                 'records' => [$this->recordOf('front_squat'), $this->recordOf('strict_pull_up')],
                 'merged' => [['id' => 'pull_up', 'into' => 'strict_pull_up']],
@@ -138,7 +141,7 @@ class ExerciseLibraryPullTest extends TestCase
 
         $this->getJson("/api/sync/library?since={$version}")
             ->assertOk()
-            ->assertExactJson(['version' => $version, 'full' => false, 'records' => [], 'merged' => []]);
+            ->assertExactJson(['version' => $version, 'mark' => ExerciseLibraryChange::historyMark(), 'full' => false, 'records' => [], 'merged' => []]);
     }
 
     #[Test]
@@ -200,5 +203,90 @@ class ExerciseLibraryPullTest extends TestCase
         $this->getJson('/api/sync/prism/the-cove/changes')
             ->assertOk()
             ->assertJsonPath('libraryVersion', ExerciseLibraryChange::currentVersion());
+    }
+
+    #[Test]
+    public function the_prism_changes_answer_carries_the_library_mark(): void
+    {
+        Gym::create(['id' => 'the-cove', 'name' => 'The Cove']);
+        $this->standard('back_squat', 'Back Squat');
+        $this->asPrismProgrammer($this->actingAsAthlete(), 'the-cove');
+
+        $this->getJson('/api/sync/prism/the-cove/changes')->assertOk()->assertJsonPath('libraryMark', '0');
+
+        $this->apply([['op' => 'update', 'id' => 'back_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat']]);
+
+        $this->getJson('/api/sync/prism/the-cove/changes')
+            ->assertOk()
+            ->assertJsonPath('libraryMark', ExerciseLibraryChange::historyMark());
+    }
+
+    /**
+     * A restored database reuses change ids. A client names the version it holds with the mark Logger sent
+     * with it; when Logger's history at that version is another one, the pull answers the whole library.
+     */
+    #[Test]
+    public function a_pull_carries_the_mark_of_its_version(): void
+    {
+        $this->standard('back_squat', 'Back Squat');
+        $this->apply([['op' => 'update', 'id' => 'back_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat']]);
+
+        $this->getJson('/api/sync/library?since=0')->assertOk()->assertJsonPath('mark', ExerciseLibraryChange::historyMark());
+    }
+
+    #[Test]
+    public function a_pull_with_the_mark_of_its_version_is_a_delta(): void
+    {
+        $this->standard('back_squat', 'Back Squat');
+        $this->standard('front_squat', 'Front Squat');
+        $this->apply([['op' => 'update', 'id' => 'back_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat']]);
+        $since = ExerciseLibraryChange::currentVersion();
+        $mark = ExerciseLibraryChange::historyMark();
+        $this->apply([['op' => 'update', 'id' => 'front_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat']]);
+
+        $response = $this->getJson('/api/sync/library?since='.$since.'&mark='.urlencode($mark))->assertOk();
+
+        $response->assertJsonPath('full', false);
+        $this->assertSame(['front_squat'], array_column($response->json('records'), 'id'));
+    }
+
+    #[Test]
+    public function a_pull_whose_mark_is_not_the_history_at_its_version_is_full(): void
+    {
+        $this->standard('back_squat', 'Back Squat');
+        $this->standard('front_squat', 'Front Squat');
+        $this->apply([['op' => 'update', 'id' => 'back_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat']]);
+        $since = ExerciseLibraryChange::currentVersion();
+        $this->apply([['op' => 'update', 'id' => 'front_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat']]);
+
+        $response = $this->getJson('/api/sync/library?since='.$since.'&mark='.urlencode($since.'@2020-01-01T00:00:00.000000+00:00'))->assertOk();
+
+        $response->assertJsonPath('full', true)->assertJsonPath('version', ExerciseLibraryChange::currentVersion());
+        $this->assertSame(['back_squat', 'front_squat'], array_column($response->json('records'), 'id'));
+    }
+
+    #[Test]
+    public function a_pull_without_a_mark_is_a_delta_as_before(): void
+    {
+        $this->standard('back_squat', 'Back Squat');
+        $this->standard('front_squat', 'Front Squat');
+        $this->apply([['op' => 'update', 'id' => 'back_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat']]);
+        $since = ExerciseLibraryChange::currentVersion();
+        $this->apply([['op' => 'update', 'id' => 'front_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat']]);
+
+        $this->getJson("/api/sync/library?since={$since}")->assertOk()->assertJsonPath('full', false);
+    }
+
+    #[Test]
+    public function the_etag_differs_per_mark(): void
+    {
+        $this->standard('back_squat', 'Back Squat');
+        $this->apply([['op' => 'update', 'id' => 'back_squat', 'set' => ['motion' => 'squat'], 'reason' => 'squats squat']]);
+        $since = ExerciseLibraryChange::currentVersion();
+
+        $matching = $this->getJson('/api/sync/library?since='.$since.'&mark='.urlencode(ExerciseLibraryChange::historyMark()))->headers->get('ETag');
+        $other = $this->getJson('/api/sync/library?since='.$since.'&mark=other')->headers->get('ETag');
+
+        $this->assertNotSame($matching, $other);
     }
 }

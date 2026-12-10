@@ -19,6 +19,7 @@ class PullExerciseLibraryRequest extends FormRequest
         return [
             'since' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'gym' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'mark' => ['sometimes', 'nullable', 'string', 'max:64'],
         ];
     }
 
@@ -40,6 +41,16 @@ class PullExerciseLibraryRequest extends FormRequest
         $since = $this->validated('since');
 
         return $since === null ? null : (int) $since;
+    }
+
+    /**
+     * The mark the client was sent with its `since` version, or null from a client that keeps none.
+     */
+    public function sinceMark(): ?string
+    {
+        $mark = $this->validated('mark');
+
+        return $mark === null ? null : (string) $mark;
     }
 
     /**

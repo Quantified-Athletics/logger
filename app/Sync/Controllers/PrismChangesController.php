@@ -34,12 +34,15 @@ class PrismChangesController
         }
 
         $feed = $this->feedBuilder->build($gym, $since, PrismFeedStream::cases());
+        // The mark lets Prism tell a restored library at the same version from the one it holds.
+        $library = ExerciseLibraryChange::state();
 
         return response()->json([
             'status' => 'ok',
             'cursor' => $feed['cursor'],
             ...$feed['sections'],
-            'libraryVersion' => ExerciseLibraryChange::currentVersion(),
+            'libraryVersion' => $library['version'],
+            'libraryMark' => $library['mark'],
         ]);
     }
 }

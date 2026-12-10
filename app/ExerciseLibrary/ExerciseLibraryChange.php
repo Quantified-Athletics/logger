@@ -70,9 +70,37 @@ class ExerciseLibraryChange extends Model
      */
     public static function historyMark(): string
     {
+        return self::state()['mark'];
+    }
+
+    /**
+     * The version and its mark, read from the latest row at once so the two always name the same history.
+     * A pull answers both; a client sends the mark back with its `since` (see `markAt()`).
+     *
+     * @return array{version: int, mark: string}
+     */
+    public static function state(): array
+    {
         $latest = static::query()->orderByDesc('id')->first(['id', 'created_at']);
 
-        return $latest === null ? '0' : $latest->id.'@'.$latest->created_at?->format('Y-m-d\TH:i:s.uP');
+        return ['version' => (int) ($latest?->id ?? 0), 'mark' => self::markOf($latest)];
+    }
+
+    /**
+     * The mark of the history at `$id`, or null when no row has that id. A client's mark that differs names
+     * another history at the same version: the database was restored and the id reused.
+     */
+    public static function markAt(int $id): ?string
+    {
+        $row = static::query()->find($id, ['id', 'created_at']);
+
+        return $row === null ? null : self::markOf($row);
+    }
+
+    private static function markOf(?self $row): string
+    {
+        // In UTC, so a change of the app's time zone never makes every mark another one.
+        return $row === null ? '0' : $row->id.'@'.$row->created_at?->copy()->utc()->format('Y-m-d\TH:i:s.uP');
     }
 
     /**

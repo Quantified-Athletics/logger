@@ -119,7 +119,7 @@ class StandardPullIgnoresGymChangesTest extends TestCase
         $this->assertSame($since + 2, $version, 'A gym edit moves the library version.');
 
         $this->assertSame(
-            ['version' => $version, 'full' => false, 'records' => [], 'merged' => []],
+            ['version' => $version, 'mark' => ExerciseLibraryChange::historyMark(), 'full' => false, 'records' => [], 'merged' => []],
             $this->pull($since),
         );
     }
@@ -137,7 +137,7 @@ class StandardPullIgnoresGymChangesTest extends TestCase
         $this->assertSame(['update', 'remove'], $changes);
 
         $this->assertSame(
-            ['version' => ExerciseLibraryChange::currentVersion(), 'full' => false, 'records' => [], 'merged' => []],
+            ['version' => ExerciseLibraryChange::currentVersion(), 'mark' => ExerciseLibraryChange::historyMark(), 'full' => false, 'records' => [], 'merged' => []],
             $this->pull($since),
         );
     }
@@ -166,7 +166,10 @@ class StandardPullIgnoresGymChangesTest extends TestCase
         $this->assertSame(ExerciseLibraryChange::currentVersion(), $withGymEdits['version']);
         $this->assertGreaterThan($withoutGymEdits['version'], $withGymEdits['version']);
 
-        unset($withoutGymEdits['version'], $withGymEdits['version'], $fullWithoutGymEdits['version'], $fullWithGymEdits['version']);
+        // The mark names the version's history, so it moves with the version.
+        foreach (['version', 'mark'] as $key) {
+            unset($withoutGymEdits[$key], $withGymEdits[$key], $fullWithoutGymEdits[$key], $fullWithGymEdits[$key]);
+        }
         $this->assertSame($withoutGymEdits, $withGymEdits);
         $this->assertSame($fullWithoutGymEdits, $fullWithGymEdits);
 

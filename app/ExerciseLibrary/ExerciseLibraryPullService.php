@@ -24,18 +24,19 @@ class ExerciseLibraryPullService
     /**
      * `records` holds every standard record changed after `$since`, in full; `merged` every standard
      * record merged away after it, with its target. With no `$since`, 0, a version older than the
-     * oldest history row or newer than the library, the answer is full: every standard record and no
-     * merges.
+     * oldest history row or newer than the library, or a `$mark` that is not the history's mark at
+     * `$since` (a restored database reused the id), the answer is full: every standard record and no merges.
+     * `mark` names the answered version's history; the client sends it back with its next `since`.
      *
      * With a `$gymId`, `gym` follows: the gym's own record (`GymExerciseRecordService::feedRecord()`) for
      * every gym exercise changed after `$since` and the ids it removed after it, by id; under the same
      * full rule, every live gym record and no removals. Without one, the answer has no `gym` key.
      *
-     * @return array{version: int, full: bool, records: list<array<string, mixed>>, merged: list<array{id: string, into: string}>, gym?: array{id: string, full: bool, records: list<array<string, mixed>>, removed: list<string>}}
+     * @return array{version: int, mark: string, full: bool, records: list<array<string, mixed>>, merged: list<array{id: string, into: string}>, gym?: array{id: string, full: bool, records: list<array<string, mixed>>, removed: list<string>}}
      */
-    public function pull(?int $since, ?string $gymId = null): array
+    public function pull(?int $since, ?string $gymId = null, ?string $mark = null): array
     {
-        $answer = $this->standardPull($since);
+        $answer = $this->standardPull($since, $mark);
 
         if ($gymId !== null) {
             $answer['gym'] = $this->gymPull($gymId, $answer['full'] ? null : $since, $answer['version']);
@@ -45,15 +46,16 @@ class ExerciseLibraryPullService
     }
 
     /**
-     * @return array{version: int, full: bool, records: list<array<string, mixed>>, merged: list<array{id: string, into: string}>}
+     * @return array{version: int, mark: string, full: bool, records: list<array<string, mixed>>, merged: list<array{id: string, into: string}>}
      */
-    private function standardPull(?int $since): array
+    private function standardPull(?int $since, ?string $mark): array
     {
-        $version = ExerciseLibraryChange::currentVersion();
+        ['version' => $version, 'mark' => $historyMark] = ExerciseLibraryChange::state();
 
-        if ($this->needsFullPull($since, $version)) {
+        if ($this->needsFullPull($since, $version, $mark)) {
             return [
                 'version' => $version,
+                'mark' => $historyMark,
                 'full' => true,
                 'records' => $this->exportService->standardRecords(),
                 'merged' => [],
@@ -95,7 +97,7 @@ class ExerciseLibraryPullService
             }
         }
 
-        return ['version' => $version, 'full' => false, 'records' => $records, 'merged' => $merged];
+        return ['version' => $version, 'mark' => $historyMark, 'full' => false, 'records' => $records, 'merged' => $merged];
     }
 
     /**
@@ -148,9 +150,13 @@ class ExerciseLibraryPullService
         return array_map(fn (Exercise $row): array => $this->gymRecords->feedRecord($row, isset($standardIds[$row->canonical_name])), $rows);
     }
 
-    private function needsFullPull(?int $since, int $version): bool
+    private function needsFullPull(?int $since, int $version, ?string $mark): bool
     {
         if ($since === null || $since === 0 || $since > $version) {
+            return true;
+        }
+
+        if ($mark !== null && ExerciseLibraryChange::markAt($since) !== $mark) {
             return true;
         }
 
