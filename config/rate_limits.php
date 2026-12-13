@@ -53,8 +53,10 @@ return [
         'per_hour' => null,
     ],
 
+    // All athletes together (keyed by nothing). At 60/min a few athletes with two devices each already hit it;
+    // 600/min keeps a busy class clear while still capping a flood.
     'sync_global' => [
-        'per_minute' => 60,
+        'per_minute' => 600,
         'per_hour' => null,
     ],
 
