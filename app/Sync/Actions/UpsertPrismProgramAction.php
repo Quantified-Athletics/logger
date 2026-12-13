@@ -2,6 +2,7 @@
 
 namespace App\Sync\Actions;
 
+use App\Sync\DeviceTime;
 use App\Sync\Models\PrismProgram;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
@@ -26,6 +27,10 @@ class UpsertPrismProgramAction
     {
         $fields = array_intersect_key($attributes, array_flip(self::WRITABLE_FIELDS));
         $deviceId = $attributes['device_id'] ?? null;
+
+        if (isset($fields['archived_at'])) {
+            $fields['archived_at'] = DeviceTime::parse((string) $fields['archived_at']);
+        }
 
         $program = $this->find($gymId, $programUuid);
 

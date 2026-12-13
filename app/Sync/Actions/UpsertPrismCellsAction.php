@@ -2,6 +2,7 @@
 
 namespace App\Sync\Actions;
 
+use App\Sync\DeviceTime;
 use App\Sync\Models\PrismCellRevision;
 use App\Sync\Models\PrismProgramCell;
 use App\Sync\PrismCellRevisionPlan;
@@ -201,7 +202,7 @@ class UpsertPrismCellsAction
                     'program_uuid' => $programUuid,
                     'cell_id' => $cellId,
                     ...$revision,
-                    'committed_at' => $revision['committed_at']?->format('Y-m-d H:i:s.u'),
+                    'committed_at' => $revision['committed_at'] === null ? null : DeviceTime::parse($revision['committed_at'])->format('Y-m-d H:i:s.u'),
                     'user_id' => $isBaseline ? null : $userId,
                     'device_id' => $isBaseline ? null : $deviceId,
                     'created_at' => $receivedAt,

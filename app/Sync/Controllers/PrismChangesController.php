@@ -4,11 +4,11 @@ namespace App\Sync\Controllers;
 
 use App\ExerciseLibrary\ExerciseLibraryChange;
 use App\Sync\Controllers\Concerns\ValidatesGym;
+use App\Sync\DeviceTime;
 use App\Sync\Services\PrismFeedBuilder;
 use App\Sync\Services\PrismFeedStream;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 
 class PrismChangesController
 {
@@ -30,7 +30,7 @@ class PrismChangesController
             $request->validate([
                 'since' => 'date',
             ]);
-            $since = Carbon::parse($request->query('since'));
+            $since = DeviceTime::parse($request->query('since'));
         }
 
         $feed = $this->feedBuilder->build($gym, $since, PrismFeedStream::cases());
