@@ -4,10 +4,10 @@ namespace App\Sync\Controllers;
 
 use App\ExerciseLibrary\ExerciseLibraryChange;
 use App\Models\LiftLog;
+use App\Sync\DeviceTime;
 use App\Sync\Services\SetFieldMapper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 
 class ChangesController
 {
@@ -31,7 +31,7 @@ class ChangesController
             $request->validate([
                 'since' => 'date',
             ]);
-            $since = Carbon::parse($request->query('since'));
+            $since = DeviceTime::parse($request->query('since'));
         }
 
         // Fetch logs for this user
