@@ -35,6 +35,7 @@ class LiftSet extends Model
         'calories',
         'distance',
         'distance_unit',
+        'box_height',
     ];
 
     protected $casts = [
@@ -46,6 +47,7 @@ class LiftSet extends Model
         'calories' => 'integer',
         'distance' => 'float',
         'distance_unit' => 'string',
+        'box_height' => 'integer',
     ];
 
     public function setBandColorAttribute($value): void

@@ -10,6 +10,17 @@ use Illuminate\Http\Request;
 
 class LogController
 {
+    /**
+     * Rules for a set's own fields, checked apart from the log's rules: a nested rule in the log's
+     * `validate()` would cut every set in the validated data down to the fields it names.
+     * `box_height` is a tiny unsigned integer, so its range is checked here (SQLite doesn't).
+     *
+     * @var array<string, string>
+     */
+    private const SET_RULES = [
+        'sets.*.boxHeight' => 'nullable|integer|min:1|max:72',
+    ];
+
     public function __construct(
         private StoreSyncLogAction $storeSyncLogAction,
         private DeleteSyncLogAction $deleteSyncLogAction,
@@ -34,6 +45,7 @@ class LogController
             'idempotency_key' => 'nullable|string',
             'meta' => 'nullable|array',
         ]);
+        $request->validate(self::SET_RULES);
 
         $idempotencyKey = $request->header('X-Idempotency-Key') ?? $request->input('idempotency_key');
         if ($idempotencyKey) {
@@ -77,6 +89,7 @@ class LogController
             'logs.*.log_type' => 'required|string',
             'logs.*.weight_unit' => 'required|string',
             'logs.*.sets' => 'required|array|max:100',
+            'logs.*.sets.*.boxHeight' => self::SET_RULES['sets.*.boxHeight'],
             'logs.*.track' => 'nullable|string|max:20',
             'logs.*.block_index' => 'nullable|integer|min:0|max:65535',
             'logs.*.movement_index' => 'nullable|integer|min:0|max:65535',

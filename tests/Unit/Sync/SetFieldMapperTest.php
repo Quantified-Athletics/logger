@@ -262,4 +262,44 @@ class SetFieldMapperTest extends TestCase
         $this->assertEquals(135, $fromCols['weight']);
         $this->assertEquals(3, $fromCols['reps']);
     }
+
+    public function test_bodyweight_types_carry_an_optional_duration(): void
+    {
+        foreach (['bodyweight', 'added-weight', 'bodyweight-reps'] as $type) {
+            $both = $this->mapper->mapToColumns($type, ['reps' => 20, 'duration' => 45], 'lbs');
+            $this->assertEquals(20, $both['reps'], $type);
+            $this->assertEquals(45, $both['time'], "$type: duration is kept in time");
+
+            $durationOnly = $this->mapper->mapToColumns($type, ['duration' => 60], 'lbs');
+            $this->assertNull($durationOnly['reps'], $type);
+            $this->assertEquals(60, $durationOnly['time'], $type);
+
+            $repsOnly = $this->mapper->mapToColumns($type, ['reps' => 12], 'lbs');
+            $this->assertNull($repsOnly['time'], $type);
+
+            $fromBoth = $this->mapper->mapFromColumns($type, new LiftSet(['weight' => 0, 'reps' => 20, 'time' => 45]));
+            $this->assertEquals(20, $fromBoth['reps'], $type);
+            $this->assertEquals(45, $fromBoth['duration'], "$type: a logged duration goes back to the app");
+
+            $fromRepsOnly = $this->mapper->mapFromColumns($type, new LiftSet(['weight' => 0, 'reps' => 12]));
+            $this->assertArrayNotHasKey('duration', $fromRepsOnly, "$type: a set logged by reps keeps its old shape");
+        }
+    }
+
+    public function test_box_height_is_kept_on_any_log_type(): void
+    {
+        foreach (['bodyweight', 'dual-dumbbell', 'kettlebell'] as $type) {
+            $mapped = $this->mapper->mapToColumns($type, ['reps' => 10, 'boxHeight' => 24], 'lbs');
+            $this->assertEquals(24, $mapped['box_height'], $type);
+
+            $fromCols = $this->mapper->mapFromColumns($type, new LiftSet(['weight' => 0, 'reps' => 10, 'box_height' => 24]));
+            $this->assertEquals(24, $fromCols['boxHeight'], $type);
+        }
+
+        $without = $this->mapper->mapToColumns('bodyweight', ['reps' => 10], 'lbs');
+        $this->assertNull($without['box_height']);
+
+        $fromWithout = $this->mapper->mapFromColumns('bodyweight', new LiftSet(['weight' => 0, 'reps' => 10]));
+        $this->assertArrayNotHasKey('boxHeight', $fromWithout, 'a set without a box height keeps its old shape');
+    }
 }

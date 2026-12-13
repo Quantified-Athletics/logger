@@ -30,6 +30,7 @@ class SetFieldMapper
             case 'added-weight':
                 $columns['weight'] = $setData['addedWeight'] ?? $setData['weight'] ?? 0;
                 $columns['reps'] = $setData['reps'] ?? null;
+                $columns['time'] = $setData['duration'] ?? null;
                 break;
 
             case 'kettlebell':
@@ -44,6 +45,7 @@ class SetFieldMapper
 
             case 'bodyweight-reps':
                 $columns['reps'] = $setData['reps'] ?? null;
+                $columns['time'] = $setData['duration'] ?? null;
                 break;
 
             case 'static-hold':
@@ -96,6 +98,8 @@ class SetFieldMapper
                 break;
         }
 
+        $columns['box_height'] = $setData['boxHeight'] ?? null;
+
         return $columns;
     }
 
@@ -116,16 +120,22 @@ class SetFieldMapper
             case 'single-dumbbell':
             case 'dual-dumbbell':
             case 'machine':
-            case 'bodyweight':
-            case 'added-weight':
             case 'kettlebell':
             case 'ball':
                 $data['weight'] = $set->weight;
                 $data['reps'] = $set->reps;
                 break;
 
+            case 'bodyweight':
+            case 'added-weight':
+                $data['weight'] = $set->weight;
+                $data['reps'] = $set->reps;
+                $data += $this->optionalDuration($set);
+                break;
+
             case 'bodyweight-reps':
                 $data['reps'] = $set->reps;
+                $data += $this->optionalDuration($set);
                 break;
 
             case 'static-hold':
@@ -178,6 +188,21 @@ class SetFieldMapper
                 break;
         }
 
+        if ($set->box_height !== null) {
+            $data['boxHeight'] = $set->box_height;
+        }
+
         return $data;
+    }
+
+    /**
+     * A bodyweight set's duration, sent only when one was logged: duration is optional there, and a set
+     * logged by reps alone keeps the shape it always had.
+     *
+     * @return array{duration?: int}
+     */
+    private function optionalDuration(LiftSet $set): array
+    {
+        return $set->time !== null ? ['duration' => $set->time] : [];
     }
 }
