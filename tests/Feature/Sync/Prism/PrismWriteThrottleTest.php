@@ -28,7 +28,7 @@ class PrismWriteThrottleTest extends TestCase
 
     public function test_prism_write_endpoints_allow_burst_above_athlete_sync_ceiling(): void
     {
-        // Athlete sync-per-user limit is 10/min. Prism write limit is 120/min.
+        // Prism writes have their own limiter (120/min), not the athlete sync-per-user one.
         // We assert that driving 20 writes within the same minute does NOT return 429.
         $user = User::factory()->create();
         Sanctum::actingAs($this->asPrismProgrammer($user, 'the-cove'), ['*']);

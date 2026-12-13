@@ -45,9 +45,11 @@ return [
         'per_hour' => null,
     ],
 
-    // Sync API general throttles.
+    // Sync API general throttles. Per athlete, across all their devices: one Athlete reload or window focus
+    // makes about 4 requests, so 10/min was hit in ordinary two-device use and delayed saves and removals
+    // by 30-60 s. 60/min leaves normal use well clear while still capping a runaway client.
     'sync_per_user' => [
-        'per_minute' => 10,
+        'per_minute' => 60,
         'per_hour' => null,
     ],
 

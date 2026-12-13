@@ -206,8 +206,9 @@ class SyncApiSmokeTest extends TestCase
         // Reset rate limiter cache
         cache()->flush();
 
-        // Hit route 10 times (sync-per-user limit)
-        for ($i = 0; $i < 10; $i++) {
+        // Hit route up to the sync-per-user limit
+        $limit = config('rate_limits.sync_per_user.per_minute');
+        for ($i = 0; $i < $limit; $i++) {
             $this->withHeaders($headers)->getJson('/api/sync/restore')->assertStatus(200);
         }
         $this->withHeaders($headers)->getJson('/api/sync/restore')
