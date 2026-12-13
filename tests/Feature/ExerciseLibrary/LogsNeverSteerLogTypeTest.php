@@ -137,7 +137,7 @@ class LogsNeverSteerLogTypeTest extends TestCase
     public function a_thin_gym_exercise_with_a_bodyweight_log_given_dumbbells_resolves_dual_dumbbell_with_no_override(): void
     {
         $row = $this->saveGym('gym_db_press', ['name' => 'DB Press', 'equipment' => []]);
-        $this->assertSame('bodyweight', $row->log_type);
+        $this->assertSame('bodyweight-reps', $row->log_type);
         $this->logOn($row, User::factory()->create(), 'bodyweight', '2026-11-01 09:00:00');
 
         $row = $this->saveGym('gym_db_press', ['name' => 'DB Press', 'equipment' => ['dumbbells']]);
@@ -150,7 +150,7 @@ class LogsNeverSteerLogTypeTest extends TestCase
     public function a_standard_exercise_with_a_bodyweight_log_given_dumbbells_through_an_update_op_resolves_dual_dumbbell(): void
     {
         $row = $this->standard('db_press', ['equipment' => []]);
-        $this->assertSame('bodyweight', $row->log_type);
+        $this->assertSame('bodyweight-reps', $row->log_type);
         $this->logOn($row, User::factory()->create(), 'bodyweight', '2026-11-01 09:00:00');
 
         $this->ops()->apply(
@@ -169,7 +169,7 @@ class LogsNeverSteerLogTypeTest extends TestCase
     {
         $athlete = User::factory()->create();
         $row = $this->athletesOwn($athlete, 'my_db_press', []);
-        $this->assertSame('bodyweight', $row->log_type);
+        $this->assertSame('bodyweight-reps', $row->log_type);
         $this->logOn($row, $athlete, 'bodyweight', '2026-11-01 09:00:00');
 
         $row->update(['equipment' => ['dumbbells']]);
@@ -291,7 +291,7 @@ class LogsNeverSteerLogTypeTest extends TestCase
         $this->pushLog($athlete, 'Db Press', 'db_press', 'dual-dumbbell');
 
         $this->assertSame($before, $row->fresh()->only(['log_type', 'log_type_override']));
-        $this->assertSame(['log_type' => 'bodyweight', 'log_type_override' => null], $before);
+        $this->assertSame(['log_type' => 'bodyweight-reps', 'log_type_override' => null], $before);
     }
 
     #[Test]
@@ -305,7 +305,7 @@ class LogsNeverSteerLogTypeTest extends TestCase
 
         $this->assertSame($row->id, LiftLog::findOrFail($response->json('log_id'))->exercise_id);
         $this->assertSame($before, $row->fresh()->only(['log_type', 'log_type_override']));
-        $this->assertSame(['log_type' => 'bodyweight', 'log_type_override' => null], $before);
+        $this->assertSame(['log_type' => 'bodyweight-reps', 'log_type_override' => null], $before);
     }
 
     #[Test]
@@ -317,7 +317,7 @@ class LogsNeverSteerLogTypeTest extends TestCase
         $response = $this->pushLog($athlete, 'My Db Press', 'my_db_press', 'dual-dumbbell');
 
         $this->assertSame($row->id, LiftLog::findOrFail($response->json('log_id'))->exercise_id);
-        $this->assertSame(['log_type' => 'bodyweight', 'log_type_override' => null], $row->fresh()->only(['log_type', 'log_type_override']));
+        $this->assertSame(['log_type' => 'bodyweight-reps', 'log_type_override' => null], $row->fresh()->only(['log_type', 'log_type_override']));
     }
 
     /**

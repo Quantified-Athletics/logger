@@ -74,7 +74,7 @@ class GymExerciseLogAgainTest extends TestCase
 
         $newLog = $this->newestLog($this->athlete);
         $this->assertSame($this->gymExercise->id, $newLog->exercise_id);
-        $this->assertSame('bodyweight', $newLog->log_type);
+        $this->assertSame('bodyweight-reps', $newLog->log_type);
         $this->assertSame([12, 12], $newLog->liftSets()->pluck('reps')->all());
         $this->assertSame(3, $this->gymExercise->liftLogs()->count());
         $this->assertGymRowUnchanged();
@@ -100,7 +100,7 @@ class GymExerciseLogAgainTest extends TestCase
             ->post(route('lift-logs.store'), $this->holdPayload(['reps' => 8]))
             ->assertSessionHasNoErrors();
 
-        $this->assertSame('bodyweight', $this->newestLog($this->athlete)->log_type);
+        $this->assertSame('bodyweight-reps', $this->newestLog($this->athlete)->log_type);
     }
 
     #[Test]

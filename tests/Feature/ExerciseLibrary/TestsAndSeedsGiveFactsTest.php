@@ -87,7 +87,7 @@ class TestsAndSeedsGiveFactsTest extends TestCase
             $this->assertNull($this->storedLogType($exercise), "{$exercise->canonical_name} stores a log_type.");
         }
 
-        $this->assertSame('bodyweight', $exercises['push_up']->log_type);
+        $this->assertSame('bodyweight-reps', $exercises['push_up']->log_type);
         $this->assertSame('barbell', $exercises['bench_press']->log_type);
         $this->assertSame(['barbell'], $exercises['bench_press']->equipment);
         $this->assertSame(1, $exercises->filter(fn (Exercise $exercise): bool => $exercise->log_type === 'banded')->count());

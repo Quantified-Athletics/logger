@@ -42,7 +42,7 @@ class LogTypeRulesTest extends TestCase
     {
         $rules = new LogTypeRules;
 
-        $this->assertSame('bodyweight', $rules->resolve(['motion' => null, 'equipment' => null, 'kinds' => []]));
+        $this->assertSame('bodyweight-reps', $rules->resolve(['motion' => null, 'equipment' => null, 'kinds' => []]));
         $this->assertSame('static-hold', $rules->resolve(['motion' => 'isometric', 'equipment' => null]));
     }
 

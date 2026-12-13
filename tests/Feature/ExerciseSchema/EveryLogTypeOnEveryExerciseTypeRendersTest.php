@@ -83,7 +83,7 @@ class EveryLogTypeOnEveryExerciseTypeRendersTest extends TestCase
      */
     private static function resolvedAs(string $logType): string
     {
-        return $logType === 'added-weight' ? 'bodyweight' : $logType;
+        return $logType === 'added-weight' ? 'bodyweight-reps' : $logType;
     }
 
     #[Test]

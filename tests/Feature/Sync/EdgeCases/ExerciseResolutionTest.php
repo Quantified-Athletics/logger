@@ -48,7 +48,7 @@ class ExerciseResolutionTest extends TestCase
         $this->assertNull($exercise->equipment);
         $this->assertNull($exercise->motion);
         $this->assertNull($exercise->kinds);
-        $this->assertEquals('bodyweight', $exercise->log_type);
+        $this->assertEquals('bodyweight-reps', $exercise->log_type);
     }
 
     /**

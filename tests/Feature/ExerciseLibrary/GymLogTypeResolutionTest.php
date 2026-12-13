@@ -202,7 +202,7 @@ class GymLogTypeResolutionTest extends TestCase
 
         $row = $this->saveGym('gym_db_press', ['name' => 'DB Press', 'equipment' => [], 'video' => 'https://example.test/press']);
 
-        $this->assertSame('bodyweight', $row->log_type);
+        $this->assertSame('bodyweight-reps', $row->log_type);
         $this->assertNull($row->log_type_override);
     }
 
@@ -219,7 +219,7 @@ class GymLogTypeResolutionTest extends TestCase
 
         $row = $this->saveGym('gym_db_press', ['name' => 'DB Press', 'video' => 'https://example.test/press']);
 
-        $this->assertSame('bodyweight', $row->log_type);
+        $this->assertSame('bodyweight-reps', $row->log_type);
         $this->assertNull($row->log_type_override);
     }
 
@@ -230,7 +230,7 @@ class GymLogTypeResolutionTest extends TestCase
 
         $row = $this->saveGym('gym_db_press', ['name' => 'DB Press', 'video' => 'https://example.test/press']);
 
-        $this->assertSame('bodyweight', $row->log_type);
+        $this->assertSame('bodyweight-reps', $row->log_type);
         $this->assertNull($row->log_type_override);
     }
 
@@ -240,7 +240,7 @@ class GymLogTypeResolutionTest extends TestCase
         $this->travelTo(now()->subDay());
         $row = $this->saveGym('gym_db_press', ['name' => 'DB Press', 'equipment' => []]);
         $this->travelBack();
-        $this->assertSame('bodyweight', $row->log_type);
+        $this->assertSame('bodyweight-reps', $row->log_type);
         $before = $row->fresh()->getAttributes();
         $feedRecord = $this->records()->feedRecord($row->fresh());
         Log::spy();
@@ -248,7 +248,7 @@ class GymLogTypeResolutionTest extends TestCase
         $this->logOn($row, 'dual-dumbbell');
 
         $row->refresh();
-        $this->assertSame('bodyweight', $row->log_type);
+        $this->assertSame('bodyweight-reps', $row->log_type);
         $this->assertNull($row->log_type_override);
         $this->assertEquals($before, $row->getAttributes(), 'Nothing on the gym row, updated_at included, changes.');
         $this->assertSame($feedRecord, $this->records()->feedRecord($row));
@@ -260,12 +260,12 @@ class GymLogTypeResolutionTest extends TestCase
     {
         $row = Exercise::create(['name' => 'My Push-Up', 'canonical_name' => 'my_push_up',
             'user_id' => User::factory()->create()->id, 'equipment' => []]);
-        $this->assertSame('bodyweight', $row->log_type);
+        $this->assertSame('bodyweight-reps', $row->log_type);
 
         $this->logOn($row, 'bodyweight');
 
         $row->refresh();
-        $this->assertSame('bodyweight', $row->log_type);
+        $this->assertSame('bodyweight-reps', $row->log_type);
         $this->assertNull($row->log_type_override);
     }
 
@@ -287,7 +287,7 @@ class GymLogTypeResolutionTest extends TestCase
     public function a_weighted_log_on_a_standard_row_changes_nothing_and_logs_no_warning(): void
     {
         $standard = $this->standard('db_press', ['equipment' => []]);
-        $this->assertSame('bodyweight', $standard->log_type);
+        $this->assertSame('bodyweight-reps', $standard->log_type);
         $this->assertNull($standard->log_type_override);
         $version = ExerciseLibraryChange::currentVersion();
         $before = $standard->fresh()->getAttributes();
@@ -305,12 +305,12 @@ class GymLogTypeResolutionTest extends TestCase
     {
         $row = Exercise::create(['name' => 'My DB Press', 'canonical_name' => 'my_db_press',
             'user_id' => User::factory()->create()->id, 'equipment' => []]);
-        $this->assertSame('bodyweight', $row->log_type);
+        $this->assertSame('bodyweight-reps', $row->log_type);
 
         $this->logOn($row, 'dual-dumbbell');
 
         $row->refresh();
-        $this->assertSame('bodyweight', $row->log_type);
+        $this->assertSame('bodyweight-reps', $row->log_type);
         $this->assertNull($row->log_type_override);
     }
 }

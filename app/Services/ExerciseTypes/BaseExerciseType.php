@@ -271,7 +271,9 @@ abstract class BaseExerciseType implements ExerciseTypeInterface
     /**
      * The facts the form message's sample exercise is given, so the rules resolve it to the log type that
      * stands for the exercise type (`config('log_types.from_exercise_type')`); none for an exercise type
-     * that has no row. `FactoryFactsForLogTypeTest` proves every row against the vendored rules (#154).
+     * that has no row. Since Cue 0.33.0 no facts resolve bodyweight-reps, so bodyweight's sample takes a plate,
+     * the shortest facts the rules read as loadable. `FactoryFactsForLogTypeTest` proves every row against the
+     * vendored rules (#154).
      *
      * @return array{equipment?: list<string>, motion?: string, kinds?: list<string>}
      */
@@ -284,6 +286,7 @@ abstract class BaseExerciseType implements ExerciseTypeInterface
             'static_hold' => ['motion' => 'isometric'],
             'timed_output' => ['kinds' => ['timed']],
             'load_output' => ['motion' => 'carry'],
+            'bodyweight' => ['equipment' => ['plate']],
             default => [],
         };
     }

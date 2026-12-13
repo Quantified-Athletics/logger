@@ -360,7 +360,7 @@
           "pull-up-bar"
         ]
       },
-      "logType": "bodyweight"
+      "logType": "bodyweight-reps"
     },
     {
       "record": {
@@ -369,11 +369,11 @@
           "matador"
         ]
       },
-      "logType": "bodyweight"
+      "logType": "bodyweight-reps"
     },
     {
       "record": {},
-      "logType": "bodyweight"
+      "logType": "bodyweight-reps"
     },
     {
       "record": {
@@ -561,6 +561,87 @@
         ]
       },
       "logType": "sled"
+    },
+    {
+      "record": {
+        "motion": "plyometric",
+        "equipment": [
+          "plate"
+        ]
+      },
+      "logType": "bodyweight"
+    },
+    {
+      "record": {
+        "equipment": [
+          "plate"
+        ]
+      },
+      "logType": "bodyweight"
+    },
+    {
+      "record": {
+        "motion": "grind",
+        "primaryMovements": [
+          "pull_v"
+        ],
+        "equipment": [
+          "pull-up-bar"
+        ]
+      },
+      "logType": "bodyweight"
+    },
+    {
+      "record": {
+        "motion": "plyometric",
+        "primaryMovements": [
+          "squat"
+        ],
+        "equipment": [
+          "box"
+        ]
+      },
+      "logType": "bodyweight-reps"
+    },
+    {
+      "record": {
+        "motion": "ballistic",
+        "primaryMovements": [
+          "pull_v"
+        ],
+        "equipment": [
+          "pull-up-bar"
+        ]
+      },
+      "logType": "bodyweight-reps"
+    },
+    {
+      "record": {
+        "motion": "cyclical",
+        "primaryMovements": [
+          "squat"
+        ]
+      },
+      "logType": "bodyweight-reps"
+    },
+    {
+      "record": {
+        "motion": "grind"
+      },
+      "logType": "bodyweight-reps"
+    },
+    {
+      "record": {
+        "motion": "grind",
+        "primaryMovements": [
+          "pull_v"
+        ],
+        "equipment": [
+          "band",
+          "pull-up-bar"
+        ]
+      },
+      "logType": "bodyweight-reps"
     }
   ]
 }

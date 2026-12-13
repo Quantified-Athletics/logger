@@ -136,7 +136,7 @@ class MoveGymExerciseOverlayMigrationTest extends TestCase
         $this->assertSame(['glutes'], $gymOnly->primary_muscles);
         $this->assertSame([], $gymOnly->core_muscles);
         $this->assertSame(['strength'], $gymOnly->modalities);
-        $this->assertSame('bodyweight', $gymOnly->log_type, 'A gym row resolves its log type (#83).');
+        $this->assertSame('bodyweight-reps', $gymOnly->log_type, 'A gym row resolves its log type (#83).');
         $this->assertNull($gymOnly->log_type_override);
         $this->assertSame(['Sandbag To Shoulder'], $this->aliasesOf($gymOnly));
 

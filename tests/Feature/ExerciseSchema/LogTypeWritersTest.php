@@ -53,7 +53,7 @@ class LogTypeWritersTest extends TestCase
         ])->assertStatus(201);
 
         $exercise = Exercise::where('canonical_name', 'band_pull_apart')->firstOrFail();
-        $this->assertSame('bodyweight', $exercise->log_type);
+        $this->assertSame('bodyweight-reps', $exercise->log_type);
     }
 
     #[Test]
@@ -80,7 +80,7 @@ class LogTypeWritersTest extends TestCase
         ])->assertStatus(201);
 
         $exercise = Exercise::where('canonical_name', 'mystery_lift')->firstOrFail();
-        $this->assertSame('bodyweight', $exercise->log_type);
+        $this->assertSame('bodyweight-reps', $exercise->log_type);
         $this->assertNull($exercise->log_type_override);
     }
 
@@ -206,7 +206,7 @@ class LogTypeWritersTest extends TestCase
     {
         $exercise = Exercise::create(['name' => 'Bare Exercise']);
 
-        $this->assertSame('bodyweight', $exercise->fresh()->log_type);
+        $this->assertSame('bodyweight-reps', $exercise->fresh()->log_type);
     }
 
     #[Test]

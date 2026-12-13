@@ -9,7 +9,8 @@ use App\Models\Exercise;
 /**
  * The exercise factory's table from a log type to record facts (`equipment`, `motion`, `kinds`) that make
  * the log type rules produce it (#154 decision 6). It lives under `tests/`: Logger's app keeps no table
- * from a log type back to facts. Two log types have no row: `barbell-complex`, which no facts reach
+ * from a log type back to facts. Since Cue 0.33.0 a record with no facts is bodyweight-reps, so bodyweight
+ * takes a load through a plate, the shortest facts the rules read as loadable. Two log types have no row: `barbell-complex`, which no facts reach
  * without `members`, and `added-weight`, which the rules fold into bodyweight.
  */
 class FactoryFactsForLogType
@@ -26,7 +27,7 @@ class FactoryFactsForLogType
         'ball' => ['equipment' => ['d-ball']],
         'banded' => ['equipment' => ['band']],
         'sled' => ['equipment' => ['sled-push']],
-        'bodyweight' => [],
+        'bodyweight' => ['equipment' => ['plate']],
         'bodyweight-reps' => ['kinds' => ['reps_only']],
         'static-hold' => ['motion' => 'isometric'],
         'timed-reps' => ['kinds' => ['timed']],

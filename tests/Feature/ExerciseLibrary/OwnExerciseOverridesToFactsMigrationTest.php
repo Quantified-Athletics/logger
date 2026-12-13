@@ -32,11 +32,13 @@ class OwnExerciseOverridesToFactsMigrationTest extends TestCase
     private const MIGRATION = 'database/migrations/2026_12_01_190000_convert_own_exercise_log_type_overrides_to_facts.php';
 
     /**
-     * Every log type the migration's table has a row for.
+     * Every log type the migration's table has a row for whose facts resolve it under today's rules. Its
+     * bodyweight row (no facts) resolves bodyweight-reps since Cue 0.33.0, so a bodyweight row is no longer
+     * converted on a fresh database (`it_keeps_the_override_on_a_bodyweight_row`).
      */
     private const CONVERTIBLE = [
         'barbell', 'single-dumbbell', 'dual-dumbbell', 'kettlebell', 'machine', 'ball', 'banded', 'sled',
-        'bodyweight', 'bodyweight-reps', 'static-hold', 'timed-reps', 'weighted-carry', 'weighted-carry-1-kb',
+        'bodyweight-reps', 'static-hold', 'timed-reps', 'weighted-carry', 'weighted-carry-1-kb',
         'weighted-carry-2-kb', 'weighted-carry-1-db', 'weighted-carry-2-db', 'weighted-carry-ball', 'cardio',
         'cardio-calories', 'cardio-distance', 'none',
     ];
@@ -107,6 +109,21 @@ class OwnExerciseOverridesToFactsMigrationTest extends TestCase
         }
 
         $this->assertStringContainsString('converted '.count(self::CONVERTIBLE).' own exercise row(s)', $this->output->fetch());
+    }
+
+    /**
+     * Catches the migration converting a row whose facts no longer resolve its override: the table gives
+     * bodyweight no facts, and since Cue 0.33.0 no facts resolve bodyweight-reps.
+     */
+    #[Test]
+    public function it_keeps_the_override_on_a_bodyweight_row(): void
+    {
+        $row = $this->ownRow('bodyweight');
+
+        $this->migration()->up();
+
+        $this->assertSame('bodyweight', $row->refresh()->log_type_override);
+        $this->assertSame('bodyweight', $this->stored($row));
     }
 
     #[Test]

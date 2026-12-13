@@ -38,7 +38,7 @@ class BarbellComplexSyncTest extends TestCase
         // The auto-created exercise has no members, so no facts reach barbell-complex and the rules decide (#132)
         $exercise = Exercise::where('canonical_name', 'bear_complex')->first();
         $this->assertNotNull($exercise);
-        $this->assertEquals('bodyweight', $exercise->log_type);
+        $this->assertEquals('bodyweight-reps', $exercise->log_type);
 
         // Assert lift set persisted weight = 135 and reps = null (not weight:0 or dropped)
         $liftSet = LiftSet::whereHas('liftLog', function ($query) use ($user) {

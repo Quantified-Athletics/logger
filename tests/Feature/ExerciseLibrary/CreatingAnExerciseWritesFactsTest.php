@@ -97,7 +97,7 @@ class CreatingAnExerciseWritesFactsTest extends TestCase
 
         $exercise = Exercise::where('canonical_name', 'air_squat')->firstOrFail();
         $this->assertNull($exercise->log_type_override);
-        $this->assertSame('bodyweight', $exercise->log_type);
+        $this->assertSame('bodyweight-reps', $exercise->log_type);
     }
 
     #[Test]
@@ -133,7 +133,7 @@ class CreatingAnExerciseWritesFactsTest extends TestCase
         ])->assertStatus(201);
 
         $exercise = Exercise::where('canonical_name', 'bear_complex')->firstOrFail();
-        $this->assertSame('bodyweight', $exercise->log_type, 'No facts reach barbell-complex without members (#132).');
+        $this->assertSame('bodyweight-reps', $exercise->log_type, 'No facts reach barbell-complex without members (#132).');
     }
 
     #[Test]
@@ -246,7 +246,7 @@ class CreatingAnExerciseWritesFactsTest extends TestCase
             'dumbbell' => ['dumbbell', ['dumbbell'], 'single-dumbbell'],
             'kettlebell' => ['kettlebell', ['kettlebell'], 'kettlebell'],
             'kettlebells' => ['kettlebells', ['kettlebells'], 'kettlebell'],
-            'bodyweight' => ['bodyweight', null, 'bodyweight'],
+            'bodyweight' => ['bodyweight', null, 'bodyweight-reps'],
             'machine' => ['machine', ['machine'], 'machine'],
             'band' => ['band', ['band'], 'banded'],
         ];

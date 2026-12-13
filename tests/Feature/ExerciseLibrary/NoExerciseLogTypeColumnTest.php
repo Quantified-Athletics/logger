@@ -99,7 +99,7 @@ class NoExerciseLogTypeColumnTest extends TestCase
         app(ExerciseFactsWriter::class)->write($exercise, [], 'barbell-complex');
         $exercise->save();
 
-        $this->assertSame('bodyweight', $exercise->refresh()->log_type);
+        $this->assertSame('bodyweight-reps', $exercise->refresh()->log_type);
     }
 
     #[Test]

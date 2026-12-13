@@ -148,7 +148,7 @@ class GymLogTypeResolveMigrationTest extends TestCase
 
         $this->migration()->up();
 
-        $this->assertSame('bodyweight', $this->row($thin)->log_type);
+        $this->assertSame('bodyweight-reps', $this->row($thin)->log_type);
         $this->assertNull($this->row($thin)->log_type_override, 'Its logs write no override.');
     }
 

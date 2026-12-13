@@ -127,7 +127,7 @@ class LogTypeReadersTest extends TestCase
                 'log_type' => $logType,
                 ...self::factsNoFactoryRowReaches($logType),
             ]);
-            $expected[$exercise->canonical_name] = $logType === 'added-weight' ? 'bodyweight' : $logType;
+            $expected[$exercise->canonical_name] = $logType === 'added-weight' ? 'bodyweight-reps' : $logType;
         }
         Sanctum::actingAs($user, ['*']);
 

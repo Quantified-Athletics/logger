@@ -105,8 +105,8 @@ class ComputedLogTypeTest extends TestCase
         $bare = $this->row(['canonical_name' => 'air_squat']);
         $this->staleColumn($bare, 'barbell');
 
-        $this->assertSame('bodyweight', Exercise::query()->findOrFail($bare->id)->log_type);
-        $this->assertSame('bodyweight', (new Exercise)->log_type);
+        $this->assertSame('bodyweight-reps', Exercise::query()->findOrFail($bare->id)->log_type);
+        $this->assertSame('bodyweight-reps', (new Exercise)->log_type);
     }
 
     #[Test]

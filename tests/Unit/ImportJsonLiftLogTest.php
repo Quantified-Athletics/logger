@@ -300,7 +300,7 @@ class ImportJsonLiftLogTest extends TestCase
             'user_id' => $user->id,
             'description' => 'Imported from JSON file',
         ]);
-        $this->assertSame('bodyweight', Exercise::withTrashed()->where([
+        $this->assertSame('bodyweight-reps', Exercise::withTrashed()->where([
             'name' => 'New Exercise',
             'canonical_name' => 'new_exercise',
             'user_id' => $user->id,
@@ -333,7 +333,7 @@ class ImportJsonLiftLogTest extends TestCase
         return [
             'regular' => [['exercise_type' => 'regular'], ['barbell'], null, 'barbell'],
             'legacy band type' => [['band_type' => 'assistance'], ['band'], null, 'banded'],
-            'legacy bodyweight' => [['is_bodyweight' => true], null, null, 'bodyweight'],
+            'legacy bodyweight' => [['is_bodyweight' => true], null, null, 'bodyweight-reps'],
             'the file\'s own facts win' => [['exercise_type' => 'regular', 'equipment' => ['kettlebell'], 'motion' => 'carry'], ['kettlebell'], 'carry', 'weighted-carry-1-kb'],
             'a log type in the file is ignored' => [['log_type' => 'static-hold'], ['barbell'], null, 'barbell'],
         ];
@@ -1068,7 +1068,7 @@ class ImportJsonLiftLogTest extends TestCase
                 'canonical_name' => 'auto_created_exercise',
                 'user_id' => $user->id,
             ]);
-            $this->assertSame('bodyweight', Exercise::query()->where('canonical_name', 'auto_created_exercise')->where('user_id', $user->id)->firstOrFail()->log_type);
+            $this->assertSame('bodyweight-reps', Exercise::query()->where('canonical_name', 'auto_created_exercise')->where('user_id', $user->id)->firstOrFail()->log_type);
             
             // Verify lift log was created
             $this->assertDatabaseCount('lift_logs', 1);

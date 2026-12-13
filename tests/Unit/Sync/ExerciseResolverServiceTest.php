@@ -182,7 +182,7 @@ class ExerciseResolverServiceTest extends TestCase
             $this->assertNull($created->equipment, $name);
             $this->assertNull($created->motion, $name);
             $this->assertNull($created->kinds, $name);
-            $this->assertEquals('bodyweight', $created->log_type, $name);
+            $this->assertEquals('bodyweight-reps', $created->log_type, $name);
         }
     }
 

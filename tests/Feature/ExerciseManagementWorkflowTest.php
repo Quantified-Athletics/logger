@@ -189,7 +189,7 @@ class ExerciseManagementWorkflowTest extends TestCase
             'user_id' => $user->id,
             'deleted_at' => null,
         ]);
-        $this->assertSame('bodyweight', Exercise::withTrashed()->where([
+        $this->assertSame('bodyweight-reps', Exercise::withTrashed()->where([
             'id' => $personalExercise->id,
             'name' => 'Updated Custom Deadlift',
             'user_id' => $user->id,

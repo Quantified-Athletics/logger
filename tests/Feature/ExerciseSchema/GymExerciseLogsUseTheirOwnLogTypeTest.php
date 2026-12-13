@@ -54,7 +54,7 @@ class GymExerciseLogsUseTheirOwnLogTypeTest extends TestCase
     {
         $this->assertSame($this->gymExercise->id, $this->liftLog->exercise_id);
         $this->assertSame('static-hold', $this->liftLog->log_type);
-        $this->assertSame('bodyweight', $this->gymExercise->fresh()->log_type, 'A thin gym row resolves to another log type than the hold.');
+        $this->assertSame('bodyweight-reps', $this->gymExercise->fresh()->log_type, 'A thin gym row resolves to another log type than the hold.');
         $this->assertSame(30, $this->liftLog->liftSets()->first()->time);
         $this->assertGymRowUnchanged();
     }
@@ -278,7 +278,7 @@ class GymExerciseLogsUseTheirOwnLogTypeTest extends TestCase
             LiftLog::findOrFail($this->liftLog->id)->exercise,
         ] as $exercise) {
             $this->assertSame($this->gymExercise->id, $exercise->id);
-            $this->assertSame('bodyweight', $exercise->log_type);
+            $this->assertSame('bodyweight-reps', $exercise->log_type);
             $this->assertFalse($exercise->isDirty());
         }
 

@@ -236,7 +236,7 @@ class ExerciseLibraryCommandsTest extends TestCase
 
         $exercise = Exercise::query()->global()->where('canonical_name', 'sled_push')->sole();
         $this->assertSame('Sled Push', $exercise->name);
-        $this->assertSame('bodyweight', $exercise->log_type);
+        $this->assertSame('bodyweight-reps', $exercise->log_type);
         $this->assertSame(['conditioning'], $exercise->kinds);
     }
 
@@ -593,7 +593,7 @@ class ExerciseLibraryCommandsTest extends TestCase
     public function work_that_fails_after_the_ops_commit_says_the_ops_were_applied(): void
     {
         $exercise = Exercise::factory()->create(['canonical_name' => 'back_squat', 'name' => 'Back Squat', 'log_type' => null, 'user_id' => null]);
-        $this->assertSame('bodyweight', $exercise->refresh()->log_type);
+        $this->assertSame('bodyweight-reps', $exercise->refresh()->log_type);
 
         Exercise::saved(function (): void {
             DB::afterCommit(fn () => throw new RuntimeException('Unknown column pr_slot'));

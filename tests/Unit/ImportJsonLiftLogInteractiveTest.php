@@ -51,7 +51,7 @@ class ImportJsonLiftLogInteractiveTest extends TestCase
             'description' => 'Imported from JSON file',
             'user_id' => $user->id,
         ]);
-        $this->assertSame('bodyweight', Exercise::withTrashed()->where([
+        $this->assertSame('bodyweight-reps', Exercise::withTrashed()->where([
             'name' => 'Custom Exercise',
             'canonical_name' => 'custom_exercise',
             'description' => 'Imported from JSON file',

@@ -266,7 +266,7 @@ class MaterialisedLogTypeTest extends TestCase
     {
         $exercise = Exercise::create(['name' => 'Bare Exercise']);
 
-        $this->assertSame('bodyweight', $exercise->fresh()->log_type);
+        $this->assertSame('bodyweight-reps', $exercise->fresh()->log_type);
         $this->assertNull($exercise->fresh()->log_type_override);
     }
 

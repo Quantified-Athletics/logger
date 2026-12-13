@@ -42,7 +42,7 @@ class EveryLogReadsItsExerciseLogTypeTest extends TestCase
             'canonical_name' => 'copenhagen_plank',
             'gym_id' => 'the-cove',
         ]);
-        $this->assertSame('bodyweight', $exercise->fresh()->log_type, 'A thin gym row resolves bodyweight.');
+        $this->assertSame('bodyweight-reps', $exercise->fresh()->log_type, 'A thin gym row resolves bodyweight-reps.');
 
         return $exercise;
     }
@@ -57,7 +57,7 @@ class EveryLogReadsItsExerciseLogTypeTest extends TestCase
         $this->assertSame($gymExercise->id, $log->exercise_id);
         $this->assertSame('static-hold', $log->log_type);
         $this->assertSame(30, $log->liftSets()->first()->time);
-        $this->assertSame('bodyweight', $gymExercise->fresh()->log_type);
+        $this->assertSame('bodyweight-reps', $gymExercise->fresh()->log_type);
         $this->assertNull($gymExercise->fresh()->log_type_override);
     }
 
@@ -67,9 +67,9 @@ class EveryLogReadsItsExerciseLogTypeTest extends TestCase
         $this->thinGymExercise();
         $log = $this->syncLog('Copenhagen Plank', 'copenhagen_plank', 'static-hold', [['duration' => 30]]);
 
-        $this->assertSame('bodyweight', LiftLog::findOrFail($log->id)->exercise->log_type);
-        $this->assertSame('bodyweight', LiftLog::with('exercise')->findOrFail($log->id)->exercise->log_type);
-        $this->assertSame('bodyweight', $log->fresh()->load('exercise')->exercise->log_type);
+        $this->assertSame('bodyweight-reps', LiftLog::findOrFail($log->id)->exercise->log_type);
+        $this->assertSame('bodyweight-reps', LiftLog::with('exercise')->findOrFail($log->id)->exercise->log_type);
+        $this->assertSame('bodyweight-reps', $log->fresh()->load('exercise')->exercise->log_type);
     }
 
     #[Test]
@@ -114,7 +114,7 @@ class EveryLogReadsItsExerciseLogTypeTest extends TestCase
 
         $newLog = LiftLog::query()->where('user_id', $this->athlete->id)->latest('id')->firstOrFail();
         $this->assertSame($gymExercise->id, $newLog->exercise_id);
-        $this->assertSame('bodyweight', $newLog->log_type);
+        $this->assertSame('bodyweight-reps', $newLog->log_type);
         $this->assertSame([12, 12], $newLog->liftSets()->pluck('reps')->all());
     }
 
