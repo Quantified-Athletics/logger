@@ -2,6 +2,7 @@
 
 namespace App\Sync;
 
+use DateTimeInterface;
 use Illuminate\Support\Carbon;
 
 /**
@@ -11,7 +12,10 @@ use Illuminate\Support\Carbon;
  */
 final class DeviceTime
 {
-    public static function parse(string $value): Carbon
+    /**
+     * An instant already parsed (a `CarbonImmutable` in UTC, say) is moved to the app time zone the same way.
+     */
+    public static function parse(string|DateTimeInterface $value): Carbon
     {
         return Carbon::parse($value)->setTimezone(config('app.timezone'));
     }

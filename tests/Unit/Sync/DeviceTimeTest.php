@@ -3,6 +3,7 @@
 namespace Tests\Unit\Sync;
 
 use App\Sync\DeviceTime;
+use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Helpers\RunsInProductionTimeZone;
 use Tests\TestCase;
@@ -64,5 +65,17 @@ class DeviceTimeTest extends TestCase
     public function milliseconds_are_kept(): void
     {
         $this->assertSame(777, DeviceTime::parse('2026-12-13T03:54:23.777Z')->millisecond);
+    }
+
+    #[Test]
+    public function an_instant_already_parsed_moves_to_the_app_time_zone_without_changing_the_original(): void
+    {
+        $parsed = CarbonImmutable::parse('2026-12-12T18:04:11.532Z')->utc();
+
+        $time = DeviceTime::parse($parsed);
+
+        $this->assertSame('2026-12-12 10:04:11.532', $time->format('Y-m-d H:i:s.v'));
+        $this->assertSame($parsed->getTimestamp(), $time->getTimestamp());
+        $this->assertSame('UTC', $parsed->getTimezone()->getName());
     }
 }
