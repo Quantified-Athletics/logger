@@ -51,7 +51,7 @@ class PrismProgramController
         $cells = $request->validated('cells', []);
         $removals = $request->validated('removals', []);
 
-        $updatedAt = $this->upsertCellsAction->execute($gym, $program_uuid, $cells, $removals, $deviceId);
+        $updatedAt = $this->upsertCellsAction->execute($gym, $program_uuid, $cells, $removals, $deviceId, $request->user()?->id);
 
         return response()->json([
             'status' => 'ok',
