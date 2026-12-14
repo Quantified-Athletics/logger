@@ -2,6 +2,7 @@
 
 namespace App\Sync\Controllers;
 
+use App\Sync\Actions\ReadGymPacingAction;
 use App\Sync\Controllers\Concerns\ValidatesGym;
 use App\Sync\Models\PrismAthletePublication;
 use Illuminate\Http\JsonResponse;
@@ -15,12 +16,14 @@ class TrackProgramController
 
     /**
      * A gym's current track programs, for Athlete without sign-in. The ETag hashes the sorted
-     * current publication ids, so it is computed, and a 304 answered, without loading `raw`; the
-     * 200 body is cached by ETag, so `raw` is read once per publish rather than once per athlete.
+     * current publication ids and the gym's pace overrides, so it is computed, and a 304 answered,
+     * without loading `raw`; the 200 body is cached by ETag, so `raw` is read once per publish (or
+     * pace change) rather than once per athlete. The body carries `pacing`, the gym's pace overrides
+     * as Prism stored them, only when the gym has some.
      *
      * GET /api/sync/gyms/{gym}/track-programs
      */
-    public function index(Request $request, string $gym): Response
+    public function index(Request $request, string $gym, ReadGymPacingAction $readPacing): Response
     {
         $this->findGymOrFail($gym);
 
@@ -30,14 +33,17 @@ class TrackProgramController
             ->pluck('prism_athlete_publications.id')
             ->all();
 
-        $etag = hash('sha256', 'track-programs:'.$gym.':'.implode(',', $currentIds));
+        $pacing = $readPacing->execute($gym);
+        $pacingJson = $pacing === null ? '' : json_encode($pacing, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
+
+        $etag = hash('sha256', 'track-programs:'.$gym.':'.implode(',', $currentIds).':'.$pacingJson);
 
         $notModified = response()->noContent()->setEtag($etag);
         if ($notModified->isNotModified($request)) {
             return $notModified;
         }
 
-        $body = Cache::remember('track-programs:'.$etag, now()->addDay(), fn (): string => $this->body($currentIds));
+        $body = Cache::remember('track-programs:'.$etag, now()->addDay(), fn (): string => $this->body($currentIds, $pacing));
 
         return JsonResponse::fromJsonString($body)->setEtag($etag);
     }
@@ -45,7 +51,7 @@ class TrackProgramController
     /**
      * @param  list<int>  $publicationIds
      */
-    private function body(array $publicationIds): string
+    private function body(array $publicationIds, ?object $pacing): string
     {
         // Sorted in PHP: an ORDER BY would make MySQL sort rows that each carry up to 2 MB of `raw`.
         $publications = PrismAthletePublication::query()
@@ -54,9 +60,14 @@ class TrackProgramController
             ->sortBy([['track', 'asc'], ['start_date', 'asc'], ['id', 'asc']])
             ->values();
 
-        return json_encode([
+        $body = [
             'programs' => $publications->map(fn (PrismAthletePublication $publication): array => $this->program($publication))->all(),
-        ], JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
+        ];
+        if ($pacing !== null) {
+            $body['pacing'] = $pacing;
+        }
+
+        return json_encode($body, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
     }
 
     /**
