@@ -17,7 +17,7 @@ use Tests\TestCase;
  */
 class VendoredCueTest extends TestCase
 {
-    private const VENDORED_VERSION = '0.33.0';
+    private const VENDORED_VERSION = '0.34.0';
 
     private string $source;
 
