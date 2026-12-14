@@ -9,6 +9,10 @@ again, so `main` must always be safe to deploy (see Deployment).
 Pushing any other branch is fine. Merging `origin/main` into your own branch is fine when that's the job.
 The manager merges pull requests for the owner.
 
+**One exception: the owner's `/fixitnow`.** In an interactive session where the owner runs `/fixitnow` (their
+quick-fix skill), a small fix is committed by hand on the local `main` checkout, with no branch or pull request. The
+owner reviews it before their next deploy. It still never pushes `main`, and an automated turn never does this.
+
 ## Branches
 
 - **Issues driven by tq:** one issue, one branch, `issue/<n>-<slug>`, created and owned by the automation. An

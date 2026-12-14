@@ -29,8 +29,8 @@ athletes use its Blade web UI; Prism and the Athlete app sync through its API.
 
 ## Hard rules
 
-1. **Everything reaches `main` through a pull request, and `main` must always be safe to deploy.** Who merges and
-   how deploys work: `git-workflow.md`.
+1. **Everything reaches `main` through a pull request, and `main` must always be safe to deploy.** Who merges,
+   how deploys work and the one exception (the owner's `/fixitnow`): `git-workflow.md`.
 2. **A migration must be safe to auto-apply before it reaches `main`.** What that means, when it runs and when it
    is done: `project-conventions.md`, "Data Integrity".
 3. **Existing web UI behavior is sacred.** A change to `LiftLog`, `LiftSet`, `User` or `Exercise` runs the full
