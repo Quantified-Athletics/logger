@@ -256,7 +256,8 @@ class PrismFeedBuilder
     }
 
     /**
-     * Coach comments on workouts, tombstones included, with the author's full name.
+     * Comments on workouts, tombstones included, with whose they are (`source`) and the author's full name. An
+     * athlete comment never carries the athlete's email.
      *
      * @return list<array<string, mixed>>
      */
@@ -268,13 +269,16 @@ class PrismFeedBuilder
         }
 
         return $query->get()->map(function (PrismProgramComment $comment) {
+            $isAthleteComment = $comment->source === PrismProgramComment::SOURCE_ATHLETE;
+
             return [
                 'uuid' => $comment->uuid,
                 'program_uuid' => $comment->program_uuid,
                 'workout_uuid' => $comment->workout_uuid,
                 'body' => $comment->body,
+                'source' => $isAthleteComment ? PrismProgramComment::SOURCE_ATHLETE : PrismProgramComment::SOURCE_COACH,
                 'author_name' => $comment->author?->name,
-                'author_email' => $comment->author?->email,
+                'author_email' => $isAthleteComment ? null : $comment->author?->email,
                 'created_at' => $comment->created_at->toIso8601String(),
                 'deleted_at' => $comment->deleted_at?->toIso8601String(),
                 'updated_at' => $comment->updated_at->toIso8601String(),
