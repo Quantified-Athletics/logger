@@ -75,6 +75,10 @@ class PrismCommentsTest extends TestCase
         Sanctum::actingAs($this->asPrismProgrammer(User::factory()->create(), 'the-cove'), ['*']);
         $this->postComments(['upserts' => [['uuid' => self::COMMENT, 'workout_uuid' => self::WORKOUT, 'body' => 'Hijacked']]])
             ->assertStatus(403);
+
+        Sanctum::actingAs($this->asPrismCoach(User::factory()->create(), 'the-cove'), ['*']);
+        $this->postComments(['upserts' => [['uuid' => self::COMMENT, 'workout_uuid' => self::WORKOUT, 'body' => 'Hijacked']]])
+            ->assertStatus(403);
         $this->postComments(['removals' => [['uuid' => self::COMMENT]]])->assertStatus(403);
 
         $comment = PrismProgramComment::first();

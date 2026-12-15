@@ -24,6 +24,18 @@ trait GrantsPrismAccess
     }
 
     /**
+     * Make the user a `Coach` of the gym: a viewer on that gym and nowhere else.
+     */
+    protected function asPrismCoach(User $user, string $gymId): User
+    {
+        $user->roles()->syncWithoutDetaching([Role::firstOrCreate(['name' => 'Coach'])->id]);
+        $user->forceFill(['gym_id' => $gymId])->save();
+        $user->unsetRelation('roles');
+
+        return $user;
+    }
+
+    /**
      * Make the user a `Programmer` and an `Admin`: an editor on any gym, an unknown one included, so
      * the route's own answer (such as a 404) is what the test sees.
      */
