@@ -135,7 +135,12 @@ class AthleteFeedbackCommentTest extends TestCase
     {
         $this->send($this->payload())->assertOk();
 
-        $this->send($this->payload(['comment' => '   ']))->assertOk()->assertExactJson(['status' => 'saved']);
+        $this->send($this->payload([
+            'comment' => '   ',
+            'reactions' => (object) ['0' => ['exerciseName' => 'Back Squat', 'originalName' => null, 'reaction' => 'up']],
+        ]))->assertOk()->assertExactJson(['status' => 'saved']);
+
+        $this->assertNull(AthleteFeedback::sole()->comment);
 
         $comment = PrismProgramComment::withTrashed()->sole();
         $this->assertTrue($comment->trashed());
