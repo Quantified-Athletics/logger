@@ -4,6 +4,7 @@ namespace App\Sync;
 
 use App\ExerciseLibrary\ExerciseLibraryEditors;
 use App\Models\User;
+use App\Sync\Models\AthleteBlueprint;
 
 /**
  * The signed-in user as a sync client sees them (#138). Every sign-in answer, `GET /me` and the
@@ -74,7 +75,7 @@ class SignedInUser
     /**
      * The JSON body of a password, register or Apple sign-in.
      *
-     * @return array{status: string, token: string, athlete: string, email: string, capabilities: array{library_editor: bool, admin: bool, prism: 'editor'|'viewer'|null, gym: ?string}}
+     * @return array{status: string, token: string, athlete: string, email: string, onboarded: bool, capabilities: array{library_editor: bool, admin: bool, prism: 'editor'|'viewer'|null, gym: ?string}}
      */
     public function signInBody(string $token): array
     {
@@ -83,14 +84,15 @@ class SignedInUser
             'token' => $token,
             'athlete' => $this->user->name,
             'email' => $this->user->email,
+            'onboarded' => $this->onboarded(),
             'capabilities' => $this->capabilities(),
         ];
     }
 
     /**
-     * The query of the Google sign-in redirect: the same fields, capabilities as JSON.
+     * The query of the Google sign-in redirect: the same fields, `onboarded` as `1` or `0` and capabilities as JSON.
      *
-     * @return array{token: string, athlete: string, email: string, capabilities: string}
+     * @return array{token: string, athlete: string, email: string, onboarded: string, capabilities: string}
      */
     public function signInRedirectQuery(string $token): array
     {
@@ -98,8 +100,18 @@ class SignedInUser
             'token' => $token,
             'athlete' => $this->user->name,
             'email' => $this->user->email,
+            'onboarded' => $this->onboarded() ? '1' : '0',
             'capabilities' => $this->capabilitiesJson(),
         ];
+    }
+
+    /**
+     * Whether the user's saved Athlete profile holds onboarding answers, so Athlete can skip its onboarding after a
+     * sign-in on a new device. No saved profile is not onboarded.
+     */
+    public function onboarded(): bool
+    {
+        return AthleteBlueprint::where('user_id', $this->user->id)->first()?->hasOnboardingAnswers() ?? false;
     }
 
     /**

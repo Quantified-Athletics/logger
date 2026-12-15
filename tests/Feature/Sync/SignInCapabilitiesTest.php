@@ -104,7 +104,7 @@ class SignInCapabilitiesTest extends TestCase
         $this->assertSame(['library_editor' => false, 'admin' => false, 'prism' => null, 'gym' => null], $response->json('capabilities'));
         $keys = array_keys($response->json());
         sort($keys);
-        $this->assertSame(['athlete', 'capabilities', 'email', 'status', 'token'], $keys);
+        $this->assertSame(['athlete', 'capabilities', 'email', 'onboarded', 'status', 'token'], $keys);
     }
 
     #[DataProvider('users')]
