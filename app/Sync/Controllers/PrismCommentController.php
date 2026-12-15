@@ -5,6 +5,7 @@ namespace App\Sync\Controllers;
 use App\Sync\Actions\UpsertPrismCommentsAction;
 use App\Sync\Controllers\Concerns\ValidatesGym;
 use App\Sync\Requests\StorePrismCommentsRequest;
+use App\Sync\SignedInUser;
 use Illuminate\Http\JsonResponse;
 
 class PrismCommentController
@@ -30,13 +31,14 @@ class PrismCommentController
             $request->validated('upserts', []),
             $request->validated('removals', []),
             (int) $request->user()->getKey(),
+            (new SignedInUser($request->user()))->capabilities(),
             $request->attributes->get('device_id'),
         );
 
         if ($updatedAt === null) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Only the author can edit or delete a comment.',
+                'message' => 'Only the author can edit a comment, and only the author, an editor or an admin can remove or restore one.',
             ], 403);
         }
 
