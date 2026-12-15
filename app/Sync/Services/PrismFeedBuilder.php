@@ -105,7 +105,7 @@ class PrismFeedBuilder
                 PrismProgramDestination::where('gym_id', $gymId)->whereNotNull('deleted_at')->max('deleted_at'),
             ],
             PrismFeedStream::Comments => [
-                PrismProgramComment::where('gym_id', $gymId)->max('updated_at'),
+                PrismProgramComment::withTrashed()->where('gym_id', $gymId)->max('updated_at'),
             ],
             PrismFeedStream::ExerciseFamilies => [
                 PrismExerciseFamily::where('gym_id', $gymId)->max('updated_at'),
@@ -262,7 +262,7 @@ class PrismFeedBuilder
      */
     private function comments(string $gymId, ?Carbon $since): array
     {
-        $query = PrismProgramComment::where('gym_id', $gymId)->with('author:id,name,email');
+        $query = PrismProgramComment::withTrashed()->where('gym_id', $gymId)->with('author:id,name,email');
         if ($since !== null) {
             $query->where('updated_at', '>=', $since);
         }

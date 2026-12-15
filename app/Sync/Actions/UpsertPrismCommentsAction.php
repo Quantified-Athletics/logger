@@ -19,7 +19,7 @@ class UpsertPrismCommentsAction
     public function execute(string $gymId, string $programUuid, array $upserts, array $removals, int $userId, ?string $deviceId): ?Carbon
     {
         $uuids = array_merge(array_column($upserts, 'uuid'), array_column($removals, 'uuid'));
-        $existing = PrismProgramComment::query()
+        $existing = PrismProgramComment::withTrashed()
             ->where('gym_id', $gymId)
             ->whereIn('uuid', $uuids)
             ->get()

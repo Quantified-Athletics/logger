@@ -60,7 +60,7 @@ class PrismCommentsTest extends TestCase
         $this->assertEquals('People loved this one', PrismProgramComment::first()->body);
 
         $this->postComments(['removals' => [['uuid' => self::COMMENT]]])->assertStatus(200);
-        $this->assertNotNull(PrismProgramComment::first()->deleted_at);
+        $this->assertNotNull(PrismProgramComment::withTrashed()->first()->deleted_at);
 
         $this->add('People loved this one');
         $this->assertNull(PrismProgramComment::first()->deleted_at);
