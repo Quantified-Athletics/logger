@@ -71,6 +71,13 @@ return [
         'per_hour' => null,
     ],
 
+    // Athlete feedback (`POST /feedback`, #179), anonymous athletes included. Keyed on device id, falling back to
+    // IP, like telemetry, but in its own bucket: a day's feedback is a handful of sends.
+    'feedback' => [
+        'per_minute' => 20,
+        'per_hour' => null,
+    ],
+
     // Unauthenticated gym track-program read. Keyed on device id, falling back to IP: athletes at a
     // gym share one IP, so an IP key would block them.
     'track_programs' => [

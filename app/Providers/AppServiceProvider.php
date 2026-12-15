@@ -67,6 +67,10 @@ class AppServiceProvider extends ServiceProvider
             return $this->buildLimits('telemetry', $request->header('X-Device-Id') ?: $request->ip());
         });
 
+        RateLimiter::for('feedback', function (Request $request) {
+            return $this->buildLimits('feedback', $request->header('X-Device-Id') ?: $request->ip());
+        });
+
         RateLimiter::for('track-programs', function (Request $request) {
             return $this->buildLimits('track_programs', $request->header('X-Device-Id') ?: $request->ip());
         });

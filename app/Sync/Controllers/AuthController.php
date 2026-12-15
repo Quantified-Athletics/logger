@@ -4,6 +4,7 @@ namespace App\Sync\Controllers;
 
 use App\Models\User;
 use App\Sync\Actions\GrantStaffCoachRoleAction;
+use App\Sync\Actions\LinkDeviceFeedbackAction;
 use App\Sync\Services\AppleJwtVerifier;
 use App\Sync\SignedInUser;
 use Illuminate\Auth\AuthenticationException;
@@ -19,7 +20,10 @@ use UnexpectedValueException;
 
 class AuthController
 {
-    public function __construct(private GrantStaffCoachRoleAction $grantStaffCoachRole) {}
+    public function __construct(
+        private GrantStaffCoachRoleAction $grantStaffCoachRole,
+        private LinkDeviceFeedbackAction $linkDeviceFeedback,
+    ) {}
 
     /**
      * Register a new sync user.
@@ -133,6 +137,7 @@ class AuthController
         );
 
         $this->grantStaffCoachRole->execute($user);
+        $this->linkDeviceFeedback->execute($user, is_string($deviceId) ? $deviceId : '');
         $token = $user->createToken($deviceId)->plainTextToken;
 
         // Redirect back to athlete app with token, user info and capabilities (JSON, URL-encoded)
@@ -354,12 +359,13 @@ class AuthController
     }
 
     /**
-     * Generate a Sanctum token and return the unified auth response. It grants no role: only the
-     * Google and Apple sign-ins, which vouch for the address, grant a staff user their Coach role
-     * (#152), before they call this.
+     * Link the device's anonymous feedback (#179), generate a Sanctum token and return the unified auth response.
+     * It grants no role: only the Google and Apple sign-ins, which vouch for the address, grant a staff user their
+     * Coach role (#152), before they call this.
      */
     private function authResponse(User $user, string $deviceId): JsonResponse
     {
+        $this->linkDeviceFeedback->execute($user, $deviceId);
         $token = $user->createToken($deviceId)->plainTextToken;
 
         return response()->json((new SignedInUser($user))->signInBody($token));
