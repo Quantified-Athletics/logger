@@ -163,7 +163,9 @@ class AthleteFeedbackSendTest extends TestCase
 
     public function test_a_missing_device_id_is_refused(): void
     {
-        $this->postJson('/api/sync/feedback', $this->payload())->assertStatus(422)->assertJsonValidationErrors('device_id');
+        $this->postJson('/api/sync/feedback', $this->payload())
+            ->assertStatus(422)
+            ->assertExactJson(['status' => 'error', 'message' => 'The X-Device-Id header is required.']);
 
         $this->assertSame(0, AthleteFeedback::count());
     }
@@ -180,6 +182,8 @@ class AthleteFeedbackSendTest extends TestCase
     }
 
     /**
+     * Each body, and a fragment of the one message the sync API answers with.
+     *
      * @return array<string, array{0: array<string, mixed>, 1: string}>
      */
     public static function invalidBodies(): array
@@ -192,17 +196,17 @@ class AthleteFeedbackSendTest extends TestCase
             'no track' => [['track' => null], 'track'],
             'a track too long' => [['track' => str_repeat('t', 33)], 'track'],
             'a comment too long' => [['comment' => str_repeat('c', 5001)], 'comment'],
-            'a bad reaction value' => [['reactions' => ['0' => [...$reaction, 'reaction' => 'meh']]], 'reactions.0.reaction'],
-            'a reaction without an exercise name' => [['reactions' => ['0' => ['reaction' => 'up']]], 'reactions.0.exerciseName'],
-            'an exercise name too long' => [['reactions' => ['0' => [...$reaction, 'exerciseName' => str_repeat('e', 256)]]], 'reactions.0.exerciseName'],
-            'an original name too long' => [['reactions' => ['0' => [...$reaction, 'originalName' => str_repeat('e', 256)]]], 'reactions.0.originalName'],
-            'a reaction key that is no slot index' => [['reactions' => ['squat' => $reaction]], 'reactions'],
+            'a bad reaction value' => [['reactions' => (object) ['0' => [...$reaction, 'reaction' => 'meh']]], 'A reaction must be "up" or "down"'],
+            'a reaction without an exercise name' => [['reactions' => (object) ['0' => ['reaction' => 'up']]], 'reactions.0.exerciseName'],
+            'an exercise name too long' => [['reactions' => (object) ['0' => [...$reaction, 'exerciseName' => str_repeat('e', 256)]]], 'reactions.0.exerciseName'],
+            'an original name too long' => [['reactions' => (object) ['0' => [...$reaction, 'originalName' => str_repeat('e', 256)]]], 'reactions.0.originalName'],
+            'a reaction key that is no slot index' => [['reactions' => ['squat' => $reaction]], 'keyed by slot index'],
             'reactions as a list' => [['reactions' => [$reaction]], 'reactions'],
             'reactions as a string' => [['reactions' => 'up'], 'reactions'],
             'too many reactions' => [['reactions' => array_combine(array_map('strval', range(1, 101)), array_fill(0, 101, $reaction))], 'reactions'],
-            'a program uuid too long' => [['program_uuid' => str_repeat('p', 65), 'workout_id' => 'w1d1'], 'program_uuid'],
-            'a workout id too long' => [['program_uuid' => self::PROGRAM_UUID, 'workout_id' => str_repeat('w', 17)], 'workout_id'],
-            'a program without a workout' => [['program_uuid' => self::PROGRAM_UUID], 'workout_id'],
+            'a program uuid too long' => [['program_uuid' => str_repeat('p', 65), 'workout_id' => 'w1d1'], 'program uuid'],
+            'a workout id too long' => [['program_uuid' => self::PROGRAM_UUID, 'workout_id' => str_repeat('w', 17)], 'workout id'],
+            'a program without a workout' => [['program_uuid' => self::PROGRAM_UUID], 'workout id is required with a program uuid'],
             'context as a list' => [['context' => ['a', 'b']], 'context'],
             'context as a string' => [['context' => 'x'], 'context'],
         ];
@@ -212,9 +216,10 @@ class AthleteFeedbackSendTest extends TestCase
      * @param  array<string, mixed>  $overrides
      */
     #[\PHPUnit\Framework\Attributes\DataProvider('invalidBodies')]
-    public function test_an_invalid_body_is_refused(array $overrides, string $errorKey): void
+    public function test_an_invalid_body_is_refused(array $overrides, string $messageFragment): void
     {
-        $this->send($this->payload($overrides))->assertStatus(422)->assertJsonValidationErrors($errorKey);
+        $response = $this->send($this->payload($overrides))->assertStatus(422)->assertJsonPath('status', 'error');
+        $this->assertStringContainsString($messageFragment, (string) $response->json('message'));
 
         $this->assertSame(0, AthleteFeedback::count());
     }
@@ -418,7 +423,7 @@ class AthleteFeedbackSendTest extends TestCase
             'date' => '2026-12-14',
             'track' => 'peak',
             'comment' => 'Felt strong today',
-            'reactions' => ['0' => ['exerciseName' => 'Back Squat', 'originalName' => null, 'reaction' => 'up']],
+            'reactions' => (object) ['0' => ['exerciseName' => 'Back Squat', 'originalName' => null, 'reaction' => 'up']],
             'context' => ['app_version' => '1.2.3'],
         ], $overrides);
     }

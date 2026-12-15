@@ -1,5 +1,6 @@
 <?php
 
+use App\Sync\Controllers\AthleteFeedbackController;
 use App\Sync\Controllers\AthletePublicationFeedController;
 use App\Sync\Controllers\AthleteQueueController;
 use App\Sync\Controllers\AuthController;
@@ -37,6 +38,9 @@ Route::post('/auth/apple', [AuthController::class, 'appleAuth']);
 Route::post('/auth/check', [AuthController::class, 'checkEmail'])->middleware('throttle:email-check');
 Route::post('/telemetry', [\App\Sync\Controllers\TelemetryController::class, 'store'])
     ->middleware(['device-id', 'throttle:telemetry', 'log-sync-request']);
+// Athlete feedback on a day's track (#179): anonymous athletes too, keyed by device id. A token is read when sent.
+Route::post('/feedback', [AthleteFeedbackController::class, 'store'])
+    ->middleware(['device-id', 'throttle:feedback', 'log-sync-request']);
 Route::get('/gyms/{gym}/track-programs', [TrackProgramController::class, 'index'])
     ->middleware(['device-id', 'throttle:track-programs']);
 // A gym display (a TV) reads the gym's programs, cells and Momence destinations without sign-in (#172).
