@@ -8,6 +8,7 @@ use App\Sync\Models\PrismCoachPublication;
 use App\Sync\Models\PrismProgramCell;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
@@ -19,11 +20,13 @@ class StoreAthleteFeedbackAction
 
     public const DELETED = 'deleted';
 
+    public function __construct(private SyncAthleteFeedbackCommentAction $syncComment) {}
+
     /**
      * An empty send (no comment once trimmed, no reactions) hard-deletes the row for its device, date and track.
      * Any other send replaces that row whole: an omitted optional field becomes null. A signed-in send takes the
      * row for its user; an anonymous one keeps the stored user. `gym_id` and `workout_uuid` are resolved here on
-     * every send, never taken from the client.
+     * every send, never taken from the client. The key's athlete comment is kept in step in the same transaction.
      *
      * @param  array{date: string, track: string, comment?: ?string, reactions?: ?stdClass, program_uuid?: ?string, workout_id?: ?string, context?: ?stdClass}  $feedback
      * @return self::SAVED|self::DELETED
@@ -34,7 +37,10 @@ class StoreAthleteFeedbackAction
         $reactions = $feedback['reactions'] ?? null;
 
         if ($comment === '' && ($reactions === null || get_object_vars($reactions) === [])) {
-            $this->rowFor($deviceId, $feedback['date'], $feedback['track'])->delete();
+            DB::transaction(function () use ($deviceId, $feedback): void {
+                $this->rowFor($deviceId, $feedback['date'], $feedback['track'])->delete();
+                $this->syncComment->execute($deviceId, $feedback['date'], $feedback['track'], null);
+            });
 
             return self::DELETED;
         }
@@ -71,10 +77,13 @@ class StoreAthleteFeedbackAction
      */
     private function save(string $deviceId, string $date, string $track, array $attributes): void
     {
-        $row = $this->rowFor($deviceId, $date, $track)->first()
-            ?? new AthleteFeedback(['device_id' => $deviceId, 'date' => $date, 'track' => $track]);
+        DB::transaction(function () use ($deviceId, $date, $track, $attributes): void {
+            $row = $this->rowFor($deviceId, $date, $track)->first()
+                ?? new AthleteFeedback(['device_id' => $deviceId, 'date' => $date, 'track' => $track]);
 
-        $row->fill($attributes)->save();
+            $row->fill($attributes)->save();
+            $this->syncComment->execute($deviceId, $date, $track, $row);
+        });
     }
 
     /**

@@ -60,7 +60,7 @@ class PrismCommentsTest extends TestCase
         $this->assertEquals('People loved this one', PrismProgramComment::first()->body);
 
         $this->postComments(['removals' => [['uuid' => self::COMMENT]]])->assertStatus(200);
-        $this->assertNotNull(PrismProgramComment::first()->deleted_at);
+        $this->assertNotNull(PrismProgramComment::withTrashed()->first()->deleted_at);
 
         $this->add('People loved this one');
         $this->assertNull(PrismProgramComment::first()->deleted_at);
@@ -73,6 +73,10 @@ class PrismCommentsTest extends TestCase
         $this->add();
 
         Sanctum::actingAs($this->asPrismProgrammer(User::factory()->create(), 'the-cove'), ['*']);
+        $this->postComments(['upserts' => [['uuid' => self::COMMENT, 'workout_uuid' => self::WORKOUT, 'body' => 'Hijacked']]])
+            ->assertStatus(403);
+
+        Sanctum::actingAs($this->asPrismCoach(User::factory()->create(), 'the-cove'), ['*']);
         $this->postComments(['upserts' => [['uuid' => self::COMMENT, 'workout_uuid' => self::WORKOUT, 'body' => 'Hijacked']]])
             ->assertStatus(403);
         $this->postComments(['removals' => [['uuid' => self::COMMENT]]])->assertStatus(403);
