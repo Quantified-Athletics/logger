@@ -60,7 +60,10 @@ class SendAthleteFeedbackEmailJob implements ShouldQueue
         }
     }
 
-    private function isStillQueuedSave(AthleteFeedback $feedback): bool
+    /**
+     * Whether the row is still at the save this job was queued for; the local mail outbox asks the same question.
+     */
+    public function isStillQueuedSave(AthleteFeedback $feedback): bool
     {
         return $feedback->updated_at?->format($feedback->getDateFormat()) === $this->queuedUpdatedAt;
     }

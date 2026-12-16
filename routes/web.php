@@ -135,6 +135,8 @@ use App\Http\Controllers\DebugController;
 
 Route::get('/debug/email', [DebugController::class, 'previewFirstLiftEmail']);
 
+require __DIR__.'/dev-mail.php';
+
 require __DIR__.'/auth.php';
 
 Route::middleware(['auth', 'verified', 'admin'])->group(function () {
