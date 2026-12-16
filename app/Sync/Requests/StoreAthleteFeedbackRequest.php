@@ -58,6 +58,7 @@ class StoreAthleteFeedbackRequest extends FormRequest
             'program_uuid' => ['nullable', 'string', 'max:64'],
             'workout_id' => ['nullable', 'string', 'max:16', 'required_with:program_uuid'],
             'context' => ['nullable', 'array'],
+            'athlete_name' => ['nullable', 'string', 'max:60'],
         ];
     }
 
@@ -71,6 +72,7 @@ class StoreAthleteFeedbackRequest extends FormRequest
             'device_id.max' => 'The X-Device-Id header may not be longer than 64 characters.',
             'reactions.*.reaction.in' => 'A reaction must be "up" or "down".',
             'workout_id.required_with' => 'The workout id is required with a program uuid.',
+            'athlete_name.max' => 'The athlete name may not be longer than 60 characters.',
         ];
     }
 

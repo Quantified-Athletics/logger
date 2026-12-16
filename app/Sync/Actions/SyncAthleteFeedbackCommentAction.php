@@ -11,7 +11,7 @@ use Ramsey\Uuid\Uuid;
  * Keeps the athlete comment of one feedback key in step with its feedback (#181). Called inside the feedback
  * write's transaction. Feedback with trimmed text or a listed thumb, a gym and a workout has a live comment whose
  * body is the trimmed text (`''` for thumbs only) and whose `summary` is the feedback's thumbs and swaps (#183);
- * personalization alone never keeps one. Otherwise an existing live comment is soft-deleted. A comment a coach
+ * personalization alone never keeps one. The comment carries the feedback's `reported_name` (#186). Otherwise an existing live comment is soft-deleted. A comment a coach
  * removed (`removed_by_user_id` set) is never touched.
  */
 class SyncAthleteFeedbackCommentAction
@@ -53,6 +53,7 @@ class SyncAthleteFeedbackCommentAction
             'workout_uuid' => $feedback->workout_uuid,
             'body' => $body,
             'author_user_id' => $feedback->user_id,
+            'reported_name' => $feedback->reported_name,
             'device_id' => strlen($deviceId) <= self::MAX_DEVICE_ID_LENGTH ? $deviceId : null,
             'source' => PrismProgramComment::SOURCE_ATHLETE,
             'deleted_at' => null,

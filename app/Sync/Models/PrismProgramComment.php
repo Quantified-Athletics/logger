@@ -34,6 +34,7 @@ class PrismProgramComment extends Model
         'body',
         'summary',
         'author_user_id',
+        'reported_name',
         'device_id',
         'source',
         'removed_by_user_id',

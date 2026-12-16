@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * An athlete's feedback on one day's track, kept per device (#179). `user_id` is null until someone signs in
- * on the device; `gym_id` and `workout_uuid` are resolved by Logger, never taken from the client.
+ * on the device. `reported_name` is the first name the athlete sent with it (#186), never
+ * merged into a user's name; `gym_id` and `workout_uuid` are resolved by Logger, never taken from the client.
  */
 class AthleteFeedback extends Model
 {
@@ -17,6 +18,7 @@ class AthleteFeedback extends Model
     protected $fillable = [
         'device_id',
         'user_id',
+        'reported_name',
         'gym_id',
         'program_uuid',
         'workout_id',
@@ -26,6 +28,7 @@ class AthleteFeedback extends Model
         'comment',
         'reactions',
         'context',
+        'emailed_at',
     ];
 
     protected function casts(): array
@@ -34,6 +37,7 @@ class AthleteFeedback extends Model
             'date' => 'date',
             'reactions' => 'array',
             'context' => 'array',
+            'emailed_at' => 'datetime',
         ];
     }
 
