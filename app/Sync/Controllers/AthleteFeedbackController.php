@@ -28,6 +28,7 @@ class AthleteFeedbackController
             'program_uuid' => $validated['program_uuid'] ?? null,
             'workout_id' => $validated['workout_id'] ?? null,
             'context' => $this->objectOrNull($body->context ?? null),
+            'athlete_name' => $validated['athlete_name'] ?? null,
         ]);
 
         return response()->json(['status' => $status]);

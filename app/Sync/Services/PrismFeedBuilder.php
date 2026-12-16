@@ -4,6 +4,7 @@ namespace App\Sync\Services;
 
 use App\ExerciseLibrary\GymExerciseRecordService;
 use App\Models\Exercise;
+use App\Sync\AthleteDisplayName;
 use App\Sync\Models\PrismExerciseFamily;
 use App\Sync\Models\PrismInterferenceDismissal;
 use App\Sync\Models\PrismPreference;
@@ -257,7 +258,8 @@ class PrismFeedBuilder
 
     /**
      * Comments on workouts, tombstones included, with whose they are (`source`) and the author's full name. An
-     * athlete comment never carries the athlete's email. `summary` is the stored thumbs-and-swaps object, or
+     * athlete comment never carries the athlete's email, and is named by the one name rule's first two
+     * rules (#186): null for an athlete with neither name, so Prism keeps its own label. `summary` is the stored thumbs-and-swaps object, or
      * null (#183).
      *
      * @return list<array<string, mixed>>
@@ -279,7 +281,9 @@ class PrismFeedBuilder
                 'body' => $comment->body,
                 'summary' => $comment->summary,
                 'source' => $isAthleteComment ? PrismProgramComment::SOURCE_ATHLETE : PrismProgramComment::SOURCE_COACH,
-                'author_name' => $comment->author?->name,
+                'author_name' => $isAthleteComment
+                    ? AthleteDisplayName::known($comment->author?->name, $comment->reported_name)
+                    : $comment->author?->name,
                 'author_email' => $isAthleteComment ? null : $comment->author?->email,
                 'created_at' => $comment->created_at->toIso8601String(),
                 'deleted_at' => $comment->deleted_at?->toIso8601String(),

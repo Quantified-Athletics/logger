@@ -63,6 +63,21 @@ final class AthleteCommentSummary
      */
     private static function personalized(mixed $movements): array
     {
+        return array_map(fn (array $movement): array => [
+            'from' => self::trimmed($movement['originalName'] ?? null),
+            'to' => self::trimmed($movement['name'] ?? null),
+        ], self::swappedMovements($movements));
+    }
+
+    /**
+     * The movements that count as personalized swaps, whole, in ascending `slotIndex` order: `personalized === true`
+     * and a trimmed `originalName` that is non-empty and differs from the trimmed `name`. The feedback email (#186)
+     * lists the same movements, with their reasons.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function swappedMovements(mixed $movements): array
+    {
         if (! is_array($movements)) {
             return [];
         }
@@ -70,20 +85,13 @@ final class AthleteCommentSummary
         $movements = array_values(array_filter($movements, 'is_array'));
         usort($movements, fn (array $a, array $b): int => (int) ($a['slotIndex'] ?? 0) <=> (int) ($b['slotIndex'] ?? 0));
 
-        $listed = [];
-        foreach ($movements as $movement) {
-            if (($movement['personalized'] ?? false) !== true) {
-                continue;
-            }
+        return array_values(array_filter($movements, function (array $movement): bool {
             $from = self::trimmed($movement['originalName'] ?? null);
-            $to = self::trimmed($movement['name'] ?? null);
-            if ($from === '' || $from === $to) {
-                continue;
-            }
-            $listed[] = ['from' => $from, 'to' => $to];
-        }
 
-        return $listed;
+            return ($movement['personalized'] ?? false) === true
+                && $from !== ''
+                && $from !== self::trimmed($movement['name'] ?? null);
+        }));
     }
 
     private static function trimmed(mixed $value): string
