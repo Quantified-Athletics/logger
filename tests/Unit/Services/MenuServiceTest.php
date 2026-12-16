@@ -46,6 +46,29 @@ class MenuServiceTest extends TestCase
     }
 
     /** @test */
+    public function an_item_marked_only_if_route_exists_is_left_out_when_its_route_is_not_registered()
+    {
+        Config::set('menu.utility', [
+            ['label' => 'Missing page', 'route' => 'not.registered.anywhere', 'only_if_route_exists' => true],
+            ['label' => 'Profile', 'route' => 'profile.edit', 'only_if_route_exists' => true],
+        ]);
+
+        $result = $this->menuService->getUtilityMenu();
+
+        $this->assertSame(['Profile'], array_column($result, 'label'));
+    }
+
+    /** @test */
+    public function the_settings_menu_offers_the_mail_outbox_to_admins_where_mail_is_held_back()
+    {
+        $item = collect(config('menu.utility.0.children'))->firstWhere('route', 'dev-mail.index');
+
+        $this->assertNotNull($item, 'The Settings submenu lists the mail outbox');
+        $this->assertSame(['Admin'], $item['roles']);
+        $this->assertTrue($item['only_if_route_exists'], 'On the production site the outbox route is never registered');
+    }
+
+    /** @test */
     public function it_returns_utility_menu_items()
     {
         Config::set('menu.utility', [

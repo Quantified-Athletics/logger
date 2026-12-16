@@ -146,6 +146,13 @@ return [
                     'patterns' => ['exercises.index', 'exercises.gym', 'exercises.create', 'exercises.edit', 'exercises.destroy'],
                     'roles' => ['Admin'],
                 ],
+                // The mail outbox (#189): only where mail is held back; the production site never registers its route
+                [
+                    'label' => 'Mail',
+                    'route' => 'dev-mail.index',
+                    'roles' => ['Admin'],
+                    'only_if_route_exists' => true,
+                ],
                 // Available to all users
                 [
                     'label' => 'Profile',
