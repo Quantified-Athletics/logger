@@ -152,6 +152,7 @@ class ApplicationHealthTest extends TestCase
             'exercises.index', // Exercise management - admin only
             'exercises.gym', // Gym exercises - library editors only, tested in GymExercisesPageTest
             'telemetry*', // Telemetry admin dashboard - admin only
+            'dev-mail.*', // Mail outbox - admin only outside local, tested in DevMail\CapturedMailOutboxTest
             
             // Impersonation leave (requires active impersonation)
             'users.leave-impersonate',

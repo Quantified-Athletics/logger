@@ -2,16 +2,19 @@
 
 namespace App\DevMail\Controllers;
 
+use App\DevMail\CapturedMailPreviewer;
 use App\DevMail\FeedbackEmailPreviewer;
 use App\DevMail\Models\QueuedJob;
 use App\DevMail\QueuedMailReader;
 use App\Http\Controllers\Controller;
+use App\MailGuard\Models\CapturedMail;
 use App\Sync\Models\AthleteFeedback;
 use Illuminate\View\View;
 
 /**
- * The local mail outbox (#186, O1–O5): pending mail jobs and the latest feedback rows, each shown as the email it
- * would send. Registered only in `local`; it reads and renders, and never sends or touches a job.
+ * The mail outbox (#186, O1–O5; #189, G4): the emails the mail gate held back, pending mail jobs and the latest
+ * feedback rows, each shown as the email it is or would be. Registered only where mail is blocked (`routes/dev-mail.php`);
+ * it reads and renders, and never sends or touches a job or a kept email.
  */
 class MailOutboxController extends Controller
 {
@@ -20,6 +23,10 @@ class MailOutboxController extends Controller
     public function index(QueuedMailReader $reader): View
     {
         return view('dev-mail.index', [
+            'captured' => CapturedMail::query()
+                ->select(['id', 'subject', 'to_addresses', 'mailer', 'created_at'])
+                ->latest('id')
+                ->get(),
             'entries' => $reader->pending(),
             'feedbackRows' => AthleteFeedback::query()
                 ->with('user')
@@ -27,6 +34,16 @@ class MailOutboxController extends Controller
                 ->latest('id')
                 ->limit(self::FEEDBACK_ROWS)
                 ->get(),
+        ]);
+    }
+
+    public function showCaptured(CapturedMail $captured, CapturedMailPreviewer $previewer): View
+    {
+        return view('dev-mail.show', [
+            'title' => "Held-back email #{$captured->id}",
+            'entry' => null,
+            'captured' => $captured,
+            'preview' => $previewer->preview($captured),
         ]);
     }
 

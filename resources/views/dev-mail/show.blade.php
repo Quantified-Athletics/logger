@@ -26,6 +26,17 @@
     <dt>Subject</dt><dd>{{ $preview->subject }}</dd>
 </dl>
 
+@isset($captured)
+<dl>
+    <dt>Cc</dt><dd>{{ implode(', ', \App\DevMail\CapturedMailPreviewer::displayAddresses($captured->cc_addresses)) ?: '(none)' }}</dd>
+    <dt>Bcc</dt><dd>{{ implode(', ', \App\DevMail\CapturedMailPreviewer::displayAddresses($captured->bcc_addresses)) ?: '(none)' }}</dd>
+    <dt>Attachments</dt><dd>{{ $captured->attachment_names !== [] && $captured->attachment_names !== null ? implode(', ', $captured->attachment_names).' (not kept)' : '(none)' }}</dd>
+    <dt>Mailer</dt><dd>{{ $captured->mailer ?? '(default)' }}</dd>
+    <dt>Held back by</dt><dd>{{ $captured->base_path }} ({{ $captured->environment }})</dd>
+    <dt>When</dt><dd>{{ $captured->created_at?->format('Y-m-d H:i:s') }}</dd>
+</dl>
+@endisset
+
 <div class="tabs">
     <input type="radio" name="part" id="tab-html" checked><label for="tab-html">HTML</label>
     <input type="radio" name="part" id="tab-text"><label for="tab-text">Text</label>
