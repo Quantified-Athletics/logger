@@ -20,10 +20,11 @@ final class AthleteDisplayName
     }
 
     /**
-     * The first two rules only, null for an athlete with neither name: Prism's feed sends null so Prism keeps its
-     * own "Anonymous athlete" label.
+     * The first two rules without the "(not signed in)" mark, null for an athlete with neither name. Prism's feed
+     * sends it with `signedIn` beside it, so Prism shows the mark as its own icon and keeps its own "Anonymous
+     * athlete" label.
      */
-    public static function known(?string $userName, ?string $reportedName): ?string
+    public static function plain(?string $userName, ?string $reportedName): ?string
     {
         $userName = trim((string) $userName);
         if ($userName !== '') {
@@ -32,6 +33,24 @@ final class AthleteDisplayName
 
         $reportedName = trim((string) $reportedName);
 
-        return $reportedName !== '' ? "{$reportedName} (not signed in)" : null;
+        return $reportedName !== '' ? $reportedName : null;
+    }
+
+    /**
+     * Whether the first rule names the athlete: they sent it signed in. Otherwise the name is the reported one, or none.
+     */
+    public static function signedIn(?string $userName): bool
+    {
+        return trim((string) $userName) !== '';
+    }
+
+    /**
+     * The first two rules, with the mark: the name the email shows.
+     */
+    private static function known(?string $userName, ?string $reportedName): ?string
+    {
+        $name = self::plain($userName, $reportedName);
+
+        return $name === null || self::signedIn($userName) ? $name : "{$name} (not signed in)";
     }
 }

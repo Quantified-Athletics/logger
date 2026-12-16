@@ -8,6 +8,7 @@ use App\Services\MenuBadges\UnreadNotificationsBadgeCounter;
 use App\Services\MenuBadges\UnreadPrFeedBadgeCounter;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
+use Illuminate\Support\Facades\Route as RouteRegistry;
 
 class MenuService
 {
@@ -44,6 +45,11 @@ class MenuService
                 }
             }
             
+            // An item for a page that only some machines register (the mail outbox) shows only where it exists
+            if (! empty($item['only_if_route_exists']) && ! RouteRegistry::has($item['route'] ?? '')) {
+                continue;
+            }
+
             // Check roles
             if (isset($item['roles'])) {
                 $hasRole = false;

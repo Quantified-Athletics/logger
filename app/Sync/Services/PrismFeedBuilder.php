@@ -282,8 +282,9 @@ class PrismFeedBuilder
                 'summary' => $comment->summary,
                 'source' => $isAthleteComment ? PrismProgramComment::SOURCE_ATHLETE : PrismProgramComment::SOURCE_COACH,
                 'author_name' => $isAthleteComment
-                    ? AthleteDisplayName::known($comment->author?->name, $comment->reported_name)
+                    ? AthleteDisplayName::plain($comment->author?->name, $comment->reported_name)
                     : $comment->author?->name,
+                'author_signed_in' => ! $isAthleteComment || AthleteDisplayName::signedIn($comment->author?->name),
                 'author_email' => $isAthleteComment ? null : $comment->author?->email,
                 'created_at' => $comment->created_at->toIso8601String(),
                 'deleted_at' => $comment->deleted_at?->toIso8601String(),
