@@ -257,7 +257,8 @@ class PrismFeedBuilder
 
     /**
      * Comments on workouts, tombstones included, with whose they are (`source`) and the author's full name. An
-     * athlete comment never carries the athlete's email.
+     * athlete comment never carries the athlete's email. `summary` is the stored thumbs-and-swaps object, or
+     * null (#183).
      *
      * @return list<array<string, mixed>>
      */
@@ -276,6 +277,7 @@ class PrismFeedBuilder
                 'program_uuid' => $comment->program_uuid,
                 'workout_uuid' => $comment->workout_uuid,
                 'body' => $comment->body,
+                'summary' => $comment->summary,
                 'source' => $isAthleteComment ? PrismProgramComment::SOURCE_ATHLETE : PrismProgramComment::SOURCE_COACH,
                 'author_name' => $comment->author?->name,
                 'author_email' => $isAthleteComment ? null : $comment->author?->email,

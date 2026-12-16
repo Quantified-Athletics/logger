@@ -29,7 +29,7 @@ class PrismCommentFeedSourceTest extends TestCase
     private const DEVICE_ID = '6f1c2b8e-3d4a-4e5f-9a1b-2c3d4e5f6a7b';
 
     private const ROW_KEYS = [
-        'uuid', 'program_uuid', 'workout_uuid', 'body', 'source', 'author_name', 'author_email',
+        'uuid', 'program_uuid', 'workout_uuid', 'body', 'summary', 'source', 'author_name', 'author_email',
         'created_at', 'deleted_at', 'updated_at',
     ];
 

@@ -32,6 +32,7 @@ class PrismProgramComment extends Model
         'uuid',
         'workout_uuid',
         'body',
+        'summary',
         'author_user_id',
         'device_id',
         'source',
@@ -49,6 +50,7 @@ class PrismProgramComment extends Model
         return [
             'deleted_at' => 'datetime',
             'removed_by_user_id' => 'integer',
+            'summary' => 'array',
         ];
     }
 

@@ -131,9 +131,13 @@ class AthleteFeedbackCommentTest extends TestCase
         $this->assertNull($comment->removed_by_user_id);
     }
 
-    public function test_a_send_without_text_soft_deletes_the_comment(): void
+    /**
+     * Before #183 a send with thumbs and no text removed the comment; thumbs now keep it, with an empty body.
+     */
+    public function test_a_send_without_text_but_with_a_thumb_keeps_the_comment_with_an_empty_body(): void
     {
         $this->send($this->payload())->assertOk();
+        $first = PrismProgramComment::sole();
 
         $this->send($this->payload([
             'comment' => '   ',
@@ -143,8 +147,10 @@ class AthleteFeedbackCommentTest extends TestCase
         $this->assertNull(AthleteFeedback::sole()->comment);
 
         $comment = PrismProgramComment::withTrashed()->sole();
-        $this->assertTrue($comment->trashed());
-        $this->assertNull($comment->removed_by_user_id);
+        $this->assertSame($first->id, $comment->id);
+        $this->assertFalse($comment->trashed());
+        $this->assertSame('', $comment->body);
+        $this->assertSame([['name' => 'Back Squat', 'reaction' => 'up']], $comment->summary['reactions']);
     }
 
     public function test_a_send_that_loses_its_workout_soft_deletes_the_comment(): void
