@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>@yield('title') · Local mail outbox</title>
+<title>@yield('title') · Mail outbox</title>
 <style>
     body { margin: 0; padding: 24px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; color: #111827; background: #f9fafb; }
     main { max-width: 1100px; margin: 0 auto; }
