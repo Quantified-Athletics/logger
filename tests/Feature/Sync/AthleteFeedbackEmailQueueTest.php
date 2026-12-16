@@ -78,7 +78,7 @@ class AthleteFeedbackEmailQueueTest extends TestCase
     {
         Queue::fake();
 
-        $this->send($this->payload(['comment' => null, 'reactions' => ['0' => ['exerciseName' => 'Back Squat', 'reaction' => 'up']]]))
+        $this->send($this->payload(['comment' => null, 'reactions' => ['3' => ['exerciseName' => 'Back Squat', 'reaction' => 'up']]]))
             ->assertOk();
 
         Queue::assertPushed(SendAthleteFeedbackEmailJob::class, 1);
