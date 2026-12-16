@@ -103,6 +103,16 @@ class AthleteFeedbackEmailQueueTest extends TestCase
         Queue::assertNothingPushed();
     }
 
+    public function test_clearing_a_saved_feedback_queues_no_further_job(): void
+    {
+        Queue::fake();
+
+        $this->send($this->payload())->assertOk()->assertExactJson(['status' => 'saved']);
+        $this->send($this->payload(['comment' => '  ', 'reactions' => null]))->assertOk()->assertExactJson(['status' => 'deleted']);
+
+        Queue::assertPushed(SendAthleteFeedbackEmailJob::class, 1);
+    }
+
     public function test_a_disabled_email_queues_nothing(): void
     {
         Queue::fake();
