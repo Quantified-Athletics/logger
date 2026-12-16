@@ -99,12 +99,13 @@ class AthleteReportedNameTest extends TestCase
         $this->assertNull(PrismProgramComment::sole()->reported_name);
     }
 
-    public function test_the_feed_names_a_signed_out_athlete_with_a_name_as_not_signed_in(): void
+    public function test_the_feed_sends_a_signed_out_athletes_name_plain_and_marks_them_not_signed_in(): void
     {
         $this->send($this->payload(['athlete_name' => 'Sam']))->assertOk();
 
         $row = $this->feedRow();
-        $this->assertSame('Sam (not signed in)', $row['author_name']);
+        $this->assertSame('Sam', $row['author_name']);
+        $this->assertFalse($row['author_signed_in']);
         $this->assertNull($row['author_email']);
     }
 
@@ -112,7 +113,9 @@ class AthleteReportedNameTest extends TestCase
     {
         $this->send($this->payload())->assertOk();
 
-        $this->assertNull($this->feedRow()['author_name']);
+        $row = $this->feedRow();
+        $this->assertNull($row['author_name']);
+        $this->assertFalse($row['author_signed_in']);
     }
 
     public function test_a_signed_in_send_is_named_by_the_user_and_the_name_is_never_merged_into_the_account(): void
@@ -129,6 +132,7 @@ class AthleteReportedNameTest extends TestCase
         $body = $this->feedBody();
         $row = collect(json_decode($body, true)['comments'])->firstWhere('uuid', PrismProgramComment::sole()->uuid);
         $this->assertSame('Samantha Jones', $row['author_name']);
+        $this->assertTrue($row['author_signed_in']);
         $this->assertNull($row['author_email']);
         $this->assertStringNotContainsString('sam@example.test', $body);
     }
@@ -137,7 +141,9 @@ class AthleteReportedNameTest extends TestCase
     {
         $user = User::factory()->create(['name' => 'Samantha Jones', 'email' => 'sam@example.test', 'password' => Hash::make('secret123')]);
         $this->send($this->payload(['athlete_name' => 'Sam']))->assertOk();
-        $this->assertSame('Sam (not signed in)', $this->feedRow()['author_name']);
+        $row = $this->feedRow();
+        $this->assertSame('Sam', $row['author_name']);
+        $this->assertFalse($row['author_signed_in']);
         $this->app['auth']->forgetGuards();
 
         $this->postJson('/api/sync/login', [
@@ -150,6 +156,7 @@ class AthleteReportedNameTest extends TestCase
         $body = $this->feedBody();
         $row = collect(json_decode($body, true)['comments'])->firstWhere('uuid', PrismProgramComment::sole()->uuid);
         $this->assertSame('Samantha Jones', $row['author_name']);
+        $this->assertTrue($row['author_signed_in']);
         $this->assertNull($row['author_email']);
         $this->assertStringNotContainsString('sam@example.test', $body);
         $this->assertSame('Samantha Jones', $user->fresh()->name);
@@ -169,6 +176,7 @@ class AthleteReportedNameTest extends TestCase
 
         $row = collect(json_decode($this->feedBody(), true)['comments'])->firstWhere('uuid', '6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f');
         $this->assertSame('Coach Carter', $row['author_name']);
+        $this->assertTrue($row['author_signed_in']);
     }
 
     /**
