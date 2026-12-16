@@ -150,6 +150,21 @@ class AthleteCommentSummarySyncTest extends TestCase
         $this->assertTrue($comment->updated_at->greaterThan($before));
     }
 
+    public function test_a_re_send_with_the_same_summary_in_mysqls_key_order_leaves_the_comment_alone(): void
+    {
+        $this->travelTo(now()->subHour());
+        $this->send($this->payload(['context' => $this->context()]))->assertOk();
+        PrismProgramComment::query()->toBase()->update([
+            'summary' => '{"reactions": [], "personalized": [{"to": "Box Squat", "from": "Back Squat"}]}',
+        ]);
+        $before = PrismProgramComment::sole()->updated_at;
+        $this->travelBack();
+
+        $this->send($this->payload(['context' => $this->context()]))->assertOk();
+
+        $this->assertEquals($before, PrismProgramComment::sole()->updated_at);
+    }
+
     public function test_a_coach_removed_comment_stays_removed_and_unchanged_after_a_thumbs_send(): void
     {
         $this->send($this->payload())->assertOk();

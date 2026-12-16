@@ -2,14 +2,17 @@
 
 namespace App\Sync\Actions;
 
+use App\Sync\AthleteCommentSummary;
 use App\Sync\Models\AthleteFeedback;
 use App\Sync\Models\PrismProgramComment;
 use Ramsey\Uuid\Uuid;
 
 /**
  * Keeps the athlete comment of one feedback key in step with its feedback (#181). Called inside the feedback
- * write's transaction. Feedback with trimmed text, a gym and a workout has a live comment; otherwise an existing
- * live comment is soft-deleted. A comment a coach removed (`removed_by_user_id` set) is never touched.
+ * write's transaction. Feedback with trimmed text or a listed thumb, a gym and a workout has a live comment whose
+ * body is the trimmed text (`''` for thumbs only) and whose `summary` is the feedback's thumbs and swaps (#183);
+ * personalization alone never keeps one. Otherwise an existing live comment is soft-deleted. A comment a coach
+ * removed (`removed_by_user_id` set) is never touched.
  */
 class SyncAthleteFeedbackCommentAction
 {
@@ -32,8 +35,10 @@ class SyncAthleteFeedbackCommentAction
         }
 
         $body = trim((string) $feedback?->comment);
+        $summary = $feedback !== null ? AthleteCommentSummary::fromFeedback($feedback->reactions, $feedback->context) : null;
+        $hasThumb = ($summary['reactions'] ?? []) !== [];
 
-        if ($feedback === null || $body === '' || $feedback->gym_id === null || $feedback->workout_uuid === null) {
+        if ($feedback === null || ($body === '' && ! $hasThumb) || $feedback->gym_id === null || $feedback->workout_uuid === null) {
             if ($comment !== null && ! $comment->trashed()) {
                 $comment->delete();
             }
@@ -51,7 +56,35 @@ class SyncAthleteFeedbackCommentAction
             'device_id' => strlen($deviceId) <= self::MAX_DEVICE_ID_LENGTH ? $deviceId : null,
             'source' => PrismProgramComment::SOURCE_ATHLETE,
             'deleted_at' => null,
-        ])->save();
+        ]);
+
+        if (! self::sameIgnoringKeyOrder($comment->getOriginal('summary'), $summary)) {
+            $comment->summary = $summary;
+        }
+
+        $comment->save();
+    }
+
+    /**
+     * MySQL hands a JSON object's keys back in its own order, so a stored summary is compared without regard to it.
+     */
+    private static function sameIgnoringKeyOrder(mixed $stored, mixed $built): bool
+    {
+        return self::sortedKeys($stored) === self::sortedKeys($built);
+    }
+
+    private static function sortedKeys(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        $value = array_map(self::sortedKeys(...), $value);
+        if (! array_is_list($value)) {
+            ksort($value);
+        }
+
+        return $value;
     }
 
     /**
