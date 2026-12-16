@@ -17,9 +17,22 @@ class MailGate
     public function mayLeave(): bool
     {
         return MailSendingDecision::mayLeave(
-            $this->basePathResolver->resolve(),
-            (string) $this->app->environment(),
+            $this->basePath(),
+            $this->environment(),
             (array) config('mail_guard.production_base_paths', []),
         );
+    }
+
+    /**
+     * The real folder this app runs from, symlinks resolved.
+     */
+    public function basePath(): string
+    {
+        return $this->basePathResolver->resolve();
+    }
+
+    public function environment(): string
+    {
+        return (string) $this->app->environment();
     }
 }

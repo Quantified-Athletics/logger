@@ -6,6 +6,7 @@ use App\Mail\TestEmail;
 use App\MailGuard\BasePathResolver;
 use App\MailGuard\MailGate;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Mail\Message;
@@ -22,6 +23,8 @@ use Tests\TestCase;
  */
 class MailGateTest extends TestCase
 {
+    use RefreshDatabase;
+
     private const PRODUCTION_FOLDER = '/home/forge/squirby.ai';
 
     protected function setUp(): void
