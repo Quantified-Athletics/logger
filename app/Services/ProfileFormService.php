@@ -70,8 +70,8 @@ class ProfileFormService
         $form = C::form('profile-information', 'Profile Information')
             ->formAction(route('profile.update'))
             ->hiddenField('_method', 'PATCH')
-            ->textField('name', 'Name', old('name', $user->name))
-            ->textField('email', 'Email', old('email', $user->email))
+            ->textField('name', 'Name', (string) old('name', $user->name))
+            ->textField('email', 'Email', (string) old('email', $user->email))
             ->submitButton('Save');
 
         // Add error messages if validation failed
