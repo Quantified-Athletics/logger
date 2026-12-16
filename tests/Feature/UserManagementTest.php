@@ -52,6 +52,25 @@ class UserManagementTest extends TestCase
         $response->assertSee($this->athlete->name);
     }
 
+    public function test_edit_page_renders_when_old_name_and_email_are_null()
+    {
+        $response = $this->actingAs($this->admin)
+            ->withSession(['_old_input' => ['name' => null, 'email' => null]])
+            ->get(route('users.edit', $this->athlete));
+
+        $response->assertOk();
+        $response->assertDontSee('value="' . $this->athlete->email . '"', false);
+    }
+
+    public function test_create_page_renders_when_old_name_and_email_are_null()
+    {
+        $response = $this->actingAs($this->admin)
+            ->withSession(['_old_input' => ['name' => null, 'email' => null]])
+            ->get(route('users.create'));
+
+        $response->assertOk();
+    }
+
     public function test_admin_can_assign_a_role_to_a_user()
     {
         $newRole = Role::factory()->create(['name' => 'New Role']);

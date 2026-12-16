@@ -16,8 +16,8 @@ class UserFormService
     {
         $form = C::form('user-creation', 'User Information')
             ->formAction(route('users.store'))
-            ->textField('name', 'Name', old('name', ''))
-            ->textField('email', 'Email', old('email', ''))
+            ->textField('name', 'Name', (string) old('name', ''))
+            ->textField('email', 'Email', (string) old('email', ''))
             ->passwordField('password', 'Password')
             ->passwordField('password_confirmation', 'Confirm Password')
             ->selectField('gym_id', 'Gym', $this->gymOptions(), (string) old('gym_id', ''));
@@ -71,8 +71,8 @@ class UserFormService
         $form = C::form('user-information', 'User Information')
             ->formAction(route('users.update', $user->id))
             ->hiddenField('_method', 'PUT')
-            ->textField('name', 'Name', old('name', $user->name))
-            ->textField('email', 'Email', old('email', $user->email))
+            ->textField('name', 'Name', (string) old('name', $user->name))
+            ->textField('email', 'Email', (string) old('email', $user->email))
             ->selectField('gym_id', 'Gym', $this->gymOptions(), (string) old('gym_id', $user->gym_id ?? ''));
 
         // Add a checkbox for each role

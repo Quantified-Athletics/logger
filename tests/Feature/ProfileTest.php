@@ -211,6 +211,40 @@ class ProfileTest extends TestCase
         $response->assertSee('The email field must be a valid email address.');
     }
 
+    public function test_profile_page_renders_when_old_name_and_email_are_null(): void
+    {
+        $user = User::factory()->create(['name' => 'Saved Name', 'email' => 'saved@example.com']);
+
+        $response = $this
+            ->actingAs($user)
+            ->withSession(['_old_input' => ['name' => null, 'email' => null]])
+            ->get('/profile');
+
+        $response->assertOk();
+        $response->assertSee('name="name"', false);
+        $response->assertDontSee('value="Saved Name"', false);
+        $response->assertDontSee('value="saved@example.com"', false);
+    }
+
+    public function test_profile_page_renders_after_update_with_empty_name(): void
+    {
+        $user = User::factory()->create();
+
+        $this
+            ->actingAs($user)
+            ->from('/profile')
+            ->patch('/profile', [
+                'name' => '',
+                'email' => 'invalid-email',
+            ]);
+
+        $response = $this->actingAs($user)->get('/profile');
+
+        $response->assertOk();
+        $response->assertSee('The name field is required.');
+        $response->assertSee('value="invalid-email"', false);
+    }
+
     /** @test */
     public function test_show_global_exercises_field_accepts_valid_boolean_values(): void
     {
