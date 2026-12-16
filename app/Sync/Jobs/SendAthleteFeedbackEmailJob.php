@@ -3,7 +3,6 @@
 namespace App\Sync\Jobs;
 
 use App\Mail\AthleteFeedbackEmail;
-use App\Sync\FeedbackEmail\FeedbackEmailBuilder;
 use App\Sync\FeedbackEmail\FeedbackEmailFactsReader;
 use App\Sync\FeedbackEmail\FeedbackEmailSettings;
 use App\Sync\Models\AthleteFeedback;
@@ -53,10 +52,7 @@ class SendAthleteFeedbackEmailJob implements ShouldQueue
         }
 
         try {
-            Mail::to($recipients)->send(new AthleteFeedbackEmail(
-                FeedbackEmailBuilder::build($facts),
-                $feedback->user?->email,
-            ));
+            Mail::to($recipients)->send(AthleteFeedbackEmail::fromFacts($facts));
         } catch (Throwable $exception) {
             $this->releaseClaim($feedback, $claimedAt);
 
