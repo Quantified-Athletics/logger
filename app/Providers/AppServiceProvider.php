@@ -17,6 +17,9 @@ use App\Observers\PRHighFiveObserver;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\Event;
+use App\MailGuard\Listeners\CancelMailOutsideProduction;
 use Illuminate\Support\Facades\RateLimiter;
 
 class AppServiceProvider extends ServiceProvider
@@ -113,6 +116,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('email-check', function (Request $request) {
             return $this->buildLimits('email_check', $request->ip());
         });
+
+        // The one mail gate (#189, G2). Registered here because event discovery scans only app/Listeners.
+        Event::listen(MessageSending::class, CancelMailOutsideProduction::class);
 
         // Register observers
         PRComment::observe(PRCommentObserver::class);
